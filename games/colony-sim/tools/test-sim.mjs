@@ -424,9 +424,13 @@ section('gait', async () => {
     () => each(2, (r) => r.walkerRunFrames === 0) && each(4, (r) => r.walkerRunFrames === 0),
     () => 'walkerRunFrames 2x ' + num(2, 'walkerRunFrames', 0) + '; 4x ' + num(4, 'walkerRunFrames', 0));
   const kAll = SEEDS.flatMap((s) => MULTS.map((m) => s + '@' + m + 'x'));
-  row('1x-4x: planted feet hold (heel-down slide ≤ 2 cm/s, no slide-mode frames)', kAll, ['slide'],
-    () => MULTS.every((m) => each(m, (r) => r.slideCmPerS <= 2 && r.slideModeFrames === 0)),
-    () => MULTS.map((m) => m + 'x slide cm/s ' + num(m, 'slideCmPerS') + ' slideMode ' + num(m, 'slideModeFrames', 0)).join('; '));
+  row('1x-4x: planted feet hold (heel-down slide ≤ 2 cm/s, no slide-mode frames)', kAll, ['slide', 'step'],
+    // Feet that are planted must also keep up: at every speed the walk's step and cadence stay in
+    // the 1x band (an uncapped tempo carries the body 2-4x the ground per cycle, or outruns the feet).
+    () => MULTS.every((m) => each(m, (r) => r.slideCmPerS <= 2 && r.slideModeFrames === 0 &&
+      r.stepLen >= 0.6 && r.stepLen <= 0.8 && r.cadence >= 0.8 && r.cadence <= 1.15)),
+    () => MULTS.map((m) => m + 'x slide cm/s ' + num(m, 'slideCmPerS') + ' slideMode ' + num(m, 'slideModeFrames', 0) +
+      ' stepLen ' + num(m, 'stepLen', 3) + ' cadence ' + num(m, 'cadence', 3)).join('; '));
   row('1x: turns have inertia (yaw acceleration ≤ 25 rad/s²)', k1, [],
     () => each(1, (r) => r.yawAccMax <= 25),
     () => 'yawAccMax ' + num(1, 'yawAccMax', 1));
