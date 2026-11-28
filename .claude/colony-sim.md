@@ -340,9 +340,9 @@ modules instead of growing one file.
 - **Determinism (CD):** same seed, no player input, replays identically. Player
   actions are recorded with the tick they happened on, so a run with input also
   replays (call). The render loop never feeds back into the sim.
-- **Bodies are presentation.** The Animation Rigs skeleton, IK and locomotion are
-  **copied** (not shared: Animation Rigs' versions are frozen) and adapted to walk
-  on a heightfield; the rig reads the sim's position, speed and activity and
+- **Bodies are presentation.** The skeleton's IK and pose come from the vendored
+  zmh-anim kit (`src/anim-rig.js`); the locomotion is Colony Sim's own, on the kit's
+  rules, and walks on a heightfield (see § Motion); the rig reads the sim's position, speed and activity and
   animates. Work animations are new: chop, mine, pick up, carry, set down, build,
   cook, eat, sit, sleep, crouch (bathroom, out of view), bathe/swim, forage, aim and
   throw (hunt), talk (gesture), stumble/collapse, walk-carried-by-two.
@@ -434,15 +434,18 @@ listed under § Calls made while building.
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
-| `src/rig.js` | `ik2` + `buildPose` copied from Animation Rigs (A002 form); planted feet on the heightfield; work poses (chop, mine, build, crouch jobs, sit/eat, lie, bathe, fish, look, talk); `rigCapsules` (body, hair styles, beard, hat, the tool in hand) |
+| `src/rig.js` | IK and the pose builder from the vendored zmh-anim kit (`anim-rig.js`); locomotion on the kit's rules (see § Motion); `viewOf`, the one view of a settler the page and the harness share; work poses (chop, mine, build, crouch jobs, sit/eat, lie, bathe, fish, look, talk); `rigCapsules` (body, hair styles, beard, hat, the tool in hand) |
+| `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia), copied byte for byte with a header naming the zmhstudio commit (0c4cc8b). To update: copy it again, change the commit in the header, rebuild |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), copied byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: copy it again, change the commit in the header, rebuild |
 | `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), instanced capsules, zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
-| `build.mjs` | each module becomes its own `{ }` block; exported names are declared once outside (the build fails if two modules export one name); imports are dropped |
-| `tools/test-sim.mjs` | 70 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig) |
+| `build.mjs` | each module becomes its own `{ }` block; exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports |
+| `tools/test-sim.mjs` | 76 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, gait) |
+| `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
+| `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
 
 ### Architecture notes
@@ -506,6 +509,98 @@ listed under § Calls made while building.
 - `frame()` also returns `flames` (sprites drawn) and `emissiveBoxes` (box instances with the
   emissive flag) for the drive suite's three campfire rows.
 
+### Motion
+
+Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and the pose come from
+`anim-rig.js`; the locomotion in `rig.js` is Colony Sim's own. Work poses are untouched.
+
+**Time-lapse policy.**
+- The gait runs at tempo `min(mult, 4)`, in substeps of at most 1/60 motion-second; the pose is built
+  once a frame. `rig.mdt` is the motion seconds that frame.
+- Above 4x (8x, 16x) the gait plays at 4x tempo and the sliding cycle takes over (`rig.skate`).
+- Paused, the walker moves exactly 0: only breathing moves. Work poses, breathing and the blend
+  between acts run on real seconds.
+
+**Gait from the natural pace.** `viewOf` hands the rig `speed: s.speed * 48` (the pace at 1x) and
+`mult`. Walk or run is chosen from that pace, never from the on-screen speed, so a walker at 4x still
+walks. The kit's stride (0.84 + 0.44 v/s, 1.05-2.6, x s) is kept.
+
+**Catalogue fixes applied.** The three biggest snap sources in the old rig, traced with
+`gait.mjs --trace` (seed 1, 1x) and classified by the nearest gait event:
+1. **Touch-down, 794 per 1000 movement frames.** The landing foot joined the pelvis reach clamp and
+   `rig.py = Math.min(rig.py, maxPel)` dropped the pelvis 3 cm in one frame, so every joint above
+   the hips snapped; the toe flipped from the swing's tilt to flat at the same frame. Fixed with a
+   sprung pelvis height brought down to what the planted feet reach and to where a swinging foot
+   will land, phased in over the swing (a landing preview, the A004 idea), so touch-down finds the
+   pelvis already there. The toe's pitch runs continuously and blends to flat over 0.12 s.
+2. **Lift-off, 195 per 1000.** The swing started from the flat plant while the drawn ankle had its
+   heel up 0.09 m, so the ankle dropped 9 cm in a frame. Now a swing starts from the drawn ankle and
+   the heel offset decays over the first 35 %.
+3. **Walk start, 71 per 1000, worst 0.24 m/frame².** Neither foot lifted until its phase wrapped, so
+   the body walked 0.7 m off both planted feet and the clamp folded it down. Now the rear foot lifts
+   at once and the gait clock is re-timed to it; arms, twist and bob follow the clock plus a sprung
+   offset, so a re-timed clock never jumps them.
+
+Also applied: swings are events on their own clock with a length fixed at lift-off; a landing target
+that glides (tau 0.06 s), is committed at 85 % and is exact at touch-down; a `sin²` arc; the heel as
+a spring; sprung `runAmt` and movement amount; the blend snapshot extrapolated at its own velocity
+(in motion time). Standing, a misplaced or mis-turned foot takes a settle step through the same
+swing event, one foot at a time.
+
+**Turns.** `turnStep` for the facing (the travel direction while moving, else the settler's own
+yaw). Its contract: `yawRate = 0` on a teleport and on leaving lie or sit. Yaw acceleration peaks at
+17.5 rad/s² (the old 7 rad/s cap switched on in one frame, 420 rad/s²).
+
+**The sprung drawn root.** The drawn root follows the interpolated sim point through a spring
+(omega 12 per motion-second, capped 0.5 m); more than 6 m away it resets and bumps `rig.epoch`, as a
+teleport does. Feet land along the drawn root's direction of travel.
+
+**Lean, hip roll, side lean.** Lean into acceleration (a/g, braking 0.025 a, spring omega 10); hip
+roll about 4 degrees on the swing side; side lean 0.02 toward the stance side.
+
+**Corrective rules (should be rare, counted).** Over 180 s at 1x, an early lift (a stance foot out of
+reach lifts early and re-times the clock) fires on 0.22 % of steps on seed 1 (2 of 910) and 0.34 %
+on seed 2 (3 of 874); the reach fix on 0.55 % and 1.5 % (5 and 13 frames). At 2x: 0.12 % / 0.19 %
+early, 0.35 % / 0.38 % reach. At 4x: 0.32 % / 0.28 % early, 0.21 % / 0.28 % reach.
+
+**Before and after** (`tools/gait.mjs`, 180 s from landing). The old figure is the baseline taken at
+e0dbfb6, before the locomotion changed; the new is 5b0e0b4. Each cell reads old -> new.
+
+| Run | snaps/1000 | legs/1000 | worst (m/frame²) | walkers playing run (frames) | slide cm/s; slide-mode frames | yaw accel max (rad/s²) | step length (m); cadence (strides/s), new |
+|---|---|---|---|---|---|---|---|
+| seed 1, 1x | 1062.3 -> 14.5 | 442.8 -> 14.1 | 0.742 -> 0.044 | 0 -> 0 | 1.00 -> 0.23; 0 -> 0 | 420 -> 17.5 | 0.745; 1.036 |
+| seed 2, 1x | 1058.4 -> 13.6 | 439.2 -> 11.3 | 0.971 -> 0.043 | 0 -> 0 | 1.10 -> 0.23; 0 -> 0 | 420 -> 17.5 | 0.731; 1.014 |
+| seed 1, 2x | 516.9 -> 303.8 | 358.0 -> 276.0 | 0.743 -> 0.105 | 23612 -> 0 | 13.8 -> 0.14; 0 -> 0 | 420 -> 17.5 | 0.754; 1.013 |
+| seed 2, 2x | 738.2 -> 257.7 | 401.3 -> 253.1 | 0.803 -> 0.111 | 17092 -> 0 | 13.5 -> 0.14; 0 -> 0 | 420 -> 17.5 | 0.735; 0.984 |
+| seed 1, 4x | 730.6 -> 872.1 | 302.7 -> 828.1 | 1.382 -> 0.265 | 23928 -> 0 | 21.3 -> 0.08; 16181 -> 0 | 420 -> 17.5 | 0.750; 1.006 |
+| seed 2, 4x | 1055.4 -> 812.0 | 420.6 -> 776.2 | 0.872 -> 0.255 | 22764 -> 0 | 16.4 -> 0.08; 11156 -> 0 | 420 -> 17.5 | 0.737; 0.984 |
+
+Old step length and cadence at 1x: 0.723 / 0.724 m and 1.077 / 1.032 (old 2x: 0.832 / 0.755 m and
+1.55 / 1.70; at 4x the old rig played no walk frames, so none). Seeds 3-5 over 600 s: every 1x
+target holds (snaps/1000 10-15, worst <= 0.048).
+
+**Caveat: the 4x snap count rose.** Seed 1 went 731 -> 872 while the worst fell about 5x (1.38 ->
+0.27). At 4x a swing lasts about 7 frames, so a counter tuned for 60 Hz at natural tempo reads each
+lift-off as an impulse (legs carry 95 % of it, at lift-off). The old 4x figure counted a sliding
+cycle with no planted feet, so the two are not comparable. Read the worst and the slide columns at 4x.
+
+**As built, differing from the plan.**
+- `main.js` passes the real game speed, 0 when paused (no 0.001 floor), so a paused walker moves
+  exactly 0.
+- Foot yaw follows the body's facing (landing positions follow the travel direction) to stop a toe
+  flip when doubling back (a 0.42 toe snap found this).
+- The blend snapshot's velocity is in motion time.
+- The standing pelvis height stays 0.92·s; the kit suggests about 0.985. A follow-up.
+
+**Tests (`gait` section, G1-G6).** One 180 s run per seed x speed, shared by the rows. Negative tests:
+- G1 and G2: the sin² to sin break turned nothing red (the arc's shape is not what the counter sees);
+  disabling the landing preview turns both red.
+- G3: stride x1.5 reds it. G4: gait from `speed * mult` again reds G4 and G5. G6: the old 7 rad/s yaw
+  cap reds it.
+- G5 also requires natural step length and cadence at 2x and 4x: capping the tempo at 1 does not slide
+  planted feet, it makes the body outrun them, which the slide rows alone cannot see. With that, the
+  cap at 1 reds G5 (2x step 0.986 / 0.961 m); so does making the sliding cycle play from 2x.
+
 ## Measured (2026-11-26, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons |
 |---|---|---|---|---|---|
@@ -550,13 +645,14 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).
 - The campfire (plan colonysimd, 2026-11-27): zmh-vfx's particle fire with embers, as the library ships it (no parameter changes, no fog); Colony Sim keeps its own hearth and firelight. By day the additive flame reads paler than the old boxes did; the knob is the module's `flames.alpha`.
+- Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo.
 
 ## Known limits of the draft
 - Settlers walk through buildings and each other.
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt
   (CS-4).
 - No inviting settler 5: the phase 1 screen says so. Everything after phase 1 is undecided (CD).
-- At 16x, walkers whose on-screen speed passes 6 m/s switch to a sliding gait cycle.
+- At 8x and 16x the gait plays at 4x tempo and stance feet slide (4 strides a real second is the readable limit at 60 fps).
 - Left from the final review, as minors: starting a new island does not free the old
   island's GPU buffers; the camera's fly-to runs per frame, not per second, so it is faster
   at 120 Hz; a followed settler under forest canopy can be hidden (no canopy fade).

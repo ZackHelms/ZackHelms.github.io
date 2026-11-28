@@ -382,6 +382,60 @@ section('rig', async () => {
   check('walking cadence is human (0.7-1.2 steps per foot per second)', strides / 2 > 0.7 && strides / 2 < 1.2, (strides / 2).toFixed(2));
 });
 
+/* ---------------- gait ---------------- */
+// How the settlers' bodies move, measured on the real simulation by tools/gait.mjs (one run per
+// seed and game speed, shared by the six rows). Every threshold is a target from the plan
+// (.claude/plans/colonysime.zmh-anim-motion.md § Targets), never a number read off a run.
+section('gait', async () => {
+  const { measureGait } = await import('./gait.mjs');
+  // The old rig's movement snaps, measured with the same harness on e0dbfb6 (the vendored kit, the
+  // old poses), 2026-11-28, seeds 1 and 2, 180 s at 1x: per 1000 movement frames, all and legs only.
+  const OLD = { 1: { per1000: 1062.3, legsPer1000: 442.8 }, 2: { per1000: 1058.4, legsPer1000: 439.2 } };
+  const SEEDS = [1, 2], MULTS = [1, 2, 4], run = {};
+  for (const seed of SEEDS) for (const mult of MULTS) run[seed + '@' + mult + 'x'] = measureGait({ seed, mult, secs: 180 });
+  // A run's `problems` say a number cannot be trusted, and a row fails on one rather than pass on a
+  // vacuous 0. A problem is held only against the rows that read the number it voids: STEP voids
+  // stepLen and cadence, SLIDE voids slideCmPerS; anything else (NaN, no movement) voids every row.
+  const STEP = /natural pace of 1\.2-2\.0/, SLIDE = /planted heel-down/;
+  const trusted = (cells, uses) => {
+    const bad = cells.map((k) => [k, run[k].problems.filter((p) => !(STEP.test(p) && !uses.includes('step')) && !(SLIDE.test(p) && !uses.includes('slide')))])
+      .filter(([, ps]) => ps.length).map(([k, ps]) => k + ': ' + ps.join('; '));
+    return bad.length ? 'cannot be trusted: ' + bad.join(' | ') : '';
+  };
+  const each = (mult, test) => SEEDS.every((seed) => test(run[seed + '@' + mult + 'x'], seed));
+  const num = (mult, key, d = 2) => SEEDS.map((seed) => { const v = run[seed + '@' + mult + 'x'][key]; return seed + ':' + (Number.isFinite(v) ? v.toFixed(d) : v); }).join(' ');
+  const row = (name, cells, uses, test, detail) => {
+    const why = trusted(cells, uses);
+    check(name, !why && test(), why || detail());
+  };
+  const k1 = SEEDS.map((s) => s + '@1x');
+
+  row("1x: movement snaps at most 30% of the old rig's (seeds 1, 2)", k1, [],
+    () => each(1, (r, seed) => r.per1000 <= 0.3 * OLD[seed].per1000),
+    () => 'per1000 ' + num(1, 'per1000', 1) + ' vs limits ' + SEEDS.map((s) => s + ':' + (0.3 * OLD[s].per1000).toFixed(1)).join(' '));
+  row("1x: leg snaps at most 20% of the old rig's, worst < 0.35 m/frame²", k1, [],
+    () => each(1, (r, seed) => r.legsPer1000 <= 0.2 * OLD[seed].legsPer1000 && r.max < 0.35),
+    () => 'legsPer1000 ' + num(1, 'legsPer1000', 1) + ' vs limits ' + SEEDS.map((s) => s + ':' + (0.2 * OLD[s].legsPer1000).toFixed(1)).join(' ') + '; max ' + num(1, 'max', 3));
+  row('1x: a walk takes 0.6-0.8 m steps at 0.8-1.15 strides/s', k1, ['step'],
+    () => each(1, (r) => r.stepLen >= 0.6 && r.stepLen <= 0.8 && r.cadence >= 0.8 && r.cadence <= 1.15),
+    () => 'stepLen ' + num(1, 'stepLen', 3) + '; cadence ' + num(1, 'cadence', 3));
+  const k24 = SEEDS.flatMap((s) => [s + '@2x', s + '@4x']);
+  row('2x and 4x: a walker walks (no run frames below a 2.6 m/s pace)', k24, [],
+    () => each(2, (r) => r.walkerRunFrames === 0) && each(4, (r) => r.walkerRunFrames === 0),
+    () => 'walkerRunFrames 2x ' + num(2, 'walkerRunFrames', 0) + '; 4x ' + num(4, 'walkerRunFrames', 0));
+  const kAll = SEEDS.flatMap((s) => MULTS.map((m) => s + '@' + m + 'x'));
+  row('1x-4x: planted feet hold (heel-down slide ≤ 2 cm/s, no slide-mode frames)', kAll, ['slide', 'step'],
+    // Feet that are planted must also keep up: at every speed the walk's step and cadence stay in
+    // the 1x band (an uncapped tempo carries the body 2-4x the ground per cycle, or outruns the feet).
+    () => MULTS.every((m) => each(m, (r) => r.slideCmPerS <= 2 && r.slideModeFrames === 0 &&
+      r.stepLen >= 0.6 && r.stepLen <= 0.8 && r.cadence >= 0.8 && r.cadence <= 1.15)),
+    () => MULTS.map((m) => m + 'x slide cm/s ' + num(m, 'slideCmPerS') + ' slideMode ' + num(m, 'slideModeFrames', 0) +
+      ' stepLen ' + num(m, 'stepLen', 3) + ' cadence ' + num(m, 'cadence', 3)).join('; '));
+  row('1x: turns have inertia (yaw acceleration ≤ 25 rad/s²)', k1, [],
+    () => each(1, (r) => r.yawAccMax <= 25),
+    () => 'yawAccMax ' + num(1, 'yawAccMax', 1));
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');
