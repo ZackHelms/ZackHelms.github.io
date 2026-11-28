@@ -126,7 +126,8 @@ function frame(now) {
   if (n >= 400) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
   const a = Math.min(1, G.acc / TICK);
   // bodies
-  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, Math.max(mult, 0.001)); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
+  // the view carries the game speed: the rig plays its gait at min(mult, 4) tempo, and freezes at 0
+  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;

@@ -1,7 +1,11 @@
-// rig.js — the settlers' bodies. Two-bone IK and buildPose() come from the vendored zmh-anim kit
-// (anim-rig.js); the locomotion here is Colony Sim's own; feet are planted on the island's heightfield. Pure presentation: it reads a settler and never writes one.
+// rig.js — the settlers' bodies. The pose builder, the spring and the turn limiter come from the
+// vendored zmh-anim kit (anim-rig.js); the locomotion here is Colony Sim's own, on the kit's rules:
+// swings are events on their own clock that start from the drawn ankle and land on a gliding target
+// along a sin^2 arc, heights and leans are springs, the facing turns with inertia, the drawn root is
+// sprung toward the sim, and the gait plays in motion time (see makeRig). Feet are planted on the
+// island's heightfield. Pure presentation: it reads a settler and never writes one.
 import { heightAt } from './island.js';
-import { ik2, buildPose } from './anim-rig.js';
+import { buildPose, springStep, turnStep } from './anim-rig.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -19,56 +23,307 @@ const UP = V(0, 1, 0);
 const CROUCH = { pick: 0.36, forage: 0.4, trap: 0.42, drop: 0.3, squat: 0.5, cook: 0.42 };
 const SIT = new Set(['eat', 'sit']);
 const LIE = new Set(['sleep', 'collapsed']);
+const LOCO = new Set(['walk', 'run']);
+const approach = (c, t, dt, tau) => c + (t - c) * (1 - Math.exp(-dt / tau));
+const halfWrap = (d) => frac(d + 0.5) - 0.5;
+const dirOf = (yaw) => V(Math.cos(yaw), 0, Math.sin(yaw));
+const toeDir = (yaw, a) => V(Math.cos(yaw) * Math.cos(a), Math.sin(a), Math.sin(yaw) * Math.cos(a));
+const swingShare = (ra) => lerp(0.4, 0.62, ra);                       // the share of a cycle a foot is in the air
+const strideFor = (v, s) => clamp(0.84 + 0.44 * v / s, 1.05, 2.6) * s;  // metres per cycle (two steps), the kit's formula
+const LEG = 0.86;          // hip-to-ankle distance the pelvis is planned for (x s): short of soft IK's zone (0.865)
+const STAND_DUR = 0.3;     // motion-seconds a settle step takes
 
+// Motion time. The gait runs on its own clock, real seconds x tempo, tempo = min(game speed, 4): at
+// 1x-4x a settler plays its natural walk or run faster, feet planted, like sped-up film; above 4x the
+// cycle stays at 4x tempo and stance feet are carried along (the sliding cycle); paused, it freezes
+// mid-stride. Work poses, breathing and the 0.35 s blend keep real seconds (rig.t).
 export function makeRig(st, isl) {
   const s = st.look.height || 1;
-  const rig = { s, x: st.x, z: st.z, yaw: st.yaw, py: null, phase: 0, steps: 0, feet: [null, null], J: null, act: null, snap: null, blendT: 1, t: 0, runAmt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length };
+  const rig = {
+    s, x: st.x, z: st.z, xV: 0, zV: 0, tx0: st.x, tz0: st.z, aF: 0, yaw: st.yaw, yawRate: 0,
+    py: null, pyV: 0, phase: 0, rate: 0, cyc: strideFor(1.6, s), aOff: 0, aOffV: 0, mv: 0, mvV: 0, lean: 0, leanV: 0, runAmt: 0, runAmtV: 0,
+    wasMoving: false, steps: 0, nLift: 0, nEarly: 0, nReach: 0, feet: [null, null], J: null, Jprev: null, lastMdt: 0,
+    act: null, group: null, snap: null, snapV: null, blendT: 1, blendM: 0, t: 0, mdt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length,
+  };
   plantFeet(rig, isl);
-  rig.J = pose(rig, st, isl, 0);
+  motion(rig, st, isl, 0, st.x, st.z);
+  rig.J = pose(rig, st, isl);
   return rig;
 }
 function restFoot(rig, i) {
-  const fw = V(Math.cos(rig.yaw), 0, Math.sin(rig.yaw)), rt = V(-Math.sin(rig.yaw), 0, Math.cos(rig.yaw)), sg = i ? 1 : -1;
+  const rt = V(-Math.sin(rig.yaw), 0, Math.cos(rig.yaw)), sg = i ? 1 : -1;
   return V(rig.x + rt.x * sg * 0.11 * rig.s, 0, rig.z + rt.z * sg * 0.11 * rig.s);
 }
 function plantFeet(rig, isl) {
-  for (let i = 0; i < 2; i++) { const p = restFoot(rig, i); p.y = heightAt(isl, p.x, p.z); rig.feet[i] = { plant: p, sw: false, t: 0, from: null }; }
+  for (let i = 0; i < 2; i++) {
+    const p = restFoot(rig, i); p.y = heightAt(isl, p.x, p.z);
+    rig.feet[i] = { plant: p, fyaw: rig.yaw, sw: false, t: 0, dur: STAND_DUR, hl: 0, hlV: 0, heel: 0, st: 1, a: -0.46, landA: null, ank: null, toS: null, toG: 0, toYaw: rig.yaw, ty: 0, tyV: 0, fromAnk: null, fromG: 0, fromYaw: 0, fromA: 0 };
+  }
 }
 
 // The one view of a settler that the page and tools/gait.mjs share: the position interpolated between
-// the last two sim ticks (prev is the settler's previous-tick point, or the settler itself), the sim's
-// speed scaled to on-screen metres per second, and the fields the rig reads.
+// the last two sim ticks (prev is the settler's previous-tick point, or the settler itself), the
+// settler's NATURAL pace (metres per second at 1x: the gait is chosen from it, never from the
+// on-screen speed), the game speed `mult` (the rig's tempo), and the fields the rig reads.
 export function viewOf(s, prev, a, mult) {
   const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
-  return { x, z, yaw: s.yaw, speed: s.speed * 48 * mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
+  return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
 }
 
 export function updateRig(rig, st, dt, isl) {
   dt = clamp(dt || 0, 0, 0.1);
   rig.t += dt;
-  const jump = Math.hypot(st.x - rig.x, st.z - rig.z);
-  rig.x = st.x; rig.z = st.z;
-  // turn toward the settler's heading at a human rate (a teleport resets everything)
-  if (jump > 6) { rig.yaw = st.yaw; plantFeet(rig, isl); rig.py = null; rig.epoch++; }
-  else { const dy = wrapA(st.yaw - rig.yaw), mx = 7 * dt; rig.yaw += clamp(dy, -mx, mx); }
+  const mult = Number.isFinite(st.mult) ? Math.max(0, st.mult) : 1;   // a view with no game speed plays at 1x
+  const mdt = dt * Math.min(mult, 4);
+  rig.mdt = mdt;                                                       // read-only: motion seconds this frame (tools/gait.mjs)
+  // a teleport resets everything
+  if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) {
+    rig.x = rig.tx0 = st.x; rig.z = rig.tz0 = st.z; rig.xV = rig.zV = rig.aF = 0;
+    rig.yaw = st.yaw; rig.yawRate = 0; rig.py = null; rig.pyV = 0; rig.wasMoving = false;
+    plantFeet(rig, isl); rig.epoch++;
+  }
   const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
   const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : act;
-  if (rig.act !== null && group !== rig.group) { rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.blendT = 0; rig.epoch++; }
+  if (rig.act !== null && group !== rig.group) {
+    // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
+    rig.snap = rig.J.map((p) => V(p.x, p.y, p.z));
+    rig.snapV = rig.Jprev && rig.lastMdt > 1e-6 ? rig.J.map((p, i) => mul(sub(p, rig.Jprev[i]), 1 / rig.lastMdt)) : null;
+    rig.blendT = 0; rig.blendM = 0; rig.epoch++;
+    if (rig.group === 'lie' || rig.group === 'sit') rig.yawRate = 0;   // turnStep's contract: no spin carried back into locomotion
+  }
   rig.act = act; rig.group = group;
-  rig.skate = false;
-  const J = pose(rig, st, isl, dt);
-  if (rig.blendT < 1 && rig.snap) { rig.blendT = Math.min(1, rig.blendT + dt / 0.35); const k = smooth(rig.blendT); rig.J = J.map((p, i) => lerpV(rig.snap[i], p, k)); }
-  else rig.J = J;
+  rig.skate = mult > 4 && LOCO.has(act);                               // read-only annotation: the sliding cycle
+  // locomotion state in substeps of at most 1/60 motion-second, toward the sim point interpolated
+  // across the frame; the pose is built once, after the last
+  const n = Math.max(1, Math.ceil(mdt * 60 - 1e-6)), h = mdt / n;
+  for (let k = 1; k <= n; k++) motion(rig, st, isl, h, lerp(rig.tx0, st.x, k / n), lerp(rig.tz0, st.z, k / n));
+  rig.tx0 = st.x; rig.tz0 = st.z;
+  let J = pose(rig, st, isl);
+  if (rig.blendT < 1 && rig.snap) {
+    rig.blendT = Math.min(1, rig.blendT + dt / 0.35); rig.blendM += mdt;
+    const k = smooth(rig.blendT), ex = 0.12 * (1 - Math.exp(-rig.blendM / 0.12));
+    J = J.map((p, i) => lerpV(rig.snapV ? madd(rig.snap[i], rig.snapV[i], ex) : rig.snap[i], p, k));
+  }
+  if (mdt > 0) { rig.Jprev = rig.J; rig.lastMdt = mdt; }
+  rig.J = J;
 }
 const moving = (st) => st.speed > 0.15;
 
-function pose(rig, st, isl, dt) {
+// One substep of motion time h: the drawn root, the facing, the gait clock, the feet, the pelvis
+// height and the lean. Everything here is state that must not jump; pose() only reads it.
+function motion(rig, st, isl, h, tx, tz) {
+  const s = rig.s;
+  // the drawn root follows the sim through a critically damped spring (no velocity step at a tick
+  // or a path corner), never more than 0.5 m behind
+  const x0 = rig.x, z0 = rig.z, vx0 = rig.xV, vz0 = rig.zV;
+  springStep(rig, 'x', tx, h, 12); springStep(rig, 'z', tz, h, 12);
+  const ox = rig.x - tx, oz = rig.z - tz, ol = Math.hypot(ox, oz);
+  if (ol > 0.5) { rig.x = tx + ox / ol * 0.5; rig.z = tz + oz / ol * 0.5; if (h > 0) { rig.xV = (rig.x - x0) / h; rig.zV = (rig.z - z0) / h; } }
+  const v = Math.hypot(rig.xV, rig.zV), dir = v > 1e-4 ? V(rig.xV / v, 0, rig.zV / v) : dirOf(rig.yaw);
+  if (h > 0) rig.aF = approach(rig.aF, ((rig.xV - vx0) * dir.x + (rig.zV - vz0) * dir.z) / h, h, 0.1);
+  // the facing turns with inertia (the kit's turnStep) toward the direction of travel, or the
+  // settler's own heading when it is not going anywhere
+  const ra = clamp(rig.runAmt, 0, 1);
+  turnStep(rig, h, wrapA((v > 0.3 ? Math.atan2(rig.zV, rig.xV) : st.yaw) - rig.yaw), { speed: st.speed || 0, scale: s, runAmt: ra });
+  springStep(rig, 'runAmt', moving(st) && st.speed > 2.6 ? 1 : 0, h, 5);
+  springStep(rig, 'mv', clamp(v / (1.2 * s), 0, 1), h, 8);
+  springStep(rig, 'aOff', 0, h, 7);
+  const group = rig.group, sf = swingShare(ra);
+  const fw = dirOf(rig.yaw), rtF = V(-fw.z, 0, fw.x);
+  const g0 = heightAt(isl, rig.x, rig.z);
+  // the lean: the gait's posture and the slope, plus the acceleration (a/g forward; braking leans
+  // back only a little, people brake with their feet)
+  let leanT = 0;
+  if (LOCO.has(group)) {
+    const slope = (heightAt(isl, rig.x + fw.x, rig.z + fw.z) - heightAt(isl, rig.x - fw.x, rig.z - fw.z)) / 2, a = rig.aF;
+    leanT = lerp(0.04, 0.16, ra) + clamp(slope, -0.3, 0.5) * 0.5 + clamp(a > 0 ? a / 9.81 : 0.025 * a, -0.06, 0.15);
+  }
+  springStep(rig, 'lean', leanT, h, 10);
+  if (group === 'lie') { rig.wasMoving = false; return; }             // lying: pose() places everything
+
+  if (rig.skate) {
+    // above 4x: the natural cycle at 4x tempo, the feet carried with the body
+    rig.cyc = approach(rig.cyc, strideFor(st.speed, s), h, 0.18);
+    rig.rate = clamp(st.speed / rig.cyc, 0.55, 1.7);
+    rig.phase = frac(rig.phase + rig.rate * h);
+    const pyT = g0 + lerp(0.92, 0.88, ra) * s;
+    if (rig.py == null) { rig.py = pyT; rig.pyV = 0; } else springStep(rig, 'py', pyT, h, 18);
+    rig.wasMoving = true;
+    return;
+  }
+
+  // ---- the gait clock: cadence from the drawn root's speed and a stride that grows with it
+  const movingF = v > 0.1 * s, feet = rig.feet;
+  rig.cyc = approach(rig.cyc, strideFor(v, s), h, 0.18);
+  const rate = movingF ? Math.max(0.85, v / rig.cyc) : 0;
+  const retime = (np) => { rig.aOff -= halfWrap(np - rig.phase); rig.phase = frac(np); };
+  if (movingF && !rig.wasMoving) {
+    // setting off: the foot already swinging keeps its place in the cycle, or the rear foot lifts now
+    const k = feet.findIndex((f) => f.sw);
+    if (k >= 0) retime(Math.min(1, feet[k].t) * sf - k * 0.5);
+    else {
+      const b = feet.map((f) => (f.plant.x - rig.x) * dir.x + (f.plant.z - rig.z) * dir.z), i = b[0] <= b[1] ? 0 : 1;
+      retime(-i * 0.5); lift(rig, i, sf / rate, isl);
+    }
+  }
+  rig.wasMoving = movingF;
+  const ph0 = rig.phase; rig.phase = frac(rig.phase + rate * h); rig.rate = rate;
+  const rtT = V(-dir.z, 0, dir.x);
+  const pyRef = rig.py == null ? g0 + 0.92 * s : rig.py;
+  const hipOf = (i) => V(rig.x + rtF.x * (i ? 1 : -1) * 0.1 * s, pyRef - 0.04 * s, rig.z + rtF.z * (i ? 1 : -1) * 0.1 * s);
+  const misplaced = (i) => {
+    const f = feet[i], r = restFoot(rig, i), d = Math.hypot(f.plant.x - r.x, f.plant.z - r.z) / (0.16 * s), y = Math.abs(wrapA(f.fyaw - rig.yaw)) / 0.6;
+    return Math.max(d, y);
+  };
+  for (let i = 0; i < 2; i++) {
+    const f = feet[i], sg = i ? 1 : -1, lp0 = frac(ph0 + i * 0.5), lp = frac(rig.phase + i * 0.5);
+    // ---- lift-off: a swing is an event with its own clock, its length fixed when it starts
+    if (!f.sw && group !== 'sit') {
+      if (movingF) {
+        if (lp < lp0) lift(rig, i, sf / rate, isl);                    // its phase came round
+        else {
+          // a stance foot really out of reach lifts early and re-times the clock (counted: should be rare)
+          const hip = hipOf(i), sa = stanceAnkle(rig, f);
+          const behind = (f.plant.x - rig.x) * dir.x + (f.plant.z - rig.z) * dir.z < -(0.62 + 0.25 * ra) * s;
+          const reach = Math.hypot(sa.x - hip.x, sa.y - hip.y, sa.z - hip.z) > 0.93 * s;
+          const o = feet[1 - i];
+          if ((behind || reach) && (!o.sw || o.t > 0.5)) { retime(-i * 0.5); lift(rig, i, sf / rate, isl); rig.nEarly++; }
+        }
+      } else if (!feet[1 - i].sw && misplaced(i) > 1 && misplaced(i) >= misplaced(1 - i)) lift(rig, i, STAND_DUR, isl);   // a settle step
+    }
+    // ---- the swing: toward a landing that glides (tau 0.06 s) until 85 %, then is committed
+    if (f.sw) {
+      f.t += h > 0 ? h / f.dur : 0;
+      const t = Math.min(1, f.t);
+      let raw;
+      if (movingF) {
+        // where the root will be 42 % of the way into this foot's stance, along the direction of travel
+        const T = (1 - t) * f.dur + (1 - sf) / Math.max(rate, 0.85) * 0.42, lead = v * T;
+        raw = V(rig.x + dir.x * lead + rtT.x * sg * 0.1 * s, 0, rig.z + dir.z * lead + rtT.z * sg * 0.1 * s);
+      } else raw = restFoot(rig, i);
+      // the foot turns toward the body's facing (the knee bends in the body's own plane), unwrapped
+      // so a facing near a half turn away never flips the toe from one side to the other
+      f.toYaw += wrapA(rig.yaw - f.toYaw);
+      if (!f.toS) f.toS = raw;
+      else if (t < 0.85) f.toS = lerpV(f.toS, raw, 1 - Math.exp(-h / 0.06));
+      f.toG = heightAt(isl, f.toS.x, f.toS.z);
+      if (f.ty == null) { f.ty = f.toG; f.tyV = 0; }
+      springStep(f, 'ty', f.toG, h, 40);
+      if (f.t >= 1) {
+        f.sw = false; f.plant = V(f.toS.x, f.toG, f.toS.z); f.fyaw = wrapA(f.toYaw);
+        f.landA = f.a; f.st = 0; f.hl = 0; f.hlV = 0;
+      }
+    }
+    // ---- stance: planted, the heel peeling late in the stance and whenever the hip has moved past
+    // what the flat foot reaches
+    if (!f.sw) {
+      f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
+      f.st += h;
+      const sp = movingF ? clamp((lp - sf) / (1 - sf), 0, 1) : 0;
+      const tgt = Math.max(smooth((sp - 0.62) / 0.38) * 0.09 * s * clamp(rig.mv, 0, 1), heelNeed(hipOf(i), f.plant, dirOf(f.fyaw), s));
+      springStep(f, 'hl', tgt, h, 45);
+      if (f.hl < 0) { f.hl = 0; f.hlV = Math.max(0, f.hlV); } else if (f.hl > 0.09 * s) { f.hl = 0.09 * s; f.hlV = Math.min(0, f.hlV); }
+    }
+  }
+
+  // ---- the pelvis height, through a spring: the gait's or the work's height, brought down to what
+  // the planted feet reach, and to where a swinging foot will land, seen from where the hip will be
+  let pyT;
+  if (group === 'sit') pyT = g0 + 0.47 * s;
+  else {
+    if (LOCO.has(group)) {
+      let gs = 0, nG = 0;
+      for (const f of feet) if (!f.sw) { gs += f.plant.y; nG++; }
+      pyT = (nG ? Math.min(g0, gs / nG + 0.05) : g0) + lerp(0.92, 0.88, ra) * s;
+    } else pyT = g0 + (0.92 - (CROUCH[group] || 0)) * s;
+    const L = LEG * s;
+    for (let i = 0; i < 2; i++) {
+      const f = feet[i], sg = i ? 1 : -1;
+      let a, hx = rig.x + rtF.x * sg * 0.1 * s, hz = rig.z + rtF.z * sg * 0.1 * s, extra = 0;
+      if (f.sw) {
+        if (!f.toS) continue;
+        const t = Math.min(1, f.t), rem = (1 - t) * f.dur;
+        a = V(f.toS.x, f.toG + 0.08 * s, f.toS.z); hx += rig.xV * rem; hz += rig.zV * rem;
+        extra = (1 - smooth((t - 0.1) / 0.5)) * 0.5 * s;
+      } else a = stanceAnkle(rig, f);
+      const hd = Math.hypot(a.x - hx, a.z - hz);
+      if (hd < L) pyT = Math.min(pyT, a.y + Math.sqrt(L * L - hd * hd) + 0.04 * s + extra);
+    }
+  }
+  if (rig.py == null) { rig.py = pyT; rig.pyV = 0; } else springStep(rig, 'py', pyT, h, 18);
+}
+
+function lift(rig, i, dur, isl) {
+  const f = rig.feet[i];
+  f.fromAnk = stanceAnkle(rig, f);                // from what is drawn (the heel raised), not the flat foot
+  f.fromG = f.plant.y; f.fromYaw = f.fyaw; f.toYaw = f.fyaw + wrapA(rig.yaw - f.fyaw); f.fromA = f.a;
+  f.sw = true; f.t = 0; f.dur = Math.max(0.12, dur); f.toS = null; f.ty = null;
+  rig.steps++; rig.nLift++;
+}
+function stanceAnkle(rig, f) {
+  const fd = dirOf(f.fyaw), hl = f.hl;
+  return V(f.plant.x + fd.x * hl * 0.4, f.plant.y + 0.08 * rig.s + hl, f.plant.z + fd.z * hl * 0.4);
+}
+// How far a planted heel must rise (the foot rolling onto its toes) for the hip to reach it (the
+// Animation Rigs A004 rule; the reach a little short of soft IK's zone).
+function heelNeed(hip, plant, fd, s) {
+  const Lr = 0.855 * s, d = V(hip.x - plant.x, hip.y - plant.y - 0.08 * s, hip.z - plant.z), e = V(0.4 * fd.x, 1, 0.4 * fd.z);
+  const dd = dot(d, d); if (dd <= Lr * Lr) return 0;
+  const de = dot(d, e), ee = dot(e, e), disc = de * de - ee * (dd - Lr * Lr);
+  return disc < 0 ? 0.15 * s : clamp((de - Math.sqrt(disc)) / ee, 0, 0.15 * s);
+}
+
+// The feet as drawn: a swinging ankle on a sin^2 arc from where it lifted to its landing, its heel
+// offset decaying; a planted one on its plant with the heel raised. Writes f.ank, f.a and f.heel.
+function footPose(rig, i, P) {
+  const f = rig.feet[i], s = rig.s, ra = clamp(rig.runAmt, 0, 1);
+  let a, toe;
+  if (f.sw && f.toS) {
+    const t = Math.min(1, f.t), e = smooth(t);
+    const toY = lerp(f.ty, f.toG, smooth((t - 0.8) / 0.2));
+    const hx = lerp(f.fromAnk.x, f.toS.x, e), hz = lerp(f.fromAnk.z, f.toS.z, e);
+    const line = f.fromG + (toY - f.fromG) * e, arc = Math.sin(Math.PI * t) ** 2;
+    const liftH = arc * lerp(0.11, 0.2, ra) * lerp(0.6, 1, clamp(rig.mv, 0, 1)) * s;
+    const h0 = f.fromAnk.y - (f.fromG + 0.08 * s);
+    a = V(hx, line + 0.08 * s + liftH + h0 * (1 - smooth(t / 0.35)), hz);
+    const fy = lerp(f.fromYaw, f.toYaw, e);
+    f.a = lerp(f.fromA, -0.45 + lerp(-0.6, 0.3, t), smooth(t / 0.3));
+    toe = madd(a, toeDir(fy, f.a), 0.15 * s);
+    f.heel = -1;
+  } else {
+    a = stanceAnkle(rig, f);
+    const fd = dirOf(f.fyaw), tp = V(f.plant.x + fd.x * 0.13 * s, f.plant.y + 0.015, f.plant.z + fd.z * 0.13 * s);
+    let d = norm(sub(tp, a));
+    if (f.landA != null && f.st < 0.12) d = norm(lerpV(toeDir(f.fyaw, f.landA), d, smooth(f.st / 0.12)));
+    f.a = Math.atan2(d.y, Math.hypot(d.x, d.z));
+    toe = madd(a, d, 0.15 * s);
+    f.heel = f.hl;
+  }
+  f.ank = a;
+  P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = toe;
+}
+
+// A planted foot the pelvis has outrun: bring the pelvis down to it over a few frames, never in one
+// (counted: should be rare).
+function reachFix(rig, P, fw) {
+  const s = rig.s, rt = V(-fw.z, 0, fw.x), Lm = 0.895 * s;
+  for (let i = 0; i < 2; i++) {
+    const f = rig.feet[i]; if (f.sw) continue;
+    const sg = i ? 1 : -1, a = f.ank, hx = P.pelvis.x + rt.x * sg * 0.1 * s - a.x, hz = P.pelvis.z + rt.z * sg * 0.1 * s - a.z, dy = P.pelvis.y - 0.04 * s - a.y;
+    const hd2 = hx * hx + hz * hz;
+    if (dy > 0 && hd2 < Lm * Lm && dy * dy + hd2 > Lm * Lm) {
+      const k = Math.min(dy - Math.sqrt(Lm * Lm - hd2), 0.03 * s);
+      P.pelvis = V(P.pelvis.x, P.pelvis.y - k, P.pelvis.z); rig.py -= k; rig.pyV = Math.min(0, rig.pyV); rig.nReach++;
+    }
+  }
+}
+
+function pose(rig, st, isl) {
   const s = rig.s, yaw = rig.yaw, t = rig.t;
   const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-Math.sin(yaw), 0, Math.cos(yaw));
   const g0 = heightAt(isl, rig.x, rig.z);
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
-  const standY = g0 + 0.93 * s;
 
   if (LIE.has(act)) {
     // lying on the back, head toward the heading
@@ -78,24 +333,22 @@ function pose(rig, st, isl, dt) {
       const sg = i ? 1 : -1, a = madd(madd(pel, fw, -0.84 * s), rt, sg * 0.13 * s);
       a.y = heightAt(isl, a.x, a.z) + 0.08 * s;
       P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, UP, 0.2);
-      rig.feet[i].plant = V(a.x, a.y - 0.08 * s, a.z); rig.feet[i].sw = false;
+      const f = rig.feet[i];
+      f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
     }
     P.armL = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s }; P.armR = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s };
     P.headPitch = act === 'collapsed' ? 0.5 : 0.1; P.headYaw = act === 'collapsed' ? 0.6 : 0;
-    rig.py = pel.y;
+    rig.py = pel.y; rig.pyV = 0;
     return buildPose(s, P);
   }
 
-  if (act === 'walk' || act === 'run') { loco(rig, st, isl, dt, P, fw, rt); }
+  if (LOCO.has(act)) loco(rig, st, isl, P, fw, rt);
   else {
-    // standing still: settle any foot that is out of place, one at a time
-    settle(rig, isl, dt, fw, rt);
-    for (let i = 0; i < 2; i++) { const f = rig.feet[i]; P[i ? 'ankR' : 'ankL'] = f.ank || V(f.plant.x, f.plant.y + 0.08 * s, f.plant.z); P[i ? 'toeR' : 'toeL'] = madd(V(f.plant.x, f.plant.y + 0.015, f.plant.z), fw, 0.13 * s); }
-    let py = standY - 0.01 * s + Math.sin(t * 1.6) * 0.004 * s;
-    if (CROUCH[act]) py -= CROUCH[act] * s;
-    if (SIT.has(act)) py = g0 + 0.47 * s;
-    rig.py = rig.py == null ? py : lerp(rig.py, py, 1 - Math.exp(-dt / 0.12));
-    P.pelvis = V(rig.x, rig.py, rig.z);
+    // standing still: feet from the shared foot machine (settle steps), the pelvis at its sprung height
+    for (let i = 0; i < 2; i++) footPose(rig, i, P);
+    const py = rig.py == null ? g0 + 0.92 * s : rig.py;
+    P.pelvis = V(rig.x, py + Math.sin(t * 1.6) * 0.004 * s, rig.z);
+    if (!SIT.has(act)) reachFix(rig, P, fw);
     P.armL = { sw: 0.06, reach: 0.52 * s, out: 0.07 * s }; P.armR = { sw: 0.06, reach: 0.52 * s, out: 0.07 * s };
     workPose(rig, st, isl, P, fw, rt, g0);
   }
@@ -175,87 +428,32 @@ function carryArms(rig, P, fw, rt) {
   P.gripL = madd(c, rt, -0.16 * s); P.gripR = madd(c, rt, 0.16 * s); P.wL = 1; P.wR = 1;
 }
 
-function settle(rig, isl, dt, fw, rt) {
-  const s = rig.s;
-  let swinging = rig.feet.findIndex((f) => f.sw);
-  if (swinging < 0) {
+// Walking and running as drawn. Reads the state motion() advanced; the arms, twist and bob follow
+// the gait clock plus its sprung re-timing offset (aOff), so a re-timed clock never jumps them.
+function loco(rig, st, isl, P, fw, rt) {
+  const s = rig.s, ra = clamp(rig.runAmt, 0, 1), mv = clamp(rig.mv, 0, 1), sf = swingShare(ra);
+  const ph = rig.phase + rig.aOff;
+  if (rig.skate) {
+    // the sliding cycle (above 4x): the feet ride with the body
     for (let i = 0; i < 2; i++) {
-      const r = restFoot(rig, i), f = rig.feet[i];
-      if (Math.hypot(f.plant.x - r.x, f.plant.z - r.z) > 0.16 * s) { f.sw = true; f.t = 0; f.from = f.plant; swinging = i; break; }
-    }
-  }
-  for (let i = 0; i < 2; i++) {
-    const f = rig.feet[i];
-    f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
-    if (!f.sw) { f.ank = V(f.plant.x, f.plant.y + 0.08 * s, f.plant.z); continue; }
-    f.t += dt * 2.6;
-    const r = restFoot(rig, i); r.y = heightAt(isl, r.x, r.z);
-    const e = smooth(f.t);
-    f.ank = V(lerp(f.from.x, r.x, e), lerp(f.from.y, r.y, e) + 0.08 * s + Math.sin(Math.PI * clamp(f.t, 0, 1)) * 0.07 * s, lerp(f.from.z, r.z, e));
-    if (f.t >= 1) { f.sw = false; f.plant = r; f.ank = V(r.x, r.y + 0.08 * s, r.z); rig.steps++; }
-  }
-}
-
-function loco(rig, st, isl, dt, P, fw, rt) {
-  const s = rig.s, spd = st.speed, t = rig.t;
-  rig.runAmt = lerp(rig.runAmt, spd > 2.6 ? 1 : 0, 1 - Math.exp(-dt / 0.3));
-  const ra = rig.runAmt;
-  const stride = lerp(1.45, 2.6, ra) * s;               // metres per full cycle (two steps)
-  const skate = spd > 6;                                  // fast-forward: no planting, just a cycle
-  rig.skate = skate;                                      // read-only annotation for tools/gait.mjs
-  const cad = skate ? 1.6 : clamp(spd / stride, 0.55, 1.7);
-  const sf = lerp(0.4, 0.62, ra);
-  const cycT = 1 / cad;
-  const ph0 = rig.phase; rig.phase = frac(rig.phase + cad * dt);
-  let ground = 0, nG = 0, maxPel = 1e9;
-  for (let i = 0; i < 2; i++) {
-    const f = rig.feet[i], sg = i ? 1 : -1, lp0 = frac(ph0 + i * 0.5), lp = frac(rig.phase + i * 0.5);
-    const side = V(rt.x * sg * 0.1 * s, 0, rt.z * sg * 0.1 * s);
-    f.heel = -1;                                            // annotation: heel lift while planted (set below), -1 while swinging or sliding
-    if (skate) {
+      const f = rig.feet[i], sg = i ? 1 : -1, lp = frac(rig.phase + i * 0.5);
       const k = Math.sin(lp * Math.PI * 2);
-      const a = V(rig.x + fw.x * k * 0.35 * s + side.x, 0, rig.z + fw.z * k * 0.35 * s + side.z);
+      const a = V(rig.x + fw.x * k * 0.35 * s + rt.x * sg * 0.1 * s, 0, rig.z + fw.z * k * 0.35 * s + rt.z * sg * 0.1 * s);
       a.y = heightAt(isl, a.x, a.z) + 0.08 * s + Math.max(0, -Math.cos(lp * Math.PI * 2)) * 0.12 * s;
-      f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.ank = a;
-      P[i ? 'ankR' : 'ankL'] = a; continue;
-    }
-    if (!f.sw && lp < lp0 && lp0 > 0.6) { f.sw = true; f.t = 0; f.from = V(f.plant.x, f.plant.y, f.plant.z); rig.steps++; }
-    if (f.sw) {
-      f.t = clamp(lp / sf, 0, 1);
-      const lead = spd * cycT * (sf * (1 - f.t) + (1 - sf) / 2);
-      const tx = rig.x + fw.x * lead + side.x, tz = rig.z + fw.z * lead + side.z;
-      if (!f.to || f.t < 0.85) f.to = V(tx, heightAt(isl, tx, tz), tz);
-      const e = smooth(f.t);
-      const a = V(lerp(f.from.x, f.to.x, e), lerp(f.from.y, f.to.y, e) + 0.08 * s + Math.sin(Math.PI * f.t) * lerp(0.11, 0.2, ra) * s, lerp(f.from.z, f.to.z, e));
+      f.plant = V(a.x, heightAt(isl, a.x, a.z), a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
       P[i ? 'ankR' : 'ankL'] = a;
-      P[i ? 'toeR' : 'toeL'] = madd(a, norm(add(fw, mul(UP, lerp(-0.6, 0.35, f.t)))), 0.15 * s);
-      f.ank = a;
-      if (lp >= sf || f.t >= 1) { f.sw = false; f.plant = V(f.to.x, heightAt(isl, f.to.x, f.to.z), f.to.z); f.to = null; }
     }
-    if (!f.sw) {
-      f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
-      const sp = clamp((lp - sf) / (1 - sf), 0, 1), heel = smooth((sp - 0.62) / 0.38) * 0.09 * s;
-      const a = V(f.plant.x + fw.x * heel * 0.4, f.plant.y + 0.08 * s + heel, f.plant.z + fw.z * heel * 0.4);
-      P[i ? 'ankR' : 'ankL'] = a; f.ank = a; f.heel = heel;
-      P[i ? 'toeR' : 'toeL'] = V(f.plant.x + fw.x * 0.13 * s, f.plant.y + 0.015, f.plant.z + fw.z * 0.13 * s);
-      ground += f.plant.y; nG++;
-      const hip = V(rig.x + side.x, 0, rig.z + side.z), hz = Math.hypot(a.x - hip.x, a.z - hip.z), L = 0.89 * s * 0.985;
-      maxPel = Math.min(maxPel, a.y + Math.sqrt(Math.max(0, L * L - hz * hz)) + 0.04 * s);
-    }
-  }
-  const g0 = heightAt(isl, rig.x, rig.z);
-  const bob = (ra > 0.5 ? -1 : 1) * Math.cos(rig.phase * Math.PI * 4) * lerp(0.018, 0.03, ra) * s;
-  let py = (nG ? Math.min(g0, ground / nG + 0.05) : g0) + lerp(0.92, 0.88, ra) * s + bob;
-  if (!skate) py = Math.min(py, maxPel);
-  rig.py = rig.py == null ? py : lerp(rig.py, py, 1 - Math.exp(-dt / 0.06));
-  if (!skate) rig.py = Math.min(rig.py, maxPel);
-  P.pelvis = V(rig.x, rig.py, rig.z);
-  const slope = (heightAt(isl, rig.x + fw.x, rig.z + fw.z) - heightAt(isl, rig.x - fw.x, rig.z - fw.z)) / 2;
-  P.lean = lerp(0.04, 0.16, ra) + clamp(slope, -0.3, 0.5) * 0.5;
-  const swing = Math.sin(rig.phase * Math.PI * 2) * lerp(0.35, 0.8, ra);
+  } else for (let i = 0; i < 2; i++) footPose(rig, i, P);
+  const bob = lerp(1, -1.6, ra) * 0.018 * s * Math.cos(4 * Math.PI * (ph - (1 + sf) / 2)) * mv;
+  P.pelvis = V(rig.x, (rig.py == null ? heightAt(isl, rig.x, rig.z) + 0.92 * s : rig.py) + bob, rig.z);
+  if (!rig.skate) reachFix(rig, P, fw);
+  P.lean = rig.lean;
+  // life: the swing-side hip drops (~4 deg), the trunk leans toward the stance side
+  const sw = rig.feet.map((f) => (f.sw && !rig.skate ? Math.sin(Math.PI * Math.min(1, f.t)) : 0)), side = (sw[1] - sw[0]) * mv;
+  P.roll = 0.07 * side; P.sideLean = -0.02 * side;
+  const swing = Math.sin(ph * Math.PI * 2) * lerp(0.35, 0.8, ra) * mv;
   P.armL = { sw: swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s }; P.armR = { sw: -swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s };
-  if (ra > 0.3) { P.elbowPole = add(mul(fw, -1), mul(UP, -0.6)); }
-  P.twist = Math.sin(rig.phase * Math.PI * 2) * 0.12;
+  P.twist = Math.sin(ph * Math.PI * 2) * 0.12 * mv;
   if (st.carry) carryArms(rig, P, fw, rt);
 }
 

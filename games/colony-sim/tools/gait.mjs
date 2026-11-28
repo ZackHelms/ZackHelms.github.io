@@ -29,8 +29,9 @@
 // number cannot be trusted (NaN, no walk frames, no planted samples). A caller must fail on a
 // non-empty list; nothing is ever reported as a silent 0.
 //
-// Motion time: until the rig has a tempo, motion time is real time. The harness reads rig.mdt (the
-// motion seconds the rig advanced this frame) if the rig publishes one, else dt.
+// Motion time: the rig plays its gait at tempo min(game speed, 4) and publishes rig.mdt, the motion
+// seconds it advanced this frame; the harness reads it (else dt). "Natural pace" is the settler's
+// sim speed x 48, its pace at 1x, which is also what viewOf() hands the rig as view.speed.
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { createSim, step, TICK } from '../src/sim.js';
@@ -68,7 +69,7 @@ function drive({ seed, mult, secs, nightSkip = true, onFrame }) {
     if (n >= 400) { acc = 0; prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
     const a = Math.min(1, acc / TICK);
     const t0 = performance.now();
-    sim.settlers.forEach((s, i) => { views[i] = viewOf(s, prev[i] || s, a, Math.max(m, 0.001)); updateRig(rigs[i], views[i], DT, sim.isl); });
+    sim.settlers.forEach((s, i) => { views[i] = viewOf(s, prev[i] || s, a, m); updateRig(rigs[i], views[i], DT, sim.isl); });
     wall += performance.now() - t0;
     if (onFrame) onFrame({ frame, sim, rigs, views, mult: m });
   }
