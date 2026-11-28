@@ -1,5 +1,19 @@
 # DONE — done log
 
+- 2026-11-28 [colony-sim] **Settler motion on the zmh-anim kit** (the CD installed zmhstudio's
+  zmh-anim plugin "so that you can use it to update the settler movement animations"; live at
+  `build 2026-11-28 18:44 UTC`). The kit's IK and pose builder are vendored byte for byte as
+  `src/anim-rig.js` (zmhstudio `0c4cc8b`, proven pose-identical to the old copy) and its snap
+  counter as `tools/anim-snaps.mjs`; the walk, run, settle steps and turns are rebuilt on its
+  rules (swings as events, lift-off from the drawn ankle, a gliding landing, `sin²` arcs, springs
+  for the pelvis and lean, `turnStep` turns, extrapolated blends, a sprung drawn root). The gait
+  follows the settler's 1x pace and plays in time-lapse up to 4x tempo. Measured by the new
+  `tools/gait.mjs` on the real sim: at 1x, snaps 1062 -> 14.5 per 1000 movement frames, worst
+  0.74 -> 0.044 m/frame², yaw acceleration 420 -> 17.5 rad/s²; at 2x and 4x no walker plays the
+  run cycle (was 89-100 %) and no foot slides (was 49 % of 4x frames). Six test-sim rows G1-G6,
+  each shown red by a deliberate break; test-sim 70 -> 76. Plan:
+  `.claude/plans/DONE/colonysime.zmh-anim-motion.md`.
+
 - 2026-11-27 [colony-sim] **Campfire from zmh-vfx** (the CD's pick from the library,
   `campfire.particles.embers`; live at `build 2026-11-28 04:25 UTC`). A built campfire now burns
   with zmh-vfx's particle fire: 120 additive camera-facing flame sprites and 24 drifting embers,

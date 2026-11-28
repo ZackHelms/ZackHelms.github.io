@@ -315,18 +315,15 @@ and every call made for them: `.claude/colony-sim.md`.
   flame still reads over sunlit grass (it is paler than the old boxes; the knob is the module's
   `flames.alpha`). At 16x the flame keeps its own pace; on the phone, the frame rate near the
   fire. Review: `.claude/plans/DONE/colonysimd.zmh-vfx-campfire.follow-up.md`.
-- [colony-sim] **Settler motion on the zmh-anim kit** (CD, 2026-11-28: installed zmhstudio's
-  zmh-anim plugin "so that you can use it to update the settler movement animations"). Vendor the
-  kit's IK and pose builder and its snap counter, then rebuild the walk, run, settle steps and
-  turns on its rules: swings as events, `sin²` arcs, springs not lags, turn inertia
-  (`turnStep`), extrapolated blends. The gait follows the settler's pace at 1x, played in
-  time-lapse up to 4x tempo with feet planted, so a walker at 2x or 4x no longer runs or slides.
-  It is measured by a headless gait harness on the real sim. Today's baseline at 1x is 635 snaps
-  per 1000 settler-frames, 1,124 while walking; at 2x, 89% of walking frames play the run cycle;
-  at 4x, half of all movement frames slide. The plan's calls to overrule are the time-lapse cap
-  at 4x and that work poses keep real-time tempo.
-  **Plan ready (2026-11-28)** — run:
-  `/zmh-producer:oversee-implementation .claude/plans/colonysime.zmh-anim-motion.md`
+- [colony-sim] **Playtest the zmh-anim settler motion** (shipped 2026-11-28, see `DONE.md`; live
+  at `build 2026-11-28 18:44 UTC`). At 1x follow a walker: feet stay put while on the ground, no
+  knee pops, a turn eases in over a step. Starting off and stopping lean the body a little; a
+  standing turn to face a job is a few shuffled steps. At 2x walkers walk briskly (only a hurrying
+  settler runs); at 4x feet still plant, like sped-up film; at 8x-16x the sliding cycle as before;
+  paused, a walker freezes mid-stride. Into and out of chop, sit, eat and sleep without a jolt; on
+  the phone, the frame rate. Calls to overrule: the time-lapse cap at 4x, work poses on real-time
+  tempo, the standing pelvis height left at 0.92 (the kit suggests ~0.985, less crouch). Review:
+  `.claude/plans/DONE/colonysime.zmh-anim-motion.follow-up.md`.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

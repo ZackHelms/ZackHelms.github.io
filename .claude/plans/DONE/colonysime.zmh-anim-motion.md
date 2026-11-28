@@ -1,6 +1,7 @@
 # colonysime — Colony Sim's settlers move on the zmh-anim kit
 
-**Status:** DRAFT
+**Status:** implemented 2026-11-28 (oversee run; step commits e0dbfb6..19b95c7 on branch
+`colony-sim-anim-motion`; review `colonysime.zmh-anim-motion.follow-up.md`)
 **Requested:** 2026-11-28 (the CD installed zmhstudio's new **zmh-anim** plugin "so that you can
 use it to update the settler movement animations", then "proceed").
 **Scope:** `games/colony-sim/src/` (a new vendored `anim-rig.js`, `rig.js`, `main.js`),
