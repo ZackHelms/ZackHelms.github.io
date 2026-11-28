@@ -1,7 +1,7 @@
 // main.js — boot, the frame loop, camera input, follow, save/load.
 import { createSim, step, applyInput, snapshot, restore, TICK, clockOf } from './sim.js';
 import { heightAt, COVER } from './island.js';
-import { makeRig, updateRig, rigCapsules } from './rig.js';
+import { makeRig, updateRig, rigCapsules, viewOf } from './rig.js';
 import { makeRenderer } from './render.js';
 import { makeUI, SPEEDS } from './ui.js';
 import { makeAudio } from './audio.js';
@@ -11,10 +11,6 @@ const canvas = document.getElementById('view');
 const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
 const audio = makeAudio();
 
-function viewOf(s, i, a, mult) {
-  const p = G.prev[i] || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
-  return { x, z, yaw: s.yaw, speed: s.speed * 48 * mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
-}
 function boot(sim) {
   G.sim = sim; G.loadedAt = sim.t; G.shownP1 = !!sim.phase1;
   if (!G.R) {
@@ -22,7 +18,7 @@ function boot(sim) {
     if (!G.R) { document.getElementById('overlay-card').innerHTML = '<h1>Colony Sim</h1><p>This page needs WebGL2, which this browser does not offer.</p>'; document.getElementById('overlay').classList.remove('hidden'); return false; }
   } else G.R = makeRenderer(canvas, sim.isl);
   G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
-  G.views = sim.settlers.map((s, i) => viewOf(s, i, 1, 1));
+  G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));
   G.colors = sim.settlers.map((s) => G.R.colorsFor(s.look));
   G.R.cam.tx = sim.isl.camp.x; G.R.cam.tz = sim.isl.camp.z; G.R.cam.ty = heightAt(sim.isl, sim.isl.camp.x, sim.isl.camp.z);
@@ -130,7 +126,7 @@ function frame(now) {
   if (n >= 400) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
   const a = Math.min(1, G.acc / TICK);
   // bodies
-  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, i, a, Math.max(mult, 0.001)); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
+  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, Math.max(mult, 0.001)); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;

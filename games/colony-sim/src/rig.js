@@ -1,7 +1,7 @@
-// rig.js — the settlers' bodies. The skeleton, two-bone IK and buildPose() are copied from
-// Animation Rigs (games/animation-rigs, the A002 form: soft IK and sagittal poles); feet are
-// planted on the island's heightfield. Pure presentation: it reads a settler and never writes one.
+// rig.js — the settlers' bodies. Two-bone IK and buildPose() come from the vendored zmh-anim kit
+// (anim-rig.js); the locomotion here is Colony Sim's own; feet are planted on the island's heightfield. Pure presentation: it reads a settler and never writes one.
 import { heightAt } from './island.js';
+import { ik2, buildPose } from './anim-rig.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -15,65 +15,6 @@ const frac = (x) => x - Math.floor(x);
 const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const UP = V(0, 1, 0);
 
-// Two-bone IK (Animation Rigs): returns [middle joint, end joint]; the end is pulled back
-// onto the reachable shell when the target is out of range, so bone lengths stay exact.
-export function ik2(root, target, a, b, pole, soft) {
-  const d = sub(target, root); let dist = vlen(d);
-  const dir = dist > 1e-6 ? mul(d, 1 / dist) : V(0, -1, 0);
-  if (soft) { const ds = a + b - soft; if (dist > ds) dist = ds + soft * (1 - Math.exp(-(dist - ds) / soft)); }
-  dist = clamp(dist, Math.abs(a - b) + 1e-3, a + b - 1e-4);
-  const ca = (a * a + dist * dist - b * b) / (2 * a * dist);
-  const along = a * ca, h = Math.sqrt(Math.max(0, a * a - along * along));
-  let pd = sub(pole, mul(dir, dot(pole, dir)));
-  if (vlen(pd) < 1e-5) pd = Math.abs(dir.y) < 0.9 ? cross(dir, UP) : V(1, 0, 0);
-  pd = norm(pd);
-  return [add(madd(root, dir, along), mul(pd, h)), madd(root, dir, dist)];
-}
-
-// Builds the 21 joints (+ a nose point) from a parameter block P (Animation Rigs' buildPose).
-export function buildPose(s, P) {
-  const f = P.f, u = P.u, r = norm(cross(f, u));
-  const lean = P.lean || 0, cl = lean * 1.25 + (P.chestLean || 0);
-  let sd = norm(add(mul(u, Math.cos(lean)), mul(f, Math.sin(lean))));
-  let cd = norm(add(mul(u, Math.cos(cl)), mul(f, Math.sin(cl))));
-  if (P.sideLean) { sd = norm(madd(sd, r, Math.sin(P.sideLean))); cd = norm(madd(cd, r, Math.sin(P.sideLean * 1.4))); }
-  const pel = P.pelvis;
-  const spine = madd(pel, sd, 0.2 * s), chest = madd(spine, cd, 0.26 * s), neck = madd(chest, cd, 0.1 * s);
-  const fp = norm(cross(cd, r));
-  const hp = P.headPitch || 0;
-  const hd = norm(add(mul(cd, Math.cos(hp)), mul(fp, Math.sin(hp))));
-  const head = madd(neck, hd, 0.13 * s);
-  const hy = P.headYaw || 0, nf = norm(cross(hd, r));
-  const nose = madd(head, norm(add(mul(nf, Math.cos(hy)), mul(r, Math.sin(hy)))), 0.17 * s);
-  const tw = P.twist || 0;
-  const rs = add(mul(r, Math.cos(tw)), mul(fp, Math.sin(tw)));
-  const shY = -0.035 * s + (P.breath || 0);
-  const shL = madd(madd(chest, rs, -0.18 * s), cd, shY), shR = madd(madd(chest, rs, 0.18 * s), cd, shY);
-  const fpp = norm(cross(sd, r)); let rp = add(mul(r, Math.cos(-tw * 0.5)), mul(fpp, Math.sin(-tw * 0.5)));
-  if (P.roll) rp = norm(add(mul(rp, Math.cos(P.roll)), mul(u, -Math.sin(P.roll))));
-  const hipL = madd(madd(pel, rp, -0.1 * s), sd, -0.04 * s), hipR = madd(madd(pel, rp, 0.1 * s), sd, -0.04 * s);
-  const kp = P.kneePole || f;
-  const sk = P.softIK ? 0.025 * s : 0;
-  const sag = (a, b, sg, out) => madd(norm(cross(r, norm(sub(b, a)))), r, sg * out);
-  const [knL, anL] = ik2(hipL, P.ankL, 0.45 * s, 0.44 * s, P.sagPoles ? sag(hipL, P.ankL, -1, 0.12) : madd(kp, r, -0.12), sk);
-  const [knR, anR] = ik2(hipR, P.ankR, 0.45 * s, 0.44 * s, P.sagPoles ? sag(hipR, P.ankR, 1, 0.12) : madd(kp, r, 0.12), sk);
-  const defToe = norm(add(mul(f, 0.9), mul(u, -0.45)));
-  const toeL = madd(anL, P.toeL ? norm(sub(P.toeL, anL)) : defToe, 0.15 * s);
-  const toeR = madd(anR, P.toeR ? norm(sub(P.toeR, anR)) : defToe, 0.15 * s);
-  const ep = P.elbowPole || add(mul(f, -1), mul(u, -0.3));
-  const arm = (sh, sg, A, grip, w) => {
-    A = A || { sw: 0, reach: 0.52 * s, out: 0.06 * s };
-    const rest = madd(add(sh, mul(add(mul(u, -Math.cos(A.sw)), mul(f, Math.sin(A.sw))), A.reach)), r, sg * A.out);
-    const tgt = grip ? lerpV(rest, grip, w == null ? 1 : w) : rest;
-    const pole = P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5);
-    const [el, wr] = ik2(sh, tgt, 0.29 * s, 0.26 * s, pole, P.softIK ? 0.035 * s : 0);
-    return [el, wr, madd(wr, norm(sub(wr, el)), 0.08 * s)];
-  };
-  const [elL, wrL, haL] = arm(shL, -1, P.armL, P.gripL, P.wL);
-  const [elR, wrR, haR] = arm(shR, 1, P.armR, P.gripR, P.wR);
-  return [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR, nose];
-}
-
 /* ------------------------------ the rig ------------------------------ */
 const CROUCH = { pick: 0.36, forage: 0.4, trap: 0.42, drop: 0.3, squat: 0.5, cook: 0.42 };
 const SIT = new Set(['eat', 'sit']);
@@ -81,7 +22,7 @@ const LIE = new Set(['sleep', 'collapsed']);
 
 export function makeRig(st, isl) {
   const s = st.look.height || 1;
-  const rig = { s, x: st.x, z: st.z, yaw: st.yaw, py: null, phase: 0, steps: 0, feet: [null, null], J: null, act: null, snap: null, blendT: 1, t: 0, runAmt: 0, seed: (st.look.shirt || '').length };
+  const rig = { s, x: st.x, z: st.z, yaw: st.yaw, py: null, phase: 0, steps: 0, feet: [null, null], J: null, act: null, snap: null, blendT: 1, t: 0, runAmt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length };
   plantFeet(rig, isl);
   rig.J = pose(rig, st, isl, 0);
   return rig;
@@ -94,18 +35,27 @@ function plantFeet(rig, isl) {
   for (let i = 0; i < 2; i++) { const p = restFoot(rig, i); p.y = heightAt(isl, p.x, p.z); rig.feet[i] = { plant: p, sw: false, t: 0, from: null }; }
 }
 
+// The one view of a settler that the page and tools/gait.mjs share: the position interpolated between
+// the last two sim ticks (prev is the settler's previous-tick point, or the settler itself), the sim's
+// speed scaled to on-screen metres per second, and the fields the rig reads.
+export function viewOf(s, prev, a, mult) {
+  const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
+  return { x, z, yaw: s.yaw, speed: s.speed * 48 * mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
+}
+
 export function updateRig(rig, st, dt, isl) {
   dt = clamp(dt || 0, 0, 0.1);
   rig.t += dt;
   const jump = Math.hypot(st.x - rig.x, st.z - rig.z);
   rig.x = st.x; rig.z = st.z;
   // turn toward the settler's heading at a human rate (a teleport resets everything)
-  if (jump > 6) { rig.yaw = st.yaw; plantFeet(rig, isl); rig.py = null; }
+  if (jump > 6) { rig.yaw = st.yaw; plantFeet(rig, isl); rig.py = null; rig.epoch++; }
   else { const dy = wrapA(st.yaw - rig.yaw), mx = 7 * dt; rig.yaw += clamp(dy, -mx, mx); }
   const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
   const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : act;
-  if (rig.act !== null && group !== rig.group) { rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.blendT = 0; }
+  if (rig.act !== null && group !== rig.group) { rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.blendT = 0; rig.epoch++; }
   rig.act = act; rig.group = group;
+  rig.skate = false;
   const J = pose(rig, st, isl, dt);
   if (rig.blendT < 1 && rig.snap) { rig.blendT = Math.min(1, rig.blendT + dt / 0.35); const k = smooth(rig.blendT); rig.J = J.map((p, i) => lerpV(rig.snap[i], p, k)); }
   else rig.J = J;
@@ -252,6 +202,7 @@ function loco(rig, st, isl, dt, P, fw, rt) {
   const ra = rig.runAmt;
   const stride = lerp(1.45, 2.6, ra) * s;               // metres per full cycle (two steps)
   const skate = spd > 6;                                  // fast-forward: no planting, just a cycle
+  rig.skate = skate;                                      // read-only annotation for tools/gait.mjs
   const cad = skate ? 1.6 : clamp(spd / stride, 0.55, 1.7);
   const sf = lerp(0.4, 0.62, ra);
   const cycT = 1 / cad;
@@ -260,6 +211,7 @@ function loco(rig, st, isl, dt, P, fw, rt) {
   for (let i = 0; i < 2; i++) {
     const f = rig.feet[i], sg = i ? 1 : -1, lp0 = frac(ph0 + i * 0.5), lp = frac(rig.phase + i * 0.5);
     const side = V(rt.x * sg * 0.1 * s, 0, rt.z * sg * 0.1 * s);
+    f.heel = -1;                                            // annotation: heel lift while planted (set below), -1 while swinging or sliding
     if (skate) {
       const k = Math.sin(lp * Math.PI * 2);
       const a = V(rig.x + fw.x * k * 0.35 * s + side.x, 0, rig.z + fw.z * k * 0.35 * s + side.z);
@@ -284,7 +236,7 @@ function loco(rig, st, isl, dt, P, fw, rt) {
       f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
       const sp = clamp((lp - sf) / (1 - sf), 0, 1), heel = smooth((sp - 0.62) / 0.38) * 0.09 * s;
       const a = V(f.plant.x + fw.x * heel * 0.4, f.plant.y + 0.08 * s + heel, f.plant.z + fw.z * heel * 0.4);
-      P[i ? 'ankR' : 'ankL'] = a; f.ank = a;
+      P[i ? 'ankR' : 'ankL'] = a; f.ank = a; f.heel = heel;
       P[i ? 'toeR' : 'toeL'] = V(f.plant.x + fw.x * 0.13 * s, f.plant.y + 0.015, f.plant.z + fw.z * 0.13 * s);
       ground += f.plant.y; nG++;
       const hip = V(rig.x + side.x, 0, rig.z + side.z), hz = Math.hypot(a.x - hip.x, a.z - hip.z), L = 0.89 * s * 0.985;
