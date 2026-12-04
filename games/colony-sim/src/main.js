@@ -3,12 +3,13 @@ import { createSim, step, applyInput, snapshot, restore, TICK, clockOf } from '.
 import { heightAt, COVER } from './island.js';
 import { makeRig, updateRig, rigCapsules, viewOf } from './rig.js';
 import { makeRenderer } from './render.js';
+import { skinOf, buildNextSkin } from './bodies.js';
 import { makeUI, SPEEDS } from './ui.js';
 import { makeAudio } from './audio.js';
 
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
-const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
+const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], skinsPending: true, frames: 0, capsules: false, speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
 const audio = makeAudio();
 
 function boot(sim) {
@@ -21,6 +22,7 @@ function boot(sim) {
   G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));
   G.colors = sim.settlers.map((s) => G.R.colorsFor(s.look));
+  G.skinsPending = true;
   G.R.cam.tx = sim.isl.camp.x; G.R.cam.tz = sim.isl.camp.z; G.R.cam.ty = heightAt(sim.isl, sim.isl.camp.x, sim.isl.camp.z);
   G.R.cam.dist = 70; G.R.cam.pitch = 0.6;
   G.acc = 0; G.selected = null; G.following = false; G.lastSave = sim.t;
@@ -132,7 +134,10 @@ function frame(now) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;
   }
-  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected });
+  // skinned bodies: one built per frame once the scene is up; capsules stand in until then
+  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(sim.settlers.map((s) => s.look));
+  const skins = sim.settlers.map((s) => (G.capsules ? null : skinOf(s.look)));   // G.capsules: the old bodies, for checks
+  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected, skins });
   // sound: the shore is loud when the camera is near the sea
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
@@ -159,5 +164,5 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules };
 requestAnimationFrame(frame);

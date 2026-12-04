@@ -71,7 +71,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media (max-width:820px){.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-11-28 18:44 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-04 00:55 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -102,7 +102,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, makeRig, viewOf, updateRig, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, shapesMesh, bodyShapes, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, updateRig, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -552,6 +552,8 @@ TUNE = {
   carry: { wood: 2, stone: 3 },
 };
 
+// look.body names the zmh-anim library preset each founder's skinned body is built from
+// (bodies.js); colours and height come from the rest of the look.
 // The founders (CD: a leader, a gatherer, a hunter and an architect, chosen by the
 // expedition's backers for a well-rounded set of skills). Immortal, with perseverance.
 FOUNDERS = [
@@ -563,7 +565,7 @@ FOUNDERS = [
     prefs: ['Coffee at dawn', 'Everyone eating together', 'A tidy camp'],
     goals: ['Bring all four through the first season', 'Have the camp ready for newcomers'],
     fears: ['Losing someone on her watch', 'Deep water'],
-    look: { skin: '#c99a76', hair: '#3b2a1f', hairStyle: 'bun', beard: false, shirt: '#2f6f8f', pants: '#4a4237', boots: '#3a2a1c', hat: null, height: 1.0, width: 0.97 },
+    look: { body: 'tunic', skin: '#c99a76', hair: '#3b2a1f', hairStyle: 'bun', beard: false, shirt: '#2f6f8f', pants: '#4a4237', boots: '#3a2a1c', hat: null, height: 1.0, width: 0.97 },
   },
   {
     id: 1, name: 'Bram', role: 'gatherer', title: 'Gatherer',
@@ -573,7 +575,7 @@ FOUNDERS = [
     prefs: ['Working outdoors', 'A big dinner', 'Sleeping by the fire'],
     goals: ['A woodpile that never runs low', 'A proper axe of his own one day'],
     fears: ['Being idle', 'Heights'],
-    look: { skin: '#7a4e2d', hair: '#151010', hairStyle: 'short', beard: true, shirt: '#a0452d', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.06, width: 1.12 },
+    look: { body: 'workwear', skin: '#7a4e2d', hair: '#151010', hairStyle: 'short', beard: true, shirt: '#a0452d', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.06, width: 1.12 },
   },
   {
     id: 2, name: 'Kit', role: 'hunter', title: 'Hunter',
@@ -583,7 +585,7 @@ FOUNDERS = [
     prefs: ['Dawn and dusk', 'Quiet', 'Fish over meat'],
     goals: ['Three days of food in store', 'Find fresh water inland'],
     fears: ['Being lost after dark', 'Snakes'],
-    look: { skin: '#e0b48e', hair: '#a8642a', hairStyle: 'pony', beard: false, shirt: '#4f6b34', pants: '#5b4a33', boots: '#3d2e20', hat: '#6b5a3a', height: 0.96, width: 0.95 },
+    look: { body: 'ranger', skin: '#e0b48e', hair: '#a8642a', hairStyle: 'pony', beard: false, shirt: '#4f6b34', pants: '#5b4a33', boots: '#3d2e20', hat: '#6b5a3a', height: 0.96, width: 0.95 },
   },
   {
     id: 3, name: 'Ines', role: 'architect', title: 'Architect',
@@ -593,7 +595,7 @@ FOUNDERS = [
     prefs: ['Straight lines', 'A clean shirt', 'Quiet evenings'],
     goals: ['A hut for everyone before the rains', 'A real workshop'],
     fears: ['Fire getting loose', 'The dark'],
-    look: { skin: '#a8754f', hair: '#1c1612', hairStyle: 'long', beard: false, shirt: '#d8c9a3', pants: '#2c3e50', boots: '#4a3322', hat: null, height: 1.0, width: 0.96 },
+    look: { body: 'castaway', skin: '#a8754f', hair: '#1c1612', hairStyle: 'long', beard: false, shirt: '#d8c9a3', pants: '#2c3e50', boots: '#4a3322', hat: null, height: 1.0, width: 0.96 },
   },
 ];
 
@@ -2033,6 +2035,1474 @@ turnStep = function turnStep(st, dt, err, o) {
   const wDes = Math.sign(err) * Math.min(wCap, Math.sqrt(1.7 * aMax * Math.abs(err)), Math.abs(err) * 14);
   const w0 = st.yawRate || 0, w = w0 + clamp(wDes - w0, -aMax * dt, aMax * dt);
   st.yawRate = w; st.yaw = wrapAngle(st.yaw + w * dt);
+}
+
+}
+/* ===== anim-prims.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit b622e23 (the zmh-anim kit,
+ * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
+ * again and put the new commit in this line.
+ */
+// prims.mjs - the two solid primitives every appearance technique is built from, and
+// the bone table the skinned technique binds to.
+//
+//  cap - a tapered capsule (round cone): the convex hull of a sphere of radius r0 at a
+//        and one of radius r1 at b.
+//  cone - a capped cone: radius r0 at a, r1 at b, flat ends (hems, cuffs, skirts).
+//  ell - an ellipsoid: centre c, orthonormal axes R (right), U (up), F (forward) and
+//        semi-axes rx, ry, rz along them.
+//
+// Every primitive also carries m (a figure.mjs MAT id), bone (a BODY_BONES index),
+// g (group: 'body' | 'hair' | 'hat' | 'detail') and layer (0 body, 1 clothing,
+// 2 clothing over clothing) and hem (true for a skirt or tunic hem). The groups and layers matter to body-skinned.mjs: 'body'
+// primitives blend smoothly into one skin, other groups keep a hard edge, 'detail'
+// stays out of the skin altogether (eyes, brows, lips), and where a garment and the
+// body coincide the higher layer colours the surface.
+//
+// Exports: the constructors cap() and ell(), primSDF() (signed distance, metres),
+// primBounds() (axis-aligned box), tessellate() (triangle mesh with exact normals),
+// BODY_BONES. Deterministic, no imports. MIT License, Copyright (c) 2026 Zack Helms.
+
+const pV = (x, y, z) => ({ x, y, z });
+const pSub = (a, b) => pV(a.x - b.x, a.y - b.y, a.z - b.z);
+const pDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const pCross = (a, b) => pV(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const pNorm = (a) => { const l = Math.hypot(a.x, a.y, a.z) || 1; return pV(a.x / l, a.y / l, a.z / l); };
+
+/* ============================== BONES ============================== */
+
+// The skinning skeleton over buildPose's joints: [name, proximal joint, distal joint,
+// parent bone or -1]. Trunk bones (parent -1) take their orientation from the body
+// frames; limb bones take their parent's rotation plus the swing that carries the
+// rest direction onto the posed one (no twist of their own).
+BODY_BONES = Object.freeze([
+  ['hips', 0, 1, -1], ['waist', 1, 2, -1], ['chest', 2, 3, -1], ['neck', 3, 4, -1], ['head', 4, 21, -1],
+  ['upperArmL', 5, 6, 2], ['forearmL', 6, 7, 5], ['handL', 7, 8, 6],
+  ['upperArmR', 9, 10, 2], ['forearmR', 10, 11, 8], ['handR', 11, 12, 9],
+  ['thighL', 13, 14, 0], ['shinL', 14, 15, 11], ['footL', 15, 16, 12],
+  ['thighR', 17, 18, 0], ['shinR', 18, 19, 14], ['footR', 19, 20, 15],
+].map((r) => Object.freeze(r)));
+BONE = Object.freeze(Object.fromEntries(BODY_BONES.map((b, i) => [b[0], i])));
+
+/* ============================== CONSTRUCTORS ============================== */
+
+const META = (m, bone, o) => ({ m, bone, g: (o && o.g) || 'body', layer: (o && o.layer) || 0, hem: !!(o && o.hem) });
+
+// A tapered capsule from a (radius r0) to b (radius r1).
+cap = function cap(a, b, r0, r1, m, bone, o) {
+  return { k: 'cap', a, b, r0, r1: r1 == null ? r0 : r1, ...META(m, bone, o) };
+}
+
+// A capped cone from a (radius r0) to b (radius r1) with flat ends.
+cone = function cone(a, b, r0, r1, m, bone, o) {
+  return { k: 'cone', a, b, r0, r1: r1 == null ? r0 : r1, ...META(m, bone, o) };
+}
+
+// An ellipsoid at c with semi-axes rx, ry, rz along the frame's r, u, f.
+ell = function ell(c, F, rx, ry, rz, m, bone, o) {
+  return { k: 'ell', c, R: F.r, U: F.u, F: F.f, rx, ry, rz, ...META(m, bone, o) };
+}
+
+// The same primitive grown by t on every side, re-coloured and re-layered.
+inflate = function inflate(p, t, m, o) {
+  const meta = META(m, p.bone, o);
+  if (p.k === 'cap' || p.k === 'cone') return { ...p, r0: p.r0 + t, r1: p.r1 + t, ...meta };
+  return { ...p, rx: p.rx + t, ry: p.ry + t, rz: p.rz + t, ...meta };
+}
+
+/* ============================== DISTANCE ============================== */
+
+// Signed distance from point q to primitive p (exact for cap, a close bound for ell).
+primSDF = function primSDF(q, p) {
+  if (p.k === 'ell') {
+    const d = pSub(q, p.c);
+    const x = pDot(d, p.R), y = pDot(d, p.U), z = pDot(d, p.F);
+    const k0 = Math.hypot(x / p.rx, y / p.ry, z / p.rz);
+    const k1 = Math.hypot(x / (p.rx * p.rx), y / (p.ry * p.ry), z / (p.rz * p.rz));
+    if (k1 === 0) return -Math.min(p.rx, p.ry, p.rz);
+    return (k0 * (k0 - 1)) / k1;
+  }
+  if (p.k === 'cone') {
+    // capped cone (after Inigo Quilez, sdCappedCone with arbitrary end points)
+    const ba = pSub(p.b, p.a), baba = pDot(ba, ba), pa = pSub(q, p.a);
+    const papa = pDot(pa, pa), paba = pDot(pa, ba) / baba, rba = p.r1 - p.r0;
+    const x = Math.sqrt(Math.max(0, papa - paba * paba * baba));
+    const cax = Math.max(0, x - (paba < 0.5 ? p.r0 : p.r1)), cay = Math.abs(paba - 0.5) - 0.5;
+    const kk = rba * rba + baba, f = Math.min(1, Math.max(0, (rba * (x - p.r0) + paba * baba) / kk));
+    const cbx = x - p.r0 - f * rba, cby = paba - f;
+    const sg = cbx < 0 && cay < 0 ? -1 : 1;
+    return sg * Math.sqrt(Math.min(cax * cax + cay * cay * baba, cbx * cbx + cby * cby * baba));
+  }
+  // round cone (after Inigo Quilez, sdRoundCone with arbitrary end points)
+  const ba = pSub(p.b, p.a), l2 = pDot(ba, ba), rr = p.r0 - p.r1;
+  const pa = pSub(q, p.a);
+  if (l2 < 1e-12 || rr * rr >= l2) {
+    const da = Math.hypot(pa.x, pa.y, pa.z) - p.r0, pb = pSub(q, p.b);
+    return Math.min(da, Math.hypot(pb.x, pb.y, pb.z) - p.r1);
+  }
+  const a2 = l2 - rr * rr, il2 = 1 / l2;
+  const y = pDot(pa, ba), z = y - l2;
+  const wx = pa.x * l2 - ba.x * y, wy = pa.y * l2 - ba.y * y, wz = pa.z * l2 - ba.z * y;
+  const x2 = wx * wx + wy * wy + wz * wz, y2 = y * y * l2, z2 = z * z * l2;
+  const k = Math.sign(rr) * rr * rr * x2;
+  if (Math.sign(z) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - p.r1;
+  if (Math.sign(y) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - p.r0;
+  return (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - p.r0;
+}
+
+// The outward direction of primitive p's surface nearest q (unit): the gradient of its
+// distance, exact for an ellipsoid's level set and the capsule's sides, near enough for
+// shading elsewhere (a tapered side tilts by its slope; cone rims pick side or cap).
+primGrad = function primGrad(q, p) {
+  if (p.k === 'ell') {
+    const d = pSub(q, p.c);
+    const x = pDot(d, p.R) / (p.rx * p.rx), y = pDot(d, p.U) / (p.ry * p.ry), z = pDot(d, p.F) / (p.rz * p.rz);
+    return pNorm(pV(p.R.x * x + p.U.x * y + p.F.x * z, p.R.y * x + p.U.y * y + p.F.y * z, p.R.z * x + p.U.z * y + p.F.z * z));
+  }
+  const ba = pSub(p.b, p.a), l2 = pDot(ba, ba) || 1e-12, pa = pSub(q, p.a), L = Math.sqrt(l2);
+  const t = pDot(pa, ba) / l2, ax = pV(ba.x / L, ba.y / L, ba.z / L);
+  const tc = Math.min(1, Math.max(0, t));
+  const rad = pSub(pa, pV(ba.x * tc, ba.y * tc, ba.z * tc)), rl = Math.hypot(rad.x, rad.y, rad.z);
+  if (p.k === 'cone') {
+    const r = p.r0 + (p.r1 - p.r0) * tc;
+    if ((t < 0 || t > 1) && rl < r) return t < 0 ? pV(-ax.x, -ax.y, -ax.z) : ax;
+    const radial = pDot(pa, ba) / l2, perp = pSub(pa, pV(ba.x * radial, ba.y * radial, ba.z * radial));
+    const pl = Math.hypot(perp.x, perp.y, perp.z) || 1, sl = (p.r0 - p.r1) / L;
+    return pNorm(pV(perp.x / pl + ax.x * sl, perp.y / pl + ax.y * sl, perp.z / pl + ax.z * sl));
+  }
+  if (rl < 1e-12) return t <= 0.5 ? pV(-ax.x, -ax.y, -ax.z) : ax;
+  if (t <= 0 || t >= 1) return pV(rad.x / rl, rad.y / rl, rad.z / rl);
+  const sl = (p.r0 - p.r1) / L;
+  return pNorm(pV(rad.x / rl + ax.x * sl, rad.y / rl + ax.y * sl, rad.z / rl + ax.z * sl));
+}
+
+// Axis-aligned bounds { min: [x,y,z], max: [x,y,z] } of primitive p.
+primBounds = function primBounds(p) {
+  if (p.k === 'cap' || p.k === 'cone') {
+    return {
+      min: [Math.min(p.a.x - p.r0, p.b.x - p.r1), Math.min(p.a.y - p.r0, p.b.y - p.r1), Math.min(p.a.z - p.r0, p.b.z - p.r1)],
+      max: [Math.max(p.a.x + p.r0, p.b.x + p.r1), Math.max(p.a.y + p.r0, p.b.y + p.r1), Math.max(p.a.z + p.r0, p.b.z + p.r1)],
+    };
+  }
+  const ext = (i) => Math.hypot(p.R[i] * p.rx, p.U[i] * p.ry, p.F[i] * p.rz);
+  const c = [p.c.x, p.c.y, p.c.z], e = [ext('x'), ext('y'), ext('z')];
+  return { min: [c[0] - e[0], c[1] - e[1], c[2] - e[2]], max: [c[0] + e[0], c[1] + e[1], c[2] + e[2]] };
+}
+
+// Signed distance to the union of a list of primitives (hard minimum).
+unionSDF = function unionSDF(q, prims) {
+  let d = Infinity;
+  for (const p of prims) { const v = primSDF(q, p); if (v < d) d = v; }
+  return d;
+}
+
+// How far from `o` along unit `dir` the surface of `prims` first lies (o must be
+// inside). Marches out in `step`s to the first point outside, then bisects that step,
+// so a second solid further along the ray (an arm beside the waist) is never reached.
+// Used to wrap belts and collars round a body.
+surfaceAlong = function surfaceAlong(prims, o, dir, far = 0.5, step = 0.004) {
+  let lo = 0, hi = far;
+  for (let t = step; t <= far; t += step) {
+    const q = pV(o.x + dir.x * t, o.y + dir.y * t, o.z + dir.z * t);
+    if (unionSDF(q, prims) >= 0) { hi = t; break; }
+    lo = t;
+  }
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    const q = pV(o.x + dir.x * mid, o.y + dir.y * mid, o.z + dir.z * mid);
+    if (unionSDF(q, prims) < 0) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ============================== TESSELLATION ============================== */
+
+function perpBasis(d) {
+  const ref = Math.abs(d.y) < 0.9 ? pV(0, 1, 0) : pV(1, 0, 0);
+  const e1 = pNorm(pCross(ref, d));
+  return [e1, pCross(d, e1)];
+}
+
+// Append primitive p as triangles to mesh { pos, nrm, mat, bone, idx } (plain arrays).
+// seg: segments around; ring: rings pole to pole. Normals are exact.
+tessellatePrim = function tessellatePrim(p, mesh, seg = 16, ring = 10) {
+  const base = mesh.pos.length / 3;
+  const push = (x, y, z, nx, ny, nz) => { mesh.pos.push(x, y, z); mesh.nrm.push(nx, ny, nz); mesh.mat.push(p.m); mesh.bone.push(p.bone); };
+  let rows;   // number of vertex rows (each seg + 1 wide)
+  if (p.k === 'cone') {
+    const ba = pSub(p.b, p.a), L = Math.hypot(ba.x, ba.y, ba.z) || 1e-9;
+    const d = pV(ba.x / L, ba.y / L, ba.z / L), [e1, e2] = perpBasis(d);
+    const sl = Math.atan2(p.r0 - p.r1, L), cs = Math.cos(sl), sn = Math.sin(sl);
+    // rows: cap a centre, cap a rim, side a, side b, cap b rim, cap b centre
+    const rowsSpec = [[p.a, 0, -1], [p.a, p.r0, -1], [p.a, p.r0, 0], [p.b, p.r1, 0], [p.b, p.r1, 1], [p.b, 0, 1]];
+    for (const [c, r, cap] of rowsSpec) {
+      for (let i = 0; i <= seg; i++) {
+        const ph = (2 * Math.PI * i) / seg, ox = e1.x * Math.cos(ph) + e2.x * Math.sin(ph), oy = e1.y * Math.cos(ph) + e2.y * Math.sin(ph), oz = e1.z * Math.cos(ph) + e2.z * Math.sin(ph);
+        const n = cap ? pV(d.x * cap, d.y * cap, d.z * cap) : pV(ox * cs + d.x * sn, oy * cs + d.y * sn, oz * cs + d.z * sn);
+        push(c.x + ox * r, c.y + oy * r, c.z + oz * r, n.x, n.y, n.z);
+      }
+    }
+    rows = rowsSpec.length;
+  } else if (p.k === 'ell') {
+    for (let j = 0; j <= ring; j++) {
+      const th = -Math.PI / 2 + (Math.PI * j) / ring, ct = Math.cos(th), st = Math.sin(th);
+      for (let i = 0; i <= seg; i++) {
+        const ph = (2 * Math.PI * i) / seg, ux = ct * Math.cos(ph), uz = ct * Math.sin(ph), uy = st;
+        const lx = ux * p.rx, ly = uy * p.ry, lz = uz * p.rz;
+        const gx = ux / p.rx, gy = uy / p.ry, gz = uz / p.rz;
+        const nx = p.R.x * gx + p.U.x * gy + p.F.x * gz, ny = p.R.y * gx + p.U.y * gy + p.F.y * gz, nz = p.R.z * gx + p.U.z * gy + p.F.z * gz;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        push(p.c.x + p.R.x * lx + p.U.x * ly + p.F.x * lz, p.c.y + p.R.y * lx + p.U.y * ly + p.F.y * lz, p.c.z + p.R.z * lx + p.U.z * ly + p.F.z * lz,
+          nx / nl, ny / nl, nz / nl);
+      }
+    }
+    rows = ring + 1;
+  } else {
+    const ba = pSub(p.b, p.a), L = Math.hypot(ba.x, ba.y, ba.z);
+    const d = L > 1e-9 ? pV(ba.x / L, ba.y / L, ba.z / L) : pV(0, 1, 0);
+    const [e1, e2] = perpBasis(d);
+    // a sphere wholly inside the other: draw only the larger one
+    const only = L < 1e-9 || Math.abs(p.r0 - p.r1) >= L ? (p.r0 >= p.r1 ? 'a' : 'b') : null;
+    const sinA = only ? 0 : (p.r0 - p.r1) / L, ths = Math.asin(Math.max(-1, Math.min(1, sinA)));
+    const ringsA = only ? ring : Math.max(2, Math.round((ring * (ths + Math.PI / 2)) / Math.PI));
+    const ringsB = only ? 0 : Math.max(2, ring - ringsA);
+    const lats = [];   // [theta, which sphere]
+    if (only) for (let j = 0; j <= ring; j++) lats.push([-Math.PI / 2 + (Math.PI * j) / ring, only]);
+    else {
+      for (let j = 0; j <= ringsA; j++) lats.push([-Math.PI / 2 + ((ths + Math.PI / 2) * j) / ringsA, 'a']);
+      for (let j = 0; j <= ringsB; j++) lats.push([ths + ((Math.PI / 2 - ths) * j) / ringsB, 'b']);
+    }
+    for (const [th, w] of lats) {
+      const c = w === 'a' ? p.a : p.b, r = w === 'a' ? p.r0 : p.r1, ct = Math.cos(th), st = Math.sin(th);
+      for (let i = 0; i <= seg; i++) {
+        const ph = (2 * Math.PI * i) / seg, cp = Math.cos(ph) * ct, sp = Math.sin(ph) * ct;
+        const nx = d.x * st + e1.x * cp + e2.x * sp, ny = d.y * st + e1.y * cp + e2.y * sp, nz = d.z * st + e1.z * cp + e2.z * sp;
+        push(c.x + nx * r, c.y + ny * r, c.z + nz * r, nx, ny, nz);
+      }
+    }
+    rows = lats.length;
+  }
+  const W = seg + 1;
+  for (let j = 0; j < rows - 1; j++) {
+    for (let i = 0; i < seg; i++) {
+      const a = base + j * W + i, b = a + 1, c = a + W, e = c + 1;
+      mesh.idx.push(a, c, b, b, c, e);
+    }
+  }
+  return mesh;
+}
+
+// A whole primitive list as one mesh. Returns plain arrays
+// { pos, nrm (unit), mat (MAT id per vertex), bone (BODY_BONES index per vertex), idx }.
+// opts.smooth (metres, default 0 = off): shading normals blended across overlapping shapes
+// of the same group and material (see smoothNormals), so a face meets its head, or a shirt
+// its own pieces, without a crease of light. Geometry is unchanged.
+// opts.edge (metres, default 0 = off): pick each shape's segments from its size, about one
+// per `edge` round its widest girth (between 8 and seg), rings in proportion, so small
+// shapes (fingers, brows, the links of a belt) cost far fewer vertices than big ones.
+tessellate = function tessellate(prims, seg = 16, ring = 10, opts) {
+  const mesh = { pos: [], nrm: [], mat: [], bone: [], idx: [] };
+  const starts = [], edge = (opts && opts.edge) || 0;
+  for (const p of prims) {
+    starts.push(mesh.pos.length / 3);
+    if (!edge) { tessellatePrim(p, mesh, seg, ring); continue; }
+    const r = p.k === 'ell' ? Math.max(p.rx, p.ry, p.rz) : Math.max(p.r0, p.r1);
+    const s = 2 * Math.max(4, Math.min(seg / 2, Math.round((Math.PI * r) / edge)));
+    tessellatePrim(p, mesh, s, Math.max(5, Math.round((s * ring) / seg)));
+  }
+  starts.push(mesh.pos.length / 3);
+  if (opts && opts.smooth > 0) smoothNormals(prims, mesh, starts, opts.smooth);
+  return mesh;
+}
+
+// Replace each vertex's normal with the gradient of an exponential smooth minimum over the
+// shapes near it that share its shape's group and material: sum of exp(-d/k) * grad d,
+// normalised. On a lone shape this is its own normal; where two shapes cross, the normals
+// of both sides turn toward each other within about k of the crease. starts[i] is the first
+// vertex of prims[i] (starts has one more entry, the vertex count).
+smoothNormals = function smoothNormals(prims, mesh, starts, k) {
+  const n = prims.length, bb = prims.map(primBounds), reach = 3 * k;
+  const near = prims.map((p, i) => {
+    if (p.g === 'detail') return [];
+    const A = bb[i], out = [];
+    for (let j = 0; j < n; j++) {
+      const q = prims[j], B = bb[j];
+      if (j === i || q.g !== p.g || q.m !== p.m) continue;
+      if (A.max[0] + reach < B.min[0] || B.max[0] + reach < A.min[0] || A.max[1] + reach < B.min[1] || B.max[1] + reach < A.min[1] || A.max[2] + reach < B.min[2] || B.max[2] + reach < A.min[2]) continue;
+      out.push(j);
+    }
+    return out;
+  });
+  const P = mesh.pos, N = mesh.nrm;
+  for (let i = 0; i < n; i++) {
+    const nb = near[i];
+    if (!nb.length) continue;
+    for (let v = starts[i]; v < starts[i + 1]; v++) {
+      const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
+      let gx = N[v * 3], gy = N[v * 3 + 1], gz = N[v * 3 + 2], any = false;   // own shape: d = 0, weight 1
+      for (const j of nb) {
+        const B = bb[j];
+        if (x < B.min[0] - reach || x > B.max[0] + reach || y < B.min[1] - reach || y > B.max[1] + reach || z < B.min[2] - reach || z > B.max[2] + reach) continue;
+        const q = prims[j], at = pV(x, y, z), d = primSDF(at, q);
+        if (d > reach) continue;
+        if (d < -reach) { any = false; break; }   // buried in a neighbour: never seen, leave it
+        const w = Math.exp(-d / k), g = primGrad(at, q);
+        gx += w * g.x; gy += w * g.y; gz += w * g.z; any = true;
+      }
+      if (!any) continue;
+      const l = Math.hypot(gx, gy, gz) || 1;
+      N[v * 3] = gx / l; N[v * 3 + 1] = gy / l; N[v * 3 + 2] = gz / l;
+    }
+  }
+  return mesh;
+}
+
+}
+/* ===== anim-figure.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit b622e23 (the zmh-anim kit,
+ * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
+ * again and put the new commit in this line.
+ */
+// figure.mjs - what a humanoid looks like, shared by every appearance technique.
+//
+// A LOOK is plain data: build (proportions), colours, hair, and garments as slots
+// (top, over, bottom, shoes, hat, belt). Each technique (body-capsules, body-shapes,
+// body-skinned) turns the same pose + look into its own geometry, so one look can be
+// compared across techniques. Poses are the 22-point arrays rig.mjs's buildPose returns.
+//
+// Also here: the material table every technique colours by, the body frames (local
+// axes of the hips, chest and head) read off a pose, and the showcase poses the
+// library previews and the viewer play (stand, walk in place, crouch, sit), each a
+// seamless loop.
+//
+// Deterministic: no randomness, no clock. MIT License, Copyright (c) 2026 Zack Helms.
+
+
+/* ============================== MATERIALS ============================== */
+
+// Material ids. Every primitive or vertex a technique emits carries one of these.
+MATERIALS = Object.freeze(['skin', 'hair', 'eye', 'top', 'over', 'bottom', 'shoes', 'hat', 'belt', 'lip', 'sclera']);
+MAT = Object.freeze(Object.fromEntries(MATERIALS.map((m, i) => [m, i])));
+
+/* ============================== LOOKS ============================== */
+
+// Defaults for every field. A look given to makeLook overrides any subset.
+//  height   - the rig scale s (1 = about 1.79 m to the crown)
+//  build    - proportions, each about 1 for average (bust and belly 0 = none)
+//  hair     - 'bald' | 'crop' | 'short' | 'long' | 'pony' | 'bun'
+//  beard    - 'none' | 'full'
+//  top      - kind 'none' | 'shirt' | 'tunic'; sleeves 0 (sleeveless) .. 1 (to the wrist);
+//             length 0 (waist) .. 1 (tunic hem at the knee)
+//  over     - kind 'none' | 'vest'
+//  bottom   - kind 'none' | 'trousers' | 'skirt'; length 0 (hip) .. 1 (ankle)
+//  shoes    - 'bare' | 'shoes' | 'boots'
+//  hat      - 'none' | 'brim' | 'cap' | 'beanie'
+//  belt     - true | false
+//  colors   - one '#rrggbb' per MATERIALS entry
+LOOK_DEFAULTS = Object.freeze({
+  height: 1,
+  build: { shoulders: 1, hips: 1, waist: 1, bust: 0, belly: 0, muscle: 0.5, limbs: 1, head: 1 },
+  hair: 'short',
+  beard: 'none',
+  top: { kind: 'shirt', sleeves: 0.5, length: 0 },
+  over: { kind: 'none' },
+  bottom: { kind: 'trousers', length: 1 },
+  shoes: 'shoes',
+  hat: 'none',
+  belt: false,
+  colors: {
+    skin: '#c99a76', hair: '#3b2a1f', eye: '#1d1712', top: '#2f6f8f', over: '#5a4632',
+    bottom: '#4a4237', shoes: '#3a2a1c', hat: '#6b5a3a', belt: '#2a1d12', lip: '#9c5e50', sclera: '#e9e2d6',
+  },
+});
+
+// The preset looks the library and the viewer show. Colours and builds follow Colony
+// Sim's four founders (games/colony-sim/src/data.js); garments are new.
+LOOKS = Object.freeze({
+  castaway: {
+    height: 0.97, build: { shoulders: 0.94, hips: 1.08, waist: 0.9, bust: 0.7, muscle: 0.4 },
+    hair: 'long',
+    top: { kind: 'shirt', sleeves: 0.35, length: 0 }, bottom: { kind: 'trousers', length: 0.4 }, shoes: 'bare',
+    colors: { skin: '#a8754f', hair: '#1c1612', top: '#d8c9a3', bottom: '#2c3e50' },
+  },
+  workwear: {
+    height: 1.06, build: { shoulders: 1.12, hips: 1, waist: 1.08, belly: 0.4, muscle: 0.8 },
+    hair: 'crop', beard: 'full',
+    top: { kind: 'shirt', sleeves: 1, length: 0 }, over: { kind: 'vest' }, bottom: { kind: 'trousers', length: 1 },
+    shoes: 'boots', belt: true,
+    colors: { skin: '#7a4e2d', hair: '#151010', top: '#a0452d', over: '#4a3a28', bottom: '#3d4a5c', shoes: '#2b211a' },
+  },
+  tunic: {
+    height: 1, build: { shoulders: 0.95, hips: 1.04, waist: 0.92, bust: 0.5, muscle: 0.5 },
+    hair: 'bun',
+    top: { kind: 'tunic', sleeves: 0.8, length: 0.75 }, bottom: { kind: 'trousers', length: 1 }, belt: true,
+    colors: { skin: '#c99a76', hair: '#3b2a1f', top: '#2f6f8f', bottom: '#4a4237', shoes: '#3a2a1c', belt: '#5b3b22' },
+  },
+  ranger: {
+    height: 0.96, build: { shoulders: 0.96, hips: 1.02, waist: 0.95, bust: 0.3, muscle: 0.6 },
+    hair: 'pony', hat: 'brim',
+    top: { kind: 'shirt', sleeves: 0.9, length: 0 }, bottom: { kind: 'trousers', length: 1 }, shoes: 'boots',
+    colors: { skin: '#e0b48e', hair: '#a8642a', top: '#4f6b34', bottom: '#5b4a33', shoes: '#3d2e20', hat: '#6b5a3a' },
+  },
+});
+
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+function mergeLook(base, over) {
+  const out = {};
+  for (const k of Object.keys(base)) out[k] = isObj(base[k]) ? mergeLook(base[k], isObj(over && over[k]) ? over[k] : {}) : base[k];
+  if (over) for (const k of Object.keys(over)) if (!isObj(base[k]) && over[k] !== undefined) out[k] = over[k];
+  return out;
+}
+
+// A complete look: the defaults overlaid with `partial` (a LOOKS name or an object).
+makeLook = function makeLook(partial) {
+  const p = typeof partial === 'string' ? LOOKS[partial] : partial;
+  if (typeof partial === 'string' && !p) throw new Error(`makeLook: unknown look "${partial}" (known: ${Object.keys(LOOKS).join(', ')})`);
+  return mergeLook(LOOK_DEFAULTS, p || {});
+}
+
+const hexRGB = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+// Display-encoded [r, g, b] in 0..1 per MATERIALS entry.
+lookColors = function lookColors(look) {
+  return MATERIALS.map((m) => hexRGB(look.colors[m]));
+}
+
+/* ============================== BODY FRAMES ============================== */
+
+const { V, add, sub, mul, madd, dot, cross, norm } = vec;
+const ortho = (a, ref) => norm(madd(a, ref, -dot(a, ref)));   // a with its component along unit ref removed
+
+// Local axes read off a pose J (buildPose order). Each frame is { o, r, u, f }: origin,
+// right, up and forward, orthonormal, right = cross(forward, up) as in buildPose.
+//  hips  - at the pelvis, right along the hip line, up toward the spine
+//  waist - at the spine, up toward the chest, right between the hip and shoulder lines
+//  chest - at the chest, up toward the neck, right along the shoulder line
+//  head  - at the head joint, up away from the neck, forward toward the nose
+bodyFrames = function bodyFrames(J) {
+  const frame = (o, up, right) => {
+    const u = norm(up), r = ortho(right, u), f = cross(u, r);
+    return { o, r, u, f };
+  };
+  const rh = norm(sub(J[17], J[13])), rs = norm(sub(J[9], J[5]));
+  const hips = frame(J[0], sub(J[1], J[0]), rh);
+  const waist = frame(J[1], sub(J[2], J[1]), add(rh, rs));
+  const chest = frame(J[2], sub(J[3], J[2]), rs);
+  const hu = norm(sub(J[4], J[3])), hf = ortho(sub(J[21], J[4]), hu);
+  const head = { o: J[4], r: cross(hf, hu), u: hu, f: hf };
+  return { hips, waist, chest, head };
+}
+
+// A point in a frame's local coordinates (x right, y up, z forward), times scale k.
+atFrame = (F, x, y, z, k = 1) => add(F.o, add(add(mul(F.r, x * k), mul(F.u, y * k)), mul(F.f, z * k)));
+
+/* ============================== SHOWCASE POSES ============================== */
+
+// The showcase poses: name -> period (s). Every pose is a seamless loop of its period.
+POSES = Object.freeze({ stand: 4, walk: 1.2, crouch: 4, sit: 4 });
+
+// The buildPose parameter block for showcase pose `name` at time t, for scale s.
+// The figure stands at the origin facing +x.
+showcaseParams = function showcaseParams(name, t, s = 1) {
+  const T = POSES[name];
+  if (!T) throw new Error(`showcaseParams: unknown pose "${name}" (known: ${Object.keys(POSES).join(', ')})`);
+  const ph = (2 * Math.PI * t) / T;
+  const f = V(1, 0, 0), u = V(0, 1, 0);
+  const base = { f, u, softIK: true, sagPoles: true };
+  const ank = (x, y, z) => V(x * s, y * s, z * s);
+  if (name === 'stand') {
+    const b = Math.sin(ph);
+    return { ...base, pelvis: V(0, 0.975 * s, 0.004 * s * Math.sin(ph * 0.5 + 0.3)), ankL: ank(0, 0.08, -0.11), ankR: ank(0.02, 0.08, 0.11),
+      breath: 0.004 * s * b, headYaw: 0.12 * Math.sin(ph * 0.5), headPitch: 0.04 * b,
+      armL: { sw: 0.04, reach: 0.52 * s, out: 0.075 * s }, armR: { sw: 0.02, reach: 0.52 * s, out: 0.075 * s } };
+  }
+  if (name === 'walk') {
+    // walking in place on a treadmill: each foot's stance slides back, its swing lifts forward
+    const foot = (p, side) => {
+      const x = 0.21 * Math.sin(p), lift = Math.max(0, Math.cos(p));
+      return ank(x, 0.08 + 0.075 * lift * lift, side * 0.1);
+    };
+    const pL = ph, pR = ph + Math.PI;
+    const ankL = foot(pL, -1), ankR = foot(pR, 1);
+    const toe = (a, p) => madd(a, norm(V(0.9, -0.45 + 0.35 * Math.max(0, Math.sin(p)) - 0.3 * Math.max(0, -Math.sin(p)), 0)), 0.15 * s);
+    return { ...base, pelvis: V(0, (0.955 + 0.012 * Math.cos(2 * ph)) * s, 0.012 * s * Math.sin(ph)), ankL, ankR,
+      toeL: toe(ankL, pL), toeR: toe(ankR, pR),
+      lean: 0.05, twist: -0.1 * Math.sin(ph), roll: 0.04 * Math.sin(ph), breath: 0.002 * s * Math.sin(2 * ph),
+      armL: { sw: -0.32 * Math.sin(pL), reach: 0.5 * s, out: 0.07 * s }, armR: { sw: -0.32 * Math.sin(pR), reach: 0.5 * s, out: 0.07 * s } };
+  }
+  if (name === 'crouch') {
+    const b = Math.sin(ph);
+    return { ...base, pelvis: V(-0.12 * s, (0.56 + 0.01 * b) * s, 0), ankL: ank(0.02, 0.08, -0.16), ankR: ank(0.1, 0.08, 0.15),
+      kneePole: norm(V(1, 0.3, 0)), lean: 0.5, headPitch: -0.35, breath: 0.004 * s * b,
+      gripL: ank(0.34, 0.42, -0.12), gripR: ank(0.38 + 0.03 * b, 0.4, 0.12), wL: 1, wR: 1 };
+  }
+  // sit: on a seat 0.47 m high (not drawn), hands on the thighs
+  const b = Math.sin(ph);
+  return { ...base, pelvis: V(-0.05 * s, 0.56 * s, 0), ankL: ank(0.4, 0.08, -0.12), ankR: ank(0.44, 0.08, 0.13),
+    kneePole: norm(V(1, 1, 0)), lean: 0.08, headPitch: 0.05 * b, headYaw: 0.2 * Math.sin(ph * 0.5), breath: 0.004 * s * b,
+    gripL: ank(0.3, 0.64, -0.13), gripR: ank(0.33, 0.64, 0.13), wL: 1, wR: 1 };
+}
+
+// The 22-point pose of showcase `name` at time t for a look (its height is the scale).
+showcasePose = function showcasePose(name, t, look) {
+  const s = (look && look.height) || 1;
+  return buildPose(s, showcaseParams(name, t, s));
+}
+
+// The rest pose the skinned technique binds its mesh in: standing, arms out from the
+// sides and feet apart so no two limbs touch. Not a showcase pose.
+restParams = function restParams(s = 1) {
+  return { f: V(1, 0, 0), u: V(0, 1, 0), softIK: true, sagPoles: true, pelvis: V(0, 0.975 * s, 0),
+    ankL: V(0, 0.08 * s, -0.13 * s), ankR: V(0, 0.08 * s, 0.13 * s),
+    armL: { sw: 0, reach: 0.52 * s, out: 0.2 * s }, armR: { sw: 0, reach: 0.52 * s, out: 0.2 * s } };
+}
+restPose = function restPose(look) {
+  const s = (look && look.height) || 1;
+  return buildPose(s, restParams(s));
+}
+
+}
+/* ===== anim-shapes.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit b622e23 (the zmh-anim kit,
+ * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
+ * again and put the new commit in this line.
+ */
+// body-shapes.mjs - appearance technique A, "shapes": a humanoid as about a hundred
+// shaped solids (ellipsoids and tapered capsules) placed on a pose every frame.
+//
+// Each body part gets a shape of its own rather than one capsule per bone: a cranium,
+// face and jaw with a nose, ears, eyes, brows and lips; a ribcage, abdomen, pelvis and
+// glutes; shoulders, a bust or pecs; muscle bellies on the upper arm, forearm, thigh and
+// calf; mitten hands with a thumb; heeled feet. Garments are the same solids grown a few
+// millimetres over the parts they cover, and their edges (belt, collar, hems) are rings
+// of small capsules wrapped round the measured body. Hair and hats are their own solids.
+//
+// bodyShapes(J, look) -> primitive list (see prims.mjs). Draw it with shapesMesh() (or
+// tessellate()) for any triangle renderer, or as instanced primitives. Pure function of
+// the pose and look.
+//
+// shapesMesh(J, look, opts) -> { pos, nrm, mat, bone, idx }: the shapes tessellated with
+// smooth shading across overlaps (SHAPES_DEFAULTS: 16 x 10 per shape, smooth 0.01 m), so
+// a shirt over a chest, or a face on a head, reads as one surface rather than a cluster.
+//
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+
+
+
+const { V, add, sub, mul, madd, dot, cross, norm, lerpV } = vec;
+const bsOrtho = (a, ref) => norm(madd(a, ref, -dot(a, ref)));
+
+// A limb frame at point o: up from dist toward prox, right from sideRef.
+function limbFrame(o, prox, dist, sideRef) {
+  const u = norm(sub(prox, dist)), r = bsOrtho(sideRef, u);
+  return { o, r, u, f: cross(u, r) };
+}
+
+// A ring of capsules round a body: n points on the surface of `body` (the trunk) in the plane
+// through o spanned by F.r and F.f, pushed out by `out`, joined by capsules of radius rad.
+function ring(body, o, F, out, rad, m, bone, layer, n = 14) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (2 * Math.PI * i) / n, d = norm(add(mul(F.r, Math.cos(a)), mul(F.f, Math.sin(a))));
+    pts.push(madd(o, d, surfaceAlong(body, o, d) + out));
+  }
+  const res = [];
+  for (let i = 0; i < n; i++) res.push(cap(pts[i], pts[(i + 1) % n], rad, rad, m, bone, { layer }));
+  return res;
+}
+
+// The covered part [0, cover] of a limb running a -> b -> c (0 = a, 0.5 = b, 1 = c), as a
+// loose sleeve: tapered capsules of radius rA, rB, rC (body radius plus ease).
+function sleeve(a, b, c, rA, rB, rC, cover, m, boneAB, boneBC, layer, hem = false) {
+  const out = [], o = { layer, hem };
+  if (cover <= 0) return out;
+  const q1 = Math.min(1, cover / 0.5);
+  const F0 = { r: { x: 1, y: 0, z: 0 }, u: { x: 0, y: 1, z: 0 }, f: { x: 0, y: 0, z: 1 } };
+  out.push(ell(a, F0, rA, rA, rA, m, boneAB, o));   // a round top where the garment starts
+  out.push(cone(a, lerpV(a, b, q1), rA, rA + (rB - rA) * q1, m, boneAB, o));
+  if (cover > 0.5) {
+    const q2 = Math.min(1, (cover - 0.5) / 0.5);
+    out.push(cone(b, lerpV(b, c, q2), rB, rB + (rC - rB) * q2, m, boneBC, o));
+  }
+  return out;
+}
+
+// The skull's three skin shapes in head frame Hd (scale hk).
+function headSkin(Hd, hk) {
+  return [
+    ell(atFrame(Hd, 0, 0.012, -0.012, hk), Hd, 0.077 * hk, 0.098 * hk, 0.094 * hk, MAT.skin, BONE.head),   // cranium
+    ell(atFrame(Hd, 0, -0.04, 0.022, hk), Hd, 0.063 * hk, 0.062 * hk, 0.066 * hk, MAT.skin, BONE.head),    // face
+    ell(atFrame(Hd, 0, -0.078, 0.045, hk), Hd, 0.034 * hk, 0.028 * hk, 0.034 * hk, MAT.skin, BONE.head),   // chin
+  ];
+}
+
+// The hair's shapes in head frame Hd (scale hk) for a hair style other than 'bald'.
+function hairShapes(Hd, hk, hair) {
+  const HG = { g: 'hair' }, out = [], S = MAT;
+  const g = hair === 'crop' ? 0.009 : 0.013;
+  out.push(ell(atFrame(Hd, 0, 0.036, -0.032, hk), Hd, (0.078 + g) * hk, (0.094 + g) * hk, (0.094 + g) * hk, S.hair, BONE.head, HG));
+  if (hair === 'long') {
+    out.push(ell(atFrame(Hd, 0, -0.06, -0.062, hk), Hd, 0.088 * hk, 0.13 * hk, 0.055 * hk, S.hair, BONE.head, HG));
+    for (const sg of [-1, 1]) out.push(cap(atFrame(Hd, sg * 0.07, 0.02, -0.01, hk), atFrame(Hd, sg * 0.072, -0.16, -0.04, hk), 0.024 * hk, 0.03 * hk, S.hair, BONE.head, HG));
+  } else if (hair === 'pony') {
+    out.push(ell(atFrame(Hd, 0, 0.02, -0.105, hk), Hd, 0.024 * hk, 0.024 * hk, 0.02 * hk, S.hair, BONE.head, HG));
+    out.push(cap(atFrame(Hd, 0, 0.015, -0.115, hk), atFrame(Hd, 0, -0.18, -0.14, hk), 0.028 * hk, 0.016 * hk, S.hair, BONE.head, HG));
+  } else if (hair === 'bun') {
+    out.push(ell(atFrame(Hd, 0, 0.075, -0.098, hk), Hd, 0.045 * hk, 0.042 * hk, 0.042 * hk, S.hair, BONE.head, HG));
+  }
+  return out;
+}
+
+// The technique's version: 1 since 2026-12-04 (the first milestone). Bump it whenever a
+// change alters what a look produces, and say what changed in the humanoid-appearance plan.
+SHAPES_VERSION = 1;
+
+SHAPES_DEFAULTS = Object.freeze({ seg: 16, ring: 10, smooth: 0.01, edge: 0.02 });
+
+shapesMesh = function shapesMesh(J, look, opts) {
+  const o = { ...SHAPES_DEFAULTS, ...opts };
+  return tessellate(bodyShapes(J, look), o.seg, o.ring, { smooth: o.smooth, edge: o.edge });
+}
+
+bodyShapes = function bodyShapes(J, look) {
+  const s = look.height || 1, B = look.build, k = s;
+  const mus = 0.9 + 0.25 * B.muscle, hs = B.head;
+  const { hips: H, waist: W, chest: C, head: Hd } = bodyFrames(J);
+  const [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR] = J;
+  const S = MAT, out = [];
+  const P = (p) => { out.push(p); return p; };
+
+  /* ---- trunk ---- */
+  const pelvis = P(ell(atFrame(H, 0, -0.012, -0.004, k), H, 0.152 * B.hips * k, 0.13 * k, 0.105 * k, S.skin, BONE.hips));
+  const glutes = [-1, 1].map((sg) => P(ell(atFrame(H, sg * 0.064 * B.hips, -0.06, -0.045, k), H, 0.07 * B.hips * k, 0.082 * k, 0.064 * k, S.skin, BONE.hips)));
+  const abdomen = P(ell(atFrame(W, 0, -0.02, 0.004 + 0.02 * B.belly, k), W, (0.128 * B.waist + 0.016 * B.belly) * k, 0.16 * k, (0.09 + 0.045 * B.belly) * k, S.skin, BONE.waist));
+  const ribcage = P(ell(atFrame(C, 0, -0.1, 0, k), C, 0.142 * B.shoulders * k, 0.17 * k, 0.104 * k, S.skin, BONE.chest));
+  const yoke = P(cap(atFrame(C, -0.13 * B.shoulders, -0.01, -0.012, k), atFrame(C, 0.13 * B.shoulders, -0.01, -0.012, k), 0.062 * k, 0.062 * k, S.skin, BONE.chest));
+  const traps = [[shL, -1], [shR, 1]].map(([sh, sg]) => P(cap(atFrame(C, sg * 0.045, 0.065, -0.018, k), sh, 0.045 * k, 0.05 * mus * k, S.skin, BONE.chest)));
+  const delts = [shL, shR].map((sh) => P(ell(madd(sh, C.u, -0.01 * k), C, 0.056 * mus * k, 0.06 * mus * k, 0.056 * mus * k, S.skin, BONE.chest)));
+  const front = B.bust > 0
+    ? [-1, 1].map((sg) => P(ell(atFrame(C, sg * 0.064, -0.115, 0.062 + 0.01 * B.bust, k), C, (0.058 + 0.012 * B.bust) * k, (0.052 + 0.01 * B.bust) * k, (0.035 + 0.022 * B.bust) * k, S.skin, BONE.chest)))
+    : [-1, 1].map((sg) => P(ell(atFrame(C, sg * 0.062, -0.078, 0.066 + 0.008 * B.muscle, k), C, 0.07 * k, 0.05 * k, 0.03 * k, S.skin, BONE.chest)));
+  const neckP = P(cap(atFrame(C, 0, 0.04, -0.012, k), madd(head, Hd.u, -0.055 * k), 0.052 * k, 0.047 * k, S.skin, BONE.neck));
+
+  /* ---- head ---- */
+  const hk = hs * k;
+  out.push(...headSkin(Hd, hk));   // cranium, face, chin
+  P(cap(atFrame(Hd, 0, 0, 0.082, hk), atFrame(Hd, 0, -0.03, 0.097, hk), 0.011 * hk, 0.015 * hk, S.skin, BONE.head));    // nose
+  for (const sg of [-1, 1]) {
+    P(ell(atFrame(Hd, sg * 0.078, -0.008, -0.004, hk), Hd, 0.012 * hk, 0.028 * hk, 0.018 * hk, S.skin, BONE.head));    // ear
+    // an eye: a white, an iris (the look's eye colour) and an upper lid that makes it almond
+    P(ell(atFrame(Hd, sg * 0.03, 0.006, 0.07, hk), Hd, 0.0135 * hk, 0.0085 * hk, 0.009 * hk, S.sclera, BONE.head, { g: 'detail' }));
+    P(ell(atFrame(Hd, sg * 0.029, 0.0068, 0.0772, hk), Hd, 0.0066 * hk, 0.0066 * hk, 0.0034 * hk, S.eye, BONE.head, { g: 'detail' }));
+    P(ell(atFrame(Hd, sg * 0.03, 0.0142, 0.0708, hk), Hd, 0.0152 * hk, 0.0056 * hk, 0.0098 * hk, S.skin, BONE.head, { g: 'detail' }));
+    P(cap(atFrame(Hd, sg * 0.013, 0.027, 0.082, hk), atFrame(Hd, sg * 0.05, 0.025, 0.071, hk), 0.0055 * hk, 0.004 * hk, S.hair, BONE.head, { g: 'detail' }));
+  }
+  if (look.beard === 'none') P(cap(atFrame(Hd, -0.017, -0.054, 0.0815, hk), atFrame(Hd, 0.017, -0.054, 0.0815, hk), 0.0056 * hk, 0.0056 * hk, S.lip, BONE.head, { g: 'detail' }));
+
+  /* ---- arms ---- */
+  const limbs = [];
+  for (const [sh, el, wr, ha, sg, bu, bf, bh] of [[shL, elL, wrL, haL, -1, BONE.upperArmL, BONE.forearmL, BONE.handL], [shR, elR, wrR, haR, 1, BONE.upperArmR, BONE.forearmR, BONE.handR]]) {
+    const U = limbFrame(sh, sh, el, C.r), Fa = limbFrame(el, el, wr, C.r), Hn = limbFrame(wr, wr, ha, C.r);
+    const upper = P(cap(sh, el, 0.047 * mus * k, 0.037 * k, S.skin, bu));
+    const bicep = P(ell(madd(lerpV(sh, el, 0.45), U.f, 0.006 * k), U, 0.043 * mus * k, 0.11 * k, 0.047 * mus * k, S.skin, bu));
+    const elbow = P(ell(el, Fa, 0.034 * k, 0.034 * k, 0.034 * k, S.skin, bf));
+    const fore = P(cap(el, wr, 0.039 * k, 0.026 * k, S.skin, bf));
+    const foreM = P(ell(lerpV(el, wr, 0.3), Fa, 0.04 * mus * k, 0.085 * k, 0.04 * mus * k, S.skin, bf));
+    // the hand: a palm, four two-jointed fingers curling a little toward the palm (which
+    // faces the body, -sg along Hn.r), and a thumb on a fleshy base, index side forward
+    const dn = mul(Hn.u, -1), med = mul(Hn.r, -sg);
+    const at = (t, f, m) => madd(madd(lerpV(wr, ha, t), Hn.f, f * k), med, m * k);
+    const DG = { g: 'detail' };   // finer than a skin grid can hold: drawn as they are, rigid on the hand
+    P(ell(lerpV(wr, ha, 0.55), Hn, 0.017 * k, 0.05 * k, 0.039 * k, S.skin, bh));                          // palm
+    for (const [f, len, r] of [[0.021, 0.072, 0.0088], [0.007, 0.08, 0.009], [-0.007, 0.075, 0.0086], [-0.02, 0.06, 0.0078]]) {
+      const kn = at(1.04, f, 0.002), mid = madd(madd(kn, dn, 0.55 * len * k), med, 0.1 * len * k);
+      const tip = madd(madd(mid, dn, 0.4 * len * k), med, 0.3 * len * k);
+      P(cap(kn, mid, r * k, 0.92 * r * k, S.skin, bh, DG));
+      P(cap(mid, tip, 0.92 * r * k, 0.8 * r * k, S.skin, bh, DG));
+    }
+    P(ell(at(0.38, 0.02, 0.006), Hn, 0.014 * k, 0.026 * k, 0.016 * k, S.skin, bh));                         // thumb base
+    const th1 = at(0.62, 0.034, 0.012), th2 = at(1.12, 0.044, 0.02);
+    P(cap(at(0.4, 0.026, 0.008), th1, 0.0115 * k, 0.0105 * k, S.skin, bh));
+    P(cap(th1, th2, 0.0105 * k, 0.0085 * k, S.skin, bh, DG));                                                 // thumb
+    limbs.push({ sh, el, wr, bu, bf, parts: [upper, bicep, elbow, fore, foreM], U });
+  }
+
+  /* ---- legs ---- */
+  const legs = [];
+  const tw = 0.9 + 0.15 * B.hips;
+  for (const [hp, kn, an, to, bt, bs, bft] of [[hipL, knL, anL, toeL, BONE.thighL, BONE.shinL, BONE.footL], [hipR, knR, anR, toeR, BONE.thighR, BONE.shinR, BONE.footR]]) {
+    const T = limbFrame(hp, hp, kn, H.r), Sh = limbFrame(kn, kn, an, H.r);
+    const thigh = P(cap(hp, kn, 0.078 * tw * k, 0.05 * k, S.skin, bt));
+    const quad = P(ell(madd(lerpV(hp, kn, 0.42), T.f, 0.012 * k), T, 0.068 * tw * mus * k, 0.2 * k, 0.07 * mus * k, S.skin, bt));
+    const knee = P(ell(kn, Sh, 0.047 * k, 0.047 * k, 0.047 * k, S.skin, bs));
+    const shin = P(cap(kn, an, 0.045 * k, 0.032 * k, S.skin, bs));
+    const calf = P(ell(madd(lerpV(kn, an, 0.3), Sh.f, -0.016 * k), Sh, 0.046 * mus * k, 0.12 * k, 0.049 * mus * k, S.skin, bs));
+    const ankle = P(ell(an, Sh, 0.033 * k, 0.033 * k, 0.033 * k, S.skin, bft));
+    // the foot: heel to toe tip, along the sole
+    const aa = norm(sub(to, an)), ra = bsOrtho(H.r, aa), ua = cross(ra, aa);
+    const sole = norm(madd(aa, ua, 0.5)), uf = cross(ra, sole);
+    const heel = madd(madd(an, sole, -0.06 * k), uf, -0.055 * k);
+    const Ff = { o: heel, r: ra, u: uf, f: sole };
+    const foot = P(ell(atFrame(Ff, 0, 0.022, 0.125, k), Ff, 0.044 * k, 0.034 * k, 0.13 * k, S.skin, bft));
+    if (look.shoes === 'bare') {
+      // toes, the big one on the inside (+Ff.r for the left foot, -Ff.r for the right)
+      const ms = legs.length === 0 ? 1 : -1;
+      for (const [x, z, rx, ry, rz] of [[0.024, 0.242, 0.0125, 0.012, 0.017], [0.006, 0.238, 0.0085, 0.0095, 0.013], [-0.008, 0.231, 0.008, 0.009, 0.012], [-0.02, 0.222, 0.0075, 0.0085, 0.011], [-0.031, 0.209, 0.007, 0.008, 0.01]]) {
+        P(ell(atFrame(Ff, ms * x, 0.014, z, k), Ff, rx * k, ry * k, rz * k, S.skin, bft, { g: 'detail' }));
+      }
+    }
+    legs.push({ hp, kn, an, bt, bs, bft, parts: [thigh, quad, knee, shin, calf], ankle, foot, Ff, Sh });
+  }
+
+  // the bare trunk, for wrapping belts and collars: never the limbs, or a hand
+  // swinging past the hip would drag the belt out to it
+  const trunk = [pelvis, ...glutes, abdomen, ribcage, yoke, ...traps, ...delts, ...front, neckP];
+  // a hem hangs between straight down and along the thighs, so it follows a step or a seat
+  const hipMid = lerpV(hipL, hipR, 0.5), kneeMid = lerpV(knL, knR, 0.5);
+  const hemDir = norm(add(mul(H.u, -0.35), mul(norm(sub(kneeMid, hipMid)), 0.65)));
+  // as the thighs come up (0 standing, 1 seated) the cloth between them shortens and
+  // narrows, lying over the lap instead of hanging through the seat in a bell
+  const bend = Math.min(1, Math.max(0, 1 - dot(norm(sub(kneeMid, hipMid)), mul(H.u, -1))));
+  const hemLen = (d) => d * (1 - 0.4 * bend), hemR = (r) => r * (1 - 0.4 * bend);
+  // ...and over each thigh the same cloth as a loose cover reaching as far down the leg as
+  // the hem hangs, so what is worn underneath never shows through a stride, a crouch or a
+  // seat (one cone cannot hold two legs that part); `drop` is the hem's length below the hips
+  const thighCover = (drop, rTop, rEnd, m, layer) => {
+    for (const L of legs) {
+      const len = Math.hypot(L.kn.x - L.hp.x, L.kn.y - L.hp.y, L.kn.z - L.hp.z) || 1;
+      const cover = Math.min(0.5, (drop / len) * 0.5), q = cover / 0.5;
+      out.push(...sleeve(L.hp, L.kn, L.an, rTop, rTop + (rEnd - rTop) / Math.max(q, 1e-3), rEnd, cover, m, L.bt, L.bs, layer, true));
+    }
+  };
+
+  /* ---- top ---- */
+  const top = look.top;
+  if (top.kind !== 'none') {
+    const t = 0.007 * k;
+    for (const p of [abdomen, ribcage, yoke, ...traps, ...delts, ...front]) P(inflate(p, t, S.top, { layer: 1 }));
+    if (B.bust > 0) P(ell(atFrame(C, 0, -0.13, 0.05 + 0.008 * B.bust, k), C, 0.12 * k, 0.06 * k, (0.05 + 0.024 * B.bust) * k, S.top, BONE.chest, { layer: 1 }));   // drape across the bust
+    P(inflate(pelvis, 0.002 * k, S.top, { layer: 1 })).ry *= 0.6;   // tucked in
+    out.push(...ring(trunk, atFrame(C, 0, 0.058, -0.008, k), C, 0.004 * k, 0.008 * k, S.top, BONE.chest, 1, 18));   // collar
+    for (const L of limbs) {
+      out.push(...sleeve(L.sh, L.el, L.wr, 0.06 * mus * k, 0.049 * k, 0.038 * k, top.sleeves, S.top, L.bu, L.bf, 1));
+      if (top.sleeves > 0.3) P(inflate(L.parts[1], 0.009 * k, S.top, { layer: 1 }));
+      if (top.sleeves > 0.55) P(inflate(L.parts[2], 0.009 * k, S.top, { layer: 1 }));
+      if (top.sleeves > 0.75) P(inflate(L.parts[4], 0.009 * k, S.top, { layer: 1 }));
+    }
+    if (top.kind === 'tunic') {
+      // a flared hem from the waist down toward the knee
+      const drop = (0.12 + 0.32 * top.length) * k;
+      thighCover(drop - 0.02 * k, 0.116 * tw * k, (0.112 + 0.03 * top.length) * k, S.top, 1.5);
+      P(cone(atFrame(H, 0, 0.09, -0.004, k), madd(atFrame(H, 0, -0.04, -0.01, k), hemDir, hemLen(drop)), 0.15 * B.waist * k, hemR((0.175 * B.hips + 0.05 * top.length) * k), S.top, BONE.hips, { layer: 1.5, hem: true }));
+    }
+  }
+  if (look.over.kind === 'vest') {
+    for (const p of [abdomen, ribcage, yoke, ...front]) P(inflate(p, 0.012 * k, S.over, { layer: 2 }));
+  }
+
+  /* ---- bottom ---- */
+  const bot = look.bottom;
+  if (bot.kind === 'trousers') {
+    const t = 0.008 * k;
+    P(inflate(pelvis, t, S.bottom, { layer: 1 }));
+    for (const g of glutes) P(inflate(g, t, S.bottom, { layer: 1 }));
+    for (const L of legs) {
+      out.push(...sleeve(L.hp, L.kn, L.an, 0.09 * tw * k, 0.058 * k, 0.047 * k, bot.length, S.bottom, L.bt, L.bs, 1));
+      if (bot.length > 0.3) P(inflate(L.parts[1], 0.01 * k, S.bottom, { layer: 1 }));
+      if (bot.length > 0.55) P(inflate(L.parts[2], 0.01 * k, S.bottom, { layer: 1 }));
+      if (bot.length > 0.7) P(inflate(L.parts[4], 0.01 * k, S.bottom, { layer: 1 }));
+    }
+  } else if (bot.kind === 'skirt') {
+    const drop = (0.2 + 0.45 * bot.length) * k;
+    P(inflate(pelvis, 0.008 * k, S.bottom, { layer: 1 }));
+    thighCover(drop - 0.06 * k, 0.1 * tw * k, (0.1 + 0.04 * bot.length) * k, S.bottom, 1);
+    P(cone(atFrame(H, 0, 0.07, -0.004, k), madd(atFrame(H, 0, 0, -0.01, k), hemDir, hemLen(drop)), 0.155 * B.hips * k, hemR((0.19 + 0.08 * bot.length) * B.hips * k), S.bottom, BONE.hips, { layer: 1, hem: true }));
+  }
+  if (look.belt) out.push(...ring(trunk, atFrame(H, 0, 0.085, 0, k), H, 0.014 * k, 0.014 * k, S.belt, BONE.hips, 2, 16));
+
+  /* ---- feet ---- */
+  for (const L of legs) {
+    if (look.shoes === 'bare') continue;
+    P(inflate(L.foot, 0.008 * k, S.shoes, { layer: 1 }));
+    P(ell(atFrame(L.Ff, 0, 0.004, 0.118, k), L.Ff, 0.05 * k, 0.014 * k, 0.13 * k, S.shoes, L.bft, { layer: 1 }));   // sole
+    P(inflate(L.ankle, 0.008 * k, S.shoes, { layer: 1 }));
+    if (look.shoes === 'boots') P(cone(madd(L.an, L.Sh.u, -0.02 * k), lerpV(L.an, L.kn, 0.38), 0.048 * k, 0.054 * k, S.shoes, L.bs, { layer: 2 }));
+  }
+
+  /* ---- hair ---- */
+  const hair = look.hair, HG = { g: 'hair' };
+  if (hair !== 'bald') {
+    out.push(...hairShapes(Hd, hk, hair));
+  }
+  if (look.beard === 'full') {
+    P(ell(atFrame(Hd, 0, -0.066, 0.034, hk), Hd, 0.068 * hk, 0.052 * hk, 0.064 * hk, S.hair, BONE.head, HG));
+    for (const sg of [-1, 1]) P(cap(atFrame(Hd, sg * 0.068, 0.0, 0.0, hk), atFrame(Hd, sg * 0.05, -0.07, 0.04, hk), 0.012 * hk, 0.02 * hk, S.hair, BONE.head, HG));
+  }
+
+  /* ---- hat ---- */
+  const HT = { g: 'hat', layer: 2 };
+  if (look.hat === 'brim') {
+    P(ell(atFrame(Hd, 0, 0.072, -0.008, hk), Hd, 0.17 * hk, 0.011 * hk, 0.18 * hk, S.hat, BONE.head, HT));
+    P(ell(atFrame(Hd, 0, 0.1, -0.012, hk), Hd, 0.088 * hk, 0.068 * hk, 0.098 * hk, S.hat, BONE.head, HT));
+    P(ell(atFrame(Hd, 0, 0.083, -0.012, hk), Hd, 0.091 * hk, 0.014 * hk, 0.101 * hk, S.belt, BONE.head, HT));   // band
+  } else if (look.hat === 'cap') {
+    P(ell(atFrame(Hd, 0, 0.052, -0.012, hk), Hd, 0.087 * hk, 0.075 * hk, 0.1 * hk, S.hat, BONE.head, HT));
+    P(ell(atFrame(Hd, 0, 0.058, 0.095, hk), Hd, 0.075 * hk, 0.008 * hk, 0.06 * hk, S.hat, BONE.head, HT));
+  } else if (look.hat === 'beanie') {
+    P(ell(atFrame(Hd, 0, 0.05, -0.016, hk), Hd, 0.088 * hk, 0.088 * hk, 0.1 * hk, S.hat, BONE.head, HT));
+  }
+  return out;
+}
+
+}
+/* ===== anim-skinned.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit b622e23 (the zmh-anim kit,
+ * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
+ * again and put the new commit in this line.
+ */
+// body-skinned.mjs - appearance technique B, "skinned": one continuous skin mesh per
+// look, bound to a skeleton and deformed by dual-quaternion skinning every frame.
+//
+// Building the skin (once per look, buildSkin):
+//  1. Lay out technique A's shapes (body-shapes.mjs) on the rest pose (figure.mjs
+//     restPose: arms and legs apart so no two limbs touch).
+//  2. Sample their signed distance on a grid. The 'body' group (flesh and clothing)
+//     is joined with a smooth minimum, so parts flow into each other the way flesh
+//     and cloth do; hair and hats are smooth within their own group and meet the body
+//     with a hard edge; 'detail' shapes (eyes, brows, lips) stay out of the field.
+//  3. Extract the surface with surface nets (one vertex per surface cell, one quad per
+//     crossing grid edge); normals from the field's gradient.
+//  4. Colour each vertex by the shape nearest to it, a garment winning over what it
+//     covers when the two are within a few millimetres (layer order). Then cut every
+//     triangle whose corners differ in colour where the colour changes along its
+//     edges, so colour edges are sharp lines, not grid-sized smears (option seams).
+//  5. Weight each vertex to up to four bones (prims.mjs BODY_BONES) by how near it is
+//     to each bone's shapes, so joints bend smoothly. A hem (skirt, tunic) is weighted
+//     from the hips toward the mean of the two thighs, so it follows a stride or a seat.
+//  Detail shapes are tessellated directly and ride their bone rigidly.
+//
+// Posing (poseSkin): every bone's rest-to-pose transform is read off the 22-point pose
+// (trunk bones from the body frames, limb bones as the parent's rotation plus the swing
+// onto the posed bone direction), then each vertex is the weighted blend of its bones'
+// transforms, blended as dual quaternions so bent joints keep their volume ('linear',
+// the plain matrix blend, is kept as an option). Hem vertices blend linearly in both
+// paths. Known limits: no forearm twist, a hem can bunch over sharply bent legs.
+//
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+
+
+
+
+const { V, sub, norm, cross, dot } = vec;
+
+// The technique's version: 1 since 2026-12-04 (the first milestone). Bump it whenever a
+// change alters what a look produces, and say what changed in the humanoid-appearance plan.
+SKIN_VERSION = 1;
+
+SKIN_DEFAULTS = Object.freeze({ res: 0.01, blend: 0.022, hairBlend: 0.01, layerEps: 0.004, sigma: 0.012, seams: true });
+const GROUPS = ['body', 'hair', 'hat'];
+
+const smin = (a, b, k) => {
+  if (k <= 0) return a < b ? a : b;
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return (a < b ? a : b) - h * h * k * 0.25;
+};
+
+/* ============================== BONE TRANSFORMS ============================== */
+
+// 3x3 rotations as 9-number arrays, row-major.
+const matCols = (r, u, f) => [r.x, u.x, f.x, r.y, u.y, f.y, r.z, u.z, f.z];
+const mmul = (A, B) => {
+  const o = new Array(9);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+  return o;
+};
+const mT = (A) => [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]];
+const mv = (A, v) => V(A[0] * v.x + A[1] * v.y + A[2] * v.z, A[3] * v.x + A[4] * v.y + A[5] * v.z, A[6] * v.x + A[7] * v.y + A[8] * v.z);
+// the smallest rotation carrying unit a onto unit b
+function swing(a, b) {
+  const c = dot(a, b), ax = cross(a, b), s = Math.hypot(ax.x, ax.y, ax.z);
+  if (s < 1e-9) return c > 0 ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : null;
+  const x = ax.x / s, y = ax.y / s, z = ax.z / s, t = 1 - c;
+  return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+}
+
+// The orientation (as a rotation matrix) of each trunk bone in pose J.
+function trunkFrames(J) {
+  const F = bodyFrames(J);
+  const u = norm(sub(J[4], J[3])), r0 = F.chest.r, r = norm(sub(r0, V(u.x * dot(r0, u), u.y * dot(r0, u), u.z * dot(r0, u)))), f = cross(u, r);
+  return [F.hips, F.waist, F.chest, { r, u, f }, F.head].map((q) => matCols(q.r, q.u, q.f));
+}
+
+// Per bone { R (rest-to-pose rotation), o (posed proximal joint), o0 (rest proximal joint) }.
+boneTransforms = function boneTransforms(restJ, J) {
+  const T0 = trunkFrames(restJ), T1 = trunkFrames(J), out = [];
+  BODY_BONES.forEach(([, p, d, parent], i) => {
+    let R;
+    if (parent < 0) R = mmul(T1[i], mT(T0[i]));
+    else {
+      const Rp = out[parent].R;
+      const restDir = mv(Rp, norm(sub(restJ[d], restJ[p]))), poseDir = norm(sub(J[d], J[p]));
+      const S = swing(restDir, poseDir);
+      R = S ? mmul(S, Rp) : Rp;
+    }
+    out.push({ R, o: J[p], o0: restJ[p] });
+  });
+  return out;
+}
+
+/* ============================== BUILD ============================== */
+
+// Build the skin for a look. Returns { look, restJ, rest: { pos, nrm, mat, idx },
+// weights: Float32Array(4n), bones: Uint8Array(4n), stats }.
+buildSkin = function buildSkin(look, options) {
+  const o = { ...SKIN_DEFAULTS, ...(options || {}) };
+  const restJ = restPose(look);
+  const prims = bodyShapes(restJ, look);
+  const fieldPrims = prims.filter((p) => p.g !== 'detail');
+  const h = o.res, margin = o.blend + 2 * h;
+
+  // grid over the figure
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  const boxes = fieldPrims.map((p) => { const b = primBounds(p); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], b.min[i]); hi[i] = Math.max(hi[i], b.max[i]); } return b; });
+  for (let i = 0; i < 3; i++) { lo[i] -= margin; hi[i] += margin; }
+  const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
+  const N = nx * ny * nz, at = (i, j, k) => (k * ny + j) * nx + i;
+  const fields = GROUPS.map(() => new Float32Array(N).fill(margin));
+  const q = V(0, 0, 0);
+  fieldPrims.forEach((p, pi) => {
+    const gi = GROUPS.indexOf(p.g), F = fields[gi], kk = gi === 0 ? o.blend : o.hairBlend, b = boxes[pi];
+    const i0 = Math.max(0, Math.floor((b.min[0] - margin - lo[0]) / h)), i1 = Math.min(nx - 1, Math.ceil((b.max[0] + margin - lo[0]) / h));
+    const j0 = Math.max(0, Math.floor((b.min[1] - margin - lo[1]) / h)), j1 = Math.min(ny - 1, Math.ceil((b.max[1] + margin - lo[1]) / h));
+    const k0 = Math.max(0, Math.floor((b.min[2] - margin - lo[2]) / h)), k1 = Math.min(nz - 1, Math.ceil((b.max[2] + margin - lo[2]) / h));
+    for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      q.x = lo[0] + i * h; q.y = lo[1] + j * h; q.z = lo[2] + k * h;
+      const d = primSDF(q, p), idx = at(i, j, k);
+      F[idx] = smin(F[idx], d, kk);
+    }
+  });
+  const field = new Float32Array(N);
+  for (let n = 0; n < N; n++) field[n] = Math.min(fields[0][n], fields[1][n], fields[2][n]);
+
+  // surface nets: one vertex per cell with a sign change
+  const cellVert = new Int32Array((nx - 1) * (ny - 1) * (nz - 1)).fill(-1);
+  const cat = (i, j, k) => (k * (ny - 1) + j) * (nx - 1) + i;
+  const pos = [], nrm = [];
+  const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const corner = (c) => [c & 1, (c >> 1) & 1, (c >> 2) & 1];
+  const grad = (i, j, k) => {
+    const g = (a, b) => field[at(Math.min(nx - 1, Math.max(0, a[0])), Math.min(ny - 1, Math.max(0, a[1])), Math.min(nz - 1, Math.max(0, a[2])))] - field[at(Math.min(nx - 1, Math.max(0, b[0])), Math.min(ny - 1, Math.max(0, b[1])), Math.min(nz - 1, Math.max(0, b[2])))];
+    return [g([i + 1, j, k], [i - 1, j, k]), g([i, j + 1, k], [i, j - 1, k]), g([i, j, k + 1], [i, j, k - 1])];
+  };
+  const v8 = new Float64Array(8);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    let inside = 0;
+    for (let c = 0; c < 8; c++) { const [a, b, d] = corner(c); v8[c] = field[at(i + a, j + b, k + d)]; if (v8[c] < 0) inside++; }
+    if (inside === 0 || inside === 8) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0;
+    for (const [c0, c1] of E) {
+      const a = v8[c0], b = v8[c1];
+      if ((a < 0) === (b < 0)) continue;
+      const t = a / (a - b), p0 = corner(c0), p1 = corner(c1);
+      sx += p0[0] + (p1[0] - p0[0]) * t; sy += p0[1] + (p1[1] - p0[1]) * t; sz += p0[2] + (p1[2] - p0[2]) * t; n++;
+    }
+    const fx = sx / n, fy = sy / n, fz = sz / n;
+    cellVert[cat(i, j, k)] = pos.length / 3;
+    pos.push(lo[0] + (i + fx) * h, lo[1] + (j + fy) * h, lo[2] + (k + fz) * h);
+    // gradient: trilinear blend of the corner gradients
+    let gx = 0, gy = 0, gz = 0;
+    for (let c = 0; c < 8; c++) {
+      const [a, b, d] = corner(c), w = (a ? fx : 1 - fx) * (b ? fy : 1 - fy) * (d ? fz : 1 - fz), g = grad(i + a, j + b, k + d);
+      gx += g[0] * w; gy += g[1] * w; gz += g[2] * w;
+    }
+    const gl = Math.hypot(gx, gy, gz) || 1;
+    nrm.push(gx / gl, gy / gl, gz / gl);
+  }
+  const idx = [];
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+    const v0 = field[at(i, j, k)];
+    // edges along +x, +y, +z from grid point (i, j, k): the four cells round each edge
+    const dirs = [
+      [field[at(i + 1, j, k)], [[0, 0, 0], [0, -1, 0], [0, -1, -1], [0, 0, -1]]],
+      [field[at(i, j + 1, k)], [[0, 0, 0], [0, 0, -1], [-1, 0, -1], [-1, 0, 0]]],
+      [field[at(i, j, k + 1)], [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]]],
+    ];
+    for (const [v1, cells] of dirs) {
+      if ((v0 < 0) === (v1 < 0)) continue;
+      const vs = cells.map(([a, b, c]) => (i + a < nx - 1 && j + b < ny - 1 && k + c < nz - 1 ? cellVert[cat(i + a, j + b, k + c)] : -1));
+      if (vs.some((v) => v < 0)) continue;
+      if (v0 < 0) idx.push(vs[0], vs[1], vs[2], vs[0], vs[2], vs[3]);
+      else idx.push(vs[0], vs[2], vs[1], vs[0], vs[3], vs[2]);
+    }
+  }
+
+  // colour and weights per vertex, from the shapes near it (in its own group)
+  const nV = pos.length / 3, mat = new Array(nV), weights = new Float32Array(nV * 4), bones = new Uint8Array(nV * 4);
+  // how much of a hem each vertex is, 0..1: it mixes the hem's weights into the vertex's
+  // own and, at posing, linear blending into dual quaternions. A field, not a flag: where it
+  // jumped (at the hem's edge, at a seam cut) neighbours with near-equal weights were posed
+  // by the two methods and tore apart at a bent hip (edges 10x their rest length)
+  const lin = new Array(nV).fill(0), HEM_BAND = 0.03;
+  // the hem's reference: the hip-borne skirt cone (top and length) and where each hip joint
+  // lies across the rest hips
+  const sk = fieldPrims.find((pr) => pr.hem && pr.k === 'cone' && pr.bone === BONE.hips);
+  const skirt = sk && { a: sk.a, len: Math.hypot(sk.b.x - sk.a.x, sk.b.y - sk.a.y, sk.b.z - sk.a.z) || 1 };
+  const Hr = bodyFrames(restJ).hips;
+  const across = (q) => (q.x - Hr.o.x) * Hr.r.x + (q.y - Hr.o.y) * Hr.r.y + (q.z - Hr.o.z) * Hr.r.z;
+  const xL = across(restJ[13]), xR = across(restJ[17]);
+  const near = (b, p, m) => p.x >= b.min[0] - m && p.x <= b.max[0] + m && p.y >= b.min[1] - m && p.y <= b.max[1] + m && p.z >= b.min[2] - m && p.z <= b.max[2] + m;
+  const reach = 6 * o.sigma;
+  const bw = new Float64Array(BODY_BONES.length);
+  // which shape colours point p: the nearest in p's group, a higher layer winning within layerEps
+  const classify = (p) => {
+    const ds = [], gmin = [Infinity, Infinity, Infinity];
+    fieldPrims.forEach((pr, pi) => {
+      if (!near(boxes[pi], p, reach)) return;
+      const d = primSDF(p, pr), gi = GROUPS.indexOf(pr.g);
+      ds.push([d, pr, gi]);
+      if (d < gmin[gi]) gmin[gi] = d;
+    });
+    const gi = gmin.indexOf(Math.min(...gmin));
+    let best = null;
+    for (const [d, pr, g] of ds) {
+      if (g !== gi) continue;
+      if (!best || (pr.layer > best.pr.layer && d <= best.d + o.layerEps) || (pr.layer === best.pr.layer && d < best.d) || (pr.layer < best.pr.layer && d < best.d - o.layerEps)) best = { d, pr };
+    }
+    return { ds, gi, dmin: gmin[gi], best };
+  };
+  for (let v = 0; v < nV; v++) {
+    const p = V(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]);
+    const { ds, gi, dmin, best } = classify(p);
+    bw.fill(0);
+    for (const [d, pr, g] of ds) {
+      if (g !== gi) continue;
+      const x = d - dmin;
+      if (x < reach) bw[pr.bone] += Math.exp(-x / o.sigma);
+    }
+    mat[v] = best ? best.pr.m : 0;
+    let dHem = Infinity;
+    for (const [d, pr, g] of ds) if (g === gi && pr.hem && d < dHem) dHem = d;
+    const xh = best && best.pr.hem ? 0 : (dHem - dmin) / HEM_BAND, h = xh >= 1 || !skirt ? 0 : (1 - xh) * (1 - xh) * (1 + 2 * xh);
+    if (h > 0) {
+      let sum = 0;
+      for (let b = 0; b < bw.length; b++) sum += bw[b];
+      const prox = Array.from(bw, (w) => (sum > 0 ? w / sum : 0));
+      // every hem vertex (the skirt cone and the covers over each thigh alike) takes one
+      // smooth field, or neighbours on different shapes would tear apart: the further down
+      // it hangs the more it follows the thighs, the left thigh on the left, the right on
+      // the right, both in the middle between them
+      const t = Math.min(1, Math.max(0, (skirt.a.y - p.y) / skirt.len));
+      const x = (p.x - Hr.o.x) * Hr.r.x + (p.y - Hr.o.y) * Hr.r.y + (p.z - Hr.o.z) * Hr.r.z;
+      const w = Math.min(1, Math.max(0, (x - xR) / (xL - xR))), sL = w * w * (3 - 2 * w);
+      for (let b = 0; b < bw.length; b++) bw[b] = (1 - h) * prox[b];
+      bw[BONE.hips] += h * (1 - 0.8 * t); bw[BONE.thighL] += h * 0.8 * t * sL; bw[BONE.thighR] += h * 0.8 * t * (1 - sL);
+      lin[v] = h;   // a mix of two thighs is a mix of positions: dual quaternions would balloon it
+    }
+    const order = [...bw.keys()].sort((a, b) => bw[b] - bw[a] || a - b).slice(0, 4);
+    let sum = 0;
+    for (const b of order) sum += bw[b];
+    order.forEach((b, s) => { bones[v * 4 + s] = b; weights[v * 4 + s] = sum > 0 ? bw[b] / sum : s === 0 ? 1 : 0; });
+  }
+
+  // crisp colour seams: a triangle whose corners differ in colour is cut along the true
+  // boundary (found by bisecting each mixed edge with classify), and each piece gets
+  // its own copies of the cut points, so a colour edge is a line, not a grid staircase
+  const W = Array.from(weights), Bo = Array.from(bones);
+  let seams = 0;
+  if (o.seams) {
+    const matAt = (x, y, z) => { const b = classify(V(x, y, z)).best; return b ? b.pr.m : 0; };
+    const cuts = new Map(), copies = new Map();
+    const lerpVert = (i, j, t) => {
+      const n = pos.length / 3;
+      for (let a = 0; a < 3; a++) pos.push(pos[i * 3 + a] + (pos[j * 3 + a] - pos[i * 3 + a]) * t);
+      let nx = nrm[i * 3] * (1 - t) + nrm[j * 3] * t, ny = nrm[i * 3 + 1] * (1 - t) + nrm[j * 3 + 1] * t, nz = nrm[i * 3 + 2] * (1 - t) + nrm[j * 3 + 2] * t;
+      const nl = Math.hypot(nx, ny, nz) || 1; nrm.push(nx / nl, ny / nl, nz / nl);
+      const acc = new Map();
+      for (let s = 0; s < 4; s++) {
+        acc.set(Bo[i * 4 + s], (acc.get(Bo[i * 4 + s]) || 0) + W[i * 4 + s] * (1 - t));
+        acc.set(Bo[j * 4 + s], (acc.get(Bo[j * 4 + s]) || 0) + W[j * 4 + s] * t);
+      }
+      const top = [...acc.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 4);
+      const sum = top.reduce((a, e) => a + e[1], 0) || 1;
+      for (let s = 0; s < 4; s++) { Bo.push(top[s] ? top[s][0] : 0); W.push(top[s] ? top[s][1] / sum : 0); }
+      mat.push(mat[i]); lin.push(lin[i] * (1 - t) + lin[j] * t);
+      return n;
+    };
+    // the point on edge i-j where the colour changes, as a vertex index (shared by both triangles)
+    const cutPoint = (i, j) => {
+      const a = Math.min(i, j), b = Math.max(i, j), key = a * 1e7 + b;
+      if (cuts.has(key)) return cuts.get(key);
+      const m0 = mat[a];
+      let lo = 0, hi = 1;
+      for (let it = 0; it < 10; it++) {
+        const t = (lo + hi) / 2;
+        if (matAt(pos[a * 3] + (pos[b * 3] - pos[a * 3]) * t, pos[a * 3 + 1] + (pos[b * 3 + 1] - pos[a * 3 + 1]) * t, pos[a * 3 + 2] + (pos[b * 3 + 2] - pos[a * 3 + 2]) * t) === m0) lo = t; else hi = t;
+      }
+      const v = lerpVert(a, b, (lo + hi) / 2);
+      cuts.set(key, v);
+      return v;
+    };
+    // a copy of vertex v coloured m (cut points sit on two colours at once)
+    const copyAs = (v, m) => {
+      const key = v * 64 + m;
+      if (copies.has(key)) return copies.get(key);
+      const n = pos.length / 3;
+      pos.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); nrm.push(nrm[v * 3], nrm[v * 3 + 1], nrm[v * 3 + 2]);
+      for (let s = 0; s < 4; s++) { Bo.push(Bo[v * 4 + s]); W.push(W[v * 4 + s]); }
+      mat.push(m); lin.push(lin[v]);
+      copies.set(key, n);
+      return n;
+    };
+    const out = [];
+    for (let t = 0; t < idx.length; t += 3) {
+      let [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]];
+      const ma = mat[a], mb = mat[b], mc = mat[c];
+      if (ma === mb && mb === mc) { out.push(a, b, c); continue; }
+      seams++;
+      if (ma !== mb && mb !== mc && ma !== mc) {
+        // three colours: cut every edge and meet at the centroid
+        const ab = cutPoint(a, b), bc = cutPoint(b, c), ca = cutPoint(c, a);
+        const g = pos.length / 3;
+        for (let k = 0; k < 3; k++) pos.push((pos[a * 3 + k] + pos[b * 3 + k] + pos[c * 3 + k]) / 3);
+        let nx = nrm[a * 3] + nrm[b * 3] + nrm[c * 3], ny = nrm[a * 3 + 1] + nrm[b * 3 + 1] + nrm[c * 3 + 1], nz = nrm[a * 3 + 2] + nrm[b * 3 + 2] + nrm[c * 3 + 2];
+        const nl = Math.hypot(nx, ny, nz) || 1; nrm.push(nx / nl, ny / nl, nz / nl);
+        for (let s = 0; s < 4; s++) { Bo.push(Bo[a * 4 + s]); W.push(W[a * 4 + s]); }
+        mat.push(ma); lin.push((lin[a] + lin[b] + lin[c]) / 3);
+        for (const [v, m, p0, p1] of [[a, ma, ab, ca], [b, mb, bc, ab], [c, mc, ca, bc]]) {
+          const q0 = copyAs(p0, m), q1 = copyAs(p1, m), gg = copyAs(g, m);
+          out.push(v, q0, gg, v, gg, q1);
+        }
+        continue;
+      }
+      // two colours: rotate so the odd corner comes first, keeping the winding
+      if (mb !== ma && mb !== mc) [a, b, c] = [b, c, a];
+      else if (mc !== ma && mc !== mb) [a, b, c] = [c, a, b];
+      const p = cutPoint(a, b), q = cutPoint(a, c), m1 = mat[a], m2 = mat[b];
+      out.push(a, copyAs(p, m1), copyAs(q, m1));
+      const p2 = copyAs(p, m2), q2 = copyAs(q, m2);
+      out.push(p2, b, c, p2, c, q2);
+    }
+    idx.length = 0;
+    for (const v of out) idx.push(v);
+  }
+  const nField = pos.length / 3;
+
+  // detail shapes: tessellated, rigid on their bone
+  const det = tessellate(prims.filter((p) => p.g === 'detail'), 12, 8);
+  const base = nField;
+  for (let i = 0; i < det.pos.length / 3; i++) {
+    pos.push(det.pos[i * 3], det.pos[i * 3 + 1], det.pos[i * 3 + 2]);
+    nrm.push(det.nrm[i * 3], det.nrm[i * 3 + 1], det.nrm[i * 3 + 2]);
+    mat.push(det.mat[i]);
+  }
+  for (const t of det.idx) idx.push(base + t);
+  const nAll = pos.length / 3;
+  const W2 = new Float32Array(nAll * 4), B2 = new Uint8Array(nAll * 4);
+  W2.set(W); B2.set(Bo);
+  for (let i = 0; i < det.pos.length / 3; i++) { B2[(base + i) * 4] = det.bone[i]; W2[(base + i) * 4] = 1; }
+  const L2 = new Float32Array(nAll); L2.set(lin);
+
+  return {
+    look, restJ,
+    rest: { pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), mat: Uint8Array.from(mat), idx: Uint32Array.from(idx) },
+    weights: W2, bones: B2, linear: L2,
+    stats: { grid: [nx, ny, nz], vertices: nAll, triangles: idx.length / 3, shapes: prims.length, seams },
+  };
+}
+
+/* ============================== POSE ============================== */
+
+// A rotation matrix (row-major 9) as a unit quaternion [w, x, y, z].
+function quatOf(R) {
+  const t = R[0] + R[4] + R[8];
+  let w, x, y, z;
+  if (t > 0) { const s = Math.sqrt(t + 1) * 2; w = s / 4; x = (R[7] - R[5]) / s; y = (R[2] - R[6]) / s; z = (R[3] - R[1]) / s; }
+  else if (R[0] > R[4] && R[0] > R[8]) { const s = Math.sqrt(1 + R[0] - R[4] - R[8]) * 2; w = (R[7] - R[5]) / s; x = s / 4; y = (R[1] + R[3]) / s; z = (R[2] + R[6]) / s; }
+  else if (R[4] > R[8]) { const s = Math.sqrt(1 + R[4] - R[0] - R[8]) * 2; w = (R[2] - R[6]) / s; x = (R[1] + R[3]) / s; y = s / 4; z = (R[5] + R[7]) / s; }
+  else { const s = Math.sqrt(1 + R[8] - R[0] - R[4]) * 2; w = (R[3] - R[1]) / s; x = (R[2] + R[6]) / s; y = (R[5] + R[7]) / s; z = s / 4; }
+  const l = Math.hypot(w, x, y, z);
+  return [w / l, x / l, y / l, z / l];
+}
+
+// Each bone's rest-to-pose transform as a dual quaternion [real w,x,y,z, dual w,x,y,z]:
+// v' = R v + t with t = o - R o0.
+boneDualQuats = function boneDualQuats(T) {
+  return T.map(({ R, o, o0 }) => {
+    const [w, x, y, z] = quatOf(R);
+    const tx = o.x - (R[0] * o0.x + R[1] * o0.y + R[2] * o0.z), ty = o.y - (R[3] * o0.x + R[4] * o0.y + R[5] * o0.z), tz = o.z - (R[6] * o0.x + R[7] * o0.y + R[8] * o0.z);
+    // dual = 0.5 * (0, t) * real
+    return [w, x, y, z, -0.5 * (tx * x + ty * y + tz * z), 0.5 * (tx * w + ty * z - tz * y), 0.5 * (-tx * z + ty * w + tz * x), 0.5 * (tx * y - ty * x + tz * w)];
+  });
+}
+
+// The skin deformed onto pose J: { pos, nrm, mat, idx } (pos and nrm fresh Float32Arrays;
+// mat and idx shared with the rest mesh). Pass `out` to reuse its arrays.
+// opts.method: 'dq' (default) blends dual quaternions, which keeps a bent elbow or knee
+// round where plain matrix blending ('linear') pinches it.
+poseSkin = function poseSkin(skin, J, out, opts) {
+  const T = boneTransforms(skin.restJ, J);
+  if (!opts || opts.method !== 'linear') return poseSkinDQ(skin, T, out);
+  const { pos: P0, nrm: N0, mat, idx } = skin.rest, W = skin.weights, Bn = skin.bones, n = P0.length / 3;
+  const pos = out && out.pos && out.pos.length === P0.length ? out.pos : new Float32Array(P0.length);
+  const nrm = out && out.nrm && out.nrm.length === N0.length ? out.nrm : new Float32Array(N0.length);
+  for (let v = 0; v < n; v++) {
+    const px = P0[v * 3], py = P0[v * 3 + 1], pz = P0[v * 3 + 2], qx = N0[v * 3], qy = N0[v * 3 + 1], qz = N0[v * 3 + 2];
+    let x = 0, y = 0, z = 0, a = 0, b = 0, c = 0;
+    for (let s = 0; s < 4; s++) {
+      const w = W[v * 4 + s];
+      if (w === 0) continue;
+      const t = T[Bn[v * 4 + s]], R = t.R;
+      const dx = px - t.o0.x, dy = py - t.o0.y, dz = pz - t.o0.z;
+      x += w * (t.o.x + R[0] * dx + R[1] * dy + R[2] * dz);
+      y += w * (t.o.y + R[3] * dx + R[4] * dy + R[5] * dz);
+      z += w * (t.o.z + R[6] * dx + R[7] * dy + R[8] * dz);
+      a += w * (R[0] * qx + R[1] * qy + R[2] * qz);
+      b += w * (R[3] * qx + R[4] * qy + R[5] * qz);
+      c += w * (R[6] * qx + R[7] * qy + R[8] * qz);
+    }
+    const l = Math.hypot(a, b, c) || 1;
+    pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z;
+    nrm[v * 3] = a / l; nrm[v * 3 + 1] = b / l; nrm[v * 3 + 2] = c / l;
+  }
+  return { pos, nrm, mat, idx };
+}
+
+function poseSkinDQ(skin, T, out) {
+  const Q = boneDualQuats(T);
+  const { pos: P0, nrm: N0, mat, idx } = skin.rest, W = skin.weights, Bn = skin.bones, n = P0.length / 3;
+  const pos = out && out.pos && out.pos.length === P0.length ? out.pos : new Float32Array(P0.length);
+  const nrm = out && out.nrm && out.nrm.length === N0.length ? out.nrm : new Float32Array(N0.length);
+  const lin = skin.linear;
+  for (let v = 0; v < n; v++) {
+    const hl = lin ? lin[v] : 0;
+    if (hl >= 1) { linearVertex(skin, T, v, pos, nrm); continue; }
+    const q0 = Q[Bn[v * 4]];
+    let rw = 0, rx = 0, ry = 0, rz = 0, dw = 0, dx = 0, dy = 0, dz = 0;
+    for (let s = 0; s < 4; s++) {
+      let w = W[v * 4 + s];
+      if (w === 0) continue;
+      const q = Q[Bn[v * 4 + s]];
+      if (q[0] * q0[0] + q[1] * q0[1] + q[2] * q0[2] + q[3] * q0[3] < 0) w = -w;   // the short way round
+      rw += w * q[0]; rx += w * q[1]; ry += w * q[2]; rz += w * q[3];
+      dw += w * q[4]; dx += w * q[5]; dy += w * q[6]; dz += w * q[7];
+    }
+    const l = Math.hypot(rw, rx, ry, rz) || 1;
+    rw /= l; rx /= l; ry /= l; rz /= l; dw /= l; dx /= l; dy /= l; dz /= l;
+    // translation = 2 * dual * conj(real), vector part
+    const tx = 2 * (-dw * rx + dx * rw - dy * rz + dz * ry), ty = 2 * (-dw * ry + dx * rz + dy * rw - dz * rx), tz = 2 * (-dw * rz - dx * ry + dy * rx + dz * rw);
+    const rot = (x, y, z) => {
+      // v + 2 r x (r x v + w v)
+      const cx = ry * z - rz * y + rw * x, cy = rz * x - rx * z + rw * y, cz = rx * y - ry * x + rw * z;
+      return [x + 2 * (ry * cz - rz * cy), y + 2 * (rz * cx - rx * cz), z + 2 * (rx * cy - ry * cx)];
+    };
+    const p = rot(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]), m = rot(N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2]);
+    pos[v * 3] = p[0] + tx; pos[v * 3 + 1] = p[1] + ty; pos[v * 3 + 2] = p[2] + tz;
+    const ml = Math.hypot(m[0], m[1], m[2]) || 1;
+    nrm[v * 3] = m[0] / ml; nrm[v * 3 + 1] = m[1] / ml; nrm[v * 3 + 2] = m[2] / ml;
+    if (hl > 0) {
+      // part hem: mix in the linear blend
+      linearVertex(skin, T, v, LV, LN, 0);
+      let nx = 0, ny = 0, nz = 0;
+      for (let a = 0; a < 3; a++) pos[v * 3 + a] += hl * (LV[a] - pos[v * 3 + a]);
+      nx = nrm[v * 3] + hl * (LN[0] - nrm[v * 3]); ny = nrm[v * 3 + 1] + hl * (LN[1] - nrm[v * 3 + 1]); nz = nrm[v * 3 + 2] + hl * (LN[2] - nrm[v * 3 + 2]);
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nrm[v * 3] = nx / nl; nrm[v * 3 + 1] = ny / nl; nrm[v * 3 + 2] = nz / nl;
+    }
+  }
+  return { pos, nrm, mat, idx };
+}
+
+// One vertex by plain linear blending (used for hems inside a dual-quaternion pose), written
+// to pos/nrm at slot `at` (default: the vertex's own).
+const LV = new Float64Array(3), LN = new Float64Array(3);
+function linearVertex(skin, T, v, pos, nrm, at = v) {
+  const P0 = skin.rest.pos, N0 = skin.rest.nrm, W = skin.weights, Bn = skin.bones;
+  const px = P0[v * 3], py = P0[v * 3 + 1], pz = P0[v * 3 + 2], qx = N0[v * 3], qy = N0[v * 3 + 1], qz = N0[v * 3 + 2];
+  let x = 0, y = 0, z = 0, a = 0, b = 0, c = 0;
+  for (let s = 0; s < 4; s++) {
+    const w = W[v * 4 + s];
+    if (w === 0) continue;
+    const t = T[Bn[v * 4 + s]], R = t.R, dx = px - t.o0.x, dy = py - t.o0.y, dz = pz - t.o0.z;
+    x += w * (t.o.x + R[0] * dx + R[1] * dy + R[2] * dz); y += w * (t.o.y + R[3] * dx + R[4] * dy + R[5] * dz); z += w * (t.o.z + R[6] * dx + R[7] * dy + R[8] * dz);
+    a += w * (R[0] * qx + R[1] * qy + R[2] * qz); b += w * (R[3] * qx + R[4] * qy + R[5] * qz); c += w * (R[6] * qx + R[7] * qy + R[8] * qz);
+  }
+  const l = Math.hypot(a, b, c) || 1;
+  pos[at * 3] = x; pos[at * 3 + 1] = y; pos[at * 3 + 2] = z;
+  nrm[at * 3] = a / l; nrm[at * 3 + 1] = b / l; nrm[at * 3 + 2] = c / l;
+}
+
+}
+/* ===== anim-skin-gpu.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit b622e23 (the zmh-anim kit,
+ * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
+ * again and put the new commit in this line.
+ */
+// skin-gpu.mjs - technique B (body-skinned.mjs) posed on the GPU: the skin's rest mesh is
+// uploaded once and a vertex shader deforms it, so a frame costs the CPU 17 bone
+// transforms per figure instead of a pass over ~40k vertices.
+//
+//  1. buildSkin(look) once per look (the slow part; cache it).
+//  2. Upload, per vertex: skin.rest.pos, skin.rest.nrm, skin.bones (4, as floats),
+//     skin.weights (4), skin.linear (1) and a colour from lookColors(look)[skin.rest.mat[v]];
+//     skin.rest.idx is the index buffer (Uint32: use UNSIGNED_INT).
+//  3. Every frame and figure: packSkinBones(skin, J, buf) and upload buf to the uniform
+//     array SKIN_GLSL declares (gl.uniform4fv(loc, buf)), then draw.
+//  4. In the vertex shader, paste SKIN_GLSL and call
+//     zmhSkin(aPos, aNrm, aBones, aWeights, aLinear, P, N) for the posed position and normal.
+//
+// The shader is the same blend poseSkin does on the CPU: dual quaternions, with a vertex's
+// skin.linear share (hems) mixed toward plain linear blending. skinVertexPacked is that
+// shader written in JS, so tests can prove the packing and the GLSL arithmetic against
+// poseSkin without a GPU.
+//
+// Layout: SKIN_VEC4_PER_BONE (5) vec4s per bone, bones in prims.mjs BODY_BONES order:
+//  [0] the rotation as a quaternion (w, x, y, z)
+//  [1] the dual part (w, x, y, z): v' = R v + t
+//  [2..4] the rows of R with t in .w, for the linear blend
+//
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+
+
+SKIN_VEC4_PER_BONE = 5;
+SKIN_BONE_COUNT = BODY_BONES.length;
+SKIN_UNIFORM_FLOATS = SKIN_BONE_COUNT * SKIN_VEC4_PER_BONE * 4;
+
+// Pack pose J's bone transforms for skin into buf (a Float32Array of SKIN_UNIFORM_FLOATS;
+// a fresh one when omitted). Returns buf.
+packSkinBones = function packSkinBones(skin, J, buf) {
+  const out = buf && buf.length === SKIN_UNIFORM_FLOATS ? buf : new Float32Array(SKIN_UNIFORM_FLOATS);
+  const T = boneTransforms(skin.restJ, J), Q = boneDualQuats(T);
+  for (let b = 0; b < T.length; b++) {
+    const { R, o, o0 } = T[b], q = Q[b], k = b * SKIN_VEC4_PER_BONE * 4;
+    for (let i = 0; i < 8; i++) out[k + i] = q[i];
+    const t = [o.x - (R[0] * o0.x + R[1] * o0.y + R[2] * o0.z), o.y - (R[3] * o0.x + R[4] * o0.y + R[5] * o0.z), o.z - (R[6] * o0.x + R[7] * o0.y + R[8] * o0.z)];
+    for (let r = 0; r < 3; r++) {
+      out[k + 8 + r * 4] = R[r * 3]; out[k + 9 + r * 4] = R[r * 3 + 1]; out[k + 10 + r * 4] = R[r * 3 + 2]; out[k + 11 + r * 4] = t[r];
+    }
+  }
+  return out;
+}
+
+// GLSL ES 3.00, for a vertex shader. Declares the uniform array uSkinBones and the function
+// zmhSkin. Bones arrive as floats (vec4) so the attribute can be a plain float buffer.
+SKIN_GLSL = `
+uniform vec4 uSkinBones[${SKIN_BONE_COUNT * SKIN_VEC4_PER_BONE}];
+void zmhSkin(vec3 p, vec3 n, vec4 bones, vec4 w, float lin, out vec3 P, out vec3 N){
+  int b0 = int(bones.x + 0.5) * ${SKIN_VEC4_PER_BONE};
+  vec4 q0 = uSkinBones[b0];
+  vec4 qr = vec4(0.0), qd = vec4(0.0);
+  vec3 lp = vec3(0.0), ln = vec3(0.0);
+  for (int s = 0; s < 4; s++) {
+    float ws = w[s];
+    if (ws == 0.0) continue;
+    int k = int(bones[s] + 0.5) * ${SKIN_VEC4_PER_BONE};
+    vec4 r = uSkinBones[k], d = uSkinBones[k + 1];
+    vec4 m0 = uSkinBones[k + 2], m1 = uSkinBones[k + 3], m2 = uSkinBones[k + 4];
+    lp += ws * vec3(dot(m0, vec4(p, 1.0)), dot(m1, vec4(p, 1.0)), dot(m2, vec4(p, 1.0)));
+    ln += ws * vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n));
+    float sw = dot(r, q0) < 0.0 ? -ws : ws;   // the short way round
+    qr += sw * r; qd += sw * d;
+  }
+  float l = length(qr); qr /= l; qd /= l;
+  float rw = qr.x, dw = qd.x; vec3 rv = qr.yzw, dv = qd.yzw;
+  vec3 t = 2.0 * (rw * dv - dw * rv + cross(rv, dv));
+  vec3 dp = p + 2.0 * cross(rv, cross(rv, p) + rw * p) + t;
+  vec3 dn = n + 2.0 * cross(rv, cross(rv, n) + rw * n);
+  P = mix(dp, lp, lin);
+  N = normalize(mix(normalize(dn), normalize(ln), lin));
+}
+`;
+
+// The shader in JS: vertex v of skin posed by a packed buffer, as { p: [x,y,z], n: [x,y,z] }.
+// For tests; poseSkin is the CPU path to use.
+skinVertexPacked = function skinVertexPacked(skin, U, v) {
+  const P0 = skin.rest.pos, N0 = skin.rest.nrm, W = skin.weights, B = skin.bones, lin = skin.linear ? skin.linear[v] : 0;
+  const p = [P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]], n = [N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2]];
+  const at = (k) => [U[k * 4], U[k * 4 + 1], U[k * 4 + 2], U[k * 4 + 3]];
+  const dot4 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nz = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const q0 = at(B[v * 4] * SKIN_VEC4_PER_BONE);
+  const qr = [0, 0, 0, 0], qd = [0, 0, 0, 0], lp = [0, 0, 0], ln = [0, 0, 0];
+  for (let s = 0; s < 4; s++) {
+    const ws = W[v * 4 + s];
+    if (ws === 0) continue;
+    const k = B[v * 4 + s] * SKIN_VEC4_PER_BONE, r = at(k), d = at(k + 1), m = [at(k + 2), at(k + 3), at(k + 4)];
+    for (let i = 0; i < 3; i++) {
+      lp[i] += ws * (m[i][0] * p[0] + m[i][1] * p[1] + m[i][2] * p[2] + m[i][3]);
+      ln[i] += ws * (m[i][0] * n[0] + m[i][1] * n[1] + m[i][2] * n[2]);
+    }
+    const sw = dot4(r, q0) < 0 ? -ws : ws;
+    for (let i = 0; i < 4; i++) { qr[i] += sw * r[i]; qd[i] += sw * d[i]; }
+  }
+  const l = Math.hypot(...qr);
+  for (let i = 0; i < 4; i++) { qr[i] /= l; qd[i] /= l; }
+  const rw = qr[0], dw = qd[0], rv = qr.slice(1), dv = qd.slice(1), c = cross(rv, dv);
+  const t = [0, 1, 2].map((i) => 2 * (rw * dv[i] - dw * rv[i] + c[i]));
+  const rot = (x) => { const a = cross(rv, x), b = cross(rv, [a[0] + rw * x[0], a[1] + rw * x[1], a[2] + rw * x[2]]); return [x[0] + 2 * b[0], x[1] + 2 * b[1], x[2] + 2 * b[2]]; };
+  const dp = rot(p), dn = nz(rot(n)), lnn = nz(ln);
+  return {
+    p: [0, 1, 2].map((i) => dp[i] + t[i] + lin * (lp[i] - dp[i] - t[i])),
+    n: nz([0, 1, 2].map((i) => dn[i] + lin * (lnn[i] - dn[i]))),
+  };
+}
+
+}
+/* ===== bodies.js ===== */
+{
+// bodies.js — the settlers' bodies as zmh-anim skinned meshes (technique B, "skinned mesh v1",
+// the CD's pick for Colony Sim, 2026-12-04). A founder's look names a preset from the kit's
+// library (data.js look.body); its colours and height still come from Colony Sim's own look,
+// which stays the source of truth (the panels and the capsule fallback read it too).
+//
+// A skin takes about half a second to build, so they are built one per frame after the first
+// frames are drawn, and a settler whose skin is not ready yet is drawn as capsules meanwhile.
+// Built skins are kept per look, so a new game with the same founders builds nothing.
+
+
+
+const cache = new Map();   // key of the body look -> skin
+
+// The kit's look for a Colony Sim look.
+bodyLookOf = function bodyLookOf(look) {
+  const L = makeLook(look.body || 'tunic');
+  L.height = look.height || 1;
+  const c = L.colors;
+  c.skin = look.skin; c.hair = look.hair; c.top = look.shirt; c.bottom = look.pants; c.shoes = look.boots;
+  if (look.hat) c.hat = look.hat;
+  return L;
+}
+
+const keyOf = (L) => JSON.stringify(L);
+const keys = new WeakMap();   // a Colony Sim look object -> its key, so a frame does not re-derive it
+const keyFor = (look) => { let k = keys.get(look); if (k == null) { k = keyOf(bodyLookOf(look)); keys.set(look, k); } return k; };
+
+// The skin for a settler's look if it is built, else null.
+skinOf = function skinOf(look) {
+  return cache.get(keyFor(look)) || null;
+}
+
+// Build at most one missing skin; true while any are still missing.
+buildNextSkin = function buildNextSkin(looks) {
+  for (const look of looks) {
+    const k = keyFor(look);
+    if (cache.has(k)) continue;
+    cache.set(k, buildSkin(bodyLookOf(look)));
+    return looks.some((l) => !cache.has(keyFor(l)));
+  }
+  return false;
 }
 
 }
@@ -4936,10 +6406,13 @@ campfireParticlesShaders = function campfireParticlesShaders(params) {
 {
 // render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
 // like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; everything else is instanced boxes, and settlers are instanced capsules
-// over their rigs (the Combat Simulator approach). It only reads the simulation.
+// settlers walk on; everything else is instanced boxes. Settlers are zmh-anim skinned meshes
+// posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
+// (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
+
+
 
 
 
@@ -5012,6 +6485,13 @@ precision highp float;
 in vec3 vW, vN, vC; out vec4 o;
 ${LIGHT}
 void main(){ vec3 N = normalize(vN); vec3 c = light(vW, N, vC); c += vec3(0.12, 0.13, 0.16) * pow(1.0 - max(dot(N, normalize(uEye - vW)), 0.0), 3.0); o = vec4(pow(c, vec3(1.0/2.2)), 1.0); }`;
+// a settler's skinned body: the rest mesh deformed by its pose's bones (zmh-anim SKIN_GLSL)
+const VS_SKIN = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aB; layout(location=3) in vec4 aW;
+layout(location=4) in float aL; layout(location=5) in vec3 aC;
+uniform mat4 uVP; out vec3 vW, vN, vC;
+${SKIN_GLSL}
+void main(){ vec3 P, N; zmhSkin(aPos, aN, aB, aW, aL, P, N); vW = P; vN = N; vC = aC; gl_Position = uVP * vec4(P, 1.0); }`;
 const VS_WATER = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in float aK;
 uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vK;
@@ -5126,7 +6606,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
     return { p, U };
   };
-  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
+  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
@@ -5217,6 +6697,19 @@ makeRenderer = function makeRenderer(canvas, isl) {
   for (let i = 0; i < SEG; i++) {
     const a0 = sv(i, RING / 2), a1 = sv(i + 1, RING / 2);
     for (const [p, e] of [[a0, 0], [a1, 0], [a0, 1], [a1, 0], [a1, 1], [a0, 1]]) sph.push(p[0], p[1], p[2], e);
+  }
+  // skinned bodies: one VAO per built skin, made the first time it is drawn
+  const skinVAOs = new WeakMap(), bonesBuf = new Float32Array(SKIN_UNIFORM_FLOATS);
+  function skinVAO(skin) {
+    let o = skinVAOs.get(skin); if (o) return o;
+    const n = skin.rest.pos.length / 3, cols = lookColors(skin.look).map((c) => c.map((v) => Math.pow(v, 2.2))), C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(cols[skin.rest.mat[v]], v * 3);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    buf(skin.rest.pos, 0, 3, gl.FLOAT, false); buf(skin.rest.nrm, 1, 3, gl.FLOAT, false); buf(Float32Array.from(skin.bones), 2, 4, gl.FLOAT, false);
+    buf(skin.weights, 3, 4, gl.FLOAT, false); buf(skin.linear, 4, 1, gl.FLOAT, false); buf(C, 5, 3, gl.FLOAT, false);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, skin.rest.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
   }
   const capI = mkInst(sph, 11, [[2, 3], [3, 3], [4, 2], [5, 3]], [[0, 3], [1, 1]]);
   const discI = mkInst([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1], 8, [[1, 4], [2, 4]], [[0, 2]]);
@@ -5378,10 +6871,20 @@ makeRenderer = function makeRenderer(canvas, isl) {
     gl.bindVertexArray(boxDyn.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, dyn.length / 11);
     // settlers
     caps.length = 0;
-    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i); for (let k = 0; k < arr.length; k += 9) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
+    const skins = opts.skins || [];
+    // a skinned settler keeps only its capsules coloured 6 and up: the tool in hand (wood and metal)
+    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i), body = !skins[i]; for (let k = 0; k < arr.length; k += 9) if (body || arr[k + 8] >= 6) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
     gl.useProgram(P.cap.p); setCommon(P.cap, P.cap.U, env, t, fire);
     gl.bindBuffer(gl.ARRAY_BUFFER, capI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.DYNAMIC_DRAW);
-    gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11);
+    if (caps.length) { gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11); }
+    let skinned = 0;
+    for (let i = 0; i < rigs.length; i++) {
+      const skin = skins[i]; if (!skin) continue;
+      if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
+      const o = skinVAO(skin);
+      gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
+    }
     // the sky, at the far plane behind the opaque pass and BEFORE the water: the water writes
     // no depth, so a sky drawn after it would paint over open sea. It leaves BLEND off,
     // DEPTH_TEST on, LESS, depthMask true, and no program, VAO or ARRAY_BUFFER bound.
@@ -5427,7 +6930,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11 };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -5780,9 +7283,10 @@ makeUI = function makeUI(api) {
 
 
 
+
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
-const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
+const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], skinsPending: true, frames: 0, capsules: false, speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
 const audio = makeAudio();
 
 function boot(sim) {
@@ -5795,6 +7299,7 @@ function boot(sim) {
   G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));
   G.colors = sim.settlers.map((s) => G.R.colorsFor(s.look));
+  G.skinsPending = true;
   G.R.cam.tx = sim.isl.camp.x; G.R.cam.tz = sim.isl.camp.z; G.R.cam.ty = heightAt(sim.isl, sim.isl.camp.x, sim.isl.camp.z);
   G.R.cam.dist = 70; G.R.cam.pitch = 0.6;
   G.acc = 0; G.selected = null; G.following = false; G.lastSave = sim.t;
@@ -5906,7 +7411,10 @@ function frame(now) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;
   }
-  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected });
+  // skinned bodies: one built per frame once the scene is up; capsules stand in until then
+  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(sim.settlers.map((s) => s.look));
+  const skins = sim.settlers.map((s) => (G.capsules ? null : skinOf(s.look)));   // G.capsules: the old bodies, for checks
+  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected, skins });
   // sound: the shore is loud when the camera is near the sea
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
@@ -5933,7 +7441,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules };
 requestAnimationFrame(frame);
 
 }

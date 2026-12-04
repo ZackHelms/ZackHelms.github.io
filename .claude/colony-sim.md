@@ -10,7 +10,8 @@ later." Also:
 - **Graphics can be rudimentary, "like Minecraft for now".** Blocky terrain and
   props are fine; realism is a later pass.
 - **Bodies: Combat Simulator's capsule body parts are fine for now**; vary clothing
-  colours so people are easy to tell apart.
+  colours so people are easy to tell apart. **Superseded 2026-12-04 (CD: "Use mesh for
+  colony sim")**: settlers are zmh-anim's skinned mesh v1, posed on the GPU (§ The bodies).
 - **Tuning is Claude's job for now** (through data files and the headless runner).
   The CD may later want in-game controls for tuning specific things.
 - **Everything after phase 1 is on the back burner** and undecided: how many
@@ -438,7 +439,9 @@ listed under § Calls made while building.
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia), copied byte for byte with a header naming the zmhstudio commit (0c4cc8b). To update: copy it again, change the commit in the header, rebuild |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), copied byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: copy it again, change the commit in the header, rebuild |
-| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), instanced capsules, zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
+| `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (b622e23). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
+| `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
+| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
@@ -492,6 +495,30 @@ listed under § Calls made while building.
 - Known kit trait: at nautical twilight (sun about −8°) the glow ends in a hard edge on the side away from the sun, because zmh-sky's `skyRadiance` is single scattering with a geometric Earth shadow. It is in the kit, not this page; logged upstream.
 - **The far sea** (CD report, 2026-11-27: "a black gap between the sky and the earth as if the sky is just a hemisphere dome"). zmh-sky shades every direction below the horizon black, because to the kit that is ground, and the sea mesh ends a few km out. So a black band showed between the far water and the horizon, a sliver from the beach and several degrees wide from high up. `VS_FAR`/`FS_FAR` is one full-screen triangle at the far plane, drawn with `LEQUAL` after the sky and before the water, so it only touches background pixels. Where the ray points down, it meets y = 0 there, lights that point as the water is lit, and from 4.5 to 40 km blends it into the sky's own horizon colour at that compass bearing (`horRing`: 16 bearings at 0.5°, computed beside the fog once per game minute). The sea now meets the sky with no seam. It is deliberately not scissored: the rows below the sky's cut are exactly where it is needed. Any sky kit that treats below the horizon as ground needs the same thing on an island.
 - The drive suite's seven sky rows (frame, sunrise in the east north of east, camera-independence, stars, the moon's phase over the calendar, the sea reaching the sky, the ⓘ credit) were each shown red under a deliberate break. The sea row counts near-black pixels from 900 m out at noon and 17:30; with the far sea off it read about 76,000 and 87,000.
+
+### The bodies
+
+- The CD picked zmh-anim's **skinned mesh v1** (technique B) for the settlers on 2026-12-04, after
+  reviewing shapes v1 and skinned mesh v1 in the library. Each founder's look in `data.js` names
+  the library preset it is dressed from (`look.body`: Ada `tunic`, Bram `workwear`, Kit `ranger`,
+  Ines `castaway`; the presets were drawn from the founders in the first place); its colours and
+  height still come from the rest of Colony Sim's look, which the panels and the capsules read.
+- A skin is built once per look (`buildSkin`, about 0.5 s in Node, about 2.2 s for all four in
+  headless Chromium) and cached by the look. `main.js` builds one per frame from the third frame
+  on, and a settler without a skin yet is drawn as capsules (`rigCapsules`), so the island shows at
+  once and the bodies swap in. `G.capsules = true` draws the old capsules instead (for checks).
+- Posed on the GPU: the rest mesh (positions, normals, 4 bones and weights, the hem share, a colour
+  per vertex from `lookColors`, linearised like `hex()`) is uploaded once per skin; each frame and
+  settler `packSkinBones` packs the 17 bone transforms (85 vec4s) into `uSkinBones` and
+  `VS_SKIN` calls the kit's `zmhSkin` (dual quaternions, hems mixed linear). The CPU cost per
+  settler is 17 bone transforms; the GPU draws about 30,000-42,000 vertices per settler. Lit by the
+  same `light()` and rim term as the capsules (`FS_CAP`).
+- What a rig carries (logs, stone, food) is still boxes, and the tool in hand is still capsules:
+  `rigCapsules` draws it in colours 6 and 7 (wood, metal), and those are the only capsules a skinned
+  settler keeps. `frame()` returns `skinned` and `capsules` (instances drawn) for the drive suite's
+  body rows: all four built within a minute, four skinned and no capsules but the tools, and
+  each body's drawn height and centre against the capsule figure on the same rig (within 20% and
+  15%; measured 0.95-1.0 and a few pixels).
 
 ### The campfire
 

@@ -28,6 +28,8 @@ export const TUNE = {
   carry: { wood: 2, stone: 3 },
 };
 
+// look.body names the zmh-anim library preset each founder's skinned body is built from
+// (bodies.js); colours and height come from the rest of the look.
 // The founders (CD: a leader, a gatherer, a hunter and an architect, chosen by the
 // expedition's backers for a well-rounded set of skills). Immortal, with perseverance.
 export const FOUNDERS = [
@@ -39,7 +41,7 @@ export const FOUNDERS = [
     prefs: ['Coffee at dawn', 'Everyone eating together', 'A tidy camp'],
     goals: ['Bring all four through the first season', 'Have the camp ready for newcomers'],
     fears: ['Losing someone on her watch', 'Deep water'],
-    look: { skin: '#c99a76', hair: '#3b2a1f', hairStyle: 'bun', beard: false, shirt: '#2f6f8f', pants: '#4a4237', boots: '#3a2a1c', hat: null, height: 1.0, width: 0.97 },
+    look: { body: 'tunic', skin: '#c99a76', hair: '#3b2a1f', hairStyle: 'bun', beard: false, shirt: '#2f6f8f', pants: '#4a4237', boots: '#3a2a1c', hat: null, height: 1.0, width: 0.97 },
   },
   {
     id: 1, name: 'Bram', role: 'gatherer', title: 'Gatherer',
@@ -49,7 +51,7 @@ export const FOUNDERS = [
     prefs: ['Working outdoors', 'A big dinner', 'Sleeping by the fire'],
     goals: ['A woodpile that never runs low', 'A proper axe of his own one day'],
     fears: ['Being idle', 'Heights'],
-    look: { skin: '#7a4e2d', hair: '#151010', hairStyle: 'short', beard: true, shirt: '#a0452d', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.06, width: 1.12 },
+    look: { body: 'workwear', skin: '#7a4e2d', hair: '#151010', hairStyle: 'short', beard: true, shirt: '#a0452d', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.06, width: 1.12 },
   },
   {
     id: 2, name: 'Kit', role: 'hunter', title: 'Hunter',
@@ -59,7 +61,7 @@ export const FOUNDERS = [
     prefs: ['Dawn and dusk', 'Quiet', 'Fish over meat'],
     goals: ['Three days of food in store', 'Find fresh water inland'],
     fears: ['Being lost after dark', 'Snakes'],
-    look: { skin: '#e0b48e', hair: '#a8642a', hairStyle: 'pony', beard: false, shirt: '#4f6b34', pants: '#5b4a33', boots: '#3d2e20', hat: '#6b5a3a', height: 0.96, width: 0.95 },
+    look: { body: 'ranger', skin: '#e0b48e', hair: '#a8642a', hairStyle: 'pony', beard: false, shirt: '#4f6b34', pants: '#5b4a33', boots: '#3d2e20', hat: '#6b5a3a', height: 0.96, width: 0.95 },
   },
   {
     id: 3, name: 'Ines', role: 'architect', title: 'Architect',
@@ -69,7 +71,7 @@ export const FOUNDERS = [
     prefs: ['Straight lines', 'A clean shirt', 'Quiet evenings'],
     goals: ['A hut for everyone before the rains', 'A real workshop'],
     fears: ['Fire getting loose', 'The dark'],
-    look: { skin: '#a8754f', hair: '#1c1612', hairStyle: 'long', beard: false, shirt: '#d8c9a3', pants: '#2c3e50', boots: '#4a3322', hat: null, height: 1.0, width: 0.96 },
+    look: { body: 'castaway', skin: '#a8754f', hair: '#1c1612', hairStyle: 'long', beard: false, shirt: '#d8c9a3', pants: '#2c3e50', boots: '#4a3322', hat: null, height: 1.0, width: 0.96 },
   },
 ];
 

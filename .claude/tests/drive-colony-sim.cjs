@@ -19,7 +19,9 @@
  * band from high up; the ⓘ panel credits the star data
  * and its licence file ships. The campfire (zmh-vfx's particle fire): a built one draws 144 sprites (120
  * flames + 24 embers) and no box flames, glows at night over the hearth (built vs unbuilt), and an unbuilt
- * one draws nothing. Prints DRIVE: GREEN / RED.
+ * one draws nothing. The bodies (zmh-anim skinned meshes on the GPU): all four built within a minute,
+ * then four skinned and no body capsules (tools in hand only), each standing where its rig is (against the capsule figure).
+ * Prints DRIVE: GREEN / RED.
  */
 'use strict';
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
@@ -218,6 +220,51 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   check('the fire glows at night (warm pixels over the hearth, built vs unbuilt)',
     !fire.err && !fire.why && fire.doneHot - fire.undoneHot >= FIRE_FLOOR && fire.doneHot > fire.undoneHot, JSON.stringify(fire), true);
   check('an unbuilt campfire draws no flame', !fire.err && !fire.why && fire.offFlames === 0 && fire.offBoxes === 0, JSON.stringify(fire), true);
+
+  // 8. the settlers' bodies are zmh-anim skinned meshes posed on the GPU (bodies.js, anim-skin-gpu.js).
+  // Every founder's skin is built within a few seconds of load (one per frame, capsules standing in),
+  // after which a frame draws four skinned bodies and no capsules. Each body is drawn where its rig is:
+  // close on each settler at noon, the pixels a skinned body changes (against a frame with no bodies)
+  // must span about the height of the capsule figure on the same rig, centred where it is centred.
+  const skinT0 = Date.now();
+  const built = await page.waitForFunction(() => !window.__CS.G.skinsPending, null, { timeout: 60000 }).then(() => Date.now() - skinT0).catch(() => null);
+  check('every founder\'s skinned body is built within a minute of load', built != null, built == null ? 'timed out' : built + ' ms', true);
+  const bodies = await sky((T) => {
+    const G = window.__CS.G, k = G.R.cam, cv = document.getElementById('view'), out = [];
+    const skins = G.sim.settlers.map((s) => window.__CS.skinOf(s.look));
+    const caps = (i) => window.__CS.rigCapsules(G.rigs[i], G.views[i]);
+    const none = G.sim.settlers.map(() => null);
+    const all = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins });
+    const off = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins: none });
+    G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 12 * 3600;
+    const bbox = (a, b) => { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
+      for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) { const i = (y * a.width + x) * 4;
+        if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 30) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      return { n, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; };
+    // a settler can stand behind a wall or a tree, so try views round it until the capsule figure is
+    // seen whole (tall enough), and only then compare; a settler seen from no view is reported hidden
+    for (let id = 0; id < G.rigs.length; id++) {
+      const r = G.rigs[id], only = (i) => (i === id ? caps(i) : []), sk = skins.map((s, i) => (i === id ? s : null));
+      let got = null;
+      for (let v = 0; v < 12 && !got; v++) {
+        Object.assign(k, { fly: null, tx: r.J[0].x, ty: r.J[0].y, tz: r.J[0].z, dist: 4, pitch: v < 8 ? 0.15 : 0.5, yaw: r.yaw + 1.2 + v * Math.PI / 4 });
+        G.R.frame(G.sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: none }); const empty = T.px();
+        G.R.frame(G.sim, G.rigs, only, 1, { colors: G.colors, selected: null, skins: none }); const C = bbox(T.px(), empty);
+        if (C.h < 0.3 * cv.height) continue;
+        G.R.frame(G.sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: sk }); const S = bbox(T.px(), empty);
+        got = { id, view: v, skin: S, cap: C };
+      }
+      out.push(got || { id, hidden: true });
+    }
+    const tools = G.rigs.reduce((n, r, i) => { const a = caps(i); for (let k = 8; k < a.length; k += 9) if (a[k] >= 6) n++; return n; }, 0);
+    return { skinned: all.skinned, capsules: all.capsules, tools, offSkinned: off.skinned, offCapsules: off.capsules, out };
+  });
+  check('with skins built a frame draws four skinned bodies and no body capsules, only tools in hand (capsules when skins are off)',
+    !bodies.err && bodies.skinned === 4 && bodies.capsules === bodies.tools && bodies.offSkinned === 0 && bodies.offCapsules > 0, JSON.stringify(bodies && { s: bodies.skinned, c: bodies.capsules, tools: bodies.tools, os: bodies.offSkinned, oc: bodies.offCapsules, err: bodies.err }), true);
+  const seen = bodies.err ? [] : bodies.out.filter((o) => !o.hidden);
+  const placed = seen.length >= 3 && seen.every((o) => o.skin.n > 2000 && o.cap.h > 0 && Math.abs(o.skin.h / o.cap.h - 1) < 0.2 && Math.hypot(o.skin.cx - o.cap.cx, o.skin.cy - o.cap.cy) < 0.15 * o.cap.h);
+  check('each skinned body stands where its rig is (height within 20% of the capsule figure, centred within 15%; at least 3 of 4 in clear view)',
+    placed, JSON.stringify(bodies.out && bodies.out.map((o) => (o.hidden ? 'hidden' : [o.skin.n, o.skin.h, o.cap.h, Math.round(o.skin.cx - o.cap.cx), Math.round(o.skin.cy - o.cap.cy)]))), true);
 
   // follow each settler
   const follow = [];

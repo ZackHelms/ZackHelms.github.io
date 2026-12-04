@@ -324,6 +324,15 @@ and every call made for them: `.claude/colony-sim.md`.
   the phone, the frame rate. Calls to overrule: the time-lapse cap at 4x, work poses on real-time
   tempo, the standing pelvis height left at 0.92 (the kit suggests ~0.985, less crouch). Review:
   `.claude/plans/DONE/colonysime.zmh-anim-motion.follow-up.md`.
+- [colony-sim] **Playtest the skinned-mesh settlers** (shipped 2026-12-04 on the CD's call, "Use mesh
+  for colony sim"; `build 2026-12-04 00:55 UTC`). The four founders are zmh-anim's skinned mesh v1 (the library's
+  tunic, workwear, ranger and castaway looks in Colony Sim's colours), posed on the GPU; capsules
+  stand in for the first second or so while the skins build. Follow each settler close in: the
+  body bends cleanly at elbows, knees and hips through walking, chopping, sitting and sleeping;
+  Ada's tunic hem follows her thighs; the axe, pick, hammer and spear still sit in the hands.
+  Zoomed out, whether 4 x ~35,000 vertices costs frame rate on the phone. Calls to overrule: which
+  preset each founder wears (Ines barefoot in knee-length trousers), the capsule stand-in while
+  building. Context: `.claude/colony-sim.md` § The bodies.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

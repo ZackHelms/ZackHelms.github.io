@@ -1,13 +1,16 @@
 // render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
 // like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; everything else is instanced boxes, and settlers are instanced capsules
-// over their rigs (the Combat Simulator approach). It only reads the simulation.
+// settlers walk on; everything else is instanced boxes. Settlers are zmh-anim skinned meshes
+// posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
+// (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
 import { COVER, heightAt } from './island.js';
 import { BUILDINGS } from './data.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY } from './sim.js';
+import { lookColors } from './anim-figure.js';
+import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
@@ -76,6 +79,13 @@ precision highp float;
 in vec3 vW, vN, vC; out vec4 o;
 ${LIGHT}
 void main(){ vec3 N = normalize(vN); vec3 c = light(vW, N, vC); c += vec3(0.12, 0.13, 0.16) * pow(1.0 - max(dot(N, normalize(uEye - vW)), 0.0), 3.0); o = vec4(pow(c, vec3(1.0/2.2)), 1.0); }`;
+// a settler's skinned body: the rest mesh deformed by its pose's bones (zmh-anim SKIN_GLSL)
+const VS_SKIN = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aB; layout(location=3) in vec4 aW;
+layout(location=4) in float aL; layout(location=5) in vec3 aC;
+uniform mat4 uVP; out vec3 vW, vN, vC;
+${SKIN_GLSL}
+void main(){ vec3 P, N; zmhSkin(aPos, aN, aB, aW, aL, P, N); vW = P; vN = N; vC = aC; gl_Position = uVP * vec4(P, 1.0); }`;
 const VS_WATER = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in float aK;
 uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vK;
@@ -190,7 +200,7 @@ export function makeRenderer(canvas, isl) {
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
     return { p, U };
   };
-  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
+  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
@@ -281,6 +291,19 @@ export function makeRenderer(canvas, isl) {
   for (let i = 0; i < SEG; i++) {
     const a0 = sv(i, RING / 2), a1 = sv(i + 1, RING / 2);
     for (const [p, e] of [[a0, 0], [a1, 0], [a0, 1], [a1, 0], [a1, 1], [a0, 1]]) sph.push(p[0], p[1], p[2], e);
+  }
+  // skinned bodies: one VAO per built skin, made the first time it is drawn
+  const skinVAOs = new WeakMap(), bonesBuf = new Float32Array(SKIN_UNIFORM_FLOATS);
+  function skinVAO(skin) {
+    let o = skinVAOs.get(skin); if (o) return o;
+    const n = skin.rest.pos.length / 3, cols = lookColors(skin.look).map((c) => c.map((v) => Math.pow(v, 2.2))), C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(cols[skin.rest.mat[v]], v * 3);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    buf(skin.rest.pos, 0, 3, gl.FLOAT, false); buf(skin.rest.nrm, 1, 3, gl.FLOAT, false); buf(Float32Array.from(skin.bones), 2, 4, gl.FLOAT, false);
+    buf(skin.weights, 3, 4, gl.FLOAT, false); buf(skin.linear, 4, 1, gl.FLOAT, false); buf(C, 5, 3, gl.FLOAT, false);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, skin.rest.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
   }
   const capI = mkInst(sph, 11, [[2, 3], [3, 3], [4, 2], [5, 3]], [[0, 3], [1, 1]]);
   const discI = mkInst([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1], 8, [[1, 4], [2, 4]], [[0, 2]]);
@@ -442,10 +465,20 @@ export function makeRenderer(canvas, isl) {
     gl.bindVertexArray(boxDyn.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, dyn.length / 11);
     // settlers
     caps.length = 0;
-    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i); for (let k = 0; k < arr.length; k += 9) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
+    const skins = opts.skins || [];
+    // a skinned settler keeps only its capsules coloured 6 and up: the tool in hand (wood and metal)
+    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i), body = !skins[i]; for (let k = 0; k < arr.length; k += 9) if (body || arr[k + 8] >= 6) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
     gl.useProgram(P.cap.p); setCommon(P.cap, P.cap.U, env, t, fire);
     gl.bindBuffer(gl.ARRAY_BUFFER, capI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.DYNAMIC_DRAW);
-    gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11);
+    if (caps.length) { gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11); }
+    let skinned = 0;
+    for (let i = 0; i < rigs.length; i++) {
+      const skin = skins[i]; if (!skin) continue;
+      if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
+      const o = skinVAO(skin);
+      gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
+    }
     // the sky, at the far plane behind the opaque pass and BEFORE the water: the water writes
     // no depth, so a sky drawn after it would paint over open sea. It leaves BLEND off,
     // DEPTH_TEST on, LESS, depthMask true, and no program, VAO or ARRAY_BUFFER bound.
@@ -491,7 +524,7 @@ export function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11 };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
