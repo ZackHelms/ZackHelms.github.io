@@ -43,7 +43,7 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   } catch (e) { check('test-sim.mjs is green', false, String(e.stdout || e).split('\n').filter((l) => /FAIL|RED/.test(l)).join(' | ')); }
 
   let chromium;
-  try { ({ chromium } = require('playwright-core')); } catch (e) { console.log('playwright-core not resolvable (set NODE_PATH)'); console.log('DRIVE: RED'); process.exit(1); }
+  try { ({ chromium } = require('playwright-core')); } catch (e) { console.log('playwright-core not resolvable: set NODE_PATH (remote containers: /opt/node-tools/node_modules), or run .claude/scripts/gates.sh, which finds it'); console.log('DRIVE: RED'); process.exit(1); }
   const exe = [process.env.SMOKE_CHROMIUM, '/opt/pw-browsers/chromium'].filter(Boolean).find((p) => fs.existsSync(p));
   const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 } });

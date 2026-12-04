@@ -535,6 +535,10 @@
   ```
   Match `headSha` to the push, then read the jobs (build, deploy,
   report-build-status), not only the run.
+  Where only `gh api` is served (2026-12-04: porcelain such as `gh run` was
+  refused), the REST call for the pushed SHA is one line:
+  `gh api "repos/ZackHelms/ZackHelms.github.io/actions/runs?head_sha=<sha>&per_page=10" --jq '.workflow_runs[] | [.name, .status, .conclusion] | @tsv'`
+  (poll it in one until-loop rather than chained sleeps).
 - **Another way to wait:** `send_later` (claude-code-remote MCP) with
   `delay_minutes: 3` and a message naming the run id and SHA delivers the
   re-check as a fresh turn, so the session reports its push and goes idle
