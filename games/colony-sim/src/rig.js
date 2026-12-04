@@ -6,6 +6,10 @@
 // island's heightfield. Pure presentation: it reads a settler and never writes one.
 import { heightAt } from './island.js';
 import { buildPose, springStep, turnStep } from './anim-rig.js';
+import { ACTS, toolUse } from './anim-tooluse.js';
+import { bodyFrames } from './anim-figure.js';
+import { handFrameOf } from './anim-shapes.js';
+import { BUILDINGS } from './data.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -65,9 +69,36 @@ function plantFeet(rig, isl) {
 // the last two sim ticks (prev is the settler's previous-tick point, or the settler itself), the
 // settler's NATURAL pace (metres per second at 1x: the gait is chosen from it, never from the
 // on-screen speed), the game speed `mult` (the rig's tempo), and the fields the rig reads.
-export function viewOf(s, prev, a, mult) {
+// With sim, a view at work also says whether the hands are bare (a step whose optional tool was
+// taken) and what is being worked (anchorOf), so the rig can stand the figure at it.
+export function viewOf(s, prev, a, mult, sim) {
   const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
-  return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
+  const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
+  return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
+    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null };
+}
+
+// What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
+// far its near side is from that centre toward the worker (r, metres). Only for acts whose thing
+// is drawn in the world (a trunk, a rock, a bush, the tool bench); the others carry their own props.
+const TRUNK = { oak: 0.225, pine: 0.175, palm: 0.14 };   // half the trunk boxes render.js draws
+export function anchorOf(sim, s, st) {
+  const f = st.face; if (!f) return null;
+  if (s.act === 'chop') return { x: f.x, z: f.z, r: TRUNK[f.kind] || 0.2 };
+  if (s.act === 'mine') {
+    const left = (sim.world && sim.world.rocks[f.id]) ?? f.n, sc = f.s * (0.6 + 0.4 * left / f.n);
+    // the pick lands 0.26 m up (zmh-anim's MINE_S): into the face of a rock taller than that (r
+    // between the box's half depth and half width), onto the top of a low one, a third of the way in
+    return { x: f.x, z: f.z, r: (1.1 * sc - 0.1 > 0.28 ? 0.7 : 0.3) * sc };
+  }
+  if (s.act === 'forage') return { x: f.x, z: f.z, r: 0.55 };   // into the outer twigs of a 1.4 m bush
+  if (s.act === 'maintain' && f.type === 'toolbench') {
+    // at the bench's long side nearer the worker, facing across it, the front edge a hand's breadth
+    // in (yaw: the rig faces this way, whatever the sim's facing of the bench's centre)
+    const L = sim.lay, d = BUILDINGS.toolbench.size[1], sg = (f.x - s.x) * L.fwd.x + (f.z - s.z) * L.fwd.z >= 0 ? 1 : -1;
+    return { x: f.x, z: f.z, r: d / 2 - 0.12, yaw: Math.atan2(sg * L.fwd.z, sg * L.fwd.x) };
+  }
+  return null;
 }
 
 export function updateRig(rig, st, dt, isl) {
@@ -83,15 +114,22 @@ export function updateRig(rig, st, dt, isl) {
     plantFeet(rig, isl); rig.epoch++;
   }
   const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
-  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : act;
+  // a tool act is its own group per tool in hand and load carried: taking the tool away (another
+  // settler claimed it) or picking up a load changes the pose, so it blends like a new act
+  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
-    rig.snap = rig.J.map((p) => V(p.x, p.y, p.z));
+    rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
     rig.snapV = rig.Jprev && rig.lastMdt > 1e-6 ? rig.J.map((p, i) => mul(sub(p, rig.Jprev[i]), 1 / rig.lastMdt)) : null;
     rig.blendT = 0; rig.blendM = 0; rig.epoch++;
     if (rig.group === 'lie' || rig.group === 'sit') rig.yawRate = 0;   // turnStep's contract: no spin carried back into locomotion
   }
+  if (act !== rig.act) rig.workYaw = rig.yaw;                          // the way it faced as the act began
   rig.act = act; rig.group = group;
+  // a worker standing on the thing it works (a bush, the bench) keeps the way it walked in, rather
+  // than the sim's facing of a point under its own feet
+  if (st.anchor && st.anchor.yaw != null) st = { ...st, yaw: st.anchor.yaw };
+  else if (st.anchor && Math.hypot(st.anchor.x - st.x, st.anchor.z - st.z) < 0.3) st = { ...st, yaw: rig.workYaw };
   rig.skate = mult > 4 && LOCO.has(act);                               // read-only annotation: the sliding cycle
   // locomotion state in substeps of at most 1/60 motion-second, toward the sim point interpolated
   // across the frame; the pose is built once, after the last
@@ -102,12 +140,69 @@ export function updateRig(rig, st, dt, isl) {
   if (rig.blendT < 1 && rig.snap) {
     rig.blendT = Math.min(1, rig.blendT + dt / 0.35); rig.blendM += mdt;
     const k = smooth(rig.blendT), ex = 0.12 * (1 - Math.exp(-rig.blendM / 0.12));
-    J = J.map((p, i) => lerpV(rig.snapV ? madd(rig.snap[i], rig.snapV[i], ex) : rig.snap[i], p, k));
+    const S = rig.snapV ? rig.snap.map((p, i) => madd(p, rig.snapV[i], ex)) : rig.snap, T = J;
+    J = T.map((p, i) => lerpV(S[i], p, k));
+    const hands = blendHands(rig, rig.snapHands, S, T, J, k);
+    if (hands) J.hands = hands;
+    // a tool picked up rides the hand nearest its handle while the arms blend to their grips
+    const F = rig.work && rig.work.frame;
+    if (F) {
+      const hi = rig.work.hand, d = sub(J[hi], T[hi]);
+      rig.work.frame = { ...F, o: [F.o[0] + d.x, F.o[1] + d.y, F.o[2] + d.z] };
+    }
   }
   if (mdt > 0) { rig.Jprev = rig.J; rig.lastMdt = mdt; }
   rig.J = J;
 }
 const moving = (st) => st.speed > 0.15;
+
+// The hands across a blend: each side set at either end (J.hands) turns from one end's hand to the
+// other's - direction, thumb, curl, grip - and its hand point is put back on that direction. A side
+// with no hand at one end uses the hand that end's arm gives it (open, its natural roll). The turn
+// is a slerp of the two hand frames, the far end's sign kept from frame to frame (rig.handQ) so the
+// path never swaps ways as the target moves; a lerp of the points, or of the thumbs, passes through
+// zero when the ends are far apart and flips the hand mid-blend.
+function blendHands(rig, A, S, T, J, k) {
+  let out = null, chS = null, chT = null;
+  for (const [key, sg, wi, hi] of [['L', -1, 7, 8], ['R', 1, 11, 12]]) {
+    const a = A && A[key], b = T.hands && T.hands[key];
+    if (!a && !b) continue;
+    const ta = a ? a.thumb : handFrameOf(S, sg, (chS = chS || bodyFrames(S).chest.r)).f;
+    const tb = b ? b.thumb : handFrameOf(T, sg, (chT = chT || bodyFrames(T).chest.r)).f;
+    const va = sub(S[hi], S[wi]), vb = sub(T[hi], T[wi]);
+    // quatOf's sign depends on which branch it takes, so both ends keep theirs from frame to frame
+    let qa = quatOf(norm(va), ta), qb = quatOf(norm(vb), tb);
+    const was = rig.handQ && rig.handQ[key];
+    if (was && qdot(qa, was[0]) < 0) qa = qa.map((x) => -x);
+    if (was ? qdot(qb, was[1]) < 0 : qdot(qb, qa) < 0) qb = qb.map((x) => -x);
+    if (rig.handQ) rig.handQ[key] = [qa, qb];
+    const { dir, thumb } = frameOfQuat(slerp(qa, qb, k));
+    J[hi] = madd(J[wi], dir, lerp(vlen(va), vlen(vb), k));
+    (out = out || {})[key] = { dir, thumb, curl: lerp(a ? a.curl : 0, b ? b.curl : 0, k), grip: (b || a).grip };
+  }
+  return out && { L: out.L || null, R: out.R || null };
+}
+// A hand frame (columns thumb, dir, thumb x dir) as a unit quaternion [x, y, z, w], and back.
+function quatOf(dir, thumb) {
+  const X = norm(madd(thumb, dir, -dot(thumb, dir))), Y = dir, Z = cross(X, Y);
+  const m00 = X.x, m11 = Y.y, m22 = Z.z, tr = m00 + m11 + m22;
+  let q;
+  if (tr > 0) { const r = Math.sqrt(1 + tr) * 2; q = [(Y.z - Z.y) / r, (Z.x - X.z) / r, (X.y - Y.x) / r, 0.25 * r]; }
+  else if (m00 > m11 && m00 > m22) { const r = Math.sqrt(1 + m00 - m11 - m22) * 2; q = [0.25 * r, (Y.x + X.y) / r, (Z.x + X.z) / r, (Y.z - Z.y) / r]; }
+  else if (m11 > m22) { const r = Math.sqrt(1 + m11 - m00 - m22) * 2; q = [(Y.x + X.y) / r, 0.25 * r, (Z.y + Y.z) / r, (Z.x - X.z) / r]; }
+  else { const r = Math.sqrt(1 + m22 - m00 - m11) * 2; q = [(Z.x + X.z) / r, (Z.y + Y.z) / r, 0.25 * r, (X.y - Y.x) / r]; }
+  return q;
+}
+const qdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+function slerp(a, b, k) {
+  const c = Math.min(1, qdot(a, b));
+  if (c > 0.9995) { const q = a.map((x, i) => x + (b[i] - x) * k), l = Math.hypot(...q); return q.map((x) => x / l); }
+  const th = Math.acos(c), s = Math.sin(th), wa = Math.sin((1 - k) * th) / s, wb = Math.sin(k * th) / s;
+  return a.map((x, i) => x * wa + b[i] * wb);
+}
+function frameOfQuat([x, y, z, w]) {
+  return { thumb: V(1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)), dir: V(2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)) };
+}
 
 // One substep of motion time h: the drawn root, the facing, the gait clock, the feet, the pelvis
 // height and the lean. Everything here is state that must not jump; pose() only reads it.
@@ -324,6 +419,8 @@ function pose(rig, st, isl) {
   const g0 = heightAt(isl, rig.x, rig.z);
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
+  rig.work = null;
+  if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
   if (LIE.has(act)) {
     // lying on the back, head toward the heading
@@ -353,6 +450,88 @@ function pose(rig, st, isl) {
     workPose(rig, st, isl, P, fw, rt, g0);
   }
   return buildPose(s, P);
+}
+
+// Work with hand tools: zmh-anim's tool use (anim-tooluse.js), whose figure stands at the origin
+// facing +x with its right +z, carried into the world on the rig's root and facing. Where the view
+// names the thing worked (anchor), the figure is slid so the act's target lands on its near side -
+// presentation only, and not at all when the worker is clearly elsewhere (more than 1.6 m beyond
+// the thing's near side: a step that has not reached it, or a thing gone).
+// The ground is the ground under that root (the act's feet stand on a flat floor). The tool, its
+// frame and the act's loose items go on rig.work for the renderer; the drawn ankles become the
+// feet's plants, so walking off starts from where the feet are.
+function toolPose(rig, st, isl, fw, rt) {
+  const s = rig.s, act = rig.act, A = ACTS[act], bare = !!(A.optional && st.bare);
+  const r = toolUse(act, rig.t + rig.seed * 0.07 * A.period, s, { bare });
+  let ox = rig.x, oz = rig.z, slid = 0;
+  const an = st.anchor;
+  if (an) {
+    const T = A.target, tx = rig.x + (fw.x * T.x + rt.x * T.z) * s, tz = rig.z + (fw.z * T.x + rt.z * T.z) * s;
+    const dx = an.x - fw.x * an.r - tx, dz = an.z - fw.z * an.r - tz;
+    if (Math.hypot(an.x - rig.x, an.z - rig.z) < an.r + 1.6) { ox += dx; oz += dz; slid = Math.hypot(dx, dz); }
+  }
+  const g = heightAt(isl, ox, oz);
+  const W = (p) => V(ox + fw.x * p.x + rt.x * p.z, g + p.y, oz + fw.z * p.x + rt.z * p.z);
+  const Wd = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
+  const Wa = (a) => { const q = W(V(a[0], a[1], a[2])); return [q.x, q.y, q.z]; };
+  const Wda = (a) => { const q = Wd(V(a[0], a[1], a[2])); return [q.x, q.y, q.z]; };
+  const frameW = (F) => ({ o: Wa(F.o), x: Wda(F.x), y: Wda(F.y), z: Wda(F.z) });
+  const J = r.J.map(W);
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  const items = (r.items || []).map((it) => {
+    const o = { ...it };
+    for (const k of ['c', 'p', 'a', 'b']) if (it[k]) o[k] = W(it[k]);
+    if (it.y != null) o.y = it.y + g;
+    if (it.frame) o.frame = frameW(it.frame);
+    return o;
+  });
+  const frame = r.frame && frameW(r.frame);
+  // the hand nearest the handle's butt carries the tool while a blend is under way
+  const hand = frame ? (Math.hypot(J[8].x - frame.o[0], J[8].y - frame.o[1], J[8].z - frame.o[2]) < Math.hypot(J[12].x - frame.o[0], J[12].y - frame.o[1], J[12].z - frame.o[2]) ? 8 : 12) : 12;
+  rig.work = { act, tool: r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
+  for (let i = 0; i < 2; i++) {
+    const a = J[i ? 19 : 15], f = rig.feet[i];
+    f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
+  }
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
+
+// The fixed props of an act the world has nothing for (zmh-anim's library set dressing, as boxes in
+// the figure frame: [x0, x1, y0, y1, z0, z1, colour]): a board on trestles to nail, a log seat and
+// a chopping board by the fire.
+const BOARD_C = [0.72, 0.6, 0.42], TRESTLE_C = [0.5, 0.4, 0.28], BARK_C = [0.42, 0.33, 0.25];
+const PROPS = {
+  build: [[0.3, 0.72, 0.775, 0.8, -0.55, 0.45, BOARD_C], [0.36, 0.66, 0, 0.775, -0.45, -0.4, TRESTLE_C], [0.36, 0.66, 0, 0.775, 0.3, 0.35, TRESTLE_C]],
+  cook: [[-0.25, 0.15, 0.02, 0.42, -0.4, 0.4, BARK_C], [0.22, 0.5, 0.57, 0.59, -0.16, 0.16, [0.74, 0.62, 0.45]]],
+};
+// The props and loose items of a rig at work, as boxes for render.js: [x, y, z, sx, sy, sz, yaw, colour, pitch]
+// (x, y, z the bottom centre). Stones, the stick a snare is set with; a nail is too small to see.
+export function workBoxes(rig) {
+  const w = rig.work, out = [];
+  if (!w) return out;
+  const fw = V(Math.cos(w.yaw), 0, Math.sin(w.yaw)), rt = V(-fw.z, 0, fw.x), s = rig.s;
+  for (const [x0, x1, y0, y1, z0, z1, c] of PROPS[w.act] || []) {
+    const cx = (x0 + x1) / 2 * s, cz = (z0 + z1) / 2 * s;
+    out.push([w.o.x + fw.x * cx + rt.x * cz, w.o.y + y0 * s, w.o.z + fw.z * cx + rt.z * cz, (x1 - x0) * s, (y1 - y0) * s, (z1 - z0) * s, w.yaw, c, 0]);
+  }
+  for (const it of w.items) {
+    if (it.kind === 'stone') out.push([it.c.x, it.c.y - it.r, it.c.z, it.r * 2.3, it.r * 2, it.r * 1.9, w.yaw, [0.52, 0.5, 0.47], 0]);
+    else if (it.kind === 'stick') {
+      const d = sub(it.b, it.a), L = vlen(d), m = lerpV(it.a, it.b, 0.5);
+      out.push([m.x, m.y - it.r, m.z, L, it.r * 2, it.r * 2, Math.atan2(d.z, d.x), [0.6, 0.5, 0.33], Math.asin(clamp(d.y / (L || 1), -1, 1))]);
+    }
+  }
+  return out;
+}
+// The hand tools of a rig at work, for render.js: [{ tool, frame }] in world space - the one in hand
+// and any lying on the bench.
+export function workTools(rig) {
+  const w = rig.work, out = [];
+  if (!w) return out;
+  if (w.tool) out.push({ tool: w.tool, frame: w.frame });
+  for (const it of w.items) if (it.kind === 'tool') out.push({ tool: it.tool, frame: it.frame });
+  return out;
 }
 
 function workPose(rig, st, isl, P, fw, rt, g0) {
@@ -459,7 +638,7 @@ function loco(rig, st, isl, P, fw, rt) {
 
 /* ------------------------------ flesh ------------------------------ */
 // Capsules: [ax,ay,az, bx,by,bz, r0,r1, colour] with colour 0 skin, 1 shirt, 2 pants,
-// 3 boots, 4 hair, 5 hat, 6 wood, 7 metal.
+// 3 boots, 4 hair, 5 hat. The tools are zmh-3d meshes now (workTools), not capsules.
 export function rigCapsules(rig, st) {
   const J = rig.J, s = rig.s, w = (st && st.look && st.look.width) || 1, look = st && st.look;
   const out = [];
@@ -487,23 +666,6 @@ export function rigCapsules(rig, st) {
   if (style === 'bun') cap(madd(madd(head, hf, -0.08 * s), hu, 0.09 * s), madd(madd(head, hf, -0.1 * s), hu, 0.1 * s), 0.05 * s, null, 4);
   if (look && look.beard) cap(madd(madd(head, hf, 0.07 * s), hu, -0.07 * s), madd(madd(head, hf, 0.02 * s), hu, -0.1 * s), 0.05 * s, 0.045 * s, 4);
   if (look && look.hat) { cap(madd(head, hu, 0.07 * s), madd(head, hu, 0.13 * s), 0.11 * s, 0.1 * s, 5); cap(madd(madd(head, hu, 0.07 * s), hf, -0.12 * s), madd(madd(head, hu, 0.07 * s), hf, 0.16 * s), 0.035 * s, null, 5); }
-  // the tool in hand
-  const act = rig.act;
-  const tool = act === 'chop' ? 'axe' : act === 'mine' ? 'pick' : act === 'build' ? 'hammer' : act === 'fish' ? 'spear' : null;
-  if (tool) {
-    const two = act === 'chop' || act === 'mine';
-    let dir = two ? sub(haR, haL) : norm(sub(haR, wrR));
-    if (vlen(dir) < 1e-3) dir = sub(haR, wrR);
-    dir = norm(dir);
-    const len = tool === 'spear' ? 1.6 : tool === 'hammer' ? 0.35 : 0.8;
-    const butt = madd(two ? haL : haR, dir, two ? -0.12 : -0.08), tip = madd(two ? haL : haR, dir, len * s);
-    cap(butt, tip, 0.018 * s, null, 6);
-    const side = norm(cross(dir, UP));
-    if (tool === 'axe') cap(madd(tip, side, -0.02), madd(madd(tip, side, 0.12 * s), dir, -0.04), 0.035 * s, 0.025 * s, 7);
-    else if (tool === 'pick') cap(madd(madd(tip, side, -0.16 * s), dir, -0.03), madd(madd(tip, side, 0.16 * s), dir, -0.03), 0.02 * s, 0.012 * s, 7);
-    else if (tool === 'hammer') cap(madd(tip, side, -0.05 * s), madd(tip, side, 0.05 * s), 0.03 * s, null, 7);
-    else cap(tip, madd(tip, dir, 0.12 * s), 0.02 * s, 0.004, 7);
-  }
   return out;
 }
 export const hand = (rig, right) => rig.J[right ? 12 : 8];

@@ -71,7 +71,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media (max-width:820px){.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-04 00:55 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-04 19:36 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -102,7 +102,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, shapesMesh, bodyShapes, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, updateRig, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1809,9 +1809,9 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 0c4cc8b (the zmh-anim kit,
- * skill zmh-anim:procedural-animation). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // rig.mjs - dependency-free procedural humanoid rig kernels.
 //
@@ -1840,7 +1840,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const lerpV = (a, b, t) => V(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const wrapAngle = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-const UP = Object.freeze(V(0, 1, 0));
+// Every export is a declaration (`export const` / `export function`), never an export list:
+// single-file hosts bundle by stripping the `export` keyword from declarations, and a bare
+// `export { ... };` line survives that and breaks their build (Colony Sim, 2026-11-28).
+UP = Object.freeze(V(0, 1, 0));
 
 vec = Object.freeze({ V, add, sub, mul, madd, dot, cross, len, norm, lerp, lerpV, clamp, wrapAngle });
 
@@ -1919,13 +1922,36 @@ buildPose = function buildPose(s, P) {
     A = A || { sw: 0, reach: 0.52 * s, out: 0.06 * s };
     const rest = madd(add(sh, mul(add(mul(u, -Math.cos(A.sw)), mul(f, Math.sin(A.sw))), A.reach)), r, sg * A.out);
     const tgt = grip ? lerpV(rest, grip, w == null ? 1 : w) : rest;
-    const pole = P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5);
+    const own = sg < 0 ? P.poleL : P.poleR;   // a direction the elbow should point, when given
+    const pole = own || (P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5));
     const [el, wr] = ik2(sh, tgt, 0.29 * s, 0.26 * s, pole, P.softIK ? 0.035 * s : 0);
     return [el, wr, madd(wr, norm(sub(wr, el)), 0.08 * s)];
   };
-  const [elL, wrL, haL] = arm(shL, -1, P.armL, P.gripL, P.wL);
-  const [elR, wrR, haR] = arm(shR, 1, P.armR, P.gripR, P.wR);
-  return [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR, nose];
+  const [elL, wrL, haL0] = arm(shL, -1, P.armL, P.gripL, P.wL);
+  const [elR, wrR, haR0] = arm(shR, 1, P.armR, P.gripR, P.wR);
+  const hL = P.handL ? handFrame(P.handL, elL, wrL) : null, hR = P.handR ? handFrame(P.handR, elR, wrR) : null;
+  const haL = hL ? madd(wrL, hL.dir, 0.08 * s) : haL0, haR = hR ? madd(wrR, hR.dir, 0.08 * s) : haR0;
+  const J = [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR, nose];
+  if (hL || hR) J.hands = { L: hL, R: hR };
+  return J;
+}
+
+// A hand set by P.handL / P.handR = { thumb, dir, curl, grip } (all optional but thumb):
+//  thumb - the way the thumb side of the hand points (for a grip, along the handle toward
+//          the end the thumb faces); made perpendicular to dir.
+//  dir   - the way the fingers point from the wrist (unit). Omitted: the forearm's own
+//          direction with its component along thumb removed, so the wrist bends no more
+//          than the grip needs and the hand only rolls.
+//  curl  - 0 open (the rest hand), 1 closed round a handle of radius grip (metres).
+//  grip  - the radius the fingers close round (default 0.016 m, a tool handle).
+// The palm faces the way handedness puts it: for the right hand -cross(thumb, -dir).
+// Returns the resolved { dir, thumb, curl, grip }; buildPose puts it on J.hands.
+function handFrame(H, el, wr) {
+  let dir = H.dir ? norm(H.dir) : norm(sub(wr, el));
+  const t0 = norm(H.thumb);
+  if (!H.dir) { const d = sub(dir, mul(t0, dot(dir, t0))); dir = Math.hypot(d.x, d.y, d.z) > 1e-6 ? norm(d) : dir; }
+  const th = sub(t0, mul(dir, dot(t0, dir)));
+  return Object.freeze({ dir, thumb: norm(th), curl: H.curl == null ? 1 : H.curl, grip: H.grip == null ? 0.016 : H.grip });
 }
 
 /* ============================== MASS ============================== */
@@ -2041,9 +2067,9 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // prims.mjs - the two solid primitives every appearance technique is built from, and
 // the bone table the skinned technique binds to.
@@ -2083,8 +2109,17 @@ BODY_BONES = Object.freeze([
   ['upperArmR', 9, 10, 2], ['forearmR', 10, 11, 8], ['handR', 11, 12, 9],
   ['thighL', 13, 14, 0], ['shinL', 14, 15, 11], ['footL', 15, 16, 12],
   ['thighR', 17, 18, 0], ['shinR', 18, 19, 14], ['footR', 19, 20, 15],
+  // the digits (since 2026-12-04): per hand, each finger's two segments and the thumb's last,
+  // parented to the hand. They have no joints of their own in a pose: the wrist and hand
+  // joints are listed, and body-skinned.mjs turns them by the pose's grip (J.hands)
+  ...['L', 'R'].flatMap((h) => {
+    const [wr, ha, hand] = h === 'L' ? [7, 8, 7] : [11, 12, 10];
+    return [0, 1, 2, 3].flatMap((i) => [[`finger${h}${i}a`, wr, ha, hand], [`finger${h}${i}b`, wr, ha, hand]]).concat([[`thumb${h}`, wr, ha, hand]]);
+  }),
 ].map((r) => Object.freeze(r)));
 BONE = Object.freeze(Object.fromEntries(BODY_BONES.map((b, i) => [b[0], i])));
+// Per hand: [[proximal, distal] bone of each finger, index first]..., then the thumb's bone.
+FINGER_BONES = Object.freeze(Object.fromEntries(['L', 'R'].map((h) => [h, Object.freeze([0, 1, 2, 3].map((i) => Object.freeze([BONE[`finger${h}${i}a`], BONE[`finger${h}${i}b`]])).concat([BONE[`thumb${h}`]]))])));
 
 /* ============================== CONSTRUCTORS ============================== */
 
@@ -2363,9 +2398,9 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // figure.mjs - what a humanoid looks like, shared by every appearance technique.
 //
@@ -2568,9 +2603,9 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // body-shapes.mjs - appearance technique A, "shapes": a humanoid as about a hundred
 // shaped solids (ellipsoids and tapered capsules) placed on a pose every frame.
@@ -2602,6 +2637,63 @@ const bsOrtho = (a, ref) => norm(madd(a, ref, -dot(a, ref)));
 function limbFrame(o, prox, dist, sideRef) {
   const u = norm(sub(prox, dist)), r = bsOrtho(sideRef, u);
   return { o, r, u, f: cross(u, r) };
+}
+
+// The fingers as [f offset across the knuckles, length, radius] at scale 1, index first.
+FINGERS = Object.freeze([[0.021, 0.072, 0.0088], [0.007, 0.08, 0.009], [-0.007, 0.075, 0.0086], [-0.02, 0.06, 0.0078]].map((r) => Object.freeze(r)));
+
+// The hand frame of one arm: the forearm's own (the hand continues it, palm toward the body)
+// or, when buildPose was given a hand (J.hands), that one: thumb side Hn.f, fingers -Hn.u.
+handFrameOf = function handFrameOf(J, side, sideRef) {
+  const [wr, ha] = side < 0 ? [J[7], J[8]] : [J[11], J[12]];
+  const h = J.hands && (side < 0 ? J.hands.L : J.hands.R);
+  if (!h) return limbFrame(wr, wr, ha, sideRef);
+  const u = mul(h.dir, -1);
+  return { o: wr, r: cross(h.thumb, u), u, f: h.thumb };
+}
+
+// Where a hand's fingers and thumb are: { fingers: [{ kn, mid, tip, r }], thumb: [base, th1, th2] }
+// for the hand of side sg (-1 left, +1 right) with frame Hn between wrist wr and hand point ha,
+// at scale k, closed by h (J.hands' entry: curl 0..1 round a handle of radius h.grip) or open
+// (h null, the rest hand). Each finger is a knuckle-to-middle and a middle-to-tip segment; a
+// closed finger wraps a circle of radius grip + its own radius whose near side touches its knuckle,
+// each segment a chord of it. The thumb's last segment turns to cross the far side of the handle.
+// Shared with body-skinned.mjs, whose finger bones turn the rest hand into this one.
+handPoints = function handPoints(wr, ha, Hn, sg, k, h) {
+  const dn = mul(Hn.u, -1), med = mul(Hn.r, -sg);
+  const at = (t, f, m) => madd(madd(lerpV(wr, ha, t), Hn.f, f * k), med, m * k);
+  const fingers = FINGERS.map(([f, len, r]) => {
+    const kn = at(1.04, f, 0.002);
+    if (!h) {
+      const mid = madd(madd(kn, dn, 0.55 * len * k), med, 0.1 * len * k);
+      return { kn, mid, tip: madd(madd(mid, dn, 0.4 * len * k), med, 0.3 * len * k), r };
+    }
+    const [a1, a2] = fingerAngles(len, r, h.grip / k, h.curl);
+    const L1 = Math.hypot(0.55, 0.1) * len * k, L2 = 0.5 * len * k;
+    const d = (a) => madd(mul(dn, Math.cos(a)), med, Math.sin(a));
+    const mid = madd(kn, d(a1), L1);
+    return { kn, mid, tip: madd(mid, d(a2), L2), r };
+  });
+  const base = at(0.4, 0.026, 0.008), th1 = at(0.62, 0.034, 0.012), rest2 = at(1.12, 0.044, 0.02);
+  let th2 = rest2;
+  if (h && h.curl > 0) {
+    const Lt = Math.hypot(rest2.x - th1.x, rest2.y - th1.y, rest2.z - th1.z), g = h.grip + FINGERS[0][2] * k;
+    // across the far side of the handle, over the index and middle fingers
+    const T = madd(madd(at(1.04, 0.012, 0.002), med, g + h.grip * 0.9 + 0.004 * k), dn, -0.45 * h.grip);
+    const dr = norm(sub(rest2, th1)), dg = norm(sub(T, th1));
+    th2 = madd(th1, norm(lerpV(dr, dg, h.curl)), Lt);
+  }
+  return { fingers, thumb: [base, th1, th2] };
+}
+
+// A finger's two segment angles (radians from the finger line toward the palm side), open
+// (curl 0, the rest hand) to wrapped round a handle of radius grip (curl 1). Scale 1 lengths.
+fingerAngles = function fingerAngles(len, r, grip, curl) {
+  const o1 = Math.atan2(0.1, 0.55), o2 = Math.atan2(0.3, 0.4);
+  const R = grip + r, L1 = Math.hypot(0.55, 0.1) * len, L2 = 0.5 * len;
+  const p1 = 2 * Math.asin(Math.min(1, L1 / (2 * R))), p2 = 2 * Math.asin(Math.min(1, L2 / (2 * R)));
+  const g1 = p1 / 2, g2 = p1 + p2 / 2;
+  return [o1 + (g1 - o1) * curl, o2 + (g2 - o2) * curl];
 }
 
 // A ring of capsules round a body: n points on the surface of `body` (the trunk) in the plane
@@ -2708,28 +2800,29 @@ bodyShapes = function bodyShapes(J, look) {
   /* ---- arms ---- */
   const limbs = [];
   for (const [sh, el, wr, ha, sg, bu, bf, bh] of [[shL, elL, wrL, haL, -1, BONE.upperArmL, BONE.forearmL, BONE.handL], [shR, elR, wrR, haR, 1, BONE.upperArmR, BONE.forearmR, BONE.handR]]) {
-    const U = limbFrame(sh, sh, el, C.r), Fa = limbFrame(el, el, wr, C.r), Hn = limbFrame(wr, wr, ha, C.r);
+    const U = limbFrame(sh, sh, el, C.r), Fa = limbFrame(el, el, wr, C.r), Hn = handFrameOf(J, sg, C.r);
     const upper = P(cap(sh, el, 0.047 * mus * k, 0.037 * k, S.skin, bu));
     const bicep = P(ell(madd(lerpV(sh, el, 0.45), U.f, 0.006 * k), U, 0.043 * mus * k, 0.11 * k, 0.047 * mus * k, S.skin, bu));
     const elbow = P(ell(el, Fa, 0.034 * k, 0.034 * k, 0.034 * k, S.skin, bf));
     const fore = P(cap(el, wr, 0.039 * k, 0.026 * k, S.skin, bf));
     const foreM = P(ell(lerpV(el, wr, 0.3), Fa, 0.04 * mus * k, 0.085 * k, 0.04 * mus * k, S.skin, bf));
     // the hand: a palm, four two-jointed fingers curling a little toward the palm (which
-    // faces the body, -sg along Hn.r), and a thumb on a fleshy base, index side forward
-    const dn = mul(Hn.u, -1), med = mul(Hn.r, -sg);
+    // faces the body, -sg along Hn.r), and a thumb on a fleshy base, index side forward;
+    // closed round a handle when the pose says so (J.hands, handPoints)
+    const med = mul(Hn.r, -sg);
     const at = (t, f, m) => madd(madd(lerpV(wr, ha, t), Hn.f, f * k), med, m * k);
     const DG = { g: 'detail' };   // finer than a skin grid can hold: drawn as they are, rigid on the hand
+    const hp = handPoints(wr, ha, Hn, sg, k, J.hands ? (sg < 0 ? J.hands.L : J.hands.R) : null);
+    const fb = sg < 0 ? FINGER_BONES.L : FINGER_BONES.R;
     P(ell(lerpV(wr, ha, 0.55), Hn, 0.017 * k, 0.05 * k, 0.039 * k, S.skin, bh));                          // palm
-    for (const [f, len, r] of [[0.021, 0.072, 0.0088], [0.007, 0.08, 0.009], [-0.007, 0.075, 0.0086], [-0.02, 0.06, 0.0078]]) {
-      const kn = at(1.04, f, 0.002), mid = madd(madd(kn, dn, 0.55 * len * k), med, 0.1 * len * k);
-      const tip = madd(madd(mid, dn, 0.4 * len * k), med, 0.3 * len * k);
-      P(cap(kn, mid, r * k, 0.92 * r * k, S.skin, bh, DG));
-      P(cap(mid, tip, 0.92 * r * k, 0.8 * r * k, S.skin, bh, DG));
-    }
+    hp.fingers.forEach(({ kn, mid, tip, r }, i) => {
+      P(cap(kn, mid, r * k, 0.92 * r * k, S.skin, fb[i][0], DG));
+      P(cap(mid, tip, 0.92 * r * k, 0.8 * r * k, S.skin, fb[i][1], DG));
+    });
     P(ell(at(0.38, 0.02, 0.006), Hn, 0.014 * k, 0.026 * k, 0.016 * k, S.skin, bh));                         // thumb base
-    const th1 = at(0.62, 0.034, 0.012), th2 = at(1.12, 0.044, 0.02);
-    P(cap(at(0.4, 0.026, 0.008), th1, 0.0115 * k, 0.0105 * k, S.skin, bh));
-    P(cap(th1, th2, 0.0105 * k, 0.0085 * k, S.skin, bh, DG));                                                 // thumb
+    const [thb, th1, th2] = hp.thumb;
+    P(cap(thb, th1, 0.0115 * k, 0.0105 * k, S.skin, bh));
+    P(cap(th1, th2, 0.0105 * k, 0.0085 * k, S.skin, fb[4], DG));                                              // thumb
     limbs.push({ sh, el, wr, bu, bf, parts: [upper, bicep, elbow, fore, foreM], U });
   }
 
@@ -2864,9 +2957,9 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // body-skinned.mjs - appearance technique B, "skinned": one continuous skin mesh per
 // look, bound to a skeleton and deformed by dual-quaternion skinning every frame.
@@ -2944,11 +3037,15 @@ function trunkFrames(J) {
 }
 
 // Per bone { R (rest-to-pose rotation), o (posed proximal joint), o0 (rest proximal joint) }.
+// A hand the pose sets (J.hands, buildPose's handL / handR) turns its hand bone to that hand's
+// frame and its finger and thumb bones to the grip (body-shapes.mjs handPoints); without one the
+// digits ride the hand bone exactly, so a pose with no hands moves every vertex as it always did.
 boneTransforms = function boneTransforms(restJ, J) {
   const T0 = trunkFrames(restJ), T1 = trunkFrames(J), out = [];
-  BODY_BONES.forEach(([, p, d, parent], i) => {
+  BODY_BONES.forEach(([name, p, d, parent], i) => {
     let R;
     if (parent < 0) R = mmul(T1[i], mT(T0[i]));
+    else if (DIGIT.test(name)) { out.push(out[parent]); return; }   // placeholder: set below
     else {
       const Rp = out[parent].R;
       const restDir = mv(Rp, norm(sub(restJ[d], restJ[p]))), poseDir = norm(sub(J[d], J[p]));
@@ -2957,8 +3054,28 @@ boneTransforms = function boneTransforms(restJ, J) {
     }
     out.push({ R, o: J[p], o0: restJ[p] });
   });
+  if (J.hands) for (const [sg, h, hb, fb] of [[-1, J.hands.L, BONE.handL, FINGER_BONES.L], [1, J.hands.R, BONE.handR, FINGER_BONES.R]]) {
+    if (!h) continue;
+    const [wi, hi] = sg < 0 ? [7, 8] : [11, 12];
+    const k = Math.hypot(restJ[hi].x - restJ[wi].x, restJ[hi].y - restJ[wi].y, restJ[hi].z - restJ[wi].z) / 0.08;
+    const H0 = handFrameOf(restJ, sg, bodyFrames(restJ).chest.r), H1 = handFrameOf(J, sg, bodyFrames(J).chest.r);
+    const Rh = mmul(matCols(H1.r, H1.u, H1.f), mT(matCols(H0.r, H0.u, H0.f)));
+    out[hb] = { R: Rh, o: J[wi], o0: restJ[wi] };
+    const p0 = handPoints(restJ[wi], restJ[hi], H0, sg, k, null), p1 = handPoints(J[wi], J[hi], H1, sg, k, h);
+    const seg = (a0, b0, a1, b1) => {
+      const S = swing(mv(Rh, norm(sub(b0, a0))), norm(sub(b1, a1)));
+      return { R: S ? mmul(S, Rh) : Rh, o: a1, o0: a0 };
+    };
+    p0.fingers.forEach((f0, n) => {
+      const f1 = p1.fingers[n];
+      out[fb[n][0]] = seg(f0.kn, f0.mid, f1.kn, f1.mid);
+      out[fb[n][1]] = seg(f0.mid, f0.tip, f1.mid, f1.tip);
+    });
+    out[fb[4]] = seg(p0.thumb[1], p0.thumb[2], p1.thumb[1], p1.thumb[2]);
+  }
   return out;
 }
+const DIGIT = /^(finger|thumb)/;
 
 /* ============================== BUILD ============================== */
 
@@ -3344,13 +3461,13 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // skin-gpu.mjs - technique B (body-skinned.mjs) posed on the GPU: the skin's rest mesh is
-// uploaded once and a vertex shader deforms it, so a frame costs the CPU 17 bone
-// transforms per figure instead of a pass over ~40k vertices.
+// uploaded once and a vertex shader deforms it, so a frame costs the CPU 35 bone
+// transforms per figure (17 body bones and 18 finger and thumb bones) instead of a pass over ~40k vertices.
 //
 //  1. buildSkin(look) once per look (the slow part; cache it).
 //  2. Upload, per vertex: skin.rest.pos, skin.rest.nrm, skin.bones (4, as floats),
@@ -3460,6 +3577,984 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 }
 
 }
+/* ===== anim-tooluse.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ */
+// tooluse.mjs - work with hand tools: a figure chopping, mining, hammering, spear-fishing,
+// foraging, setting a snare, cooking, picking up stones and sharpening, with the tool held in
+// the hands the way the trade holds it, and a bare-handed version of each act a tool is optional
+// for.
+//
+// How a frame is made (toolUse):
+//  1. The act's keyframes are read at its phase: where the tool is (a grip point, the handle's
+//     direction D and the way it works X), where a free hand goes, and the body (pelvis, lean,
+//     twist, head). Keys are joined by cubic Hermite curves, so a swing passes through its keys on
+//     a curve rather than a straight line, and a key marked hit is arrived at full speed and left
+//     at none (a blade stopping in wood).
+//  2. Each hand on the tool closes round its grip: the hand's thumb side points along the handle
+//     (toward the head unless the act says otherwise), the fingers wrap the handle's radius, and
+//     the wrist is put where that hand must be (solveHands, a few passes of buildPose, since the
+//     wrist depends on the forearm and the forearm on the wrist).
+//  3. A grip can slide: an axe's top hand runs down the handle to meet the bottom one during the
+//     downswing, as the swing is taught.
+// The tool comes back as a frame (its butt, and axes x the working direction, y along the handle,
+// z) in the same convention as zmh-3d's hand-tool kit (handtools.mjs), so a host draws the kit's
+// mesh with placeTool(mesh, frame). This module does not import the kit: TOOL_GRIPS carries the
+// few numbers it needs, and a test keeps them equal to the kit's toolInfo().
+//
+// Figure frame: the figure stands at the origin facing +x, its right +z, metres at scale s = 1
+// (everything scales with s). ACTS[act].target is the point the work happens at (a trunk's face,
+// a rock, a nail, the water): a host stands the figure so that point lands on the thing.
+//
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+
+const { V, add, sub, mul, madd, dot, cross, norm, lerp, lerpV } = vec;
+const UP = V(0, 1, 0);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const ortho = (a, d) => norm(madd(a, d, -dot(a, d)));
+const frac = (x) => x - Math.floor(x);
+
+// The module's version: bump it when a change alters a pose, and say what changed in the plan.
+TOOLUSE_VERSION = 1;
+
+// From zmh-3d handtools v1 (toolInfo): per tool, its grips { y, r } (r the handle's mean
+// half-size there) and the strike point in the tool's frame.
+TOOL_GRIPS = Object.freeze({
+  axe: { grips: { butt: { y: 0.07, r: 0.0147 }, slide: { y: 0.55, r: 0.01385 } }, strike: [0.134, 0.87, 0] },
+  pick: { grips: { butt: { y: 0.07, r: 0.0156 }, slide: { y: 0.5, r: 0.0162 } }, strike: [0.273, 0.83, 0] },
+  hammer: { grips: { butt: { y: 0.055, r: 0.0142 }, choke: { y: 0.16, r: 0.01165 } }, strike: [0.046, 0.302, 0] },
+  knife: { grips: { grip: { y: 0.058, r: 0.0118 } }, strike: [-0.0043, 0.216, 0] },
+  spear: { grips: { rear: { y: 0.6, r: 0.0137 }, front: { y: 1.12, r: 0.0131 } }, strike: [0, 1.859, 0] },
+  puck: { grips: { palm: { y: 0.0125, r: 0.038 } }, strike: [0, 0.025, 0] },
+});
+
+/* ============================== KEYFRAMES ============================== */
+
+const toArr = (v) => (typeof v === 'number' ? [v] : [v.x, v.y, v.z]);
+const fromArr = (a, like) => (typeof like === 'number' ? a[0] : V(a[0], a[1], a[2]));
+
+// A cyclic track over phase [0, 1): keys [{ t, hit?, hold?, ...channels }] (sorted by t, first at
+// t 0), every key carrying the same channels (numbers or vectors). Returns ph -> { channels }.
+// Between keys: cubic Hermite with tangents from the neighbours (time-scaled), so motion is
+// smooth through a key; a hold key has zero tangents, a hit key is entered at the speed of the
+// last segment and left at rest.
+track = function track(keys) {
+  const names = Object.keys(keys[0]).filter((k) => k !== 't' && k !== 'hit' && k !== 'hold');
+  const n = keys.length;
+  const T = (i) => keys[((i % n) + n) % n].t + Math.floor(i / n);
+  const val = (i, name) => toArr(keys[((i % n) + n) % n][name]);
+  const tangent = (i, name, side) => {
+    const k = keys[((i % n) + n) % n];
+    if (k.hold) return val(i, name).map(() => 0);
+    if (k.hit && side === 'out') return val(i, name).map(() => 0);
+    if (k.hit) { const a = val(i - 1, name), b = val(i, name), dt = T(i) - T(i - 1); return b.map((x, j) => (1.6 * (x - a[j])) / dt); }
+    const a = val(i - 1, name), b = val(i + 1, name), dt = T(i + 1) - T(i - 1);
+    return a.map((x, j) => (b[j] - x) / dt);
+  };
+  return (ph) => {
+    ph = frac(ph);
+    let i = n - 1;
+    while (i > 0 && keys[i].t > ph) i--;
+    const t0 = T(i), t1 = T(i + 1), h = t1 - t0, u = (ph - t0) / h;
+    const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+    const out = {};
+    for (const name of names) {
+      const a = val(i, name), b = val(i + 1, name), ma = tangent(i, name, 'out'), mb = tangent(i + 1, name, 'in');
+      out[name] = fromArr(a.map((x, j) => h00 * x + h10 * h * ma[j] + h01 * b[j] + h11 * h * mb[j]), keys[0][name]);
+    }
+    return out;
+  };
+}
+
+/* ============================== HANDS ============================== */
+
+// Wrist position for a hand of side sg closing round point C on an axis A (the thumb's way)
+// with radius R, fingers pointing dir: the inverse of body-shapes.mjs handPoints (knuckles 1.04
+// hand lengths from the wrist, the handle centre one finger radius plus R in front of them).
+function wristFor(C, A, R, dir, sg, s) {
+  const med = mul(cross(A, mul(dir, -1)), -sg);
+  return madd(madd(C, med, -(R + 0.0108 * s)), dir, -0.0832 * s);
+}
+
+// Pose P with hands closed round grips: holds = [{ side: 'L' | 'R', C, A, R, curl }]. Each hand's
+// finger direction follows its forearm (the forearm's own direction with the part along A
+// removed), found over a few passes. When a grip is out of the arms' reach the body leans in:
+// the pelvis moves toward the missed grips by most of the miss, up to ASSIST (scale 1) in all,
+// as a worker shifts their weight toward the work. Returns buildPose's joints, with
+// J.gripError (metres: the furthest any hand still closes from its grip).
+ASSIST = 0.1;
+solveHands = function solveHands(s, P, holds, passes = 3) {
+  const Q = { ...P }, dirs = {};
+  const sh0 = madd(P.pelvis, UP, 0.45 * s);
+  for (const h of holds) dirs[h.side] = ortho(norm(sub(h.C, madd(sh0, V(0, 0, 1), (h.side === 'L' ? -0.18 : 0.18) * s))), h.A);
+  let J, err = 0, shift = V(0, 0, 0);
+  for (let round = 0; round < 3; round++) {
+    Q.pelvis = add(P.pelvis, shift);
+    for (let k = 0; k <= passes; k++) {
+      for (const h of holds) {
+        const sg = h.side === 'L' ? -1 : 1, A = ortho(h.A, dirs[h.side]);
+        Q[`grip${h.side}`] = wristFor(h.C, A, h.R, dirs[h.side], sg, s); Q[`w${h.side}`] = 1;
+        Q[`hand${h.side}`] = { thumb: A, dir: k === passes ? dirs[h.side] : undefined, curl: h.curl == null ? 1 : h.curl, grip: h.R };
+      }
+      J = buildPose(s, Q);
+      if (k < passes) for (const h of holds) dirs[h.side] = J.hands[h.side].dir;
+    }
+    // where each hand closed against its grip
+    let miss = V(0, 0, 0);
+    err = 0;
+    for (const h of holds) {
+      const sg = h.side === 'L' ? -1 : 1, H = J.hands[h.side], wr = J[sg < 0 ? 7 : 11];
+      const med = mul(cross(H.thumb, mul(H.dir, -1)), -sg);
+      const d = sub(h.C, madd(madd(wr, med, h.R + 0.0108 * s), H.dir, 0.0832 * s));
+      miss = madd(miss, d, 1 / holds.length);
+      err = Math.max(err, Math.hypot(d.x, d.y, d.z));
+    }
+    if (round === 2) break;
+    shift = madd(shift, miss, 0.9);
+    const L = Math.hypot(shift.x, shift.y, shift.z), cap = ASSIST * s;
+    if (L > cap) shift = mul(shift, cap / L);
+  }
+  J.gripError = err;
+  return J;
+}
+
+/* ============================== TOOL FRAMES ============================== */
+
+// A tool frame { o, x, y, z } (arrays, as zmh-3d's placeTool takes) with grip `y0` at point G,
+// the handle along D, working the way X (made perpendicular to D).
+function frameAt(G, y0, D, X) {
+  const y = norm(D), x = ortho(X, y), z = cross(x, y), o = madd(G, y, -y0);
+  return { o: [o.x, o.y, o.z], x: [x.x, x.y, x.z], y: [y.x, y.y, y.z], z: [z.x, z.y, z.z] };
+}
+const fp = (F, p) => V(F.o[0] + F.x[0] * p[0] + F.y[0] * p[1] + F.z[0] * p[2], F.o[1] + F.x[1] * p[0] + F.y[1] * p[1] + F.z[1] * p[2], F.o[2] + F.x[2] * p[0] + F.y[2] * p[1] + F.z[2] * p[2]);
+const fy = (F) => V(F.y[0], F.y[1], F.y[2]);
+// The point on a tool's handle axis at grip height y.
+handlePoint = (F, y) => fp(F, [0, y, 0]);
+// The tool's strike point in the world.
+strikePoint = (tool, F) => fp(F, TOOL_GRIPS[tool].strike);
+
+/* ============================== THE BODY ============================== */
+
+// Base parameters for a stance: feet { L, R } ankle points and toe turn-out (radians).
+// Breathing is a whole number of breaths per cycle (about one every four seconds), so the cycle loops.
+function base(s, stance, b, t, period) {
+  const sc = (p) => V(p.x * s, p.y * s, p.z * s);
+  const P = { f: V(1, 0, 0), u: UP, softIK: true, sagPoles: true };
+  P.ankL = sc(stance.L); P.ankR = sc(stance.R);
+  const toe = (a, turn, down = 0.45) => madd(a, norm(V(Math.cos(turn) * 0.9, -down, Math.sin(turn) * 0.9)), 0.15 * s);
+  P.toeL = stance.toeL ? sc(stance.toeL) : toe(P.ankL, -(stance.out || 0.15));
+  P.toeR = stance.toeR ? sc(stance.toeR) : toe(P.ankR, stance.out || 0.15);
+  const n = Math.max(1, Math.round((period * 1.6) / (2 * Math.PI))), br = Math.sin((2 * Math.PI * n * t) / period) * 0.004 * s;
+  P.breath = br;
+  P.pelvis = V(b.pelvis.x * s, b.pelvis.y * s + br, b.pelvis.z * s);
+  for (const k of ['lean', 'twist', 'sideLean', 'headPitch', 'headYaw', 'roll', 'chestLean']) if (b[k] != null) P[k] = b[k];
+  if (b.poleL) P.poleL = b.poleL;
+  if (b.poleR) P.poleR = b.poleR;
+  return P;
+}
+
+/* ============================== THE ACTS ============================== */
+
+// Chop: a felling cut into a standing trunk at waist height, right-handed. The left hand stays
+// at the knob, the right starts by the head and slides down to meet it on the downswing; the
+// axe goes up over the right shoulder, the shoulders turn back, and the head comes round and
+// down at about 45 degrees into the trunk with the arms, shoulders and knees together; it bites,
+// is worked free and lifted again.
+const CHOP_S = V(1.16, 0.84, -0.1);                 // where the bit meets the trunk
+const CHOP_D = norm(V(0.93, -0.12, -0.12)), CHOP_X = V(0.15, -0.68, -0.72);
+const CHOP_H = (() => {   // the knob hand at impact: strike = knob grip + 0.8 D + 0.134 X
+  const X = ortho(CHOP_X, CHOP_D);
+  return madd(madd(CHOP_S, CHOP_D, -(0.87 - 0.07)), X, -0.134);
+})();
+const chopKeys = track([
+  { t: 0, hit: true, L: CHOP_H, D: CHOP_D, X: CHOP_X, slide: 0.16, pelvis: V(0.03, 0.93, 0.0), lean: 0.36, twist: 0.22, headPitch: 0.25, headYaw: -0.05 },
+  { t: 0.08, hold: true, L: CHOP_H, D: CHOP_D, X: CHOP_X, slide: 0.16, pelvis: V(0.03, 0.93, 0.0), lean: 0.36, twist: 0.22, headPitch: 0.25, headYaw: -0.05 },
+  { t: 0.22, L: madd(CHOP_H, V(-0.08, 0.1, 0.05), 1), D: norm(V(0.85, 0.1, 0.0)), X: V(0.0, -0.4, -1), slide: 0.28, pelvis: V(0.0, 0.95, 0.01), lean: 0.24, twist: 0.05, headPitch: 0.2, headYaw: 0 },
+  { t: 0.5, L: V(0.06, 1.55, 0.16), D: norm(V(-0.68, 0.56, 0.3)), X: V(0.55, 0.8, -0.2), slide: 0.55, pelvis: V(-0.03, 0.97, 0.03), lean: 0.02, twist: -0.4, headPitch: 0.18, headYaw: 0.3 },
+  { t: 0.7, hold: true, L: V(0.04, 1.57, 0.17), D: norm(V(-0.76, 0.48, 0.33)), X: V(0.5, 0.85, -0.2), slide: 0.55, pelvis: V(-0.04, 0.975, 0.03), lean: 0.0, twist: -0.45, headPitch: 0.18, headYaw: 0.32 },
+  { t: 0.86, L: V(0.3, 1.36, 0.12), D: norm(V(-0.12, 0.9, 0.42)), X: V(0.9, 0.12, -0.4), slide: 0.3, pelvis: V(0.0, 0.95, 0.01), lean: 0.18, twist: -0.05, headPitch: 0.22, headYaw: 0.1 },
+]);
+function chop(t, s, o) {
+  const K = chopKeys(t / ACTS.chop.period);
+  const P = base(s, ACTS.chop.stance, K, t, ACTS.chop.period);
+  const F = frameAt(mul(K.L, s), 0.07 * s, K.D, K.X);
+  const g = TOOL_GRIPS.axe.grips, A = fy(F);
+  const J = solveHands(s, P, [
+    { side: 'L', C: handlePoint(F, g.butt.y * s), A, R: g.butt.r * s },
+    { side: 'R', C: handlePoint(F, K.slide * s), A, R: g.slide.r * s },
+  ]);
+  return { J, tool: 'axe', frame: F };
+}
+
+// A hand on a tool's grip: closing round the handle at grip g (a name or a height) with the thumb
+// toward the head (thumb +1) or the butt (-1).
+function onGrip(F, tool, g, side, s, thumb = 1, curl = 1) {
+  const G = typeof g === 'string' ? TOOL_GRIPS[tool].grips[g] : { y: g, r: TOOL_GRIPS[tool].grips[Object.keys(TOOL_GRIPS[tool].grips)[0]].r };
+  return { side, C: handlePoint(F, G.y * s), A: mul(fy(F), thumb), R: G.r * s, curl };
+}
+// A hand closing round point C (scale-1 figure frame) on axis A with radius R.
+const freeHand = (side, C, A, R, curl, s) => ({ side, C: mul(C, s), A: norm(A), R: R * s, curl });
+
+// Mine: a pickaxe swung down onto a rock in front, right hand by the head sliding to the left at
+// the knob. The pick is raised only to about head height and dropped, the knees and back bending
+// into the strike; the handle comes through level so the curved point bites straight down.
+const MINE_S = V(0.92, 0.26, 0.04);
+const MINE_D = norm(V(0.97, -0.2, 0)), MINE_X = V(-0.2, -0.97, 0);
+const MINE_H = madd(madd(MINE_S, MINE_D, -(0.83 - 0.07)), ortho(MINE_X, MINE_D), -0.273);
+const mineKeys = track([
+  { t: 0, hit: true, L: MINE_H, D: MINE_D, X: MINE_X, slide: 0.17, pelvis: V(0.02, 0.83, 0.02), lean: 0.62, twist: 0.08, headPitch: 0.3 },
+  { t: 0.08, hold: true, L: MINE_H, D: MINE_D, X: MINE_X, slide: 0.17, pelvis: V(0.02, 0.83, 0.02), lean: 0.62, twist: 0.08, headPitch: 0.3 },
+  { t: 0.24, L: madd(MINE_H, V(-0.06, 0.16, 0), 1), D: norm(V(0.85, 0.5, 0)), X: V(0.5, -0.85, 0), slide: 0.3, pelvis: V(0.0, 0.88, 0.02), lean: 0.45, twist: 0.0, headPitch: 0.3 },
+  { t: 0.52, L: V(0.14, 1.32, 0.1), D: norm(V(-0.3, 0.95, 0.02)), X: V(0.95, 0.3, 0), slide: 0.5, pelvis: V(-0.03, 0.96, 0.02), lean: 0.1, twist: -0.15, headPitch: 0.35 },
+  { t: 0.66, hold: true, L: V(0.12, 1.36, 0.1), D: norm(V(-0.42, 0.9, 0.02)), X: V(0.9, 0.42, 0), slide: 0.5, pelvis: V(-0.04, 0.965, 0.02), lean: 0.08, twist: -0.18, headPitch: 0.35 },
+  { t: 0.84, L: V(0.32, 1.12, 0.07), D: norm(V(0.35, 0.94, 0)), X: V(0.94, -0.35, 0), slide: 0.3, pelvis: V(0.0, 0.92, 0.02), lean: 0.32, twist: -0.02, headPitch: 0.3 },
+]);
+function mine(t, s) {
+  const K = mineKeys(t / ACTS.mine.period), P = base(s, ACTS.mine.stance, K, t, ACTS.mine.period);
+  const F = frameAt(mul(K.L, s), 0.07 * s, K.D, K.X);
+  const J = solveHands(s, P, [onGrip(F, 'pick', 'butt', 'L', s), onGrip(F, 'pick', K.slide, 'R', s)]);
+  return { J, tool: 'pick', frame: F };
+}
+
+// Pick (bare hands): squat, take a stone off the ground in both hands, stand with it at the belly,
+// and set it down again.
+const STONE_R = 0.075;
+const pickKeys = track([
+  { t: 0, hold: true, c: V(0.36, STONE_R, 0.02), pelvis: V(-0.15, 0.46, 0), lean: 0.88, headPitch: 0.2, curl: 0.55 },
+  { t: 0.15, hold: true, c: V(0.36, STONE_R, 0.02), pelvis: V(-0.15, 0.46, 0), lean: 0.88, headPitch: 0.2, curl: 0.8 },
+  { t: 0.45, c: V(0.32, 0.6, 0.02), pelvis: V(-0.05, 0.84, 0), lean: 0.3, headPitch: 0.25, curl: 0.8 },
+  { t: 0.6, hold: true, c: V(0.3, 0.98, 0.02), pelvis: V(0.0, 0.96, 0), lean: 0.06, headPitch: 0.2, curl: 0.8 },
+  { t: 0.72, hold: true, c: V(0.3, 0.98, 0.02), pelvis: V(0.0, 0.96, 0), lean: 0.06, headPitch: 0.2, curl: 0.8 },
+]);
+function pickStones(t, s) {
+  const K = pickKeys(t / ACTS.pick.period), P = base(s, ACTS.pick.stance, K, t, ACTS.pick.period);
+  P.kneePole = norm(V(1, 0.3, 0));
+  const c = K.c, side = STONE_R * 0.92;
+  const J = solveHands(s, P, [
+    freeHand('L', madd(c, V(0, 0, -1), side - 0.03), V(1, 0, 0), 0.03, K.curl * 0.5, s),
+    freeHand('R', madd(c, V(0, 0, 1), side - 0.03), V(1, 0, 0), 0.03, K.curl * 0.5, s),
+  ]);
+  return { J, tool: null, frame: null, items: [{ kind: 'stone', c: mul(c, s), r: STONE_R * s }] };
+}
+
+// Build: hammering a nail into a board at waist height. Two taps with the left hand pinching the
+// nail upright, then the left hand moves to steady the board and two full strokes drive it home.
+// The right hand grips near the end of the handle; taps come from the wrist and elbow, full strokes
+// from the elbow and shoulder; at every blow the handle is level and the face square to the nail.
+const NAIL = V(0.44, 0.8, -0.04), NAIL_H = [0.055, 0.047, 0.039, 0.02, 0.002];
+const BUILD_D = norm(V(0.85, 0.0, -0.5));
+const strokeKeys = (lift, ang) => {
+  const imp = { L: V(0, 0, 0), D: BUILD_D, X: V(0, -1, 0) };
+  const up = norm(madd(mul(BUILD_D, Math.cos(ang)), UP, Math.sin(ang)));
+  const Xu = norm(madd(mul(UP, -Math.cos(ang)), BUILD_D, Math.sin(ang)));
+  return track([
+    { t: 0, hit: true, ...imp },
+    { t: 0.14, hold: true, ...imp },
+    { t: 0.55, L: V(-0.05 * lift, 0.16 * lift, 0.02 * lift), D: up, X: Xu },
+    { t: 0.68, hold: true, L: V(-0.055 * lift, 0.17 * lift, 0.02 * lift), D: norm(madd(up, BUILD_D, -0.08)), X: Xu },
+  ]);
+};
+const TAP = strokeKeys(0.3, 0.6), FULL = strokeKeys(1, 1.35);
+const buildBody = track([
+  { t: 0, pelvis: V(0.0, 0.94, 0.02), lean: 0.38, twist: 0.0, headPitch: 0.42, lh: V(0.44, 0.825, -0.065), lA: V(0, 1, 0), lR: 0.004, lc: 0.9 },
+  { t: 0.45, hold: true, pelvis: V(0.0, 0.94, 0.02), lean: 0.38, twist: 0.0, headPitch: 0.42, lh: V(0.44, 0.825, -0.065), lA: V(0, 1, 0), lR: 0.004, lc: 0.9 },
+  { t: 0.52, pelvis: V(0.0, 0.94, 0.02), lean: 0.32, twist: 0.1, headPitch: 0.4, lh: V(0.41, 0.86, -0.17), lA: V(0.3, 0.2, 1), lR: 0.03, lc: 0.2 },
+  { t: 0.58, hold: true, pelvis: V(0.0, 0.94, 0.02), lean: 0.34, twist: 0.1, headPitch: 0.4, lh: V(0.4, 0.835, -0.22), lA: V(0.3, 0, 1), lR: 0.03, lc: 0.15 },
+  { t: 0.96, hold: true, pelvis: V(0.0, 0.94, 0.02), lean: 0.34, twist: 0.1, headPitch: 0.4, lh: V(0.4, 0.835, -0.22), lA: V(0.3, 0, 1), lR: 0.03, lc: 0.15 },
+]);
+function build(t, s, o) {
+  const T = ACTS.build.period, ph = frac(t / T), k = Math.min(3, Math.floor(ph * 4)), sp = ph * 4 - k;
+  const B = buildBody(ph), P = base(s, ACTS.build.stance, B, t, ACTS.build.period);
+  // the nail sinks at each blow; after the fourth the left hand sets a new one (phase 0.9 on)
+  const sunk = NAIL_H[k] + (NAIL_H[k + 1] - NAIL_H[k]) * smooth(sp / 0.02);
+  const h = k === 3 && ph > 0.9 ? NAIL_H[0] : sunk;
+  // where the face will meet the nail: this blow's nail, then (on the way up) the next blow's
+  const next = k < 3 ? NAIL_H[k + 1] : NAIL_H[0];
+  const head = madd(NAIL, UP, sp < 0.14 ? sunk : NAIL_H[k + 1] + (next - NAIL_H[k + 1]) * smooth((sp - 0.14) / 0.4));
+  if (o.bare) {
+    // no hammer: press the piece home with the heels of both hands, rocking it
+    const press = 0.5 + 0.5 * Math.cos(2 * Math.PI * frac(4 * ph));   // four rocks a cycle
+    const J = solveHands(s, P, [
+      freeHand('L', V(0.42, 0.86 + 0.03 * press, -0.14), V(0.3, 0, 1), 0.035, 0.15, s),
+      freeHand('R', V(0.42, 0.86 + 0.03 * (1 - press), 0.06), V(0.3, 0, -1), 0.035, 0.15, s),
+    ]);
+    return { J, tool: null, frame: null, items: [{ kind: 'nail', p: mul(madd(NAIL, UP, 0.0), s), h: 0 }] };
+  }
+  const K = (k < 2 ? TAP : FULL)(sp);
+  // the hand at the blow: the face centre on the nail head
+  const Hb = madd(madd(head, BUILD_D, -(0.302 - 0.055)), UP, 0.046);
+  const F = frameAt(mul(add(Hb, K.L), s), 0.055 * s, K.D, K.X);
+  const J = solveHands(s, P, [onGrip(F, 'hammer', 'butt', 'R', s), freeHand('L', B.lh, B.lA, B.lR, B.lc, s)]);
+  return { J, tool: 'hammer', frame: F, items: [{ kind: 'nail', p: mul(NAIL, s), h: h * s }] };
+}
+
+// Fish: standing on a bank over water, a gig held overhand in both hands, thumbs toward the tines,
+// pointed down at the water. Long stillness while the tip tracks a fish, a short draw back, a fast
+// two-handed thrust down along the shaft that puts the tines a hand's depth under the surface,
+// a moment's hold, and the spear drawn back up.
+const WATER_Y = -0.12;
+const FISH_D = norm(V(0.62, -0.78, 0.0));
+const FISH_R = V(0.18, 1.22, 0.07);        // the rear (right) hand, ready
+const fishKeys = track([
+  { t: 0, R: FISH_R, D: FISH_D, front: 0.98, pelvis: V(0, 0.95, 0), lean: 0.3, headPitch: 0.55, twist: 0.0 },
+  { t: 0.28, R: madd(FISH_R, V(0.01, -0.02, -0.05), 1), D: norm(V(0.62, -0.78, -0.06)), front: 0.98, pelvis: V(0, 0.945, -0.01), lean: 0.32, headPitch: 0.6, twist: -0.04 },
+  { t: 0.55, R: madd(FISH_R, V(0.02, -0.01, 0.04), 1), D: norm(V(0.6, -0.79, 0.05)), front: 0.98, pelvis: V(0, 0.945, 0.01), lean: 0.33, headPitch: 0.6, twist: 0.03 },
+  { t: 0.7, hold: true, R: madd(FISH_R, V(-0.07, 0.08, 0.0), 1), D: norm(V(0.58, -0.81, 0.0)), front: 1.0, pelvis: V(-0.02, 0.96, 0), lean: 0.26, headPitch: 0.62, twist: 0.02 },
+  { t: 0.76, hit: true, R: madd(FISH_R, FISH_D, 0.55), D: norm(V(0.6, -0.8, 0.0)), front: 0.72, pelvis: V(0.05, 0.88, 0), lean: 0.58, headPitch: 0.5, twist: -0.3 },
+  { t: 0.84, hold: true, R: madd(FISH_R, FISH_D, 0.53), D: norm(V(0.6, -0.8, 0.0)), front: 0.73, pelvis: V(0.05, 0.885, 0), lean: 0.57, headPitch: 0.5, twist: -0.3 },
+]);
+function fish(t, s) {
+  const K = fishKeys(t / ACTS.fish.period), P = base(s, ACTS.fish.stance, K, t, ACTS.fish.period);
+  const F = frameAt(mul(K.R, s), 0.6 * s, K.D, V(0, 0, 1));
+  const J = solveHands(s, P, [onGrip(F, 'spear', 'rear', 'R', s), onGrip(F, 'spear', K.front, 'L', s)]);
+  return { J, tool: 'spear', frame: F, items: [{ kind: 'water', y: WATER_Y * s }] };
+}
+
+// The knife in the right hand: a hammer grip, thumb toward the blade, the blade along D with its
+// edge toward X; G the grip point.
+function knifeIn(G, D, X, s, curl = 1) {
+  const F = frameAt(mul(G, s), 0.058 * s, D, X);
+  return { F, hold: onGrip(F, 'knife', 'grip', 'R', s, 1, curl) };
+}
+
+// Forage: berries off a bush in front. With the knife: the left hand gathers a cluster, the knife
+// cuts its stem with a short stroke away from the body, the cluster goes to a pouch at the left
+// hip. Bare-handed: the right hand picks berry by berry and drops them into the cupped left hand,
+// which empties into the pouch now and then.
+const forageKeys = track([
+  { t: 0, l: V(0.44, 0.84, -0.08), lc: 0.85, g: V(0.3, 0.86, 0.16), D: norm(V(0.85, -0.3, -0.2)), X: V(0, -1, 0), lean: 0.4, headPitch: 0.4, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.22, l: V(0.44, 0.84, -0.08), lc: 0.95, g: V(0.34, 0.86, 0.05), D: norm(V(0.5, 0.05, -0.85)), X: V(0.3, 1, 0), lean: 0.44, headPitch: 0.45, pelvis: V(0.01, 0.945, 0) },
+  { t: 0.36, hit: true, l: V(0.44, 0.85, -0.08), lc: 0.95, g: V(0.38, 0.81, 0.05), D: norm(V(0.5, 0.05, -0.85)), X: V(0.3, 1, 0), lean: 0.44, headPitch: 0.45, pelvis: V(0.01, 0.945, 0) },
+  { t: 0.62, l: V(0.08, 0.92, -0.3), lc: 0.6, g: V(0.28, 0.88, 0.18), D: norm(V(0.85, -0.3, -0.2)), X: V(0, -1, 0), lean: 0.12, headPitch: 0.3, pelvis: V(0, 0.96, 0) },
+  { t: 0.8, l: V(0.36, 0.8, -0.04), lc: 0.4, g: V(0.3, 0.86, 0.17), D: norm(V(0.85, -0.3, -0.2)), X: V(0, -1, 0), lean: 0.42, headPitch: 0.42, pelvis: V(0.01, 0.95, 0) },
+]);
+const forageBare = track([
+  { t: 0, r: V(0.44, 0.82, 0.06), rc: 0.3, l: V(0.32, 0.82, -0.02), lean: 0.4, headPitch: 0.45, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.18, r: V(0.47, 0.78, 0.04), rc: 0.9, l: V(0.32, 0.82, -0.02), lean: 0.42, headPitch: 0.45, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.36, r: V(0.34, 0.86, -0.0), rc: 0.9, l: V(0.32, 0.82, -0.02), lean: 0.3, headPitch: 0.42, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.46, r: V(0.34, 0.87, -0.0), rc: 0.3, l: V(0.32, 0.82, -0.02), lean: 0.3, headPitch: 0.42, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.64, r: V(0.45, 0.77, -0.02), rc: 0.3, l: V(0.32, 0.82, -0.02), lean: 0.44, headPitch: 0.45, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.78, r: V(0.46, 0.76, -0.04), rc: 0.9, l: V(0.32, 0.82, -0.02), lean: 0.44, headPitch: 0.45, pelvis: V(0.01, 0.95, 0) },
+  { t: 0.92, r: V(0.36, 0.86, 0.0), rc: 0.9, l: V(0.32, 0.82, -0.02), lean: 0.3, headPitch: 0.42, pelvis: V(0.01, 0.95, 0) },
+]);
+function forage(t, s, o) {
+  const ph = t / ACTS.forage.period;
+  if (o.bare) {
+    const K = forageBare(ph), P = base(s, ACTS.forage.stance, K, t, ACTS.forage.period);
+    const J = solveHands(s, P, [freeHand('R', K.r, V(0, 0.4, -1), 0.006, K.rc, s), freeHand('L', K.l, V(1, 0, 0.2), 0.035, 0.45, s)]);
+    return { J, tool: null, frame: null };
+  }
+  const K = forageKeys(ph), P = base(s, ACTS.forage.stance, K, t, ACTS.forage.period);
+  const { F, hold } = knifeIn(K.g, K.D, K.X, s);
+  const J = solveHands(s, P, [hold, freeHand('L', K.l, V(0.2, 1, 0.3), 0.008, K.lc, s)]);
+  return { J, tool: 'knife', frame: F };
+}
+
+// Trap: setting a snare on a trail, down on the right knee. With the knife: whittling the
+// trigger stick held in the left hand, three strokes along it away from the body. Bare-handed:
+// tying the snare's loop, hands working round each other low over the ground, then a pull tight.
+const KNEEL = { L: V(0.34, 0.08, -0.13), R: V(-0.4, 0.07, 0.13), toeR: V(-0.52, 0.0, 0.13), out: 0.1 };
+const STICK_A = V(0.34, 0.42, -0.06), STICK_D = norm(V(0.7, 0.62, 0.25));
+const trapKeys = track([
+  { t: 0, k: 0, pelvis: V(-0.05, 0.53, 0.02), lean: 0.42, headPitch: 0.5 },
+  { t: 0.24, hit: true, k: 1, pelvis: V(-0.05, 0.53, 0.02), lean: 0.44, headPitch: 0.5 },
+  { t: 0.33, k: 0, pelvis: V(-0.05, 0.53, 0.02), lean: 0.42, headPitch: 0.5 },
+  { t: 0.57, hit: true, k: 1, pelvis: V(-0.05, 0.53, 0.02), lean: 0.44, headPitch: 0.5 },
+  { t: 0.66, k: 0, pelvis: V(-0.05, 0.53, 0.02), lean: 0.42, headPitch: 0.5 },
+  { t: 0.9, hit: true, k: 1, pelvis: V(-0.05, 0.53, 0.02), lean: 0.44, headPitch: 0.5 },
+]);
+function trap(t, s, o) {
+  const ph = t / ACTS.trap.period;
+  const K = trapKeys(ph), P = base(s, KNEEL, K, t, ACTS.trap.period);
+  P.kneePole = norm(V(1, 0.2, 0));
+  const stick = { kind: 'stick', a: mul(STICK_A, s), b: mul(madd(STICK_A, STICK_D, 0.26), s), r: 0.009 * s };
+  if (o.bare) {
+    const w = 2 * Math.PI * frac(ph * 2), pull = smooth((frac(ph) - 0.8) / 0.12) * (1 - smooth((frac(ph) - 0.94) / 0.06));
+    const c = V(0.34, 0.34, 0.0);
+    const J = solveHands(s, P, [
+      freeHand('L', add(c, V(0.03 * Math.cos(w), 0.03 * Math.sin(w), -0.05 - 0.09 * pull)), V(1, 0.3, 0.3), 0.004, 0.85, s),
+      freeHand('R', add(c, V(-0.03 * Math.cos(w), -0.03 * Math.sin(w), 0.05 + 0.09 * pull)), V(1, 0.3, -0.3), 0.004, 0.85, s),
+    ]);
+    return { J, tool: null, frame: null, items: [{ kind: 'snare', c: mul(c, s) }] };
+  }
+  // the knife edge rides up the stick from near the hand to near the tip, the blade across it
+  const along = 0.07 + 0.1 * K.k;
+  const E = madd(STICK_A, STICK_D, along);                       // where the edge meets the stick
+  const Dk = ortho(V(0.1, 0.3, -1), STICK_D);                    // the blade across the stick, pointing left
+  const Xk = STICK_D;                                            // the edge facing up the stick, away from the body
+  const G = madd(madd(E, Dk, -(0.16 - 0.058)), Xk, -0.0125 + 0.006);
+  const { F, hold } = knifeIn(G, Dk, Xk, s);
+  const J = solveHands(s, P, [hold, freeHand('L', madd(STICK_A, STICK_D, 0.02), STICK_D, 0.009, 1, s)]);
+  return { J, tool: 'knife', frame: F, items: [stick] };
+}
+
+// Cook: seated by the fire, a board across the knees. With the knife: the left hand holds the food
+// in a claw grip and the knife rocks down through it, slice after slice, the hand stepping back.
+// Bare-handed: tearing the food apart and laying it out.
+const SEAT = { L: V(0.44, 0.08, -0.13), R: V(0.44, 0.08, 0.13), toeL: V(0.6, 0.0, -0.14), toeR: V(0.6, 0.0, 0.14) };
+const BOARD = V(0.36, 0.6, 0.0);
+const cookKeys = track([
+  { t: 0, d: 0, lean: 0.22, headPitch: 0.55, pelvis: V(0, 0.47, 0) },
+  { t: 0.5, d: 1, lean: 0.22, headPitch: 0.55, pelvis: V(0, 0.47, 0) },
+]);
+function cook(t, s, o) {
+  const ph = frac(t / ACTS.cook.period), K = cookKeys(ph), P = base(s, SEAT, K, t, ACTS.cook.period);
+  P.kneePole = norm(V(1, 1, 0));
+  if (o.bare) {
+    const pull = smooth(frac(ph * 2) < 0.5 ? frac(ph * 2) * 2 : 2 - frac(ph * 2) * 2);
+    const J = solveHands(s, P, [
+      freeHand('L', V(0.33, 0.68, -0.03 - 0.05 * pull), V(0.2, 1, 0), 0.012, 0.9, s),
+      freeHand('R', V(0.33, 0.68, 0.03 + 0.05 * pull), V(0.2, 1, 0), 0.012, 0.9, s),
+    ]);
+    return { J, tool: null, frame: null, items: [{ kind: 'board', c: mul(BOARD, s) }] };
+  }
+  // four slices a cycle: the knife tip stays near the board and the heel rocks down through the
+  // food; the left hand steps back a slice each time and returns over the last
+  const n = Math.floor(ph * 4), sp = ph * 4 - n, mv = smooth((sp - 0.4) / 0.5);
+  const step = n < 3 ? -0.012 * (n + mv) : -0.036 * (1 - mv);
+  const down = sp < 0.35 ? smooth(sp / 0.35) : 1 - smooth((sp - 0.45) / 0.55);
+  const tipP = V(BOARD.x + 0.09, BOARD.y + 0.012, BOARD.z + 0.035 + step);
+  const ang = 0.45 - 0.42 * down;                                     // the blade's tilt, heel up
+  const D = norm(V(Math.cos(ang), -Math.sin(ang), -0.15));            // forward and down to the tip
+  const X = V(0, -1, 0);
+  const G = madd(tipP, D, -(0.214 - 0.058));
+  const { F, hold } = knifeIn(G, D, X, s);
+  const J = solveHands(s, P, [hold, freeHand('L', V(BOARD.x + 0.02, BOARD.y + 0.035, BOARD.z - 0.02 + step), V(1, 0.4, 0.4), 0.02, 0.75, s)]);
+  return { J, tool: 'knife', frame: F, items: [{ kind: 'board', c: mul(BOARD, s) }] };
+}
+
+// Maintain: sharpening an axe at the tool bench. The axe lies flat with its bit toward the worker;
+// the left hand pins the handle by the head, the right works a two-grit puck in small circles over
+// the bevel, now and then lifting it to look along the edge.
+const BENCH_Y = 0.82;
+const BENCH_AXE = frameAt(V(0.56, BENCH_Y + 0.0168, 0.12 - 0.88 + 0.07), 0.07, V(0, 0, 1), V(-1, 0, 0));
+function maintain(t, s) {
+  const ph = frac(t / ACTS.maintain.period);
+  const B = { pelvis: V(-0.02, 0.95, 0), lean: 0.42, headPitch: 0.55, twist: 0.12 };
+  const P = base(s, ACTS.maintain.stance, B, t, ACTS.maintain.period);
+  const item = { ...BENCH_AXE, o: BENCH_AXE.o.map((v) => v * s) };
+  const bit = fp(item, [0.11 * s, 0.87 * s, 0]);
+  const look = smooth((ph - 0.78) / 0.06) * (1 - smooth((ph - 0.92) / 0.06));
+  const w = 2 * Math.PI * frac(ph * 6);
+  const c = V(bit.x / s + 0.012 * Math.cos(w), BENCH_Y + 0.034 + 0.03 + 0.12 * look, bit.z / s + 0.018 * Math.sin(w));
+  const puck = frameAt(mul(c, s), 0.0125 * s, V(0, 1, 0), V(1, 0, 0));
+  const J = solveHands(s, P, [
+    freeHand('R', madd(c, UP, 0.03), V(0.2, 0, -1), 0.028, 0.45, s),
+    { side: 'L', C: handlePoint(item, 0.7 * s), A: fy(item), R: 0.0145 * s, curl: 0.8 },
+  ]);
+  return { J, tool: 'puck', frame: puck, items: [{ kind: 'bench', y: BENCH_Y * s }, { kind: 'tool', tool: 'axe', frame: item }] };
+}
+
+/* ============================== REGISTRY ============================== */
+
+// Each act: its tool (null: bare hands), whether the tool is optional, its cycle (s), stance
+// and the target point in the figure frame (metres, scale 1).
+ACTS = {
+  chop: { tool: 'axe', period: 1.5, fn: chop, target: CHOP_S,
+    stance: { L: V(0.05, 0.08, -0.17), R: V(-0.1, 0.08, 0.17), out: 0.25 } },
+  mine: { tool: 'pick', period: 1.6, fn: mine, target: MINE_S,
+    stance: { L: V(0.12, 0.08, -0.18), R: V(-0.1, 0.08, 0.19), out: 0.25 } },
+  pick: { tool: null, period: 2.6, fn: pickStones, target: V(0.36, 0, 0.02),
+    stance: { L: V(0.02, 0.08, -0.2), R: V(-0.04, 0.08, 0.2), out: 0.35 } },
+  build: { tool: 'hammer', optional: true, period: 3.0, fn: build, target: NAIL,
+    stance: { L: V(0.06, 0.08, -0.16), R: V(-0.08, 0.08, 0.15), out: 0.2 } },
+  fish: { tool: 'spear', period: 4.0, fn: fish, target: V(1.3, WATER_Y, 0.07),
+    stance: { L: V(0.14, 0.08, -0.14), R: V(-0.12, 0.08, 0.17), out: 0.25 } },
+  forage: { tool: 'knife', optional: true, period: 2.6, fn: forage, target: V(0.44, 0.84, -0.04),
+    stance: { L: V(0.04, 0.08, -0.15), R: V(-0.04, 0.08, 0.15), out: 0.2 } },
+  trap: { tool: 'knife', optional: true, period: 2.4, fn: trap, target: V(0.42, 0, 0) },
+  cook: { tool: 'knife', optional: true, period: 1.6, fn: cook, target: BOARD },
+  maintain: { tool: 'puck', period: 4.0, fn: maintain, target: V(0.45, BENCH_Y, 0.11),
+    stance: { L: V(0.02, 0.08, -0.16), R: V(-0.06, 0.08, 0.16), out: 0.2 } },
+};
+
+// The pose of act at time t (seconds) for a figure of scale s:
+// { J (buildPose joints, with J.hands), tool (name or null), frame (the tool's frame, or null) }.
+// opts.bare: do the act without its tool (only for acts whose tool is optional).
+toolUse = function toolUse(act, t, s = 1, opts = {}) {
+  const A = ACTS[act];
+  if (!A) throw new Error(`toolUse: unknown act "${act}" (known: ${Object.keys(ACTS).join(', ')})`);
+  if (opts.bare && A.tool && !A.optional) throw new Error(`toolUse: ${act} cannot be done bare-handed`);
+  return A.fn(t, s, opts);
+}
+
+}
+/* ===== handtools-mesh.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/mesh.mjs at commit ace70e4 (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ */
+// mesh.mjs - the small mesh builder the hand-tool models are made with: patches (quad grids
+// with smooth normals inside and a hard edge at their borders), lofts (rings along a path),
+// plates (a mid surface given a thickness, with walls) and flat caps. Deterministic, no imports.
+// Meshes are { pos, nrm, mat, idx } plain arrays while being built.
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+v3 = Object.freeze({
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  madd: (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
+});
+const { add, sub, mul, madd, dot, cross, norm } = v3;
+
+newMesh = () => ({ pos: [], nrm: [], mat: [], idx: [] });
+
+// A grid of rows x cols points P(i, j) (cols wrap round when wrap is set) as triangles.
+// Normals are area-weighted face normals averaged over the whole grid, so it is smooth inside;
+// its border is a hard edge against any other patch. mat(i) is the material of the strip of
+// quads between rows i and i + 1; a row between two strips of different material is emitted
+// twice, so the colour changes on a line with no blur. inside(i, j) is a point inside the solid
+// near point (i, j): the patch is wound so its normals face away from it.
+patch = function patch(mesh, rows, cols, P, mat, inside, wrap = false) {
+  const pts = [];
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) pts.push(P(i, j));
+  const qc = wrap ? cols : cols - 1, at = (i, j) => i * cols + (j % cols);
+  // orientation: which way the quads face, against the inside points
+  let side = 0;
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < qc; j++) {
+    const a = pts[at(i, j)], b = pts[at(i, j + 1)], c = pts[at(i + 1, j)];
+    side += dot(cross(sub(c, a), sub(b, a)), sub(a, inside(i, j)));
+  }
+  const flip = side < 0;
+  const nr = pts.map(() => [0, 0, 0]);
+  const tri = (a, b, c) => {
+    const n = cross(sub(pts[b], pts[a]), sub(pts[c], pts[a]));
+    for (const k of [a, b, c]) { nr[k][0] += n[0]; nr[k][1] += n[1]; nr[k][2] += n[2]; }
+  };
+  const quads = [];
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < qc; j++) {
+    const a = at(i, j), b = at(i, j + 1), c = at(i + 1, j), e = at(i + 1, j + 1);
+    const t = flip ? [[a, b, c], [b, e, c]] : [[a, c, b], [b, c, e]];
+    for (const [x, y, z] of t) tri(x, y, z);
+    quads.push([i, t]);
+  }
+  // emit: one copy of each row per material strip that touches it
+  const copies = new Map();
+  const vert = (k, m) => {
+    const key = k * 64 + m;
+    if (copies.has(key)) return copies.get(key);
+    const id = mesh.pos.length / 3, n = norm(nr[k]);
+    mesh.pos.push(...pts[k]); mesh.nrm.push(...n); mesh.mat.push(m);
+    copies.set(key, id);
+    return id;
+  };
+  for (const [i, t] of quads) {
+    const m = typeof mat === 'function' ? mat(i) : mat;
+    for (const [x, y, z] of t) mesh.idx.push(vert(x, m), vert(y, m), vert(z, m));
+  }
+  return mesh;
+}
+
+// A superellipse ring point: angle th, half-sizes a (along X) and b (along Y), exponent e
+// (2 an ellipse, larger a rounded rectangle).
+sePoint = function sePoint(th, a, b, e = 2) {
+  const c = Math.cos(th), s = Math.sin(th), k = 2 / e;
+  return [a * Math.sign(c) * Math.pow(Math.abs(c), k), b * Math.sign(s) * Math.pow(Math.abs(s), k)];
+}
+
+// A loft: rings[i] = { c (centre), X, Y (unit axes of the ring's plane), a, b (half-sizes along
+// them), e (superellipse exponent, default 2) } joined round by seg points each. A ring with
+// a = b = 0 closes the end to a point; mat(i) as in patch. Smooth along its length; flat caps
+// are separate (capRing).
+loft = function loft(mesh, rings, seg, mat) {
+  return patch(mesh, rings.length, seg, (i, j) => {
+    const r = rings[i], [x, y] = sePoint((2 * Math.PI * j) / seg, r.a, r.b, r.e || 2);
+    return add(add(r.c, mul(r.X, x)), mul(r.Y, y));
+  }, mat, (i) => rings[i].c, true);
+}
+
+// A flat cap over ring r (as in loft), facing away from point inside.
+capRing = function capRing(mesh, r, seg, mat, inside) {
+  return patch(mesh, 2, seg, (i, j) => {
+    if (i === 1) return r.c;
+    const [x, y] = sePoint((2 * Math.PI * j) / seg, r.a, r.b, r.e || 2);
+    return add(add(r.c, mul(r.X, x)), mul(r.Y, y));
+  }, mat, () => inside, true);
+}
+
+// A plate: a mid surface M(u, v) over the unit square, thickened by +-t(u, v) along the unit
+// normal N(u, v). Its two faces are cut into bands at uCuts (each band its own patch, so a
+// band edge is a crease, as a ground bevel is) and coloured by mat(u, v) at each band's middle;
+// four walls close its border. nu x nv points over the whole square.
+plate = function plate(mesh, { M, N, t, nu, nv, uCuts = [], mat, wallMat }) {
+  const us = [0, ...uCuts, 1];
+  const face = (sg) => (u, v) => madd(M(u, v), N(u, v), sg * t(u, v));
+  for (let b = 0; b < us.length - 1; b++) {
+    const u0 = us[b], u1 = us[b + 1], rows = Math.max(2, Math.round(((u1 - u0) * nu))) + 1;
+    const m = mat((u0 + u1) / 2);
+    for (const sg of [1, -1]) {
+      const F = face(sg);
+      patch(mesh, rows, nv, (i, j) => F(u0 + ((u1 - u0) * i) / (rows - 1), j / (nv - 1)), m,
+        (i, j) => M(u0 + ((u1 - u0) * i) / (rows - 1), j / (nv - 1)));
+    }
+    // walls along v = 0 and v = 1 for this band
+    for (const v of [0, 1]) {
+      patch(mesh, rows, 2, (i, j) => face(j ? -1 : 1)(u0 + ((u1 - u0) * i) / (rows - 1), v), wallMat ? wallMat((u0 + u1) / 2, v) : m,
+        (i) => M(u0 + ((u1 - u0) * i) / (rows - 1), v === 0 ? 0.08 : 0.92));
+    }
+  }
+  // walls at u = 0 and u = 1
+  for (const u of [0, 1]) {
+    patch(mesh, nv, 2, (i, j) => face(j ? -1 : 1)(u, i / (nv - 1)), wallMat ? wallMat(u, 0.5) : mat(u === 0 ? 0 : 1),
+      (i) => M(u === 0 ? 0.04 : 0.96, i / (nv - 1)));
+  }
+  return mesh;
+}
+
+// Rings along +y from a station table [[y, a, b], ...] (a along x, b along z), resampled at
+// n rings with a cosine ease between stations; e the superellipse exponent; x(y) an optional
+// sideways offset of the centre line (a curved handle).
+stationRings = function stationRings(stations, n, e = 2, x = () => 0) {
+  const y0 = stations[0][0], y1 = stations[stations.length - 1][0], out = [];
+  for (let i = 0; i < n; i++) {
+    const y = y0 + ((y1 - y0) * i) / (n - 1);
+    let k = 0;
+    while (k < stations.length - 2 && y > stations[k + 1][0]) k++;
+    const A = stations[k], B = stations[k + 1], w = (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (y - A[0]) / (B[0] - A[0]))))) / 2;
+    out.push({ c: [x(y), y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: A[1] + (B[1] - A[1]) * w, b: A[2] + (B[2] - A[2]) * w, e });
+  }
+  return out;
+}
+
+// A domed end for a ring list: extra rings past ring r (towards direction d, unit) closing to a
+// point over height h on a quarter ellipse.
+dome = function dome(r, d, h, steps = 4) {
+  const out = [];
+  for (let k = 1; k <= steps; k++) {
+    const th = (Math.PI / 2) * (k / steps), s = Math.cos(th);
+    out.push({ ...r, c: madd(r.c, d, h * Math.sin(th)), a: r.a * s, b: r.b * s });
+  }
+  return out;
+}
+
+// The finished mesh as typed arrays.
+packMesh = function packMesh(m) {
+  return { pos: Float32Array.from(m.pos), nrm: Float32Array.from(m.nrm), mat: Uint8Array.from(m.mat), idx: Uint32Array.from(m.idx) };
+}
+
+}
+/* ===== handtools.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/handtools.mjs at commit ace70e4 (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ */
+// handtools.mjs - zmh-3d's hand-tool kit: realistic modern steel hand tools as triangle meshes
+// at real size, with the points a hand holds them by and the point that does the work.
+//
+//   axe     felling axe: 36 in hickory handle, 3.5 lb painted head with a curved, ground bit
+//   pick    pickaxe: 36 in hickory handle, a curved head with a point and a chisel
+//   hammer  16 oz claw hammer: hickory handle, polished head, round face, curved split claw
+//   knife   fixed-blade sheath knife: 4 in drop-point blade with a Scandi grind, walnut scales
+//           on a full tang, brass pins
+//   spear   fishing gig: a 1.66 m ash pole, a steel ferrule and a three-tine barbed gig head
+//   puck    sharpening puck: a round two-grit stone, coarse below and fine above
+//
+// Every tool is modelled in its own frame, metres: the origin at the end of the handle (the
+// butt), +y along the handle toward the head, +x the way it works (the axe's bit, the pick's
+// point, the hammer's face, the knife's edge; for the spear and the puck, +y itself), z =
+// cross(x, y). toolInfo() gives its grips (named points on the handle axis with the handle's
+// half-sizes there), the strike point and direction, mass and the sources the sizes came from.
+//
+// Meshes are { pos, nrm, mat, idx } (Float32Array, Float32Array, Uint8Array, Uint32Array),
+// triangles wound counter-clockwise seen from outside, mat an index into TOOL_MATERIALS.
+// placeTool() moves a mesh into a frame. Deterministic, no imports beyond ./mesh.mjs.
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+
+// Bumped whenever a change alters a tool's mesh or info; say what changed in the plan.
+HANDTOOLS_VERSION = 1;
+
+// Materials: display-encoded sRGB colour (0..1) and a specular highlight [power, strength].
+TOOL_MATERIALS = Object.freeze([
+  { name: 'hickory', color: [0.74, 0.57, 0.37], spec: [14, 0.1] },
+  { name: 'end grain', color: [0.5, 0.36, 0.22], spec: [8, 0.04] },
+  { name: 'forged steel', color: [0.24, 0.25, 0.27], spec: [24, 0.3] },
+  { name: 'bright steel', color: [0.8, 0.82, 0.84], spec: [70, 0.9] },
+  { name: 'red paint', color: [0.66, 0.11, 0.08], spec: [30, 0.35] },
+  { name: 'walnut', color: [0.38, 0.25, 0.16], spec: [22, 0.18] },
+  { name: 'ash', color: [0.8, 0.7, 0.52], spec: [12, 0.08] },
+  { name: 'brass', color: [0.8, 0.63, 0.3], spec: [40, 0.6] },
+  { name: 'coarse stone', color: [0.34, 0.35, 0.37], spec: [6, 0.03] },
+  { name: 'fine stone', color: [0.66, 0.6, 0.5], spec: [8, 0.05] },
+  { name: 'polished steel', color: [0.56, 0.58, 0.61], spec: [55, 0.75] },
+].map((m) => Object.freeze(m)));
+const M = Object.freeze(Object.fromEntries(TOOL_MATERIALS.map((m, i) => [m.name.replace(' ', '_'), i])));
+TOOL_MATERIAL = M;
+
+const SEG = 20;
+
+/* ============================== THE TOOLS ============================== */
+
+function axe() {
+  const m = newMesh();
+  // handle: a knob at the butt, an oval grip (3.4 x 2.4 cm), a slimmer throat, a swell into the eye
+  const st = [[0, 0.019, 0.0145], [0.025, 0.0225, 0.016], [0.065, 0.0172, 0.0122], [0.3, 0.0168, 0.012], [0.62, 0.0158, 0.0114],
+    [0.74, 0.0152, 0.011], [0.81, 0.019, 0.0115], [0.855, 0.0275, 0.0118], [0.918, 0.0292, 0.0118]];
+  const R = stationRings(st, 46, 2.2);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.006).reverse(), ...R], SEG, M.hickory);
+  capRing(m, R[R.length - 1], SEG, M.end_grain, [0, 0.9, 0]);
+  // head: poll at x -0.033, eye round the handle, cheeks tapering to a curved bit at x ~0.125-0.134
+  const ue = 0.36, ub = 0.93;
+  const xe = (v) => 0.125 + 0.009 * (1 - (2 * v - 1) ** 2);
+  const fl = (u) => Math.max(0, (u - ue) / (1 - ue)) ** 1.6;
+  const yb = (u) => 0.849 - 0.036 * fl(u), yt = (u) => 0.915 + 0.012 * fl(u);
+  const Mh = (u, v) => [-0.033 + u * (xe(v) + 0.033), yb(u) + (yt(u) - yb(u)) * v, 0];
+  const th = (u, v) => {
+    const round = 0.86 + 0.14 * Math.sin(Math.PI * v);
+    if (u <= ue) return 0.0168 * round;
+    if (u <= ub) return (0.0026 + (0.0168 - 0.0026) * (1 - (u - ue) / (ub - ue)) ** 1.5) * round;
+    return 0.0026 * round + ((0.0004 - 0.0026 * round) * (u - ub)) / (1 - ub);
+  };
+  plate(m, { M: Mh, N: () => [0, 0, 1], t: th, nu: 30, nv: 14, uCuts: [ub], mat: (u) => (u > ub ? M.bright_steel : M.red_paint) });
+  return m;
+}
+
+function pick() {
+  const m = newMesh();
+  const st = [[0, 0.019, 0.0145], [0.025, 0.021, 0.0158], [0.07, 0.018, 0.0132], [0.5, 0.0188, 0.0136], [0.78, 0.0215, 0.015],
+    [0.86, 0.0245, 0.0168], [0.928, 0.0262, 0.0176]];
+  const R = stationRings(st, 40, 2.3);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.006).reverse(), ...R], SEG, M.hickory);
+  capRing(m, R[R.length - 1], SEG, M.end_grain, [0, 0.9, 0]);
+  // head: an arc in the x-y plane through the eye (0, 0.89), curving down toward both tips
+  const yc = 0.89, Rc = 0.6;
+  const C = (x) => [x, yc - (x * x) / (2 * Rc), 0];
+  const T = (x) => v3.norm([1, -x / Rc, 0]);
+  const xs = [];
+  for (let i = 0; i <= 44; i++) xs.push(-0.245 + (0.51 * i) / 44);
+  const rings = xs.map((x) => {
+    const t = T(x), Y = [0, 0, 1], X = v3.cross(Y, t);   // X in plane, perpendicular to the arc (up-ish)
+    // a boss round the eye easing into two arms: the point tapers to a needle, the chisel
+    // flattens (thin in the swing plane) and widens across it
+    const ax = Math.abs(x), L = x > 0 ? 0.265 : 0.245;
+    const bw = Math.min(1, Math.max(0, (ax - 0.026) / 0.04)), boss = 1 - bw * bw * (3 - 2 * bw);
+    const w = Math.min(1, Math.max(0, (ax - 0.03) / (L - 0.03)));
+    let a, b, e;
+    if (x > 0) { a = 0.0016 + 0.0172 * (1 - w) ** 1.15; b = 0.0016 + 0.0134 * (1 - w) ** 1.1; e = 2 + 0.8 * (1 - w); }
+    else { a = 0.0008 + 0.018 * (1 - w) ** 1.25; b = 0.015 + 0.004 * w; e = 2.6 + 1.4 * w; }
+    a += (0.033 - a) * boss; b += (0.024 - b) * boss;
+    return { c: C(x), X, Y, a: Math.max(0.0006, a), b: Math.max(0.0006, b), e };
+  });
+  const tipR = { ...rings[rings.length - 1], a: 0, b: 0, c: v3.madd(C(0.265), T(0.265), 0.008) };
+  const all = [...rings, tipR];
+  loft(m, all, SEG, (i) => (xs[i] !== undefined && xs[i] < -0.215) || i >= all.length - 4 ? M.bright_steel : M.forged_steel);
+  capRing(m, rings[0], SEG, M.bright_steel, C(-0.2));
+  return m;
+}
+
+function hammer() {
+  const m = newMesh();
+  const st = [[0, 0.0158, 0.0122], [0.015, 0.0168, 0.0128], [0.05, 0.0162, 0.0122], [0.12, 0.0148, 0.0108], [0.2, 0.0122, 0.0088],
+    [0.255, 0.0106, 0.0076], [0.29, 0.0112, 0.0076], [0.319, 0.0118, 0.0078]];
+  const R = stationRings(st, 32, 2.4);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.005).reverse(), ...R], SEG, M.hickory);
+  capRing(m, R[R.length - 1], SEG, M.end_grain, [0, 0.3, 0]);
+  const yh = 0.302, X = [0, 1, 0], Z = [0, 0, 1], along = (x, r, e = 2, a = r) => ({ c: [x, yh, 0], X, Y: Z, a, b: r, e });
+  // face, neck and eye block along +x
+  const face = [along(0.046, 0.0126), along(0.0448, 0.0145), along(0.036, 0.0146), along(0.028, 0.0128), along(0.022, 0.0104), along(0.016, 0.011)];
+  loft(m, face, SEG, M.polished_steel);
+  capRing(m, face[0], SEG, M.bright_steel, [0.03, yh, 0]);
+  const block = [along(0.017, 0.0115, 3, 0.0165), along(0.0, 0.0118, 3, 0.017), along(-0.017, 0.0112, 3, 0.0158)];
+  loft(m, block, SEG, M.polished_steel);
+  capRing(m, block[0], SEG, M.polished_steel, [0, yh, 0]);
+  capRing(m, block[2], SEG, M.polished_steel, [0, yh, 0]);
+  // the claw: two tines curving down toward the handle, split by a V that closes at the block
+  for (const sg of [-1, 1]) {
+    const rings = [];
+    for (let i = 0; i <= 16; i++) {
+      const w = i / 16, x = -0.012 - 0.069 * w, drop = 0.024 * w * w;
+      const t = v3.norm([-0.069, -0.048 * w, 0]);
+      const Xp = v3.cross(Z, t);
+      rings.push({ c: [x, yh - drop, sg * (0.0042 + 0.0026 * w)], X: Xp, Y: Z, a: 0.0118 - 0.0098 * w ** 0.9, b: 0.0064 - 0.0034 * w, e: 2.6 });
+    }
+    loft(m, rings, 14, (i) => (i >= 14 ? M.bright_steel : M.polished_steel));
+    capRing(m, rings[rings.length - 1], 14, M.bright_steel, rings[13].c);
+  }
+  return m;
+}
+
+function knife() {
+  const m = newMesh();
+  // full tang: a thin steel strip the length of the handle, just proud of the scales' edges
+  const w = (y) => 0.0116 + 0.0014 * Math.sin(Math.PI * Math.min(1, y / 0.116)) ** 0.7;
+  const tk = (y) => 0.0086 + 0.0022 * Math.sin(Math.PI * Math.min(1, y / 0.116)) ** 0.6;
+  const scale = [], tang = [];
+  for (let i = 0; i <= 24; i++) {
+    const y = 0.002 + (0.114 * i) / 24;
+    scale.push({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: w(y), b: tk(y), e: 2.8 });
+    tang.push({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: w(y) + 0.0004, b: 0.0017, e: 6 });
+  }
+  loft(m, [...dome(scale[0], [0, -1, 0], 0.004).reverse(), ...scale], SEG, M.walnut);
+  capRing(m, scale[scale.length - 1], SEG, M.walnut, [0, 0.1, 0]);
+  loft(m, tang, 16, M.forged_steel);
+  capRing(m, tang[0], 16, M.forged_steel, [0, 0.05, 0]);
+  // brass pins through the scales
+  for (const y of [0.032, 0.084]) {
+    const pz = (z) => ({ c: [0, y, z], X: [1, 0, 0], Y: [0, 1, 0], a: 0.0026, b: 0.0026 });
+    const rings = [pz(-0.0113), pz(0.0113)];
+    loft(m, rings, 10, M.brass);
+    capRing(m, rings[0], 10, M.brass, [0, y, 0]);
+    capRing(m, rings[1], 10, M.brass, [0, y, 0]);
+  }
+  // blade: u across the width (spine 0 to edge 1), v along it (heel 0, inside the handle, to tip 1)
+  const y = (v) => 0.108 + 0.108 * v;
+  const xs = (v) => { const q = Math.max(0, (v - 0.6) / 0.4); return -0.0125 + 0.0082 * q ** 1.8; };
+  const xe = (v) => { const q = Math.max(0, (v - 0.45) / 0.55); return 0.0125 - 0.0168 * q ** 2.2; };
+  const Mb = (u, v) => [xs(v) + (xe(v) - xs(v)) * u, y(v), 0];
+  const ug = 0.6;
+  const th = (u, v) => {
+    const spine = 0.00175 * (1 - 0.55 * v * v);
+    return u <= ug ? spine : spine + ((0.00018 - spine) * (u - ug)) / (1 - ug);
+  };
+  plate(m, { M: Mb, N: () => [0, 0, 1], t: th, nu: 10, nv: 30, uCuts: [ug], mat: (u) => (u > ug ? M.bright_steel : M.polished_steel) });
+  return m;
+}
+
+function spear() {
+  const m = newMesh();
+  const st = [[0, 0.0128, 0.0128], [0.02, 0.014, 0.014], [0.8, 0.0138, 0.0138], [1.6, 0.0122, 0.0122], [1.64, 0.0118, 0.0118]];
+  const R = stationRings(st, 40, 2);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.008).reverse(), ...R], 16, M.ash);
+  // ferrule and socket
+  const ring = (y, r) => ({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: r, b: r });
+  const fer = [ring(1.61, 0.0136), ring(1.612, 0.0142), ring(1.66, 0.0138), ring(1.69, 0.0105), ring(1.712, 0.0085)];
+  loft(m, fer, 16, M.forged_steel);
+  capRing(m, fer[0], 16, M.forged_steel, [0, 1.65, 0]);
+  // a crossbar on the socket, the outer tines rising from its ends and the middle one from the
+  // socket; each tine has a barb a little below its point, pointing back and outward
+  const bar = [-0.031, 0.031].map((x) => ({ c: [x, 1.716, 0], X: [0, 1, 0], Y: [0, 0, 1], a: 0.0038, b: 0.0038 }));
+  loft(m, bar, 10, M.forged_steel);
+  for (const r of bar) capRing(m, r, 10, M.forged_steel, [0, 1.716, 0]);
+  for (const k of [-1, 0, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const w = i / 12; pts.push([k * (0.028 + 0.004 * w * w), 1.712 + 0.135 * w, 0]); }
+    const rings = pts.map((c, i) => {
+      const t = v3.norm(v3.sub(pts[Math.min(12, i + 1)], pts[Math.max(0, i - 1)]));
+      const Y = [0, 0, 1], X = v3.cross(Y, t), r = 0.0029 - 0.0019 * (i / 12) ** 1.4;
+      return { c, X, Y, a: r, b: r };
+    });
+    rings.push({ ...rings[12], c: v3.madd(pts[12], [0, 1, 0], 0.012), a: 0, b: 0 });
+    loft(m, rings, 10, (i) => (i >= 10 ? M.bright_steel : M.forged_steel));
+    capRing(m, rings[0], 10, M.forged_steel, rings[3].c);
+    const out = k === 0 ? [0, 0, 1] : [k, 0, 0], at = v3.add(pts[10], [0, -0.004, 0]);
+    const tip = v3.add(v3.madd(at, out, 0.0075), [0, -0.013, 0]);
+    const bt = v3.norm(v3.sub(tip, at)), bY = Math.abs(bt[2]) > 0.5 ? [1, 0, 0] : [0, 0, 1], bX = v3.cross(bY, bt);
+    loft(m, [{ c: at, X: bX, Y: bY, a: 0.0018, b: 0.0018 }, { c: v3.lerp(at, tip, 0.5), X: bX, Y: bY, a: 0.001, b: 0.001 }, { c: tip, X: bX, Y: bY, a: 0, b: 0 }], 8, M.bright_steel);
+  }
+  return m;
+}
+
+function puck() {
+  const m = newMesh();
+  const r = (y, rad) => ({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: rad, b: rad });
+  const lo = [r(0, 0.0365), r(0.0015, 0.038), r(0.0125, 0.038)], hi = [r(0.0125, 0.038), r(0.0235, 0.038), r(0.025, 0.0365)];
+  loft(m, lo, 32, M.coarse_stone);
+  loft(m, hi, 32, M.fine_stone);
+  capRing(m, lo[0], 32, M.coarse_stone, [0, 0.01, 0]);
+  capRing(m, hi[2], 32, M.fine_stone, [0, 0.01, 0]);
+  return m;
+}
+
+const BUILDERS = { axe, pick, hammer, knife, spear, puck };
+TOOL_NAMES = Object.freeze(Object.keys(BUILDERS));
+
+/* ============================== INFO ============================== */
+
+// grips: name -> { y, a, b } (on the handle axis at height y; a, b the handle's half-sizes along
+// x and z there). strike: { p, dir } in the tool frame. mass in kg.
+const INFO = {
+  axe: {
+    title: 'Felling axe', length: 0.927, mass: 2.3,
+    grips: { butt: { y: 0.07, a: 0.0172, b: 0.0122 }, slide: { y: 0.55, a: 0.0161, b: 0.0116 } },
+    strike: { p: [0.134, 0.87, 0], dir: [1, 0, 0] },
+    sources: ['Council Tool and Gransfors Bruk felling axe listings: 3.5-4 lb heads, 28-36 in hickory handles, Gransfors American Felling Axe 35 in, 2.2 kg',
+      'US Forest Service axe guidance (via search snippet): a felling axe handle about ground-to-hip length'],
+  },
+  pick: {
+    title: 'Pickaxe', length: 0.928, mass: 2.7,
+    grips: { butt: { y: 0.07, a: 0.018, b: 0.0132 }, slide: { y: 0.5, a: 0.0188, b: 0.0136 } },
+    strike: { p: [0.273, 0.83, 0], dir: [0.9, -0.43, 0] },
+    sources: ['Bob Vila, Canadian Tire, Engineer Fix: 36 in handle, head 13-23 in (Canadian Tire 57 cm), about 5-6 lb overall, a point and a chisel'],
+  },
+  hammer: {
+    title: 'Claw hammer, 16 oz', length: 0.319, mass: 0.62,
+    grips: { butt: { y: 0.055, a: 0.0162, b: 0.0122 }, choke: { y: 0.16, a: 0.0135, b: 0.0098 } },
+    strike: { p: [0.046, 0.302, 0], dir: [1, 0, 0] },
+    sources: ['Estwing 16 oz: 13 in overall, 1 in face, 4 7/8 in head; Stanley 16 oz: 13 1/4 in, 1 3/16 in face, 5 1/4 in head; Klein: 12.8 in, 5.2 in head'],
+  },
+  knife: {
+    title: 'Fixed-blade sheath knife', length: 0.216, mass: 0.16,
+    grips: { grip: { y: 0.058, a: 0.0128, b: 0.0108 } },
+    strike: { p: [-0.0043, 0.216, 0], dir: [0, 1, 0] },
+    edge: { p: [0.0125, 0.16, 0], dir: [1, 0, 0] },
+    sources: ['Fiddleback Forge: 4.00 in blade, 8.50 in overall, 0.16 in stock; Morakniv Bushcraft: 4.25 / 9.25 in, 0.13 in; Benchmade 163-1: 4.38 / 9.04 in, 0.164 in'],
+  },
+  spear: {
+    title: 'Fishing gig', length: 1.859, mass: 1.1,
+    grips: { rear: { y: 0.6, a: 0.0137, b: 0.0137 }, front: { y: 1.12, a: 0.0131, b: 0.0131 } },
+    strike: { p: [0, 1.859, 0], dir: [0, 1, 0] },
+    sources: ['Pole spears 5-9 ft; 12 in three-prong paralyzer tips, barbed or barbless; shore spearing from above the water line (assumed: a three-tine barbed gig on an ash pole)'],
+  },
+  puck: {
+    title: 'Sharpening puck', length: 0.025, mass: 0.16,
+    grips: { palm: { y: 0.0125, a: 0.038, b: 0.038 } },
+    strike: { p: [0, 0.025, 0], dir: [0, 1, 0] },
+    sources: ['Field and Stream, Outdoor Life, BladeHQ: a round two-grit axe stone about 3 in across, used in small circles at the bevel angle, coarse then fine'],
+  },
+};
+const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
+freeze(INFO);
+
+// A tool's facts: { name, title, length (m), mass (kg), grips, strike, sources, ... }.
+toolInfo = function toolInfo(name) {
+  if (!INFO[name]) throw new Error(`toolInfo: unknown tool "${name}" (known: ${TOOL_NAMES.join(', ')})`);
+  return { name, ...INFO[name] };
+}
+
+// A tool's mesh in its own frame (cached; treat as read-only).
+const cache = new Map();
+toolMesh = function toolMesh(name) {
+  if (!BUILDERS[name]) throw new Error(`toolMesh: unknown tool "${name}" (known: ${TOOL_NAMES.join(', ')})`);
+  if (!cache.has(name)) cache.set(name, Object.freeze(packMesh(BUILDERS[name]())));
+  return cache.get(name);
+}
+
+// The mesh moved into a frame { o, x, y, z } (origin and unit axes as [x, y, z] arrays): a
+// tool-frame point p lands at o + x p0 + y p1 + z p2. A fresh mesh; mat and idx are shared.
+placeTool = function placeTool(mesh, F, out) {
+  const n = mesh.pos.length;
+  const pos = out && out.pos && out.pos.length === n ? out.pos : new Float32Array(n);
+  const nrm = out && out.nrm && out.nrm.length === n ? out.nrm : new Float32Array(n);
+  const { o, x, y, z } = F, P = mesh.pos, N = mesh.nrm;
+  for (let i = 0; i < n; i += 3) {
+    const a = P[i], b = P[i + 1], c = P[i + 2], d = N[i], e = N[i + 1], f = N[i + 2];
+    pos[i] = o[0] + x[0] * a + y[0] * b + z[0] * c; pos[i + 1] = o[1] + x[1] * a + y[1] * b + z[1] * c; pos[i + 2] = o[2] + x[2] * a + y[2] * b + z[2] * c;
+    nrm[i] = x[0] * d + y[0] * e + z[0] * f; nrm[i + 1] = x[1] * d + y[1] * e + z[1] * f; nrm[i + 2] = x[2] * d + y[2] * e + z[2] * f;
+  }
+  return { pos, nrm, mat: mesh.mat, idx: mesh.idx };
+}
+
+// A frame point / direction in world terms.
+toolPoint = (F, p) => [F.o[0] + F.x[0] * p[0] + F.y[0] * p[1] + F.z[0] * p[2], F.o[1] + F.x[1] * p[0] + F.y[1] * p[1] + F.z[1] * p[2], F.o[2] + F.x[2] * p[0] + F.y[2] * p[1] + F.z[2] * p[2]];
+toolDir = (F, d) => [F.x[0] * d[0] + F.y[0] * d[1] + F.z[0] * d[2], F.x[1] * d[0] + F.y[1] * d[1] + F.z[1] * d[2], F.x[2] * d[0] + F.y[2] * d[1] + F.z[2] * d[2]];
+
+
+}
 /* ===== bodies.js ===== */
 {
 // bodies.js — the settlers' bodies as zmh-anim skinned meshes (technique B, "skinned mesh v1",
@@ -3514,6 +4609,10 @@ buildNextSkin = function buildNextSkin(looks) {
 // along a sin^2 arc, heights and leans are springs, the facing turns with inertia, the drawn root is
 // sprung toward the sim, and the gait plays in motion time (see makeRig). Feet are planted on the
 // island's heightfield. Pure presentation: it reads a settler and never writes one.
+
+
+
+
 
 
 
@@ -3575,9 +4674,36 @@ function plantFeet(rig, isl) {
 // the last two sim ticks (prev is the settler's previous-tick point, or the settler itself), the
 // settler's NATURAL pace (metres per second at 1x: the gait is chosen from it, never from the
 // on-screen speed), the game speed `mult` (the rig's tempo), and the fields the rig reads.
-viewOf = function viewOf(s, prev, a, mult) {
+// With sim, a view at work also says whether the hands are bare (a step whose optional tool was
+// taken) and what is being worked (anchorOf), so the rig can stand the figure at it.
+viewOf = function viewOf(s, prev, a, mult, sim) {
   const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
-  return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face };
+  const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
+  return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
+    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null };
+}
+
+// What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
+// far its near side is from that centre toward the worker (r, metres). Only for acts whose thing
+// is drawn in the world (a trunk, a rock, a bush, the tool bench); the others carry their own props.
+const TRUNK = { oak: 0.225, pine: 0.175, palm: 0.14 };   // half the trunk boxes render.js draws
+anchorOf = function anchorOf(sim, s, st) {
+  const f = st.face; if (!f) return null;
+  if (s.act === 'chop') return { x: f.x, z: f.z, r: TRUNK[f.kind] || 0.2 };
+  if (s.act === 'mine') {
+    const left = (sim.world && sim.world.rocks[f.id]) ?? f.n, sc = f.s * (0.6 + 0.4 * left / f.n);
+    // the pick lands 0.26 m up (zmh-anim's MINE_S): into the face of a rock taller than that (r
+    // between the box's half depth and half width), onto the top of a low one, a third of the way in
+    return { x: f.x, z: f.z, r: (1.1 * sc - 0.1 > 0.28 ? 0.7 : 0.3) * sc };
+  }
+  if (s.act === 'forage') return { x: f.x, z: f.z, r: 0.55 };   // into the outer twigs of a 1.4 m bush
+  if (s.act === 'maintain' && f.type === 'toolbench') {
+    // at the bench's long side nearer the worker, facing across it, the front edge a hand's breadth
+    // in (yaw: the rig faces this way, whatever the sim's facing of the bench's centre)
+    const L = sim.lay, d = BUILDINGS.toolbench.size[1], sg = (f.x - s.x) * L.fwd.x + (f.z - s.z) * L.fwd.z >= 0 ? 1 : -1;
+    return { x: f.x, z: f.z, r: d / 2 - 0.12, yaw: Math.atan2(sg * L.fwd.z, sg * L.fwd.x) };
+  }
+  return null;
 }
 
 updateRig = function updateRig(rig, st, dt, isl) {
@@ -3593,15 +4719,22 @@ updateRig = function updateRig(rig, st, dt, isl) {
     plantFeet(rig, isl); rig.epoch++;
   }
   const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
-  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : act;
+  // a tool act is its own group per tool in hand and load carried: taking the tool away (another
+  // settler claimed it) or picking up a load changes the pose, so it blends like a new act
+  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
-    rig.snap = rig.J.map((p) => V(p.x, p.y, p.z));
+    rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
     rig.snapV = rig.Jprev && rig.lastMdt > 1e-6 ? rig.J.map((p, i) => mul(sub(p, rig.Jprev[i]), 1 / rig.lastMdt)) : null;
     rig.blendT = 0; rig.blendM = 0; rig.epoch++;
     if (rig.group === 'lie' || rig.group === 'sit') rig.yawRate = 0;   // turnStep's contract: no spin carried back into locomotion
   }
+  if (act !== rig.act) rig.workYaw = rig.yaw;                          // the way it faced as the act began
   rig.act = act; rig.group = group;
+  // a worker standing on the thing it works (a bush, the bench) keeps the way it walked in, rather
+  // than the sim's facing of a point under its own feet
+  if (st.anchor && st.anchor.yaw != null) st = { ...st, yaw: st.anchor.yaw };
+  else if (st.anchor && Math.hypot(st.anchor.x - st.x, st.anchor.z - st.z) < 0.3) st = { ...st, yaw: rig.workYaw };
   rig.skate = mult > 4 && LOCO.has(act);                               // read-only annotation: the sliding cycle
   // locomotion state in substeps of at most 1/60 motion-second, toward the sim point interpolated
   // across the frame; the pose is built once, after the last
@@ -3612,12 +4745,69 @@ updateRig = function updateRig(rig, st, dt, isl) {
   if (rig.blendT < 1 && rig.snap) {
     rig.blendT = Math.min(1, rig.blendT + dt / 0.35); rig.blendM += mdt;
     const k = smooth(rig.blendT), ex = 0.12 * (1 - Math.exp(-rig.blendM / 0.12));
-    J = J.map((p, i) => lerpV(rig.snapV ? madd(rig.snap[i], rig.snapV[i], ex) : rig.snap[i], p, k));
+    const S = rig.snapV ? rig.snap.map((p, i) => madd(p, rig.snapV[i], ex)) : rig.snap, T = J;
+    J = T.map((p, i) => lerpV(S[i], p, k));
+    const hands = blendHands(rig, rig.snapHands, S, T, J, k);
+    if (hands) J.hands = hands;
+    // a tool picked up rides the hand nearest its handle while the arms blend to their grips
+    const F = rig.work && rig.work.frame;
+    if (F) {
+      const hi = rig.work.hand, d = sub(J[hi], T[hi]);
+      rig.work.frame = { ...F, o: [F.o[0] + d.x, F.o[1] + d.y, F.o[2] + d.z] };
+    }
   }
   if (mdt > 0) { rig.Jprev = rig.J; rig.lastMdt = mdt; }
   rig.J = J;
 }
 const moving = (st) => st.speed > 0.15;
+
+// The hands across a blend: each side set at either end (J.hands) turns from one end's hand to the
+// other's - direction, thumb, curl, grip - and its hand point is put back on that direction. A side
+// with no hand at one end uses the hand that end's arm gives it (open, its natural roll). The turn
+// is a slerp of the two hand frames, the far end's sign kept from frame to frame (rig.handQ) so the
+// path never swaps ways as the target moves; a lerp of the points, or of the thumbs, passes through
+// zero when the ends are far apart and flips the hand mid-blend.
+function blendHands(rig, A, S, T, J, k) {
+  let out = null, chS = null, chT = null;
+  for (const [key, sg, wi, hi] of [['L', -1, 7, 8], ['R', 1, 11, 12]]) {
+    const a = A && A[key], b = T.hands && T.hands[key];
+    if (!a && !b) continue;
+    const ta = a ? a.thumb : handFrameOf(S, sg, (chS = chS || bodyFrames(S).chest.r)).f;
+    const tb = b ? b.thumb : handFrameOf(T, sg, (chT = chT || bodyFrames(T).chest.r)).f;
+    const va = sub(S[hi], S[wi]), vb = sub(T[hi], T[wi]);
+    // quatOf's sign depends on which branch it takes, so both ends keep theirs from frame to frame
+    let qa = quatOf(norm(va), ta), qb = quatOf(norm(vb), tb);
+    const was = rig.handQ && rig.handQ[key];
+    if (was && qdot(qa, was[0]) < 0) qa = qa.map((x) => -x);
+    if (was ? qdot(qb, was[1]) < 0 : qdot(qb, qa) < 0) qb = qb.map((x) => -x);
+    if (rig.handQ) rig.handQ[key] = [qa, qb];
+    const { dir, thumb } = frameOfQuat(slerp(qa, qb, k));
+    J[hi] = madd(J[wi], dir, lerp(vlen(va), vlen(vb), k));
+    (out = out || {})[key] = { dir, thumb, curl: lerp(a ? a.curl : 0, b ? b.curl : 0, k), grip: (b || a).grip };
+  }
+  return out && { L: out.L || null, R: out.R || null };
+}
+// A hand frame (columns thumb, dir, thumb x dir) as a unit quaternion [x, y, z, w], and back.
+function quatOf(dir, thumb) {
+  const X = norm(madd(thumb, dir, -dot(thumb, dir))), Y = dir, Z = cross(X, Y);
+  const m00 = X.x, m11 = Y.y, m22 = Z.z, tr = m00 + m11 + m22;
+  let q;
+  if (tr > 0) { const r = Math.sqrt(1 + tr) * 2; q = [(Y.z - Z.y) / r, (Z.x - X.z) / r, (X.y - Y.x) / r, 0.25 * r]; }
+  else if (m00 > m11 && m00 > m22) { const r = Math.sqrt(1 + m00 - m11 - m22) * 2; q = [0.25 * r, (Y.x + X.y) / r, (Z.x + X.z) / r, (Y.z - Z.y) / r]; }
+  else if (m11 > m22) { const r = Math.sqrt(1 + m11 - m00 - m22) * 2; q = [(Y.x + X.y) / r, 0.25 * r, (Z.y + Y.z) / r, (Z.x - X.z) / r]; }
+  else { const r = Math.sqrt(1 + m22 - m00 - m11) * 2; q = [(Z.x + X.z) / r, (Z.y + Y.z) / r, 0.25 * r, (X.y - Y.x) / r]; }
+  return q;
+}
+const qdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+function slerp(a, b, k) {
+  const c = Math.min(1, qdot(a, b));
+  if (c > 0.9995) { const q = a.map((x, i) => x + (b[i] - x) * k), l = Math.hypot(...q); return q.map((x) => x / l); }
+  const th = Math.acos(c), s = Math.sin(th), wa = Math.sin((1 - k) * th) / s, wb = Math.sin(k * th) / s;
+  return a.map((x, i) => x * wa + b[i] * wb);
+}
+function frameOfQuat([x, y, z, w]) {
+  return { thumb: V(1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)), dir: V(2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)) };
+}
 
 // One substep of motion time h: the drawn root, the facing, the gait clock, the feet, the pelvis
 // height and the lean. Everything here is state that must not jump; pose() only reads it.
@@ -3834,6 +5024,8 @@ function pose(rig, st, isl) {
   const g0 = heightAt(isl, rig.x, rig.z);
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
+  rig.work = null;
+  if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
   if (LIE.has(act)) {
     // lying on the back, head toward the heading
@@ -3863,6 +5055,88 @@ function pose(rig, st, isl) {
     workPose(rig, st, isl, P, fw, rt, g0);
   }
   return buildPose(s, P);
+}
+
+// Work with hand tools: zmh-anim's tool use (anim-tooluse.js), whose figure stands at the origin
+// facing +x with its right +z, carried into the world on the rig's root and facing. Where the view
+// names the thing worked (anchor), the figure is slid so the act's target lands on its near side -
+// presentation only, and not at all when the worker is clearly elsewhere (more than 1.6 m beyond
+// the thing's near side: a step that has not reached it, or a thing gone).
+// The ground is the ground under that root (the act's feet stand on a flat floor). The tool, its
+// frame and the act's loose items go on rig.work for the renderer; the drawn ankles become the
+// feet's plants, so walking off starts from where the feet are.
+function toolPose(rig, st, isl, fw, rt) {
+  const s = rig.s, act = rig.act, A = ACTS[act], bare = !!(A.optional && st.bare);
+  const r = toolUse(act, rig.t + rig.seed * 0.07 * A.period, s, { bare });
+  let ox = rig.x, oz = rig.z, slid = 0;
+  const an = st.anchor;
+  if (an) {
+    const T = A.target, tx = rig.x + (fw.x * T.x + rt.x * T.z) * s, tz = rig.z + (fw.z * T.x + rt.z * T.z) * s;
+    const dx = an.x - fw.x * an.r - tx, dz = an.z - fw.z * an.r - tz;
+    if (Math.hypot(an.x - rig.x, an.z - rig.z) < an.r + 1.6) { ox += dx; oz += dz; slid = Math.hypot(dx, dz); }
+  }
+  const g = heightAt(isl, ox, oz);
+  const W = (p) => V(ox + fw.x * p.x + rt.x * p.z, g + p.y, oz + fw.z * p.x + rt.z * p.z);
+  const Wd = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
+  const Wa = (a) => { const q = W(V(a[0], a[1], a[2])); return [q.x, q.y, q.z]; };
+  const Wda = (a) => { const q = Wd(V(a[0], a[1], a[2])); return [q.x, q.y, q.z]; };
+  const frameW = (F) => ({ o: Wa(F.o), x: Wda(F.x), y: Wda(F.y), z: Wda(F.z) });
+  const J = r.J.map(W);
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  const items = (r.items || []).map((it) => {
+    const o = { ...it };
+    for (const k of ['c', 'p', 'a', 'b']) if (it[k]) o[k] = W(it[k]);
+    if (it.y != null) o.y = it.y + g;
+    if (it.frame) o.frame = frameW(it.frame);
+    return o;
+  });
+  const frame = r.frame && frameW(r.frame);
+  // the hand nearest the handle's butt carries the tool while a blend is under way
+  const hand = frame ? (Math.hypot(J[8].x - frame.o[0], J[8].y - frame.o[1], J[8].z - frame.o[2]) < Math.hypot(J[12].x - frame.o[0], J[12].y - frame.o[1], J[12].z - frame.o[2]) ? 8 : 12) : 12;
+  rig.work = { act, tool: r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
+  for (let i = 0; i < 2; i++) {
+    const a = J[i ? 19 : 15], f = rig.feet[i];
+    f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
+  }
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
+
+// The fixed props of an act the world has nothing for (zmh-anim's library set dressing, as boxes in
+// the figure frame: [x0, x1, y0, y1, z0, z1, colour]): a board on trestles to nail, a log seat and
+// a chopping board by the fire.
+const BOARD_C = [0.72, 0.6, 0.42], TRESTLE_C = [0.5, 0.4, 0.28], BARK_C = [0.42, 0.33, 0.25];
+const PROPS = {
+  build: [[0.3, 0.72, 0.775, 0.8, -0.55, 0.45, BOARD_C], [0.36, 0.66, 0, 0.775, -0.45, -0.4, TRESTLE_C], [0.36, 0.66, 0, 0.775, 0.3, 0.35, TRESTLE_C]],
+  cook: [[-0.25, 0.15, 0.02, 0.42, -0.4, 0.4, BARK_C], [0.22, 0.5, 0.57, 0.59, -0.16, 0.16, [0.74, 0.62, 0.45]]],
+};
+// The props and loose items of a rig at work, as boxes for render.js: [x, y, z, sx, sy, sz, yaw, colour, pitch]
+// (x, y, z the bottom centre). Stones, the stick a snare is set with; a nail is too small to see.
+workBoxes = function workBoxes(rig) {
+  const w = rig.work, out = [];
+  if (!w) return out;
+  const fw = V(Math.cos(w.yaw), 0, Math.sin(w.yaw)), rt = V(-fw.z, 0, fw.x), s = rig.s;
+  for (const [x0, x1, y0, y1, z0, z1, c] of PROPS[w.act] || []) {
+    const cx = (x0 + x1) / 2 * s, cz = (z0 + z1) / 2 * s;
+    out.push([w.o.x + fw.x * cx + rt.x * cz, w.o.y + y0 * s, w.o.z + fw.z * cx + rt.z * cz, (x1 - x0) * s, (y1 - y0) * s, (z1 - z0) * s, w.yaw, c, 0]);
+  }
+  for (const it of w.items) {
+    if (it.kind === 'stone') out.push([it.c.x, it.c.y - it.r, it.c.z, it.r * 2.3, it.r * 2, it.r * 1.9, w.yaw, [0.52, 0.5, 0.47], 0]);
+    else if (it.kind === 'stick') {
+      const d = sub(it.b, it.a), L = vlen(d), m = lerpV(it.a, it.b, 0.5);
+      out.push([m.x, m.y - it.r, m.z, L, it.r * 2, it.r * 2, Math.atan2(d.z, d.x), [0.6, 0.5, 0.33], Math.asin(clamp(d.y / (L || 1), -1, 1))]);
+    }
+  }
+  return out;
+}
+// The hand tools of a rig at work, for render.js: [{ tool, frame }] in world space - the one in hand
+// and any lying on the bench.
+workTools = function workTools(rig) {
+  const w = rig.work, out = [];
+  if (!w) return out;
+  if (w.tool) out.push({ tool: w.tool, frame: w.frame });
+  for (const it of w.items) if (it.kind === 'tool') out.push({ tool: it.tool, frame: it.frame });
+  return out;
 }
 
 function workPose(rig, st, isl, P, fw, rt, g0) {
@@ -3969,7 +5243,7 @@ function loco(rig, st, isl, P, fw, rt) {
 
 /* ------------------------------ flesh ------------------------------ */
 // Capsules: [ax,ay,az, bx,by,bz, r0,r1, colour] with colour 0 skin, 1 shirt, 2 pants,
-// 3 boots, 4 hair, 5 hat, 6 wood, 7 metal.
+// 3 boots, 4 hair, 5 hat. The tools are zmh-3d meshes now (workTools), not capsules.
 rigCapsules = function rigCapsules(rig, st) {
   const J = rig.J, s = rig.s, w = (st && st.look && st.look.width) || 1, look = st && st.look;
   const out = [];
@@ -3997,23 +5271,6 @@ rigCapsules = function rigCapsules(rig, st) {
   if (style === 'bun') cap(madd(madd(head, hf, -0.08 * s), hu, 0.09 * s), madd(madd(head, hf, -0.1 * s), hu, 0.1 * s), 0.05 * s, null, 4);
   if (look && look.beard) cap(madd(madd(head, hf, 0.07 * s), hu, -0.07 * s), madd(madd(head, hf, 0.02 * s), hu, -0.1 * s), 0.05 * s, 0.045 * s, 4);
   if (look && look.hat) { cap(madd(head, hu, 0.07 * s), madd(head, hu, 0.13 * s), 0.11 * s, 0.1 * s, 5); cap(madd(madd(head, hu, 0.07 * s), hf, -0.12 * s), madd(madd(head, hu, 0.07 * s), hf, 0.16 * s), 0.035 * s, null, 5); }
-  // the tool in hand
-  const act = rig.act;
-  const tool = act === 'chop' ? 'axe' : act === 'mine' ? 'pick' : act === 'build' ? 'hammer' : act === 'fish' ? 'spear' : null;
-  if (tool) {
-    const two = act === 'chop' || act === 'mine';
-    let dir = two ? sub(haR, haL) : norm(sub(haR, wrR));
-    if (vlen(dir) < 1e-3) dir = sub(haR, wrR);
-    dir = norm(dir);
-    const len = tool === 'spear' ? 1.6 : tool === 'hammer' ? 0.35 : 0.8;
-    const butt = madd(two ? haL : haR, dir, two ? -0.12 : -0.08), tip = madd(two ? haL : haR, dir, len * s);
-    cap(butt, tip, 0.018 * s, null, 6);
-    const side = norm(cross(dir, UP));
-    if (tool === 'axe') cap(madd(tip, side, -0.02), madd(madd(tip, side, 0.12 * s), dir, -0.04), 0.035 * s, 0.025 * s, 7);
-    else if (tool === 'pick') cap(madd(madd(tip, side, -0.16 * s), dir, -0.03), madd(madd(tip, side, 0.16 * s), dir, -0.03), 0.02 * s, 0.012 * s, 7);
-    else if (tool === 'hammer') cap(madd(tip, side, -0.05 * s), madd(tip, side, 0.05 * s), 0.03 * s, null, 7);
-    else cap(tip, madd(tip, dir, 0.12 * s), 0.02 * s, 0.004, 7);
-  }
   return out;
 }
 hand = (rig, right) => rig.J[right ? 12 : 8];
@@ -6419,6 +7676,8 @@ campfireParticlesShaders = function campfireParticlesShaders(params) {
 
 
 
+
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -6492,6 +7751,12 @@ layout(location=4) in float aL; layout(location=5) in vec3 aC;
 uniform mat4 uVP; out vec3 vW, vN, vC;
 ${SKIN_GLSL}
 void main(){ vec3 P, N; zmhSkin(aPos, aN, aB, aW, aL, P, N); vW = P; vN = N; vC = aC; gl_Position = uVP * vec4(P, 1.0); }`;
+// a hand tool: zmh-3d's mesh in its own frame (butt at the origin, x the working direction, y up
+// the handle), placed by the frame toolUse gives it (uO, uX, uY, uZ: a rotation, so normals ride it too)
+const VS_TOOL = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
+uniform mat4 uVP; uniform vec3 uO, uX, uY, uZ; out vec3 vW, vN, vC;
+void main(){ vW = uO + uX * aPos.x + uY * aPos.y + uZ * aPos.z; vN = uX * aN.x + uY * aN.y + uZ * aN.z; vC = aC; gl_Position = uVP * vec4(vW, 1.0); }`;
 const VS_WATER = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in float aK;
 uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vK;
@@ -6606,7 +7871,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
     return { p, U };
   };
-  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
+  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
@@ -6710,6 +7975,18 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, skin.rest.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
+  }
+  // hand tools: one VAO per tool, built the first time it is drawn; colours by material, linear
+  const toolVAOs = new Map(), toolCols = TOOL_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
+  function toolVAO(name) {
+    let o = toolVAOs.get(name); if (o) return o;
+    const m = toolMesh(name), n = m.pos.length / 3, C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(toolCols[m.mat[v]], v * 3);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    buf(m.pos, 0, 3, gl.FLOAT, false); buf(m.nrm, 1, 3, gl.FLOAT, false); buf(C, 2, 3, gl.FLOAT, false);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    o = { vao, count: m.idx.length }; toolVAOs.set(name, o); return o;
   }
   const capI = mkInst(sph, 11, [[2, 3], [3, 3], [4, 2], [5, 3]], [[0, 3], [1, 1]]);
   const discI = mkInst([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1], 8, [[1, 4], [2, 4]], [[0, 2]]);
@@ -6872,8 +8149,8 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // settlers
     caps.length = 0;
     const skins = opts.skins || [];
-    // a skinned settler keeps only its capsules coloured 6 and up: the tool in hand (wood and metal)
-    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i), body = !skins[i]; for (let k = 0; k < arr.length; k += 9) if (body || arr[k + 8] >= 6) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
+    // capsules only for a settler whose skinned body is not built yet (or when checks ask for them)
+    for (let i = 0; i < rigs.length; i++) { if (skins[i]) continue; const arr = capsOf(i); for (let k = 0; k < arr.length; k += 9) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
     gl.useProgram(P.cap.p); setCommon(P.cap, P.cap.U, env, t, fire);
     gl.bindBuffer(gl.ARRAY_BUFFER, capI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.DYNAMIC_DRAW);
     if (caps.length) { gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11); }
@@ -6883,6 +8160,14 @@ makeRenderer = function makeRenderer(canvas, isl) {
       if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
       const o = skinVAO(skin);
       gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
+    }
+    // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
+    let tools = 0;
+    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) {
+      if (!tools++) { gl.useProgram(P.tool.p); setCommon(P.tool, P.tool.U, env, t, fire); }
+      const o = toolVAO(tool), U = P.tool.U;
+      gl.uniform3fv(U.uO, F.o); gl.uniform3fv(U.uX, F.x); gl.uniform3fv(U.uY, F.y); gl.uniform3fv(U.uZ, F.z);
       gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
     }
     // the sky, at the far plane behind the opaque pass and BEFORE the water: the water writes
@@ -6930,7 +8215,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11 };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -6970,10 +8255,13 @@ makeRenderer = function makeRenderer(canvas, isl) {
       }
       if (x.type === 'leanto' && roof > 0) local(fy, 0, 0, hgt * 0.55, d * 1.1, 0.12, w * 1.05, THATCH, 0.55 * roof);
       else if (roof > 0 && wallC) { local(fy, -d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, 0.5); local(fy, d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, -0.5); }
-      if (x.type === 'toolbench' && walls > 0) { local(fy, 0, 0, 0.8, d, 0.12, w, WOOD); if (x.done) { local(fy, 0, -0.4, 0.92, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.92, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); } }
+      if (x.type === 'toolbench' && walls > 0) { local(fy, 0, 0, 0.7, d, 0.12, w, WOOD); if (x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); } }   // top at 0.82 m, zmh-anim tool use's bench
       if (x.type === 'dryrack' && walls > 0) { local(fy, 0, 0, hgt * 0.9, 0.1, 0.1, w, WOOD); }
       if (x.type === 'storage' && walls > 0) { local(fy, 0, 0, 0.1, d * 0.98, 0.5 * walls, 0.1, LOG); }
     }
+    // what the settlers at work are working on that the world does not draw (zmh-anim's props) and
+    // their loose items: a board on trestles, a log seat, stones picked up, a snare's stick
+    for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
     // the stockpile: logs and stone at the storage spot
     const pile = L.pile;
     for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
@@ -7296,7 +8584,7 @@ function boot(sim) {
     if (!G.R) { document.getElementById('overlay-card').innerHTML = '<h1>Colony Sim</h1><p>This page needs WebGL2, which this browser does not offer.</p>'; document.getElementById('overlay').classList.remove('hidden'); return false; }
   } else G.R = makeRenderer(canvas, sim.isl);
   G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
-  G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1));
+  G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1, sim));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));
   G.colors = sim.settlers.map((s) => G.R.colorsFor(s.look));
   G.skinsPending = true;
@@ -7406,7 +8694,7 @@ function frame(now) {
   const a = Math.min(1, G.acc / TICK);
   // bodies
   // the view carries the game speed: the rig plays its gait at min(mult, 4) tempo, and freezes at 0
-  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
+  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;

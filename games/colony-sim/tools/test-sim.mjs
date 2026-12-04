@@ -382,6 +382,79 @@ section('rig', async () => {
   check('walking cadence is human (0.7-1.2 steps per foot per second)', strides / 2 > 0.7 && strides / 2 < 1.2, (strides / 2).toFixed(2));
 });
 
+/* ---------------- tools ---------------- */
+// Work with hand tools (zmh-anim's tool use, anim-tooluse.js, drawing zmh-3d's tools): which tool is
+// in hand, that a strike lands on the thing it works, and that the hands turn smoothly into and out
+// of a grip. Each check has a negative row below it showing it can fail.
+section('tools', async () => {
+  const R = await import('../src/rig.js'), D = await import('../src/data.js'), TU = await import('../src/anim-tooluse.js');
+  const isl = await island(1), look = D.FOUNDERS[1].look, c0 = { x: isl.camp.x + 1, z: isl.camp.z };
+  const view = (act, o = {}) => ({ x: c0.x - 1, z: c0.z, yaw: 0, speed: 0, act, look, carry: null, bare: false, anchor: null, ...o });
+  const run = (st, n = 40) => { const rig = R.makeRig(st, isl); for (let i = 0; i < n; i++) R.updateRig(rig, st, 1 / 60, isl); return rig; };
+  // which tool, which hands
+  const wrong = [];
+  for (const act of Object.keys(TU.ACTS)) {
+    const A = TU.ACTS[act], r = run(view(act));
+    if (!r.work || r.work.tool !== A.tool || !r.J.hands) wrong.push(act + ':' + (r.work && r.work.tool));
+    if (A.optional) { const b = run(view(act, { bare: true })); if (!b.work || b.work.tool !== null) wrong.push(act + ' bare:' + (b.work && b.work.tool)); }
+    if (A.tool && !A.optional) { const b = run(view(act, { bare: true })); if (!b.work || b.work.tool !== A.tool) wrong.push(act + ' needs its tool'); }
+    if (run(view(act, { carry: { item: 'wood', n: 2 } })).work) wrong.push(act + ' carrying');
+  }
+  for (const act of ['walk', 'idle', 'sleep', 'eat', 'drop']) if (run(view(act)).work) wrong.push(act + ' has a tool pose');
+  const bench = run(view('maintain')), held = R.workTools(bench).map((t) => t.tool).join(',');
+  check('every tool act works with its tool in closed hands, bare where the step\'s tool was taken (optional ones only), never while carrying; the bench has the axe on it',
+    !wrong.length && held === 'puck,axe' && R.workBoxes(run(view('build'))).length === 3, wrong.join(' ') + ' bench: ' + held);
+  // the strike lands on the near side of the thing worked
+  const lowest = (act, anchor) => {
+    const st = view(act, { x: anchor.x - 0.9, anchor }), rig = R.makeRig(st, isl);
+    let y = Infinity, d = 0;
+    for (let i = 0; i < 400; i++) {
+      R.updateRig(rig, st, 1 / 60, isl); if (rig.blendT < 1) continue;
+      const F = rig.work.frame, sp = TU.TOOL_GRIPS[rig.work.tool].strike, s = rig.s, p = [0, 1, 2].map((q) => F.o[q] + (F.x[q] * sp[0] + F.y[q] * sp[1] + F.z[q] * sp[2]) * s);
+      if (p[1] < y) { y = p[1]; d = Math.hypot(p[0] - anchor.x, p[2] - anchor.z) - anchor.r; }
+    }
+    return d;
+  };
+  const hits = [['chop', 0.225], ['chop', 0.14], ['mine', 0.09], ['mine', 0.35]].map(([act, r]) => [act + ' ' + r, lowest(act, { x: c0.x, z: c0.z, r })]);
+  const far = run(view('chop', { anchor: { x: c0.x + 6, z: c0.z, r: 0.2 } }));
+  const bn = run(view('maintain', { x: c0.x, z: c0.z, anchor: { x: c0.x + 0.1, z: c0.z, r: 0.48, yaw: Math.PI / 2 } }), 120);
+  const T = TU.ACTS.maintain.target, y = bn.work.yaw, ts = bn.s;   // the act's target, carried into the world as toolPose does
+  const bErr = Math.hypot(bn.work.o.x + (Math.cos(y) * T.x - Math.sin(y) * T.z) * ts - (c0.x + 0.1), bn.work.o.z + (Math.sin(y) * T.x + Math.cos(y) * T.z) * ts - (c0.z - 0.48));
+  check('an axe and a pick land on the near side of what they work (within 1 cm), a worker on the bench is stood at its edge facing across, and one far from its thing is left alone',
+    hits.every(([, d]) => Math.abs(d) < 0.01) && far.work.slid === 0 && Math.abs(bn.yaw - Math.PI / 2) < 0.02 && bErr < 0.01, hits.map(([k, d]) => k + ':' + (d * 100).toFixed(1) + 'cm').join(' ') + ' far:' + far.work.slid + ' bench:' + (bErr * 100).toFixed(1) + 'cm');
+  // the hands into and out of a grip: walk in, work, walk off
+  const thumbTurn = (frames) => {
+    let worst = 0;
+    for (let i = 1; i < frames.length; i++) for (const k of ['L', 'R']) {
+      const a = frames[i - 1] && frames[i - 1][k], b = frames[i] && frames[i][k];
+      if (a && b) worst = Math.max(worst, Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)));
+    }
+    return worst;
+  };
+  // walk in, work, walk off (half the time with a load): started at twelve points of the act's cycle,
+  // so the blends meet the grips in every phase (a straight lerp of the hands flips them in some)
+  const cycle = (act, k) => {
+    const st = view(act, { x: c0.x - 3, speed: 1.4, act: 'walk' }), rig = R.makeRig(st, isl), out = [];
+    rig.t += k * TU.ACTS[act].period / 12;
+    for (let i = 0; i < 60 * 6; i++) {
+      const ph = i < 60 ? 0 : i < 120 + k * 5 ? 1 : 2;
+      st.speed = ph === 1 ? 0 : 1.4; st.act = ph === 1 ? act : 'walk'; st.yaw = ph === 2 ? 2.5 : 0; st.carry = ph === 2 && k % 2 ? { item: 'food', n: 1 } : null;
+      if (st.speed) { st.x += Math.cos(st.yaw) * st.speed / 60; st.z += Math.sin(st.yaw) * st.speed / 60; }
+      R.updateRig(rig, st, 1 / 60, isl);
+      const h = rig.J.hands; out.push(h && { L: h.L && h.L.thumb, R: h.R && h.R.thumb });
+    }
+    return out;
+  };
+  const turns = [];
+  for (const act of Object.keys(TU.ACTS)) for (let k = 0; k < 12; k++) turns.push([act + ' ' + k + '/12', thumbTurn(cycle(act, k))]);
+  const worstT = turns.reduce((a, b) => (b[1] > a[1] ? b : a));
+  check('walking in to work and off again, from any point of the swing, turns no thumb more than 0.5 rad in a frame (zmh-anim\'s own swings reach 0.4; a straight lerp of the hands reached 3.1)', worstT[1] < 0.5, worstT[0] + ' ' + worstT[1].toFixed(2));
+  // negative: the checks can fail
+  const flipped = cycle('chop', 0); flipped[100] = { L: flipped[100].L, R: { x: -flipped[100].R.x, y: -flipped[100].R.y, z: -flipped[100].R.z } };
+  const missed = lowest('chop', { x: c0.x, z: c0.z, r: 0.225 }) + 0.05;
+  check('negative: a thumb flipped for one frame fails the hand check, a strike 5 cm off fails the landing check', thumbTurn(flipped) > 0.5 && Math.abs(missed) > 0.01, thumbTurn(flipped).toFixed(2));
+});
+
 /* ---------------- gait ---------------- */
 // How the settlers' bodies move, measured on the real simulation by tools/gait.mjs (one run per
 // seed and game speed, shared by the six rows). Every threshold is a target from the plan

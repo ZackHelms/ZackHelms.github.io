@@ -11,6 +11,8 @@ import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY } from './sim.js';
 import { lookColors } from './anim-figure.js';
 import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.js';
+import { TOOL_MATERIALS, toolMesh } from './handtools.js';
+import { workBoxes, workTools } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
@@ -86,6 +88,12 @@ layout(location=4) in float aL; layout(location=5) in vec3 aC;
 uniform mat4 uVP; out vec3 vW, vN, vC;
 ${SKIN_GLSL}
 void main(){ vec3 P, N; zmhSkin(aPos, aN, aB, aW, aL, P, N); vW = P; vN = N; vC = aC; gl_Position = uVP * vec4(P, 1.0); }`;
+// a hand tool: zmh-3d's mesh in its own frame (butt at the origin, x the working direction, y up
+// the handle), placed by the frame toolUse gives it (uO, uX, uY, uZ: a rotation, so normals ride it too)
+const VS_TOOL = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
+uniform mat4 uVP; uniform vec3 uO, uX, uY, uZ; out vec3 vW, vN, vC;
+void main(){ vW = uO + uX * aPos.x + uY * aPos.y + uZ * aPos.z; vN = uX * aN.x + uY * aN.y + uZ * aN.z; vC = aC; gl_Position = uVP * vec4(vW, 1.0); }`;
 const VS_WATER = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in float aK;
 uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vK;
@@ -200,7 +208,7 @@ export function makeRenderer(canvas, isl) {
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
     return { p, U };
   };
-  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
+  const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
@@ -304,6 +312,18 @@ export function makeRenderer(canvas, isl) {
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, skin.rest.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
+  }
+  // hand tools: one VAO per tool, built the first time it is drawn; colours by material, linear
+  const toolVAOs = new Map(), toolCols = TOOL_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
+  function toolVAO(name) {
+    let o = toolVAOs.get(name); if (o) return o;
+    const m = toolMesh(name), n = m.pos.length / 3, C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(toolCols[m.mat[v]], v * 3);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    buf(m.pos, 0, 3, gl.FLOAT, false); buf(m.nrm, 1, 3, gl.FLOAT, false); buf(C, 2, 3, gl.FLOAT, false);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    o = { vao, count: m.idx.length }; toolVAOs.set(name, o); return o;
   }
   const capI = mkInst(sph, 11, [[2, 3], [3, 3], [4, 2], [5, 3]], [[0, 3], [1, 1]]);
   const discI = mkInst([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1], 8, [[1, 4], [2, 4]], [[0, 2]]);
@@ -466,8 +486,8 @@ export function makeRenderer(canvas, isl) {
     // settlers
     caps.length = 0;
     const skins = opts.skins || [];
-    // a skinned settler keeps only its capsules coloured 6 and up: the tool in hand (wood and metal)
-    for (let i = 0; i < rigs.length; i++) { const arr = capsOf(i), body = !skins[i]; for (let k = 0; k < arr.length; k += 9) if (body || arr[k + 8] >= 6) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
+    // capsules only for a settler whose skinned body is not built yet (or when checks ask for them)
+    for (let i = 0; i < rigs.length; i++) { if (skins[i]) continue; const arr = capsOf(i); for (let k = 0; k < arr.length; k += 9) caps.push(arr[k], arr[k + 1], arr[k + 2], arr[k + 3], arr[k + 4], arr[k + 5], arr[k + 6], arr[k + 7], ...opts.colors[i][arr[k + 8]]); }
     gl.useProgram(P.cap.p); setCommon(P.cap, P.cap.U, env, t, fire);
     gl.bindBuffer(gl.ARRAY_BUFFER, capI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.DYNAMIC_DRAW);
     if (caps.length) { gl.bindVertexArray(capI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, capI.verts, caps.length / 11); }
@@ -477,6 +497,14 @@ export function makeRenderer(canvas, isl) {
       if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
       const o = skinVAO(skin);
       gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
+    }
+    // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
+    let tools = 0;
+    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) {
+      if (!tools++) { gl.useProgram(P.tool.p); setCommon(P.tool, P.tool.U, env, t, fire); }
+      const o = toolVAO(tool), U = P.tool.U;
+      gl.uniform3fv(U.uO, F.o); gl.uniform3fv(U.uX, F.x); gl.uniform3fv(U.uY, F.y); gl.uniform3fv(U.uZ, F.z);
       gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
     }
     // the sky, at the far plane behind the opaque pass and BEFORE the water: the water writes
@@ -524,7 +552,7 @@ export function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11 };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -564,10 +592,13 @@ export function makeRenderer(canvas, isl) {
       }
       if (x.type === 'leanto' && roof > 0) local(fy, 0, 0, hgt * 0.55, d * 1.1, 0.12, w * 1.05, THATCH, 0.55 * roof);
       else if (roof > 0 && wallC) { local(fy, -d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, 0.5); local(fy, d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, -0.5); }
-      if (x.type === 'toolbench' && walls > 0) { local(fy, 0, 0, 0.8, d, 0.12, w, WOOD); if (x.done) { local(fy, 0, -0.4, 0.92, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.92, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); } }
+      if (x.type === 'toolbench' && walls > 0) { local(fy, 0, 0, 0.7, d, 0.12, w, WOOD); if (x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); } }   // top at 0.82 m, zmh-anim tool use's bench
       if (x.type === 'dryrack' && walls > 0) { local(fy, 0, 0, hgt * 0.9, 0.1, 0.1, w, WOOD); }
       if (x.type === 'storage' && walls > 0) { local(fy, 0, 0, 0.1, d * 0.98, 0.5 * walls, 0.1, LOG); }
     }
+    // what the settlers at work are working on that the world does not draw (zmh-anim's props) and
+    // their loose items: a board on trestles, a log seat, stones picked up, a snare's stick
+    for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
     // the stockpile: logs and stone at the storage spot
     const pile = L.pile;
     for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);

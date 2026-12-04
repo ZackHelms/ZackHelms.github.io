@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ORDER = ['rng.js', 'island.js', 'nav.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'render.js', 'audio.js', 'ui.js', 'main.js'];
+const ORDER = ['rng.js', 'island.js', 'nav.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'render.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 
 // Each module becomes its own block, so private helpers (HOUR, clamp, lerp...) never collide.

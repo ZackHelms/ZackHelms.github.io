@@ -1,11 +1,11 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // skin-gpu.mjs - technique B (body-skinned.mjs) posed on the GPU: the skin's rest mesh is
-// uploaded once and a vertex shader deforms it, so a frame costs the CPU 17 bone
-// transforms per figure instead of a pass over ~40k vertices.
+// uploaded once and a vertex shader deforms it, so a frame costs the CPU 35 bone
+// transforms per figure (17 body bones and 18 finger and thumb bones) instead of a pass over ~40k vertices.
 //
 //  1. buildSkin(look) once per look (the slow part; cache it).
 //  2. Upload, per vertex: skin.rest.pos, skin.rest.nrm, skin.bones (4, as floats),
@@ -28,8 +28,8 @@
 //
 // MIT License, Copyright (c) 2026 Zack Helms.
 
-import { BODY_BONES } from './prims.mjs';
-import { boneTransforms, boneDualQuats } from './body-skinned.mjs';
+import { BODY_BONES } from './anim-prims.js';
+import { boneTransforms, boneDualQuats } from './anim-skinned.js';
 
 export const SKIN_VEC4_PER_BONE = 5;
 export const SKIN_BONE_COUNT = BODY_BONES.length;

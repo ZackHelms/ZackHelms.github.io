@@ -435,18 +435,20 @@ listed under § Calls made while building.
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
-| `src/rig.js` | IK and the pose builder from the vendored zmh-anim kit (`anim-rig.js`); locomotion on the kit's rules (see § Motion); `viewOf`, the one view of a settler the page and the harness share; work poses (chop, mine, build, crouch jobs, sit/eat, lie, bathe, fish, look, talk); `rigCapsules` (body, hair styles, beard, hat, the tool in hand) |
-| `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia), copied byte for byte with a header naming the zmhstudio commit (0c4cc8b). To update: copy it again, change the commit in the header, rebuild |
+| `src/rig.js` | IK and the pose builder from the vendored zmh-anim kit (`anim-rig.js`); locomotion on the kit's rules (see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the other work poses (drop, squat, sit/eat, lie, bathe, look, talk, and any work while carrying); `rigCapsules` (body, hair styles, beard, hat) |
+| `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia), copied byte for byte with a header naming the zmhstudio commit (ace70e4). To update: copy it again, change the commit in the header, rebuild. Since ace70e4 every vendored module's `./x.mjs` imports are re-pointed to the `./anim-x.js` / `./handtools-mesh.js` names (the header says so), so Node can import the whole chain; nothing else differs |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), copied byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: copy it again, change the commit in the header, rebuild |
-| `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (b622e23). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
+| `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
+| `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
+| `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
-| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
+| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block; exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports |
-| `tools/test-sim.mjs` | 76 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, gait) |
+| `tools/test-sim.mjs` | 80 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait) |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
@@ -509,16 +511,65 @@ listed under § Calls made while building.
   once and the bodies swap in. `G.capsules = true` draws the old capsules instead (for checks).
 - Posed on the GPU: the rest mesh (positions, normals, 4 bones and weights, the hem share, a colour
   per vertex from `lookColors`, linearised like `hex()`) is uploaded once per skin; each frame and
-  settler `packSkinBones` packs the 17 bone transforms (85 vec4s) into `uSkinBones` and
-  `VS_SKIN` calls the kit's `zmhSkin` (dual quaternions, hems mixed linear). The CPU cost per
-  settler is 17 bone transforms; the GPU draws about 30,000-42,000 vertices per settler. Lit by the
+  settler `packSkinBones` packs the 35 bone transforms (17 body and, since ace70e4, 18 finger and
+  thumb bones: 175 vec4s) into `uSkinBones` and `VS_SKIN` calls the kit's `zmhSkin` (dual
+  quaternions, hems mixed linear). The CPU cost per settler is 35 bone transforms; the GPU draws about 30,000-42,000 vertices per settler. Lit by the
   same `light()` and rim term as the capsules (`FS_CAP`).
-- What a rig carries (logs, stone, food) is still boxes, and the tool in hand is still capsules:
-  `rigCapsules` draws it in colours 6 and 7 (wood, metal), and those are the only capsules a skinned
-  settler keeps. `frame()` returns `skinned` and `capsules` (instances drawn) for the drive suite's
-  body rows: all four built within a minute, four skinned and no capsules but the tools, and
+- What a rig carries (logs, stone, food) is still boxes. The tool in hand is zmh-3d's mesh (§ Tools
+  in hand), so a skinned settler draws no capsules at all. `frame()` returns `skinned`, `capsules`
+  (instances drawn) and `tools` (meshes drawn) for the drive suite's body rows: all four built
+  within a minute, four skinned and no capsules, and
   each body's drawn height and centre against the capsule figure on the same rig (within 20% and
   15%; measured 0.95-1.0 and a few pixels).
+
+### Tools in hand
+
+The CD's call (2026-12-04): realistic modern steel tools from zmh-3d's hand-tool kit, the motions
+from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in zmhstudio first
+(ace70e4; library pages `library/3d/README.md` and `library/anim/tool-use.md`), then here.
+
+- **Which acts.** Every act in the vendored `ACTS` (chop, mine, pick, build, fish, forage, trap,
+  cook, maintain) is drawn by `toolUse`, unless the settler carries a load (then the old work pose
+  with carrying arms). Drop, squat, eat/sit, lie, bathe, look and talk keep Colony Sim's poses.
+- **Bare hands.** `viewOf(s, prev, a, mult, sim)` reads the settler's current work step: `bare` is a
+  step with no tool, which only matters for the acts whose tool is optional (build, forage, trap,
+  cook: the hammer or knife was taken). Chop, mine and fish never run bare (their step fails).
+- **Into the world.** The kit's figure stands at the origin facing +x, right +z. `toolPose` maps a
+  point (x, y, z) to `root + fw x + up y + rt z` on the ground under the root (the act's feet stand
+  on a flat floor: on a slope one foot floats or sinks a few centimetres; measured 95th percentile
+  under 4 cm). Joints, hands (`J.hands`), the tool's frame and the items all go through it.
+- **Standing at the thing (anchorOf).** For acts whose thing the world draws, the view carries
+  `anchor = { x, z, r[, yaw] }` and the figure is slid, presentation only, so the act's target lands
+  on the thing's near side: a trunk (`r` half the trunk box: oak 0.225, pine 0.175, palm 0.14), a
+  rock (the pick lands 0.26 m up: into the face of a rock taller than that, `r` 0.7 x its scale, or
+  onto the top of a low one, 0.3 x), a bush (0.55 m in) and the tool bench (at its long side nearer
+  the worker, facing across it: the sim walks the worker to the bench's centre, and a forager to
+  the bush's, so those keep the yaw they arrived with). No slide when the worker is more than 1.6 m
+  beyond the thing's near side (a step that has not reached it). Measured: an axe and a pick land
+  within 1 cm of the surface.
+- **The bench** top is 0.82 m (it was 0.92), zmh-anim's `BENCH_Y`, where the sharpening lays the axe.
+- **The hands across a blend.** The 0.35 s blend between acts carries `J.hands`: each hand is a slerp
+  of the two ends' hand frames (direction and thumb), the far end's quaternion sign kept frame to
+  frame, and the hand point put back on the blended direction. A side with no hand at one end uses
+  the hand its arm gives it. A straight lerp of the points or thumbs flipped the hand mid-blend
+  (3.1 rad in a frame, found walking in at 12 points of each swing); the slerp holds 0.4, which is
+  the kit's own fastest swing. Taking the tool away, or picking up a load, is a new blend group.
+  While a blend runs, the tool rides the hand nearest its butt.
+- **Drawing.** `workTools(rig)` lists `{ tool, frame }` (the one in hand, and the axe lying on the
+  bench while sharpening); `render.js` draws each with `VS_TOOL` + `FS_CAP`, colours from
+  `TOOL_MATERIALS` linearised. `workBoxes(rig)` adds boxes: the props the world has nothing for
+  (a board on trestles to nail, a log seat and a chopping board by the fire) and the loose items
+  (stones being picked up, a snare's stick). A nail and a snare loop are too small to see and are
+  not drawn.
+- **Assumed, not decided:** the fisher strikes at a water line 0.12 m below the feet, whatever the shore's
+  height over the sea; the axe on the bench is drawn even if someone is chopping with it; work
+  keeps real seconds at any game speed (as before).
+- **Checks.** test-sim's `tools` section: the right tool in closed hands per act (bare only for the
+  optional ones, none while carrying), strikes within 1 cm of the near side, the bench stance, no
+  slide far away, no thumb turning more than 0.5 rad a frame walking in and out at 12 phases, and a
+  negative row. The drive suite: a settler set to chop holds the axe (one tool mesh per tool in use,
+  no capsules) and drawing it changes 300+ pixels round its head. Negative-tested: a straight lerp
+  fails the hand row (3.06), no anchoring fails the landing row, an undrawn tool fails the pixel row.
 
 ### The campfire
 
@@ -539,7 +590,7 @@ listed under § Calls made while building.
 ### Motion
 
 Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and the pose come from
-`anim-rig.js`; the locomotion in `rig.js` is Colony Sim's own. Work poses are untouched.
+`anim-rig.js`; the locomotion in `rig.js` is Colony Sim's own. Work with tools is zmh-anim's tool use (§ Tools in hand); the other work poses are Colony Sim's own.
 
 **Time-lapse policy.**
 - The gait runs at tempo `min(mult, 4)`, in substeps of at most 1/60 motion-second; the pose is built

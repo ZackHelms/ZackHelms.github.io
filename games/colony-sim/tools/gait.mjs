@@ -53,7 +53,7 @@ const ANKLE = [15, 19];
 function drive({ seed, mult, secs, nightSkip = true, onFrame }) {
   const sim = createSim(seed);
   let prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
-  const views = sim.settlers.map((s, i) => viewOf(s, prev[i] || s, 1, 1));
+  const views = sim.settlers.map((s, i) => viewOf(s, prev[i] || s, 1, 1, sim));
   const rigs = sim.settlers.map((s, i) => makeRig(views[i], sim.isl));
   let acc = 0, wall = 0;
   const frames = Math.round(secs * 60);
@@ -69,7 +69,7 @@ function drive({ seed, mult, secs, nightSkip = true, onFrame }) {
     if (n >= 400) { acc = 0; prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
     const a = Math.min(1, acc / TICK);
     const t0 = performance.now();
-    sim.settlers.forEach((s, i) => { views[i] = viewOf(s, prev[i] || s, a, m); updateRig(rigs[i], views[i], DT, sim.isl); });
+    sim.settlers.forEach((s, i) => { views[i] = viewOf(s, prev[i] || s, a, m, sim); updateRig(rigs[i], views[i], DT, sim.isl); });
     wall += performance.now() - t0;
     if (onFrame) onFrame({ frame, sim, rigs, views, mult: m });
   }

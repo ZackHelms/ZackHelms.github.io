@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // body-shapes.mjs - appearance technique A, "shapes": a humanoid as about a hundred
 // shaped solids (ellipsoids and tapered capsules) placed on a pose every frame.
@@ -23,9 +23,9 @@
 //
 // MIT License, Copyright (c) 2026 Zack Helms.
 
-import { vec } from './rig.mjs';
-import { MAT, bodyFrames, atFrame } from './figure.mjs';
-import { BONE, cap, cone, ell, inflate, surfaceAlong, tessellate } from './prims.mjs';
+import { vec } from './anim-rig.js';
+import { MAT, bodyFrames, atFrame } from './anim-figure.js';
+import { BONE, FINGER_BONES, cap, cone, ell, inflate, surfaceAlong, tessellate } from './anim-prims.js';
 
 const { V, add, sub, mul, madd, dot, cross, norm, lerpV } = vec;
 const bsOrtho = (a, ref) => norm(madd(a, ref, -dot(a, ref)));
@@ -34,6 +34,63 @@ const bsOrtho = (a, ref) => norm(madd(a, ref, -dot(a, ref)));
 function limbFrame(o, prox, dist, sideRef) {
   const u = norm(sub(prox, dist)), r = bsOrtho(sideRef, u);
   return { o, r, u, f: cross(u, r) };
+}
+
+// The fingers as [f offset across the knuckles, length, radius] at scale 1, index first.
+export const FINGERS = Object.freeze([[0.021, 0.072, 0.0088], [0.007, 0.08, 0.009], [-0.007, 0.075, 0.0086], [-0.02, 0.06, 0.0078]].map((r) => Object.freeze(r)));
+
+// The hand frame of one arm: the forearm's own (the hand continues it, palm toward the body)
+// or, when buildPose was given a hand (J.hands), that one: thumb side Hn.f, fingers -Hn.u.
+export function handFrameOf(J, side, sideRef) {
+  const [wr, ha] = side < 0 ? [J[7], J[8]] : [J[11], J[12]];
+  const h = J.hands && (side < 0 ? J.hands.L : J.hands.R);
+  if (!h) return limbFrame(wr, wr, ha, sideRef);
+  const u = mul(h.dir, -1);
+  return { o: wr, r: cross(h.thumb, u), u, f: h.thumb };
+}
+
+// Where a hand's fingers and thumb are: { fingers: [{ kn, mid, tip, r }], thumb: [base, th1, th2] }
+// for the hand of side sg (-1 left, +1 right) with frame Hn between wrist wr and hand point ha,
+// at scale k, closed by h (J.hands' entry: curl 0..1 round a handle of radius h.grip) or open
+// (h null, the rest hand). Each finger is a knuckle-to-middle and a middle-to-tip segment; a
+// closed finger wraps a circle of radius grip + its own radius whose near side touches its knuckle,
+// each segment a chord of it. The thumb's last segment turns to cross the far side of the handle.
+// Shared with body-skinned.mjs, whose finger bones turn the rest hand into this one.
+export function handPoints(wr, ha, Hn, sg, k, h) {
+  const dn = mul(Hn.u, -1), med = mul(Hn.r, -sg);
+  const at = (t, f, m) => madd(madd(lerpV(wr, ha, t), Hn.f, f * k), med, m * k);
+  const fingers = FINGERS.map(([f, len, r]) => {
+    const kn = at(1.04, f, 0.002);
+    if (!h) {
+      const mid = madd(madd(kn, dn, 0.55 * len * k), med, 0.1 * len * k);
+      return { kn, mid, tip: madd(madd(mid, dn, 0.4 * len * k), med, 0.3 * len * k), r };
+    }
+    const [a1, a2] = fingerAngles(len, r, h.grip / k, h.curl);
+    const L1 = Math.hypot(0.55, 0.1) * len * k, L2 = 0.5 * len * k;
+    const d = (a) => madd(mul(dn, Math.cos(a)), med, Math.sin(a));
+    const mid = madd(kn, d(a1), L1);
+    return { kn, mid, tip: madd(mid, d(a2), L2), r };
+  });
+  const base = at(0.4, 0.026, 0.008), th1 = at(0.62, 0.034, 0.012), rest2 = at(1.12, 0.044, 0.02);
+  let th2 = rest2;
+  if (h && h.curl > 0) {
+    const Lt = Math.hypot(rest2.x - th1.x, rest2.y - th1.y, rest2.z - th1.z), g = h.grip + FINGERS[0][2] * k;
+    // across the far side of the handle, over the index and middle fingers
+    const T = madd(madd(at(1.04, 0.012, 0.002), med, g + h.grip * 0.9 + 0.004 * k), dn, -0.45 * h.grip);
+    const dr = norm(sub(rest2, th1)), dg = norm(sub(T, th1));
+    th2 = madd(th1, norm(lerpV(dr, dg, h.curl)), Lt);
+  }
+  return { fingers, thumb: [base, th1, th2] };
+}
+
+// A finger's two segment angles (radians from the finger line toward the palm side), open
+// (curl 0, the rest hand) to wrapped round a handle of radius grip (curl 1). Scale 1 lengths.
+export function fingerAngles(len, r, grip, curl) {
+  const o1 = Math.atan2(0.1, 0.55), o2 = Math.atan2(0.3, 0.4);
+  const R = grip + r, L1 = Math.hypot(0.55, 0.1) * len, L2 = 0.5 * len;
+  const p1 = 2 * Math.asin(Math.min(1, L1 / (2 * R))), p2 = 2 * Math.asin(Math.min(1, L2 / (2 * R)));
+  const g1 = p1 / 2, g2 = p1 + p2 / 2;
+  return [o1 + (g1 - o1) * curl, o2 + (g2 - o2) * curl];
 }
 
 // A ring of capsules round a body: n points on the surface of `body` (the trunk) in the plane
@@ -140,28 +197,29 @@ export function bodyShapes(J, look) {
   /* ---- arms ---- */
   const limbs = [];
   for (const [sh, el, wr, ha, sg, bu, bf, bh] of [[shL, elL, wrL, haL, -1, BONE.upperArmL, BONE.forearmL, BONE.handL], [shR, elR, wrR, haR, 1, BONE.upperArmR, BONE.forearmR, BONE.handR]]) {
-    const U = limbFrame(sh, sh, el, C.r), Fa = limbFrame(el, el, wr, C.r), Hn = limbFrame(wr, wr, ha, C.r);
+    const U = limbFrame(sh, sh, el, C.r), Fa = limbFrame(el, el, wr, C.r), Hn = handFrameOf(J, sg, C.r);
     const upper = P(cap(sh, el, 0.047 * mus * k, 0.037 * k, S.skin, bu));
     const bicep = P(ell(madd(lerpV(sh, el, 0.45), U.f, 0.006 * k), U, 0.043 * mus * k, 0.11 * k, 0.047 * mus * k, S.skin, bu));
     const elbow = P(ell(el, Fa, 0.034 * k, 0.034 * k, 0.034 * k, S.skin, bf));
     const fore = P(cap(el, wr, 0.039 * k, 0.026 * k, S.skin, bf));
     const foreM = P(ell(lerpV(el, wr, 0.3), Fa, 0.04 * mus * k, 0.085 * k, 0.04 * mus * k, S.skin, bf));
     // the hand: a palm, four two-jointed fingers curling a little toward the palm (which
-    // faces the body, -sg along Hn.r), and a thumb on a fleshy base, index side forward
-    const dn = mul(Hn.u, -1), med = mul(Hn.r, -sg);
+    // faces the body, -sg along Hn.r), and a thumb on a fleshy base, index side forward;
+    // closed round a handle when the pose says so (J.hands, handPoints)
+    const med = mul(Hn.r, -sg);
     const at = (t, f, m) => madd(madd(lerpV(wr, ha, t), Hn.f, f * k), med, m * k);
     const DG = { g: 'detail' };   // finer than a skin grid can hold: drawn as they are, rigid on the hand
+    const hp = handPoints(wr, ha, Hn, sg, k, J.hands ? (sg < 0 ? J.hands.L : J.hands.R) : null);
+    const fb = sg < 0 ? FINGER_BONES.L : FINGER_BONES.R;
     P(ell(lerpV(wr, ha, 0.55), Hn, 0.017 * k, 0.05 * k, 0.039 * k, S.skin, bh));                          // palm
-    for (const [f, len, r] of [[0.021, 0.072, 0.0088], [0.007, 0.08, 0.009], [-0.007, 0.075, 0.0086], [-0.02, 0.06, 0.0078]]) {
-      const kn = at(1.04, f, 0.002), mid = madd(madd(kn, dn, 0.55 * len * k), med, 0.1 * len * k);
-      const tip = madd(madd(mid, dn, 0.4 * len * k), med, 0.3 * len * k);
-      P(cap(kn, mid, r * k, 0.92 * r * k, S.skin, bh, DG));
-      P(cap(mid, tip, 0.92 * r * k, 0.8 * r * k, S.skin, bh, DG));
-    }
+    hp.fingers.forEach(({ kn, mid, tip, r }, i) => {
+      P(cap(kn, mid, r * k, 0.92 * r * k, S.skin, fb[i][0], DG));
+      P(cap(mid, tip, 0.92 * r * k, 0.8 * r * k, S.skin, fb[i][1], DG));
+    });
     P(ell(at(0.38, 0.02, 0.006), Hn, 0.014 * k, 0.026 * k, 0.016 * k, S.skin, bh));                         // thumb base
-    const th1 = at(0.62, 0.034, 0.012), th2 = at(1.12, 0.044, 0.02);
-    P(cap(at(0.4, 0.026, 0.008), th1, 0.0115 * k, 0.0105 * k, S.skin, bh));
-    P(cap(th1, th2, 0.0105 * k, 0.0085 * k, S.skin, bh, DG));                                                 // thumb
+    const [thb, th1, th2] = hp.thumb;
+    P(cap(thb, th1, 0.0115 * k, 0.0105 * k, S.skin, bh));
+    P(cap(th1, th2, 0.0105 * k, 0.0085 * k, S.skin, fb[4], DG));                                              // thumb
     limbs.push({ sh, el, wr, bu, bf, parts: [upper, bicep, elbow, fore, foreM], U });
   }
 

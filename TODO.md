@@ -333,6 +333,16 @@ and every call made for them: `.claude/colony-sim.md`.
   Zoomed out, whether 4 x ~35,000 vertices costs frame rate on the phone. Calls to overrule: which
   preset each founder wears (Ines barefoot in knee-length trousers), the capsule stand-in while
   building. Context: `.claude/colony-sim.md` § The bodies.
+- [colony-sim] **Playtest the hand tools** (shipped 2026-12-04, "Incorporate into colony sim";
+  `build 2026-12-04 19:36 UTC`). The settlers' tools are zmh-3d's modern steel axe, pick, hammer, knife, spear and
+  sharpening puck at real size, and every job with one (chop, mine, pick stones, build, fish,
+  forage, set a snare, cook, sharpen) is zmh-anim's tool use v1, with hands closed on the grips
+  and a bare-handed version where the tool was taken. Follow a settler close in at each job: the
+  axe bites the trunk, the pick lands on the rock, the sharpener stands at the bench's long side
+  with the axe on it, the builder nails at a board on trestles, the cook sits on a log. Calls to
+  overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
+  at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
+  § Tools in hand.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

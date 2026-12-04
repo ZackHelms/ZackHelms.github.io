@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // prims.mjs - the two solid primitives every appearance technique is built from, and
 // the bone table the skinned technique binds to.
@@ -41,8 +41,17 @@ export const BODY_BONES = Object.freeze([
   ['upperArmR', 9, 10, 2], ['forearmR', 10, 11, 8], ['handR', 11, 12, 9],
   ['thighL', 13, 14, 0], ['shinL', 14, 15, 11], ['footL', 15, 16, 12],
   ['thighR', 17, 18, 0], ['shinR', 18, 19, 14], ['footR', 19, 20, 15],
+  // the digits (since 2026-12-04): per hand, each finger's two segments and the thumb's last,
+  // parented to the hand. They have no joints of their own in a pose: the wrist and hand
+  // joints are listed, and body-skinned.mjs turns them by the pose's grip (J.hands)
+  ...['L', 'R'].flatMap((h) => {
+    const [wr, ha, hand] = h === 'L' ? [7, 8, 7] : [11, 12, 10];
+    return [0, 1, 2, 3].flatMap((i) => [[`finger${h}${i}a`, wr, ha, hand], [`finger${h}${i}b`, wr, ha, hand]]).concat([[`thumb${h}`, wr, ha, hand]]);
+  }),
 ].map((r) => Object.freeze(r)));
 export const BONE = Object.freeze(Object.fromEntries(BODY_BONES.map((b, i) => [b[0], i])));
+// Per hand: [[proximal, distal] bone of each finger, index first]..., then the thumb's bone.
+export const FINGER_BONES = Object.freeze(Object.fromEntries(['L', 'R'].map((h) => [h, Object.freeze([0, 1, 2, 3].map((i) => Object.freeze([BONE[`finger${h}${i}a`], BONE[`finger${h}${i}b`]])).concat([BONE[`thumb${h}`]]))])));
 
 /* ============================== CONSTRUCTORS ============================== */
 

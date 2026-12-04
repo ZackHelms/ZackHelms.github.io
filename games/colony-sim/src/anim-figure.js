@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // figure.mjs - what a humanoid looks like, shared by every appearance technique.
 //
@@ -17,7 +17,7 @@
 //
 // Deterministic: no randomness, no clock. MIT License, Copyright (c) 2026 Zack Helms.
 
-import { buildPose, vec } from './rig.mjs';
+import { buildPose, vec } from './anim-rig.js';
 
 /* ============================== MATERIALS ============================== */
 

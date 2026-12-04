@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit b622e23 (the zmh-anim kit,
- * skill zmh-anim:humanoid-appearance). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // body-skinned.mjs - appearance technique B, "skinned": one continuous skin mesh per
 // look, bound to a skeleton and deformed by dual-quaternion skinning every frame.
@@ -33,10 +33,10 @@
 //
 // MIT License, Copyright (c) 2026 Zack Helms.
 
-import { vec } from './rig.mjs';
-import { bodyFrames, restPose } from './figure.mjs';
-import { BODY_BONES, BONE, primBounds, primSDF, tessellate } from './prims.mjs';
-import { bodyShapes } from './body-shapes.mjs';
+import { vec } from './anim-rig.js';
+import { bodyFrames, restPose } from './anim-figure.js';
+import { BODY_BONES, BONE, FINGER_BONES, primBounds, primSDF, tessellate } from './anim-prims.js';
+import { bodyShapes, handFrameOf, handPoints } from './anim-shapes.js';
 
 const { V, sub, norm, cross, dot } = vec;
 
@@ -80,11 +80,15 @@ function trunkFrames(J) {
 }
 
 // Per bone { R (rest-to-pose rotation), o (posed proximal joint), o0 (rest proximal joint) }.
+// A hand the pose sets (J.hands, buildPose's handL / handR) turns its hand bone to that hand's
+// frame and its finger and thumb bones to the grip (body-shapes.mjs handPoints); without one the
+// digits ride the hand bone exactly, so a pose with no hands moves every vertex as it always did.
 export function boneTransforms(restJ, J) {
   const T0 = trunkFrames(restJ), T1 = trunkFrames(J), out = [];
-  BODY_BONES.forEach(([, p, d, parent], i) => {
+  BODY_BONES.forEach(([name, p, d, parent], i) => {
     let R;
     if (parent < 0) R = mmul(T1[i], mT(T0[i]));
+    else if (DIGIT.test(name)) { out.push(out[parent]); return; }   // placeholder: set below
     else {
       const Rp = out[parent].R;
       const restDir = mv(Rp, norm(sub(restJ[d], restJ[p]))), poseDir = norm(sub(J[d], J[p]));
@@ -93,8 +97,28 @@ export function boneTransforms(restJ, J) {
     }
     out.push({ R, o: J[p], o0: restJ[p] });
   });
+  if (J.hands) for (const [sg, h, hb, fb] of [[-1, J.hands.L, BONE.handL, FINGER_BONES.L], [1, J.hands.R, BONE.handR, FINGER_BONES.R]]) {
+    if (!h) continue;
+    const [wi, hi] = sg < 0 ? [7, 8] : [11, 12];
+    const k = Math.hypot(restJ[hi].x - restJ[wi].x, restJ[hi].y - restJ[wi].y, restJ[hi].z - restJ[wi].z) / 0.08;
+    const H0 = handFrameOf(restJ, sg, bodyFrames(restJ).chest.r), H1 = handFrameOf(J, sg, bodyFrames(J).chest.r);
+    const Rh = mmul(matCols(H1.r, H1.u, H1.f), mT(matCols(H0.r, H0.u, H0.f)));
+    out[hb] = { R: Rh, o: J[wi], o0: restJ[wi] };
+    const p0 = handPoints(restJ[wi], restJ[hi], H0, sg, k, null), p1 = handPoints(J[wi], J[hi], H1, sg, k, h);
+    const seg = (a0, b0, a1, b1) => {
+      const S = swing(mv(Rh, norm(sub(b0, a0))), norm(sub(b1, a1)));
+      return { R: S ? mmul(S, Rh) : Rh, o: a1, o0: a0 };
+    };
+    p0.fingers.forEach((f0, n) => {
+      const f1 = p1.fingers[n];
+      out[fb[n][0]] = seg(f0.kn, f0.mid, f1.kn, f1.mid);
+      out[fb[n][1]] = seg(f0.mid, f0.tip, f1.mid, f1.tip);
+    });
+    out[fb[4]] = seg(p0.thumb[1], p0.thumb[2], p1.thumb[1], p1.thumb[2]);
+  }
   return out;
 }
+const DIGIT = /^(finger|thumb)/;
 
 /* ============================== BUILD ============================== */
 

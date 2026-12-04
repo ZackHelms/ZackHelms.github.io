@@ -20,7 +20,9 @@
  * and its licence file ships. The campfire (zmh-vfx's particle fire): a built one draws 144 sprites (120
  * flames + 24 embers) and no box flames, glows at night over the hearth (built vs unbuilt), and an unbuilt
  * one draws nothing. The bodies (zmh-anim skinned meshes on the GPU): all four built within a minute,
- * then four skinned and no body capsules (tools in hand only), each standing where its rig is (against the capsule figure).
+ * then four skinned and no capsules, each standing where its rig is (against the capsule figure). Hand tools
+ * (zmh-3d meshes posed by zmh-anim's tool use): a settler set to chop holds an axe, one mesh drawn per tool
+ * in use, and drawing it changes the pixels round its head.
  * Prints DRIVE: GREEN / RED.
  */
 'use strict';
@@ -256,15 +258,51 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
       }
       out.push(got || { id, hidden: true });
     }
-    const tools = G.rigs.reduce((n, r, i) => { const a = caps(i); for (let k = 8; k < a.length; k += 9) if (a[k] >= 6) n++; return n; }, 0);
-    return { skinned: all.skinned, capsules: all.capsules, tools, offSkinned: off.skinned, offCapsules: off.capsules, out };
+    return { skinned: all.skinned, capsules: all.capsules, offSkinned: off.skinned, offCapsules: off.capsules, out };
   });
-  check('with skins built a frame draws four skinned bodies and no body capsules, only tools in hand (capsules when skins are off)',
-    !bodies.err && bodies.skinned === 4 && bodies.capsules === bodies.tools && bodies.offSkinned === 0 && bodies.offCapsules > 0, JSON.stringify(bodies && { s: bodies.skinned, c: bodies.capsules, tools: bodies.tools, os: bodies.offSkinned, oc: bodies.offCapsules, err: bodies.err }), true);
+  check('with skins built a frame draws four skinned bodies and no capsules (capsules when skins are off; tools are meshes now)',
+    !bodies.err && bodies.skinned === 4 && bodies.capsules === 0 && bodies.offSkinned === 0 && bodies.offCapsules > 0, JSON.stringify(bodies && { s: bodies.skinned, c: bodies.capsules, os: bodies.offSkinned, oc: bodies.offCapsules, err: bodies.err }), true);
   const seen = bodies.err ? [] : bodies.out.filter((o) => !o.hidden);
   const placed = seen.length >= 3 && seen.every((o) => o.skin.n > 2000 && o.cap.h > 0 && Math.abs(o.skin.h / o.cap.h - 1) < 0.2 && Math.hypot(o.skin.cx - o.cap.cx, o.skin.cy - o.cap.cy) < 0.15 * o.cap.h);
   check('each skinned body stands where its rig is (height within 20% of the capsule figure, centred within 15%; at least 3 of 4 in clear view)',
     placed, JSON.stringify(bodies.out && bodies.out.map((o) => (o.hidden ? 'hidden' : [o.skin.n, o.skin.h, o.cap.h, Math.round(o.skin.cx - o.cap.cx), Math.round(o.skin.cy - o.cap.cy)]))), true);
+
+  // 9. hand tools (zmh-3d's meshes, posed by zmh-anim's tool use in rig.js): a settler set to chop at
+  // the tree nearest camp holds an axe. The frame draws one tool mesh per tool the rigs say is in use,
+  // and drawing the tool changes the pixels round its head (against the same frame with it hidden).
+  const tool = await page.evaluate(() => {
+    const G = window.__CS.G, sim = G.sim, isl = sim.isl, s = sim.settlers[0], was = { speed: G.speedIdx, following: G.following };
+    G.speedIdx = 0; G.following = false;
+    const tr = isl.trees.filter((t) => !sim.world.felled[t.id]).sort((a, b) => Math.hypot(a.x - isl.camp.x, a.z - isl.camp.z) - Math.hypot(b.x - isl.camp.x, b.z - isl.camp.z))[0];
+    window.__toolWas = { s: { x: s.x, z: s.z, act: s.act, task: s.task, speed: s.speed, yaw: s.yaw, carry: s.carry }, was };
+    Object.assign(s, { x: tr.x - 1.3, z: tr.z + 0.4, speed: 0, act: 'chop', carry: null, task: { kind: 'chop', i: 0, steps: [{ do: 'work', act: 'chop', face: tr, tool: 'axe' }] } });
+    s.yaw = Math.atan2(tr.z - s.z, tr.x - s.x); G.prev[0] = { x: s.x, z: s.z };
+    return true;
+  });
+  await frames(45);
+  const held = await sky((T) => {
+    const G = window.__CS.G, k = G.R.cam, cv = document.getElementById('view'), r = G.rigs[0], w = r.work;
+    if (!w || w.tool !== 'axe') return { why: 'no axe in hand: ' + (w && w.tool) };
+    const skins = G.sim.settlers.map((s) => window.__CS.skinOf(s.look)), caps = (i) => window.__CS.rigCapsules(G.rigs[i], G.views[i]);
+    G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 12 * 3600;
+    const F = w.frame, head = [0, 1, 2].map((q) => F.o[q] + F.y[q] * 0.8 * r.s);
+    Object.assign(k, { fly: null, tx: head[0], ty: head[1], tz: head[2], dist: 2.2, pitch: 0.3, yaw: r.yaw + Math.PI / 2 });
+    const want = G.rigs.reduce((n, q) => n + (q.work ? (q.work.tool ? 1 : 0) + q.work.items.filter((i) => i.kind === 'tool').length : 0), 0);
+    const on = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }), A = T.px();
+    const keep = r.work; r.work = { ...keep, tool: null };
+    const off = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }), B = T.px();
+    r.work = keep;
+    const sp = G.R.project(head[0], head[1], head[2]), sc = cv.width / cv.clientWidth;
+    let near = 0, all = 0;
+    for (let y = 0; y < A.height; y++) for (let x = 0; x < A.width; x++) { const i = (y * A.width + x) * 4;
+      if (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2]) > 30) { all++; if (sp && Math.hypot(x - sp.sx * sc, y - sp.sy * sc) < 120 * sc) near++; } }
+    return { tools: on.tools, want, offTools: off.tools, capsules: on.capsules, all, near };
+  });
+  await page.evaluate(() => { const G = window.__CS.G, s = G.sim.settlers[0], w = window.__toolWas; Object.assign(s, w.s); G.prev[0] = { x: s.x, z: s.z }; G.speedIdx = w.was.speed; G.following = w.was.following; });
+  check('a settler at work holds zmh-3d\'s tool: one tool mesh drawn per tool in use, none drawn as capsules',
+    !held.err && !held.why && held.tools === held.want && held.want >= 1 && held.offTools === held.want - 1 && held.capsules === 0, JSON.stringify(held), true);
+  check('the axe shows: drawing it changes 300+ pixels, 40%+ of them within 120 px of its head',
+    !held.err && !held.why && held.all >= 300 && held.near > 0.4 * held.all, JSON.stringify(held), true);
 
   // follow each settler
   const follow = [];

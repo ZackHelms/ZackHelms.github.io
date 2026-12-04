@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 0c4cc8b (the zmh-anim kit,
- * skill zmh-anim:procedural-animation). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
  */
 // rig.mjs - dependency-free procedural humanoid rig kernels.
 //
@@ -30,10 +30,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const lerpV = (a, b, t) => V(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const wrapAngle = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-const UP = Object.freeze(V(0, 1, 0));
+// Every export is a declaration (`export const` / `export function`), never an export list:
+// single-file hosts bundle by stripping the `export` keyword from declarations, and a bare
+// `export { ... };` line survives that and breaks their build (Colony Sim, 2026-11-28).
+export const UP = Object.freeze(V(0, 1, 0));
 
 export const vec = Object.freeze({ V, add, sub, mul, madd, dot, cross, len, norm, lerp, lerpV, clamp, wrapAngle });
-export { UP };
 
 /* ============================== IK ============================== */
 
@@ -110,13 +112,36 @@ export function buildPose(s, P) {
     A = A || { sw: 0, reach: 0.52 * s, out: 0.06 * s };
     const rest = madd(add(sh, mul(add(mul(u, -Math.cos(A.sw)), mul(f, Math.sin(A.sw))), A.reach)), r, sg * A.out);
     const tgt = grip ? lerpV(rest, grip, w == null ? 1 : w) : rest;
-    const pole = P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5);
+    const own = sg < 0 ? P.poleL : P.poleR;   // a direction the elbow should point, when given
+    const pole = own || (P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5));
     const [el, wr] = ik2(sh, tgt, 0.29 * s, 0.26 * s, pole, P.softIK ? 0.035 * s : 0);
     return [el, wr, madd(wr, norm(sub(wr, el)), 0.08 * s)];
   };
-  const [elL, wrL, haL] = arm(shL, -1, P.armL, P.gripL, P.wL);
-  const [elR, wrR, haR] = arm(shR, 1, P.armR, P.gripR, P.wR);
-  return [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR, nose];
+  const [elL, wrL, haL0] = arm(shL, -1, P.armL, P.gripL, P.wL);
+  const [elR, wrR, haR0] = arm(shR, 1, P.armR, P.gripR, P.wR);
+  const hL = P.handL ? handFrame(P.handL, elL, wrL) : null, hR = P.handR ? handFrame(P.handR, elR, wrR) : null;
+  const haL = hL ? madd(wrL, hL.dir, 0.08 * s) : haL0, haR = hR ? madd(wrR, hR.dir, 0.08 * s) : haR0;
+  const J = [pel, spine, chest, neck, head, shL, elL, wrL, haL, shR, elR, wrR, haR, hipL, knL, anL, toeL, hipR, knR, anR, toeR, nose];
+  if (hL || hR) J.hands = { L: hL, R: hR };
+  return J;
+}
+
+// A hand set by P.handL / P.handR = { thumb, dir, curl, grip } (all optional but thumb):
+//  thumb - the way the thumb side of the hand points (for a grip, along the handle toward
+//          the end the thumb faces); made perpendicular to dir.
+//  dir   - the way the fingers point from the wrist (unit). Omitted: the forearm's own
+//          direction with its component along thumb removed, so the wrist bends no more
+//          than the grip needs and the hand only rolls.
+//  curl  - 0 open (the rest hand), 1 closed round a handle of radius grip (metres).
+//  grip  - the radius the fingers close round (default 0.016 m, a tool handle).
+// The palm faces the way handedness puts it: for the right hand -cross(thumb, -dir).
+// Returns the resolved { dir, thumb, curl, grip }; buildPose puts it on J.hands.
+function handFrame(H, el, wr) {
+  let dir = H.dir ? norm(H.dir) : norm(sub(wr, el));
+  const t0 = norm(H.thumb);
+  if (!H.dir) { const d = sub(dir, mul(t0, dot(dir, t0))); dir = Math.hypot(d.x, d.y, d.z) > 1e-6 ? norm(d) : dir; }
+  const th = sub(t0, mul(dir, dot(t0, dir)));
+  return Object.freeze({ dir, thumb: norm(th), curl: H.curl == null ? 1 : H.curl, grip: H.grip == null ? 0.016 : H.grip });
 }
 
 /* ============================== MASS ============================== */
