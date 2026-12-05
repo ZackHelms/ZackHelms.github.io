@@ -1,5 +1,17 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Wood, stone, seats and the call** (the CD's fix list: chairs that were
+  not there, piles sinking into each other, chopping trees that were not there, logs by diameter and
+  whole feet, stone by size, log-built camp, a phone call for four more). Logs in four diameters cut
+  to 1-8 ft and stone in four sizes (`materials.js`); a tree yields the pieces of the very skeleton
+  the page draws, felled then bucked over trips, its pieces lying to be stepped over (`trees.js`,
+  `surfaceAt`); stone quarried as blocks and split down; buildings as ordered parts of logs, stones
+  and thatch (`structures.js`), three lean-tos for eight, huts and beds moved to phase 2; settlers sit
+  on the ground until the groundSit lesson puts Log seats second; pyramids of logs on the deck; a
+  blinking phone after phase 1 and a boat of four with rations and a tool crate. Traced: chopping thin
+  air was a resumed task starting at its work step; an idle gatherer was a tree search limited to the
+  16 nearest trees; the lean-to roof fell the wrong way (the site frame is a mirror). 120/120 headless
+  runs finish phase 1 (median day 12.3-12.6). Sim § materials 17 rows, all negative-tested.
 - 2026-12-05 [colony-sim] **Speeds 10x, 100x, 1000x; start over asks; a new island shows nothing of
   the old** (CD: "Change 2x, 4x, 8x, 16x speed up to 10x, 100x, 1000x ... affects everything
   appropriately"; "'Start a new island' should double check"; "some of the structures from the

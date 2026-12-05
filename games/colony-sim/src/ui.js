@@ -1,7 +1,8 @@
 // ui.js — the DOM around the canvas: control panel (clock, speed, follow), the goals board
 // (control A), the settler panel with their plan (control B), speech bubbles, overlays.
 // Panels are rebuilt from signatures, in parts, never while a pointer is down in them.
-import { GOALS, LESSONS, FOUNDERS, BUILDINGS, hhmm } from './data.js';
+import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, hhmm } from './data.js';
+import { countOf, describe, isLog, LOGS } from './materials.js';
 import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf } from './sim.js';
 import { lessonParam, forecastNeeds } from './brain.js';
 
@@ -24,7 +25,9 @@ export function makeUI(api) {
   });
   // follow
   const fsel = $('#follow-sel');
-  api.sim().settlers.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name + ' · ' + s.title; fsel.appendChild(o); });
+  // the follow list: one option per settler, rebuilt when the boat brings more (or a new island fewer)
+  const followOpts = () => { while (fsel.options.length > 1) fsel.remove(1); api.sim().settlers.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name + ' · ' + s.title; fsel.appendChild(o); }); };
+  followOpts();
   fsel.addEventListener('change', () => api.follow(fsel.value === '' ? null : +fsel.value));
   $('#settler-close').addEventListener('click', () => api.follow(null));
   // goals
@@ -46,6 +49,7 @@ export function makeUI(api) {
   });
   $('#info-btn').addEventListener('click', () => showInfo());
   $('#gear-btn').addEventListener('click', () => showSettings());
+  $('#phone-btn').addEventListener('click', () => { if (api.sim().phase1 && !api.sim().call) showPhase1(api.sim()); });
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') hideOverlay(); });
 
   function part(name, sig, el, html) {
@@ -67,7 +71,7 @@ export function makeUI(api) {
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';
-          else { const need = xs.reduce((a, x) => a + x.need.wood + x.need.stone, 0), have = xs.reduce((a, x) => a + x.have.wood + x.have.stone, 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
+          else { const need = xs.reduce((a, x) => a + countOf(x.need), 0), have = xs.reduce((a, x) => a + countOf(x.have), 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
         }
       }
       return `<li class="${done ? 'done' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
@@ -83,13 +87,13 @@ export function makeUI(api) {
     const sim = api.sim(), sid = api.selected(), box = $('#settler');
     if (sid == null) { box.classList.add('hidden'); ui.parts.sHead = null; return; }
     box.classList.remove('hidden');
-    const s = sim.settlers[sid], F = FOUNDERS[sid];
+    const s = sim.settlers[sid], F = [...FOUNDERS, ...NEWCOMERS][sid];
     const body = $('#settler-body');
     if (!body.querySelector('#s-head') || ui.parts.sId !== sid) {
       ui.parts.sId = sid; ui.parts.sMeters = ui.parts.sMind = ui.parts.sPlan = null;
       const L = s.look;
       body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
-      $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · founder · perseverance</div></div></div>` +
+      $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · ${s.founder ? 'founder' : 'newcomer'} · perseverance</div></div></div>` +
         `<h3>Attributes</h3><div class="attrs">${Object.entries(s.attrs).map(([k, v]) => `<div>${v}<small>${k}</small></div>`).join('')}</div>` +
         `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}</div>`;
     }
@@ -122,8 +126,13 @@ export function makeUI(api) {
     const sim = api.sim(), c = clockOf(sim);
     $('#clock').textContent = `Day ${c.day} · ${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}${api.nightSkip() ? ' ⏩' : ''}`;
     for (const b of document.querySelectorAll('.spd')) b.classList.toggle('on', +b.dataset.i === api.speedIdx());
+    if (fsel.options.length - 1 !== sim.settlers.length) followOpts();
     const v = api.selected() == null ? '' : String(api.selected());
     if (fsel.value !== v) fsel.value = v;
+    // the phone (CD, 2026-12-05): blinks once phase 1 is done, until the call is made; then the boat
+    const ph = $('#phone-btn'), can = !!sim.phase1 && !sim.call;
+    if (ph.hidden === can) ph.hidden = !can;
+    if (sim.call && sim.call.landed == null) $('#clock').textContent += ' · boat due ' + hhmm((sim.call.arrive % 86400) / 3600);
   }
 
   // speech bubbles over heads, for 8 real seconds each
@@ -183,14 +192,18 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
     $('#perf-chk').addEventListener('change', (e) => api.setPerf(e.target.checked));
     $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); confirmNew(() => api.newGame(v), showSettings); });
   }
+  // The status report the phone opens: what the camp has, then the call itself
   function showPhase1(sim) {
-    const S = sim.settlers;
-    overlay(`<h1>Phase 1 complete</h1>
-<p>Day ${sim.phase1.day}: the camp is self-sufficient. It has shelter and beds for five, three days of food, and a tool bench. Everyone has stayed in good shape for two days running.</p>
+    const S = sim.settlers, built = sim.sites.filter((x) => x.done).map((x) => BUILDINGS[x.type].label);
+    const logs = {}; for (const k in sim.stock) if (isLog(k)) logs[LOGS[k[0]].label] = (logs[LOGS[k[0]].label] || 0) + sim.stock[k];
+    overlay(`<h1>Call the mainland</h1>
+<p>Day ${sim.phase1.day}: phase 1 is done. The camp sleeps ${PHASE1_SLEEPS}, has three days of food in store and a tool bench, and everyone has stayed in good shape for two days running.</p>
+<p><b>Built:</b> ${esc(built.join(', '))}<br><b>Logs in storage:</b> ${esc(Object.entries(logs).map(([k, n]) => n + ' ' + k).join(', ') || 'none')}</p>
 <p>${S.map((s) => `<b>${esc(s.name)}</b>: ${Object.keys(s.lessons).length} lessons, lowest ${Math.round(s.stats.lowest)}% (${s.stats.lowWhat})`).join('<br>')}</p>
-<p class="role">Inviting a fifth settler comes in a later draft. The colony carries on in the meantime.</p>
-<button class="btn" id="ov-ok">Keep watching</button>`);
+<p class="role">The call asks for four more settlers, with rations, and a crate of tools for phase 2: a sledgehammer, a hand planer and large saws.</p>
+<div style="display:flex;gap:12px;margin-top:20px"><button class="btn alt" id="ov-ok">Not yet</button><button class="btn" id="ov-call" style="margin-left:auto">Make the call</button></div>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
+    $('#ov-call').addEventListener('click', () => { api.input({ type: 'call' }); hideOverlay(); });
   }
   function showLoad(day, onGo, onNew) {
     overlay(`<h1>Colony Sim</h1><p>Your island is waiting on day ${day}.</p><button class="btn" id="ov-go">Continue</button><button class="btn alt" id="ov-new">New island</button>`);

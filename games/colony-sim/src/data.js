@@ -1,5 +1,6 @@
 // data.js — every number and every written thing the simulation reads.
 // Tuned by headless runs (tools/run.mjs); see .claude/colony-sim.md § Measured.
+import { costOf } from './structures.js';
 
 export const TUNE = {
   // per game hour
@@ -11,7 +12,7 @@ export const TUNE = {
   moodRate: 3,
   healIdle: 0.8, healSleep: 1.6, healWork: 0.25,
   // sleep: energy per hour and the cap each place allows
-  sleep: { bed: [12, 100], leanto: [10, 90], hut: [10, 92], ground: [8, 72], wild: [6, 50] },
+  sleep: { bed: [12, 100], leanto: [11.5, 96], hut: [10, 92], ground: [8, 72], wild: [6, 50] },
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,
@@ -25,7 +26,13 @@ export const TUNE = {
   bushRegrowDays: 3,
   trapCatchPerDay: 0.45,
   fishPerHour: 1.8,
-  carry: { wood: 2, stone: 3 },
+  // what is kept in storage beyond what the builds need (logs by class, so there is always wood
+  // to hand): a gatherer with nothing else to do cuts until the stack holds this much. No large
+  // logs kept: only the seats are built of them, and they ask for their own
+  logBuffer: { L: 0, M: 6, S: 10, K: 24 },
+  // sitting on bare ground (before the log seats): cleanliness lost per hour, soreness gained per
+  // minute sat and lost per hour up, and the minutes a day that make it a lesson
+  groundDirty: 2.5, soreFade: 40, groundLesson: 60,
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
@@ -78,22 +85,65 @@ export const FOUNDERS = [
   },
 ];
 
-// Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%.
+// The four who come on the boat when the leader calls the mainland after phase 1 (CD, 2026-12-05:
+// "call in additional settlers (4)"). Their names, roles and looks are assumed.
+export const NEWCOMERS = [
+  {
+    id: 4, name: 'Dov', role: 'gatherer', title: 'Woodcutter',
+    attrs: { STR: 15, DEX: 11, CON: 15, INT: 10, WIS: 11, CHA: 11 },
+    strengths: ['Knows a saw', 'Steady pace'], weaknesses: ['New to island life'],
+    prefs: ['Early starts'], goals: ['Planks for proper walls'], fears: ['Storms'],
+    look: { body: 'workwear', skin: '#b5835a', hair: '#5a3b22', hairStyle: 'short', beard: true, shirt: '#6b5a2e', pants: '#3a3f4a', boots: '#2e2219', hat: null, height: 1.03, width: 1.06 },
+  },
+  {
+    id: 5, name: 'Esme', role: 'hunter', title: 'Forager',
+    attrs: { STR: 11, DEX: 15, CON: 12, INT: 13, WIS: 14, CHA: 12 },
+    strengths: ['Sharp eyes', 'Good with snares'], weaknesses: ['New to island life'],
+    prefs: ['Quiet mornings'], goals: ['A garden'], fears: ['Deep water'],
+    look: { body: 'ranger', skin: '#8a5a3a', hair: '#24170f', hairStyle: 'pony', beard: false, shirt: '#7a3f5a', pants: '#4a4033', boots: '#3a2a1c', hat: null, height: 0.97, width: 0.95 },
+  },
+  {
+    id: 6, name: 'Fenn', role: 'architect', title: 'Carpenter',
+    attrs: { STR: 13, DEX: 15, CON: 12, INT: 14, WIS: 12, CHA: 11 },
+    strengths: ['Planes a board true', 'Patient'], weaknesses: ['New to island life'],
+    prefs: ['A clean bench'], goals: ['A workshop with walls'], fears: ['Fire'],
+    look: { body: 'castaway', skin: '#d9a77f', hair: '#8a7a5a', hairStyle: 'short', beard: false, shirt: '#3f5f6f', pants: '#2f3a2a', boots: '#4a3322', hat: null, height: 1.02, width: 1.0 },
+  },
+  {
+    id: 7, name: 'Gus', role: 'gatherer', title: 'Mason',
+    attrs: { STR: 16, DEX: 11, CON: 15, INT: 11, WIS: 12, CHA: 10 },
+    strengths: ['Splits stone clean', 'Strong back'], weaknesses: ['New to island life'],
+    prefs: ['Hot food'], goals: ['Gravel for the footings'], fears: ['Heights'],
+    look: { body: 'tunic', skin: '#5e3b24', hair: '#0f0c0a', hairStyle: 'bun', beard: true, shirt: '#8f6f3f', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.05, width: 1.1 },
+  },
+];
+export const ARRIVAL_RATIONS = 24;           // dried meals the boat brings (assumed)
+export const ARRIVAL_HOURS = 3;              // game hours from the call to the boat landing (assumed)
+
+// Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
+// brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.
 export const TOOLS = ['axe', 'pick', 'hammer', 'knife', 'spear'];
+export const CRATE_TOOLS = ['sledge', 'planer', 'saw'];
 
 // Buildings; f = metres toward the island's interior from the campfire, r = metres to its right.
+// What each costs is counted off its parts (structures.js), never written here.
+const B = (o, type) => ({ ...o, cost: costOf(type) });
 export const BUILDINGS = {
-  campfire: { label: 'Campfire', cost: { wood: 4, stone: 9 }, hours: 1.5, f: 0, r: 0, size: [1.8, 1.8, 0.5] },
-  leanto: { label: 'Lean-to', cost: { wood: 12, stone: 0 }, hours: 5.0, f: 7, r: -9, size: [5, 3, 2.2], sleeps: 4, sleep: 'leanto' },
-  storage: { label: 'Storage', cost: { wood: 9, stone: 3 }, hours: 3.0, f: 6, r: 10, size: [4, 4, 1.2] },
-  foodstore: { label: 'Food store', cost: { wood: 12, stone: 9 }, hours: 6.5, f: -6, r: 9, size: [3, 3, 2.4] },
-  latrine: { label: 'Latrine', cost: { wood: 8, stone: 0 }, hours: 3.0, f: 24, r: 18, size: [1.6, 1.6, 2.2] },
-  hut1: { label: 'Hut', cost: { wood: 30, stone: 15 }, hours: 14.5, f: 16, r: -7, size: [5.5, 4.5, 3], sleeps: 3, sleep: 'hut' },
-  hut2: { label: 'Second hut', cost: { wood: 30, stone: 15 }, hours: 14.5, f: 16, r: 7, size: [5.5, 4.5, 3], sleeps: 3, sleep: 'hut' },
-  bed: { label: 'Bed', cost: { wood: 6, stone: 0 }, hours: 2.5, size: [0.9, 2, 0.5], sleeps: 1, sleep: 'bed' },
-  toolbench: { label: 'Tool bench', cost: { wood: 12, stone: 6 }, hours: 5.0, f: -5, r: -9, size: [2.4, 1.2, 1] },
-  dryrack: { label: 'Drying rack', cost: { wood: 9, stone: 0 }, hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.6] },
+  campfire: B({ label: 'Campfire', hours: 1.5, f: 0, r: 0, size: [1.8, 1.8, 0.5] }, 'campfire'),
+  seats: B({ label: 'Log seats', hours: 2.0, f: 0, r: 0, size: [5.6, 5.6, 0.5] }, 'seats'),
+  leanto: B({ label: 'Lean-to', hours: 5.0, f: 7, r: -9, size: [5, 3, 1.8], sleeps: 4, sleep: 'leanto' }, 'leanto'),
+  leanto2: B({ label: 'Newcomers\' lean-to', hours: 3.0, f: 15, r: -5, size: [2.6, 3, 1.8], sleeps: 2, sleep: 'leanto' }, 'leanto2'),
+  leanto3: B({ label: 'Second newcomers\' lean-to', hours: 3.0, f: 15, r: 5, size: [2.6, 3, 1.8], sleeps: 2, sleep: 'leanto' }, 'leanto3'),
+  storage: B({ label: 'Storage', hours: 3.0, f: 6, r: 10, size: [2.6, 3, 1.2] }, 'storage'),
+  foodstore: B({ label: 'Food store', hours: 6.5, f: -6, r: 9, size: [2.6, 2.6, 2.6] }, 'foodstore'),
+  latrine: B({ label: 'Latrine', hours: 3.0, f: 24, r: 18, size: [1.6, 1.6, 1.8] }, 'latrine'),
+  toolbench: B({ label: 'Tool bench', hours: 4.0, f: -5, r: -9, size: [2.4, 0.6, 0.82] }, 'toolbench'),
+  dryrack: B({ label: 'Drying rack', hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.7] }, 'dryrack'),
 };
+// Where people sleep, in order: settler i sleeps in the first building of this list with room
+// for them counting from the first settler (the founders in the big lean-to, the newcomers two to
+// each of the small ones)
+export const SLEEP_ORDER = ['leanto', 'leanto2', 'leanto3'];
 
 // Colony goals the leader works from (CD: goals board, control A).
 export const GOALS = {
@@ -103,14 +153,17 @@ export const GOALS = {
   food3: { label: '3 days of food', food: true, prereq: [] },
   foodstore: { label: 'Food store', builds: ['foodstore'], prereq: ['campfire'] },
   latrine: { label: 'Latrine', builds: ['latrine'], prereq: ['campfire'] },
-  hut1: { label: 'Hut', builds: ['hut1'], prereq: ['leanto'] },
-  hut2: { label: 'Second hut', builds: ['hut2'], prereq: ['leanto'] },
-  beds5: { label: '5 beds', builds: ['bed', 'bed', 'bed', 'bed', 'bed'], prereq: ['hut1', 'hut2'] },
   toolbench: { label: 'Tool bench', builds: ['toolbench'], prereq: ['campfire'] },
+  leanto2: { label: "Newcomers' lean-to", builds: ['leanto2'], prereq: ['leanto'] },
+  leanto3: { label: "Second newcomers' lean-to", builds: ['leanto3'], prereq: ['leanto'] },
   dryrack: { label: 'Drying rack', builds: ['dryrack'], prereq: ['campfire'] },
+  // not on the board at first: the leader puts it there once someone learns not to sit on the ground
+  seats: { label: 'Log seats', builds: ['seats'], prereq: ['campfire'] },
 };
-export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'hut1', 'toolbench', 'hut2', 'beds5', 'dryrack'];
-export const PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'latrine', 'hut1', 'hut2', 'toolbench'];
+export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
+// Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
+export const PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3'];
+export const PHASE1_SLEEPS = 8;
 
 // Lessons (CD: learned by trial and error, at a rate set by INT and WIS). The list of
 // what can be learned is written here; the number inside each lesson is learned.
@@ -121,6 +174,7 @@ export const LESSONS = {
   hygiene: { label: 'Wash regularly', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
   farAtDusk: { label: 'Head home before dark', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
   dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
+  groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
 };
 export function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
 
@@ -132,6 +186,7 @@ export const REFUSALS = {
   hygiene: "I'm filthy, and it's getting to me. I'm washing first.",
   farAtDusk: "Not this late. I got caught out after dark once already.",
   dullTools: "These tools are dull enough to be dangerous. They get sharpened first.",
+  groundSit: "Not on that wet ground again. My back is still sore.",
 };
 export const LEARNED = {
   overwork: 'Lesson learned: stop before I drop.',
@@ -140,4 +195,5 @@ export const LEARNED = {
   hygiene: 'Lesson learned: a wash keeps me sane.',
   farAtDusk: 'Lesson learned: start home before dusk.',
   dullTools: 'Lesson learned: sharp tools, safe hands.',
+  groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
 };

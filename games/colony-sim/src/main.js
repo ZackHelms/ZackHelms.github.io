@@ -156,6 +156,11 @@ function frame(now) {
   }
   if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
   const a = Math.min(1, G.acc / TICK);
+  // the boat landed: bodies for the newcomers
+  for (let i = G.rigs.length; i < sim.settlers.length; i++) {
+    const s = sim.settlers[i]; G.prev[i] = { x: s.x, z: s.z }; G.views[i] = viewOf(s, G.prev[i], 1, mult, sim);
+    G.rigs[i] = makeRig(G.views[i], sim.isl); G.colors[i] = G.R.colorsFor(s.look); G.skinsPending = true;
+  }
   // bodies
   // the view carries the game speed: the rig plays its gait and its work at min(mult, 4) tempo, and freezes at 0
   sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
@@ -180,7 +185,6 @@ function frame(now) {
   const proj = (sid) => { const h = G.rigs[sid].J[4]; return G.R.project(h.x, h.y + 0.35, h.z); };
   ui.update(proj, now / 1000, uiT > 0.25);
   if (uiT > 0.25) uiT = 0;
-  if (sim.phase1 && !G.shownP1) { G.shownP1 = true; ui.showPhase1(sim); }
   if (sim.t - G.lastSave > 3600) { G.lastSave = sim.t; save(); }
 }
 window.addEventListener('beforeunload', () => { if (G.sim) save(); });

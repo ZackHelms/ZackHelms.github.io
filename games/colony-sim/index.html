@@ -70,10 +70,15 @@ ol,ul{margin:0;padding:0;list-style:none}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--border)}
 #perf{position:fixed;top:calc(46px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;pointer-events:none;white-space:pre;font:12px/1.35 'Share Tech Mono',monospace;color:#ff3cff;text-shadow:0 0 3px #000,0 0 2px #000;text-align:center}
 #perf[hidden]{display:none}
-@media (max-width:820px){#perf{top:calc(118px + env(safe-area-inset-top))}.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:8px;top:calc(44px + env(safe-area-inset-top));height:auto;min-height:30px;flex-wrap:wrap;row-gap:4px;column-gap:8px;padding:4px 8px}.spd{padding:1px 5px}}</style>
+@media (max-width:820px){#perf{top:calc(118px + env(safe-area-inset-top))}.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:8px;top:calc(44px + env(safe-area-inset-top));height:auto;min-height:30px;flex-wrap:wrap;row-gap:4px;column-gap:8px;padding:4px 8px}.spd{padding:1px 5px}}
+
+/* the phone after phase 1 (CD, 2026-12-05: "a blinking button") */
+#phone-btn{background:var(--gold);color:#1a1508;border-radius:6px;padding:0 8px;animation:phone 1.1s steps(2,jump-none) infinite}
+#phone-btn[hidden]{display:none}
+@keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 16:57 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 22:48 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -81,6 +86,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <button id="mute-btn" class="chrome" aria-label="Sound">🔊</button>
 
 <div id="topbar" class="panel">
+  <button id="phone-btn" class="tb phone" aria-label="Call the mainland" hidden>📞</button>
   <span id="clock">Day 1 · 06:00</span>
   <span id="speeds"></span>
   <select id="follow-sel" aria-label="Follow a settler"><option value="">follow: none</option></select>
@@ -104,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, STUMP_H, treeVariant, treeYaw, cutMins, hewnMesh, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -423,7 +429,16 @@ makeNav = function makeNav(isl) {
     return cx < 0 || cz < 0 || cx >= NW || cz >= NH ? -1 : cz * NW + cx;
   };
   nav.costAt = (x, z) => { const c = nav.cellOf(x, z); return c < 0 ? Infinity : cost[c]; };
+  nav.base = Float32Array.from(cost);
   return nav;
+}
+
+// What lies on the ground and has to be climbed over or ducked under (a felled tree's limbs and
+// trunk): extra cost on top of the ground's, by cell. The regions do not change: nothing on the
+// ground makes a cell impassable. Called whenever what lies there changes, and after a load.
+setObstacles = function setObstacles(nav, extra) {
+  nav.cost.set(nav.base);
+  for (const [c, v] of extra) if (Number.isFinite(nav.cost[c])) nav.cost[c] += v;
 }
 
 const centre = (nav, c) => ({ x: (c % nav.NW + 0.5) * NAV_CELL, z: (Math.floor(c / nav.NW) + 0.5) * NAV_CELL });
@@ -522,10 +537,276 @@ pathTime = function pathTime(nav, pts) {
 }
 
 }
+/* ===== materials.js ===== */
+{
+// materials.js — what the camp is built from (CD, 2026-12-05): logs in four diameters (large, medium,
+// small, stick) cut to a whole number of feet, 1 to 8 ft, and stone in four sizes (a large rough
+// block one person can carry, a medium slab that is half of it, a small cube that is a quarter of the
+// slab, and gravel). DOM-free; the sim, the builds and the renderer all read it.
+//
+// A material is a key: 'M8' is a medium log 8 ft long, 'sL' a large stone block. Stock, a site's
+// need and have, a pile and a load are all plain { key: count } maps.
+
+FT = 0.3048;
+MAX_FT = 8;
+
+// Diameters (assumed): the bands a log falls in by its small end, the way logs are scaled. A log is
+// drawn at its class's diameter.
+LOGS = {
+  L: { label: 'large', dia: 0.30, min: 0.25 },
+  M: { label: 'medium', dia: 0.20, min: 0.16 },
+  S: { label: 'small', dia: 0.12, min: 0.09 },
+  K: { label: 'stick', dia: 0.05, min: 0.035 },
+};
+LOG_CLASSES = ['L', 'M', 'S', 'K'];
+// Stone (assumed sizes, basalt at 2.9 t/m3): the large block 22 cm a side (31 kg), the medium slab half
+// of it (22 x 22 x 11 cm), the small cube a quarter of the slab (11 cm), gravel a small cube smashed.
+STONES = {
+  sL: { label: 'large stone', size: [0.22, 0.22, 0.22] },
+  sM: { label: 'medium slab', size: [0.22, 0.11, 0.22] },
+  sS: { label: 'small stone', size: [0.11, 0.11, 0.11] },
+  sG: { label: 'gravel', size: [0.11, 0.11, 0.11] },
+};
+const WOOD_KG = 700, STONE_KG = 2900;   // green wood and basalt, kg per cubic metre (assumed)
+
+isLog = (k) => k.length >= 2 && LOGS[k[0]] && k[0] !== 's';
+isStone = (k) => !!STONES[k];
+logKey = (c, ft) => c + ft;
+logClass = (k) => k[0];
+logFt = (k) => +k.slice(1);
+logLen = (k) => logFt(k) * FT;
+logR = (k) => LOGS[k[0]].dia / 2;
+// The class a log of this small-end diameter falls in, or null for brush too thin to keep
+classOf = function classOf(dia) { for (const c of LOG_CLASSES) if (dia >= LOGS[c].min) return c; return null; }
+
+kgOf = function kgOf(k) {
+  if (isStone(k)) { const s = STONES[k].size; return s[0] * s[1] * s[2] * STONE_KG; }
+  const r = logR(k); return Math.PI * r * r * logLen(k) * WOOD_KG;
+}
+labelOf = function labelOf(k) {
+  if (isStone(k)) return STONES[k].label;
+  return LOGS[k[0]].label + ' ' + logFt(k) + ' ft';
+}
+// A plural phrase for a load, e.g. "2 small 8 ft logs, 6 sticks"
+describe = function describe(map) {
+  const parts = [];
+  for (const k of sortKeys(Object.keys(map))) {
+    const n = map[k]; if (!(n > 0)) continue;
+    if (isStone(k)) parts.push(n + ' ' + STONES[k].label + (n > 1 && k !== 'sG' ? 's' : ''));
+    else if (k[0] === 'K') parts.push(n + ' ' + logFt(k) + ' ft stick' + (n > 1 ? 's' : ''));
+    else parts.push(n + ' ' + LOGS[k[0]].label + ' ' + logFt(k) + ' ft log' + (n > 1 ? 's' : ''));
+  }
+  return parts.join(', ') || 'nothing';
+}
+// Keys in a fixed order: logs by class (large first) and length (longest first), then stone by size
+sortKeys = function sortKeys(keys) {
+  const rank = (k) => isStone(k) ? 1000 + ['sL', 'sM', 'sS', 'sG'].indexOf(k) : LOG_CLASSES.indexOf(k[0]) * 100 + (MAX_FT - logFt(k));
+  return keys.slice().sort((a, b) => rank(a) - rank(b));
+}
+
+// What one settler can carry (assumed): 30 kg, 3 more for each point of STR over 10. A load of one
+// thing heavier than that is dragged (a log) at about half pace; sticks go in a bundle of at most 12.
+capKg = (s) => 30 + 3 * (s.attrs.STR - 10);
+DRAG_PACE = 0.55;
+BUNDLE = 12;
+loadKg = function loadKg(load) { let kg = 0; for (const k in load) kg += kgOf(k) * load[k]; return kg; }
+countOf = function countOf(map) { let n = 0; for (const k in map) n += map[k]; return n; }
+// How many more of k fit in a load (0 if none; a load that is empty always takes one, dragged if heavy)
+roomFor = function roomFor(s, load, k) {
+  const n = countOf(load), kg = loadKg(load), cap = capKg(s), w = kgOf(k);
+  if (n && dragged(s, load)) return 0;
+  let room = Math.max(n ? 0 : 1, Math.floor((cap - kg) / w));
+  if (k[0] === 'K') room = Math.min(room, BUNDLE - n);
+  return Math.max(0, room);
+}
+dragged = (s, load) => countOf(load) === 1 && loadKg(load) > capKg(s);
+
+// map arithmetic
+addTo = function addTo(map, k, n) { map[k] = (map[k] || 0) + n; if (map[k] <= 0) delete map[k]; }
+addAll = function addAll(map, other) { for (const k in other) addTo(map, k, other[k]); }
+
+// How many large blocks a loose rock or boulder of size s (island.js, metres) gives: its volume
+// (the kit draws it about 1.6 s across, a lumpy third of a cube) as blocks, 70% of it usable
+// (assumed). A rock under 0.3 m is picked up by hand as two slabs a trip, not quarried.
+rockBlocks = (s) => Math.max(1, Math.floor(0.35 * (1.62 * s) ** 3 / (STONES.sL.size[0] ** 3) * 0.7));
+SMALL_ROCK = 0.3;
+
+}
+/* ===== structures.js ===== */
+{
+// structures.js — the camp's buildings as the logs and stones they are made of (CD, 2026-12-05: "we
+// don't have any hand tools that could be used to easily convert logs into planks, so all the initial
+// structures should look like they are built with logs of those various diameters and lengths").
+// Each building is an ordered list of parts, footings first and thatch last; what it costs is counted
+// off those parts, and the renderer draws exactly those parts as the work reaches them, so a site's
+// bill of materials and its look cannot disagree. Every size is assumed. DOM-free.
+//
+// A site's frame: x to the camp's right, y up, z toward the island's interior (the open front faces
+// -z, the sea). A log part is { k, x, y, z, yaw, tilt }: its centre, and its axis (cos tilt cos yaw,
+// sin tilt, cos tilt sin yaw) in that frame. A stone part is { k, x, y, z, yaw } with y its foot. A
+// thatch part is { roof: spec for zmh-materials' roofMesh, x, y, z (the ridge's top), fall } falling
+// toward (cos fall, sin fall). Thatch is palm fronds gathered with the sticks and not counted.
+
+
+const PI = Math.PI;
+
+function builder() {
+  const parts = [];
+  const api = {
+    parts,
+    // a log lying or leaning from a to b (its own length, centred between them)
+    span(k, a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
+      parts.push({ k, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin(dy / L) });
+    },
+    // a log lying level along x (yaw 0) or z (yaw pi/2), its centre at (x, y, z)
+    lie(k, x, y, z, yaw = 0) { parts.push({ k, x, y, z, yaw, tilt: 0 }); },
+    // a post standing on y0 (sunk `sink` into the ground below that)
+    post(k, x, y0, z, sink = 0) { parts.push({ k, x, y: y0 + logLen(k) / 2 - sink, z, yaw: 0, tilt: PI / 2 }); },
+    stone(k, x, y, z, yaw = 0) { parts.push({ k, x, y, z, yaw }); },
+    roof(spec, x, y, z, fall) { parts.push({ roof: { material: 'palmthatch', ...spec }, x, y, z, fall }); },
+  };
+  return api;
+}
+const r = logR;
+const top = (k) => 2 * r(k);
+const sL = STONES.sL.size[1], sM = STONES.sM.size[1], sS = STONES.sS.size[1];
+
+// A lean-to `w` wide: front posts (M5, 1.4 m above ground), a beam on them, rafters falling to the
+// ground behind (S8), purlins of sticks across them, palm thatch. Sleeps two per 8 ft bay.
+function leanto(bays) {
+  const B = builder(), w = bays * 8 * FT - 0.1, zf = -0.9, postTop = 5 * FT - 0.12;
+  const posts = bays + 1;
+  for (let i = 0; i < posts; i++) B.post('M5', -w / 2 + (w * i) / (posts - 1), 0, zf, 0.12);
+  const by = postTop + r('M8');
+  for (let i = 0; i < bays; i++) B.lie('M8', -w / 2 + (w / bays) * (i + 0.5), by, zf);
+  // rafters: from just over the beam to the ground behind, each one S8 (2.44 m)
+  const ry = by + r('M8') + r('S8'), run = Math.sqrt(logLen('S8') ** 2 - ry ** 2);
+  const nr = bays * 3 + 1;
+  for (let i = 0; i < nr; i++) { const x = -w / 2 + 0.08 + ((w - 0.16) * i) / (nr - 1); B.span('S8', [x, ry, zf - 0.05], [x, r('S8'), zf - 0.05 + run]); }
+  // purlins: four rows of sticks laid across the rafters
+  const pitch = Math.atan2(ry - r('S8'), run);
+  for (let j = 1; j <= 4; j++) {
+    const f = j / 5, y = ry - (ry - r('S8')) * f + r('S8') + r('K8'), z = zf - 0.05 + run * f;
+    for (let i = 0; i < bays; i++) B.lie('K8', -w / 2 + (w / bays) * (i + 0.5), y, z);
+  }
+  const ridgeY = ry + r('S8') + 2 * r('K8'), eave = 0.25;
+  for (const [from, to] of [[0.62, 1], [0.3, 0.66], [0, 0.34]]) B.roof({ length: Math.round((w + 0.3) * 20) / 20, run: Math.round((run + eave) * 20) / 20, pitch, thick: 0.12, from, to }, 0, ridgeY, zf - 0.05, PI / 2);
+  return B.parts;
+}
+
+// The log seats round the fire: four large 4 ft logs on small stone cubes, two seats on each, the
+// seat 0.41 m up (4 ft: a large log much longer is rare on these trees, whose large wood is a trunk's
+// butt; measured). Small cubes, not large blocks: eight cubes are one quarried block, eight large
+// blocks would be eight trips (measured: that delayed the camp enough to starve settlers on 4 seeds).
+SEAT_R = 2.45;
+SEAT_TOP = sS + top('L4');
+function seats() {
+  const B = builder();
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4, cx = Math.cos(a) * SEAT_R, cz = Math.sin(a) * SEAT_R, tx = -Math.sin(a), tz = Math.cos(a);
+    for (const s of [-0.38, 0.38]) B.stone('sS', cx + tx * s, 0, cz + tz * s, a);
+    B.lie('L4', cx, sS + r('L4'), cz, a + PI / 2);
+  }
+  return B.parts;
+}
+// Where people sit round the fire, in the fire's frame: two places on each seat log, facing the fire
+SEAT_SPOTS = (() => {
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4, cx = Math.cos(a) * SEAT_R, cz = Math.sin(a) * SEAT_R, tx = -Math.sin(a), tz = Math.cos(a);
+    for (const s of [-0.3, 0.3]) out.push({ x: cx + tx * s, z: cz + tz * s, yaw: Math.atan2(-cz, -cx) });
+  }
+  return out;
+})();
+
+function campfire() {
+  const B = builder();
+  for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; B.stone('sM', Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62, a); }
+  // firewood in a cone: four split lengths and six sticks leaning in
+  for (let i = 0; i < 4; i++) { const a = i * PI / 2 + 0.3; B.span('S2', [Math.cos(a) * 0.32, r('S2'), Math.sin(a) * 0.32], [Math.cos(a) * 0.02, 0.42, Math.sin(a) * 0.02]); }
+  for (let i = 0; i < 6; i++) { const a = i * PI / 3; B.span('K2', [Math.cos(a) * 0.3, r('K2'), Math.sin(a) * 0.3], [Math.cos(a) * 0.04, 0.5, Math.sin(a) * 0.04]); }
+  return B.parts;
+}
+
+DECK_TOP = sL + top('M8') + top('S8');
+function storage() {
+  const B = builder();
+  for (const x of [-1.0, 1.0]) for (const z of [-1.0, 0, 1.0]) B.stone('sL', x, 0, z);
+  for (const x of [-1.0, 1.0]) B.lie('M8', x, sL + r('M8'), 0, PI / 2);
+  for (let i = 0; i < 10; i++) B.lie('S8', 0, sL + top('M8') + r('S8'), -1.08 + i * 0.24);
+  for (const x of [-1.1, 1.1]) B.post('S4', x, 0, 1.3, 0.2);
+  B.lie('S8', 0, 4 * FT - 0.2 + r('S8'), 1.3);
+  return B.parts;
+}
+
+function foodstore() {
+  const B = builder(), c = 1.0;
+  for (const x of [-c, c]) for (const z of [-c, c]) B.stone('sL', x, 0, z);
+  for (const x of [-c, c]) for (const z of [-c, c]) B.post('M3', x, sL, z);
+  const fy = sL + logLen('M3');
+  for (const x of [-c, c]) B.lie('M8', x, fy + r('M8'), 0, PI / 2);
+  const floor = fy + top('M8') + top('S8');
+  for (let i = 0; i < 10; i++) B.lie('S8', 0, floor - r('S8'), -1.08 + i * 0.24);
+  // wattle walls: stakes round the floor, two courses of sticks woven along each side
+  const stake = [[-1.1, -1.1], [0, -1.1], [1.1, -1.1], [-1.1, 1.1], [0, 1.1], [1.1, 1.1], [-1.1, -0.37], [-1.1, 0.37], [1.1, -0.37], [1.1, 0.37], [-0.55, 1.1], [0.55, 1.1]];
+  for (const [x, z] of stake) B.post('K4', x, floor, z);
+  for (const y of [floor + 0.35, floor + 0.85]) {
+    B.lie('K8', 0, y, 1.13); B.lie('K8', 0, y, -1.13);
+    B.lie('K8', 1.13, y, 0, PI / 2); B.lie('K8', -1.13, y, 0, PI / 2);
+  }
+  const wallTop = floor + logLen('K4');
+  for (const x of [-1.25, 1.25]) B.post('S6', x, floor, 0);
+  const ridge = floor + logLen('S6') + r('S8');
+  B.lie('S8', 0, ridge, 0);
+  const run = 1.35, pitch = Math.atan2(ridge - wallTop + 0.05, run);
+  for (const fall of [PI / 2, -PI / 2]) for (const [from, to] of [[0.5, 1], [0, 0.54]]) B.roof({ length: 2.8, run: Math.round((run + 0.2) * 20) / 20, pitch, thick: 0.12, from, to }, 0, ridge + r('S8'), 0, fall);
+  return B.parts;
+}
+
+function latrine() {
+  const B = builder();
+  const stakes = [[-0.7, -0.4], [-0.7, 0.15], [-0.7, 0.7], [0.7, -0.4], [0.7, 0.15], [0.7, 0.7], [-0.35, 0.75], [0, 0.75], [0.35, 0.75], [-0.4, -0.75]];
+  for (const [x, z] of stakes) B.post('K6', x, 0, z, 0.2);
+  for (const z of [-0.2, 0.25]) B.lie('S4', 0, r('S4'), z);
+  return B.parts;
+}
+
+BENCH_TOP = 0.82;     // zmh-anim tool use's bench top
+function toolbench() {
+  const B = builder(), cy = BENCH_TOP - r('M8');
+  for (const x of [-0.95, 0.95]) for (const z of [-0.2, 0.2]) B.post('M2', x, cy - r('M8') - logLen('M2'), z);
+  for (const z of [-0.2, 0, 0.2]) B.lie('M8', 0, cy, z);
+  return B.parts;
+}
+
+function dryrack() {
+  const B = builder();
+  for (const x of [-1.1, 1.1]) { B.span('S6', [x, 0, -0.5], [x, 1.7, 0.05]); B.span('S6', [x, 0, 0.5], [x, 1.7, -0.05]); }
+  B.lie('S8', 0, 1.6, 0);
+  for (const z of [-0.2, 0.2]) B.lie('K8', 0, 1.15, z);
+  return B.parts;
+}
+
+STRUCTURES = {
+  campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
+  storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
+};
+// What a building costs: its parts counted by key
+costOf = function costOf(type) {
+  const m = {};
+  for (const p of STRUCTURES[type]) if (p.k) m[p.k] = (m[p.k] || 0) + 1;
+  return m;
+}
+// How many of a building's parts stand at progress k (0..1): thatch counts as a part
+partsAt = (type, k) => Math.floor(STRUCTURES[type].length * Math.min(1, Math.max(0, k)) + 1e-9);
+
+}
 /* ===== data.js ===== */
 {
 // data.js — every number and every written thing the simulation reads.
 // Tuned by headless runs (tools/run.mjs); see .claude/colony-sim.md § Measured.
+
 
 TUNE = {
   // per game hour
@@ -537,7 +818,7 @@ TUNE = {
   moodRate: 3,
   healIdle: 0.8, healSleep: 1.6, healWork: 0.25,
   // sleep: energy per hour and the cap each place allows
-  sleep: { bed: [12, 100], leanto: [10, 90], hut: [10, 92], ground: [8, 72], wild: [6, 50] },
+  sleep: { bed: [12, 100], leanto: [11.5, 96], hut: [10, 92], ground: [8, 72], wild: [6, 50] },
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,
@@ -551,7 +832,13 @@ TUNE = {
   bushRegrowDays: 3,
   trapCatchPerDay: 0.45,
   fishPerHour: 1.8,
-  carry: { wood: 2, stone: 3 },
+  // what is kept in storage beyond what the builds need (logs by class, so there is always wood
+  // to hand): a gatherer with nothing else to do cuts until the stack holds this much. No large
+  // logs kept: only the seats are built of them, and they ask for their own
+  logBuffer: { L: 0, M: 6, S: 10, K: 24 },
+  // sitting on bare ground (before the log seats): cleanliness lost per hour, soreness gained per
+  // minute sat and lost per hour up, and the minutes a day that make it a lesson
+  groundDirty: 2.5, soreFade: 40, groundLesson: 60,
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
@@ -604,22 +891,65 @@ FOUNDERS = [
   },
 ];
 
-// Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%.
+// The four who come on the boat when the leader calls the mainland after phase 1 (CD, 2026-12-05:
+// "call in additional settlers (4)"). Their names, roles and looks are assumed.
+NEWCOMERS = [
+  {
+    id: 4, name: 'Dov', role: 'gatherer', title: 'Woodcutter',
+    attrs: { STR: 15, DEX: 11, CON: 15, INT: 10, WIS: 11, CHA: 11 },
+    strengths: ['Knows a saw', 'Steady pace'], weaknesses: ['New to island life'],
+    prefs: ['Early starts'], goals: ['Planks for proper walls'], fears: ['Storms'],
+    look: { body: 'workwear', skin: '#b5835a', hair: '#5a3b22', hairStyle: 'short', beard: true, shirt: '#6b5a2e', pants: '#3a3f4a', boots: '#2e2219', hat: null, height: 1.03, width: 1.06 },
+  },
+  {
+    id: 5, name: 'Esme', role: 'hunter', title: 'Forager',
+    attrs: { STR: 11, DEX: 15, CON: 12, INT: 13, WIS: 14, CHA: 12 },
+    strengths: ['Sharp eyes', 'Good with snares'], weaknesses: ['New to island life'],
+    prefs: ['Quiet mornings'], goals: ['A garden'], fears: ['Deep water'],
+    look: { body: 'ranger', skin: '#8a5a3a', hair: '#24170f', hairStyle: 'pony', beard: false, shirt: '#7a3f5a', pants: '#4a4033', boots: '#3a2a1c', hat: null, height: 0.97, width: 0.95 },
+  },
+  {
+    id: 6, name: 'Fenn', role: 'architect', title: 'Carpenter',
+    attrs: { STR: 13, DEX: 15, CON: 12, INT: 14, WIS: 12, CHA: 11 },
+    strengths: ['Planes a board true', 'Patient'], weaknesses: ['New to island life'],
+    prefs: ['A clean bench'], goals: ['A workshop with walls'], fears: ['Fire'],
+    look: { body: 'castaway', skin: '#d9a77f', hair: '#8a7a5a', hairStyle: 'short', beard: false, shirt: '#3f5f6f', pants: '#2f3a2a', boots: '#4a3322', hat: null, height: 1.02, width: 1.0 },
+  },
+  {
+    id: 7, name: 'Gus', role: 'gatherer', title: 'Mason',
+    attrs: { STR: 16, DEX: 11, CON: 15, INT: 11, WIS: 12, CHA: 10 },
+    strengths: ['Splits stone clean', 'Strong back'], weaknesses: ['New to island life'],
+    prefs: ['Hot food'], goals: ['Gravel for the footings'], fears: ['Heights'],
+    look: { body: 'tunic', skin: '#5e3b24', hair: '#0f0c0a', hairStyle: 'bun', beard: true, shirt: '#8f6f3f', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.05, width: 1.1 },
+  },
+];
+ARRIVAL_RATIONS = 24;           // dried meals the boat brings (assumed)
+ARRIVAL_HOURS = 3;              // game hours from the call to the boat landing (assumed)
+
+// Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
+// brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.
 TOOLS = ['axe', 'pick', 'hammer', 'knife', 'spear'];
+CRATE_TOOLS = ['sledge', 'planer', 'saw'];
 
 // Buildings; f = metres toward the island's interior from the campfire, r = metres to its right.
+// What each costs is counted off its parts (structures.js), never written here.
+const B = (o, type) => ({ ...o, cost: costOf(type) });
 BUILDINGS = {
-  campfire: { label: 'Campfire', cost: { wood: 4, stone: 9 }, hours: 1.5, f: 0, r: 0, size: [1.8, 1.8, 0.5] },
-  leanto: { label: 'Lean-to', cost: { wood: 12, stone: 0 }, hours: 5.0, f: 7, r: -9, size: [5, 3, 2.2], sleeps: 4, sleep: 'leanto' },
-  storage: { label: 'Storage', cost: { wood: 9, stone: 3 }, hours: 3.0, f: 6, r: 10, size: [4, 4, 1.2] },
-  foodstore: { label: 'Food store', cost: { wood: 12, stone: 9 }, hours: 6.5, f: -6, r: 9, size: [3, 3, 2.4] },
-  latrine: { label: 'Latrine', cost: { wood: 8, stone: 0 }, hours: 3.0, f: 24, r: 18, size: [1.6, 1.6, 2.2] },
-  hut1: { label: 'Hut', cost: { wood: 30, stone: 15 }, hours: 14.5, f: 16, r: -7, size: [5.5, 4.5, 3], sleeps: 3, sleep: 'hut' },
-  hut2: { label: 'Second hut', cost: { wood: 30, stone: 15 }, hours: 14.5, f: 16, r: 7, size: [5.5, 4.5, 3], sleeps: 3, sleep: 'hut' },
-  bed: { label: 'Bed', cost: { wood: 6, stone: 0 }, hours: 2.5, size: [0.9, 2, 0.5], sleeps: 1, sleep: 'bed' },
-  toolbench: { label: 'Tool bench', cost: { wood: 12, stone: 6 }, hours: 5.0, f: -5, r: -9, size: [2.4, 1.2, 1] },
-  dryrack: { label: 'Drying rack', cost: { wood: 9, stone: 0 }, hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.6] },
+  campfire: B({ label: 'Campfire', hours: 1.5, f: 0, r: 0, size: [1.8, 1.8, 0.5] }, 'campfire'),
+  seats: B({ label: 'Log seats', hours: 2.0, f: 0, r: 0, size: [5.6, 5.6, 0.5] }, 'seats'),
+  leanto: B({ label: 'Lean-to', hours: 5.0, f: 7, r: -9, size: [5, 3, 1.8], sleeps: 4, sleep: 'leanto' }, 'leanto'),
+  leanto2: B({ label: 'Newcomers\' lean-to', hours: 3.0, f: 15, r: -5, size: [2.6, 3, 1.8], sleeps: 2, sleep: 'leanto' }, 'leanto2'),
+  leanto3: B({ label: 'Second newcomers\' lean-to', hours: 3.0, f: 15, r: 5, size: [2.6, 3, 1.8], sleeps: 2, sleep: 'leanto' }, 'leanto3'),
+  storage: B({ label: 'Storage', hours: 3.0, f: 6, r: 10, size: [2.6, 3, 1.2] }, 'storage'),
+  foodstore: B({ label: 'Food store', hours: 6.5, f: -6, r: 9, size: [2.6, 2.6, 2.6] }, 'foodstore'),
+  latrine: B({ label: 'Latrine', hours: 3.0, f: 24, r: 18, size: [1.6, 1.6, 1.8] }, 'latrine'),
+  toolbench: B({ label: 'Tool bench', hours: 4.0, f: -5, r: -9, size: [2.4, 0.6, 0.82] }, 'toolbench'),
+  dryrack: B({ label: 'Drying rack', hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.7] }, 'dryrack'),
 };
+// Where people sleep, in order: settler i sleeps in the first building of this list with room
+// for them counting from the first settler (the founders in the big lean-to, the newcomers two to
+// each of the small ones)
+SLEEP_ORDER = ['leanto', 'leanto2', 'leanto3'];
 
 // Colony goals the leader works from (CD: goals board, control A).
 GOALS = {
@@ -629,14 +959,17 @@ GOALS = {
   food3: { label: '3 days of food', food: true, prereq: [] },
   foodstore: { label: 'Food store', builds: ['foodstore'], prereq: ['campfire'] },
   latrine: { label: 'Latrine', builds: ['latrine'], prereq: ['campfire'] },
-  hut1: { label: 'Hut', builds: ['hut1'], prereq: ['leanto'] },
-  hut2: { label: 'Second hut', builds: ['hut2'], prereq: ['leanto'] },
-  beds5: { label: '5 beds', builds: ['bed', 'bed', 'bed', 'bed', 'bed'], prereq: ['hut1', 'hut2'] },
   toolbench: { label: 'Tool bench', builds: ['toolbench'], prereq: ['campfire'] },
+  leanto2: { label: "Newcomers' lean-to", builds: ['leanto2'], prereq: ['leanto'] },
+  leanto3: { label: "Second newcomers' lean-to", builds: ['leanto3'], prereq: ['leanto'] },
   dryrack: { label: 'Drying rack', builds: ['dryrack'], prereq: ['campfire'] },
+  // not on the board at first: the leader puts it there once someone learns not to sit on the ground
+  seats: { label: 'Log seats', builds: ['seats'], prereq: ['campfire'] },
 };
-DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'hut1', 'toolbench', 'hut2', 'beds5', 'dryrack'];
-PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'latrine', 'hut1', 'hut2', 'toolbench'];
+DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
+// Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
+PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3'];
+PHASE1_SLEEPS = 8;
 
 // Lessons (CD: learned by trial and error, at a rate set by INT and WIS). The list of
 // what can be learned is written here; the number inside each lesson is learned.
@@ -647,6 +980,7 @@ LESSONS = {
   hygiene: { label: 'Wash regularly', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
   farAtDusk: { label: 'Head home before dark', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
   dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
+  groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
 };
 hhmm = function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
 
@@ -658,6 +992,7 @@ REFUSALS = {
   hygiene: "I'm filthy, and it's getting to me. I'm washing first.",
   farAtDusk: "Not this late. I got caught out after dark once already.",
   dullTools: "These tools are dull enough to be dangerous. They get sharpened first.",
+  groundSit: "Not on that wet ground again. My back is still sore.",
 };
 LEARNED = {
   overwork: 'Lesson learned: stop before I drop.',
@@ -666,6 +1001,7 @@ LEARNED = {
   hygiene: 'Lesson learned: a wash keeps me sane.',
   farAtDusk: 'Lesson learned: start home before dusk.',
   dullTools: 'Lesson learned: sharp tools, safe hands.',
+  groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
 };
 
 }
@@ -673,6 +1009,9 @@ LEARNED = {
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
+
+
 
 
 
@@ -697,6 +1036,15 @@ learnEvent = function learnEvent(sim, s, key) {
   s.stats.learned++;
   event(sim, s, 'learn', s.name + (first ? ' learned: ' : ' refined: ') + L.label + ' (' + L.fmt(v) + ').');
   if (first) say(sim, s, LEARNED[key], 'learn');
+  if (key === 'groundSit' && first && !goalDone(sim, 'seats') && sim.goals.indexOf('seats') !== 1) {
+    // CD, 2026-12-05: sore and dirty from the bare ground, they learn; the leader puts the log seats
+    // near the top of the goals (second, after whatever is first)
+    const lead = sim.settlers.find((o) => o.role === 'leader') || s, i = sim.goals.indexOf('seats');
+    if (i >= 0) sim.goals.splice(i, 1);
+    sim.goals.splice(Math.min(1, sim.goals.length), 0, 'seats');
+    say(sim, lead, 'Enough sitting in the dirt. Some log seats round the fire, next.', 'say');
+    event(sim, lead, 'goal', lead.name + ' put log seats near the top of the goals.');
+  }
   if (key === 'dullTools' && s.role === 'leader' && !goalDone(sim, 'toolbench')) {
     const i = sim.goals.indexOf('toolbench'); if (i > 0) { sim.goals.splice(i, 1); sim.goals.unshift('toolbench'); }
     else if (i < 0) sim.goals.unshift('toolbench');
@@ -737,7 +1085,8 @@ think = function think(sim, s) {
       break;
     }
   }
-  if (!T) { const k = nextWork(sim, s); if (k) T = makeTask(sim, s, k.kind, k.opts || {}); }
+  // a job whose task cannot be made (no tree in reach, nothing to carry) is skipped for the next best
+  if (!T) { const o = {}; for (let i = 0; i < 3 && !T; i++) { const k = nextWork(sim, s, o); if (!k) break; T = makeTask(sim, s, k.kind, k.opts || {}); if (!T) { if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; } } }
   if (!T) T = makeTask(sim, s, 'idle');
   T.started = sim.t; s.task = T;
   forecast(sim, s);
@@ -806,11 +1155,8 @@ function ensureSites(sim) {
     for (const b in want) {
       let n = have.filter((x) => x.type === b).length;
       while (n < want[b]) {
-        const B = BUILDINGS[b];
-        let pos;
-        if (b === 'bed') { const used = sim.sites.filter((x) => x.type === 'bed').length; pos = sim.lay.beds[used % sim.lay.beds.length]; }
-        else pos = sim.lay.slots[b];
-        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: { wood: 0, stone: 0 }, prog: 0, hours: B.hours, done: false });
+        const B = BUILDINGS[b], pos = sim.lay.slots[b];
+        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         n++;
       }
     }
@@ -818,26 +1164,53 @@ function ensureSites(sim) {
   }
 }
 activeSites = (sim) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal)).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+// What the builds still need that the stack and the loose piles cannot supply: logs by size
+// (a longer log of the right size will do, cut down) and stone as large blocks (a block splits into
+// two slabs, a slab into four cubes). Returns { logs: { L, M, S, K }, wood, stone }.
 function shortfall(sim) {
-  const act = activeSites(sim);
-  const need = { wood: 0, stone: 0 };
-  for (const x of act) { need.wood += x.need.wood - x.have.wood; need.stone += x.need.stone - x.have.stone; }
+  const need = {};
+  for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
-  if (next) for (const b of GOALS[next].builds) { need.wood += BUILDINGS[b].cost.wood; need.stone += BUILDINGS[b].cost.stone; }
-  const piles = sim.piles.reduce((a, p) => { a[p.item] = (a[p.item] || 0) + p.n; return a; }, {});
-  return { wood: need.wood - sim.stock.wood - (piles.wood || 0), stone: need.stone - sim.stock.stone - (piles.stone || 0) };
+  if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
+  const avail = { ...sim.stock };
+  for (const p of sim.piles) addAll(avail, p.load);
+  for (const s of sim.settlers) if (s.carry && s.carry.load) addAll(avail, s.carry.load);
+  const logs = { L: 0, M: 0, S: 0, K: 0 };
+  const keys = Object.keys(need).filter(isLog).sort((a, b) => +b.slice(1) - +a.slice(1));   // longest first
+  for (const k of keys) for (let n = need[k]; n > 0; n--) if (!takeFromStock(avail, k)) logs[logClass(k)]++;
+  // stone only splits down: a block makes slabs or cubes, never the other way. Largest first; what
+  // is missing is counted in the large blocks a quarrier brings (a slab is half one, a cube an eighth)
+  let lack = 0;
+  for (const [k, per] of [['sL', 1], ['sM', 2], ['sS', 8]]) {
+    let n = Math.max(0, (need[k] || 0) - (avail[k] || 0));
+    if (k === 'sS' && n) { const m = Math.min(avail.sM || 0, Math.ceil(n / 4)); avail.sM = (avail.sM || 0) - m; n = Math.max(0, n - 4 * m); }
+    if (k !== 'sL' && n) { const l = Math.min(avail.sL || 0, Math.ceil(n / per)); avail.sL = (avail.sL || 0) - l; n = Math.max(0, n - per * l); }
+    if (k === 'sL') avail.sL = Math.max(0, (avail.sL || 0) - (need.sL || 0));
+    lack += n / per;
+  }
+  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9) };
 }
+// Logs by size worth cutting now: what the builds lack, or, if the stack is low, the buffer
+function woodWanted(sim, sh) {
+  const w = { ...sh.logs };
+  for (const c of LOG_CLASSES) {
+    let have = 0; for (const k in sim.stock) if (isLog(k) && k[0] === c) have += sim.stock[k];
+    w[c] = Math.max(w[c], TUNE.logBuffer[c] - have);
+  }
+  return w;
+}
+const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 leaderTick = function leaderTick(sim) {
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
-buildable = (sim) => activeSites(sim).filter((x) => {
-  const frac = Math.min(x.have.wood / Math.max(1, x.need.wood), x.need.stone ? x.have.stone / x.need.stone : 1);
-  return frac * x.hours > x.prog + 0.05;
-});
-const deliverable = (sim) => activeSites(sim).find((x) => (x.need.wood > x.have.wood && sim.stock.wood > 0) || (x.need.stone > x.have.stone && sim.stock.stone > 0));
+buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05);
+const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
+// Can something the site wants be taken from the stack, as it is or split / cut down?
+const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
+const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
 const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
 const anyPile = (sim) => sim.piles.some((p) => !sim.world.reserved['p' + p.id]);
 const trapsReady = (sim) => sim.traps.some((t) => t.catch || sim.t - (t.checked || t.set) > 20 * HOUR);
@@ -854,6 +1227,7 @@ nextWork = function nextWork(sim, s, o = {}) {
     if (toolFree(sim, 'spear', s) && h < 17.5) return 'fish';
     return 'forage';
   };
+  const W = woodWanted(sim, sh), wood = anyWanted(W);
   const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g));
   if (allBuilt && s.role !== 'leader' && s.role !== 'hunter' && food < target + 10 && !skip('forage')) {
     if (s.role === 'gatherer' && toolFree(sim, 'spear', s) && h < 17.5 && !skip('fish')) return { kind: 'fish' };
@@ -895,7 +1269,7 @@ nextWork = function nextWork(sim, s, o = {}) {
       [anyPile(sim), 'tidy'],
       [D, 'deliver'],
       [B.length, 'build'],
-      [sim.stock.wood < 12 && toolFree(sim, 'axe', s), 'chop'],
+      [wood && toolFree(sim, 'axe', s), 'chop'],
       [food < target, foodJob()],
       [true, 'gather'],
     );
@@ -916,7 +1290,7 @@ nextWork = function nextWork(sim, s, o = {}) {
 /* ------------------------------ tasks ------------------------------ */
 LABEL = {
   sleep: 'Sleep', collapse: 'Collapsed', persevere: 'Get back to camp', eat: 'Eat', pee: 'Pee', poo: 'Bathroom',
-  bathe: 'Wash', rest: 'Rest by the fire', chop: 'Chop a tree', gather: 'Gather stone', forage: 'Forage berries',
+  bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
   maintain: 'Sharpen the tools', explore: 'Scout inland', home: 'Head back to camp', idle: 'Take a breather',
@@ -925,21 +1299,21 @@ const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, .
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
 const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr) { if (!ok(o)) continue; const d = dist(o, p); if (d < bd) { bd = d; best = o; } } return best; };
 
+// Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
+// to each small one), by the fire until it is built
 function sleepSpot(sim, s) {
-  const lay = sim.lay;
-  const beds = sim.sites.filter((x) => x.type === 'bed' && x.done);
-  if (s.bed != null && !beds.some((b) => b.id === s.bed)) s.bed = null;
-  if (s.bed == null) { const taken = new Set(sim.settlers.map((o) => o.bed)); const b = beds.find((x) => !taken.has(x.id)); if (b) s.bed = b.id; }
-  if (s.bed != null) { const b = site(sim, s.bed); return { at: b, place: 'bed' }; }
-  for (const hk of ['hut1', 'hut2']) {
-    const hut = sim.sites.find((x) => x.type === hk && x.done);
-    if (!hut) continue;
-    const users = sim.settlers.filter((o) => o !== s && o.sleep && o.sleep.slot === hk && o.act === 'sleep').length;
-    if (users < BUILDINGS[hk].sleeps) { const k = sim.settlers.indexOf(s); return { at: { x: hut.x + Math.cos(k * 1.7) * 1.2, z: hut.z + Math.sin(k * 1.7) * 1.2 }, place: 'hut', slot: hk }; }
-  }
-  const lean = sim.sites.find((x) => x.type === 'leanto' && x.done);
-  if (lean) { const k = sim.settlers.indexOf(s); return { at: sim.lay.at(BUILDINGS.leanto.f + 0.3, BUILDINGS.leanto.r - 1.8 + k * 1.2), place: 'leanto', slot: 'leanto' }; }
-  return { at: lay.ground[sim.settlers.indexOf(s) % lay.ground.length], place: 'ground', slot: 'ground' };
+  const lay = sim.lay, i = sim.settlers.indexOf(s);
+  let k = 0, n = i;
+  while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
+  const home = SLEEP_ORDER[k];
+  if (home && built(sim, home)) return { at: lay.beds[home][n], place: 'leanto', slot: home };
+  return { at: lay.ground[i % lay.ground.length], place: 'ground', slot: 'ground' };
+}
+// A place by the fire: on the log seats if they are built, on the ground if not
+seatOf = function seatOf(sim, s) {
+  const i = sim.settlers.indexOf(s), on = built(sim, 'seats');
+  const p = (on ? sim.lay.seats : sim.lay.groundSeats)[i % 8];
+  return { x: p.x, z: p.z, yaw: p.yaw, ground: !on };
 }
 function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
@@ -951,13 +1325,13 @@ function bathroomSpot(sim, s) {
 }
 
 makeTask = function makeTask(sim, s, kind, opts = {}) {
-  const lay = sim.lay, fire = lay.fire, seat = lay.seats[sim.settlers.indexOf(s) % lay.seats.length];
+  const lay = sim.lay, fire = lay.fire, seat = seatOf(sim, s), sat = { seat: !seat.ground, ground: seat.ground, face: fire };
   const T = { id: sim.nextId++, kind, label: LABEL[kind] || kind, steps: [], i: 0, started: sim.t, owner: opts.owner || 'self' };
   const S = T.steps;
   switch (kind) {
     case 'sleep': {
       const sp = sleepSpot(sim, s);
-      T.label = sp.place === 'bed' ? 'Sleep in bed' : sp.place === 'hut' ? 'Sleep in the hut' : sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
+      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
       S.push(go(sp.at, 'walk to bed'), work('sleep', 480, 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: 'rested', fx: 'wake', outdoor: false, meters: [] }));
       break;
     }
@@ -965,7 +1339,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       S.push(work('collapsed', 600, 'out cold', { start: 'collapseStart', until: 'recovered', outdoor: false, meters: [] }));
       break;
     case 'persevere':
-      S.push(go(fire, 'drag themselves home'), work('sit', 60, 'recover at the fire', { each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+      S.push(go(seat, 'drag themselves home'), work('sit', 60, 'recover at the fire', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
       break;
     case 'home':
@@ -984,10 +1358,10 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       }
       const ready = foodCount(sim, 'meal') + foodCount(sim, 'dried') + foodCount(sim, 'fish') + foodCount(sim, 'berries') / 4;
       if (ready >= 0.25 && dist(s, fire) < 150) {
-        S.push(go(seat, 'walk to the fire'), work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+        S.push(go(seat, 'walk to the fire'), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else if (foodCount(sim, 'meat') > 0 && dist(s, fire) < 150) {
         T.label = 'Cook something and eat';
-        S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [] }), work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+        S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [], face: fire }), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else {
         const bush = nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
         if (!bush) return null;
@@ -1005,31 +1379,42 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       S.push(go(lay.bath, 'walk down to the sea'), work('bathe', 30, 'wash in the sea', { fx: 'bathe', outdoor: false, meters: [] }), go(fire, 'walk back up'));
       break;
     }
-    case 'rest':
-      S.push(go(seat, 'walk to the fire'), work('sit', 45, 'sit and rest', { each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+    case 'rest': {
+      // on the bare ground, only as long as the lesson says they will put up with it
+      const mins = seat.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
+      S.push(go(seat, 'walk to the fire'), work('sit', mins, seat.ground ? 'sit on the ground and rest' : 'sit and rest', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       break;
+    }
     case 'idle':
-      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { fx: 'idle', outdoor: false, meters: [] }));
+      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...sat, fx: 'idle', outdoor: false, meters: [] }));
       break;
     case 'chop': {
+      // CD, 2026-12-05: walk to a real tree, fell it, then cut it up where it lies over many trips
       if (!toolFree(sim, 'axe', s)) return null;
-      const tr = nearest(sim.isl.trees, lay.pile, (t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, fire) < 160);
+      const W = woodWanted(sim, shortfall(sim));
+      if (!anyWanted(W) && opts.owner !== 'player') return null;
+      const all = !anyWanted(W);
+      const B = buckTask(sim, s, T, W, all);
+      if (B) break;
+      const tr = treeToFell(sim, W, all);
       if (!tr) return null;
       sim.world.reserved['t' + tr.id] = s.id;
+      const P = treePieces(sim.isl, tr);
+      T.label = 'Fell a ' + tr.kind;
       const stand = nearestPassable(sim.nav, { x: tr.x - 1.3, z: tr.z + 0.4 });
-      S.push(go(stand, 'walk to a tree'), work('chop', 40, 'chop it down', { tool: 'axe', attr: 'STR', fx: 'fell', each: 'treeStanding', tree: tr.id, face: tr, heavy: true, role: 'gatherer' }),
-        go(lay.pile, 'carry logs to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
-      T.keepCarry = true;
+      S.push(go(stand, 'walk to a ' + tr.kind), work('chop', P.fellMins, 'fell it', { tool: 'axe', attr: 'STR', fx: 'fell', each: 'treeStanding', tree: tr.id, face: tr, heavy: true, role: 'gatherer' }));
       break;
     }
     case 'gather': {
+      // a rock: a large block chipped off with the pick, or two slabs of a small one by hand
       const big = toolFree(sim, 'pick', s);
-      const rk = nearest(sim.isl.rocks, lay.pile, (r) => (sim.world.rocks[r.id] ?? r.n) > 0 && !sim.world.reserved['r' + r.id] && (big || r.s <= 0.5) && dist(r, fire) < 220);
+      const rk = nearest(sim.isl.rocks, lay.pile, (r) => (sim.world.rocks[r.id] ?? rockBlocks(r.s)) > 0 && !sim.world.reserved['r' + r.id] && (big || r.s < SMALL_ROCK) && dist(r, fire) < 220);
       if (!rk) return null;
       sim.world.reserved['r' + rk.id] = s.id;
-      const mine = rk.s > 0.5;
-      S.push(go(nearestPassable(sim.nav, { x: rk.x - 0.9, z: rk.z }), 'walk to loose rock'),
-        work(mine ? 'mine' : 'pick', mine ? 22 : 9, mine ? 'break stone off' : 'pick up stones', { tool: mine ? 'pick' : null, attr: 'STR', fx: 'takeRock', rock: rk.id, face: rk, heavy: true, role: 'gatherer' }),
+      const small = rk.s < SMALL_ROCK;
+      T.label = small ? 'Pick up stone slabs' : 'Quarry a stone block';
+      S.push(go(nearestPassable(sim.nav, { x: rk.x - 0.9, z: rk.z }), 'walk to the rock'),
+        work(small ? 'pick' : 'mine', small ? 9 : 25, small ? 'lift two slabs' : 'chip a block off', { tool: small ? null : 'pick', attr: 'STR', fx: 'takeRock', rock: rk.id, small, face: rk, heavy: true, role: 'gatherer' }),
         go(lay.pile, 'carry stone to storage'), work('drop', 1, 'stack it', { fx: 'dropStock', outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -1038,7 +1423,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       const p = nearest(sim.piles, s, (q) => !sim.world.reserved['p' + q.id]);
       if (!p) return null;
       sim.world.reserved['p' + p.id] = s.id;
-      S.push(go(p, 'walk to loose ' + p.item), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
+      S.push(go(p, 'walk to the loose ' + describe(p.load)), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
         go(lay.pile, 'carry it to storage'), work('drop', 1, 'stack it', { fx: 'dropStock', outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -1078,7 +1463,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'cook':
-      S.push(go(seat, 'walk to the fire'), work('cook', 35, 'cook a meal', { fx: 'cook', tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, outdoor: false, meters: ['energy'] }));
+      S.push(go(seat, 'walk to the fire'), work('cook', 35, 'cook a meal', { face: fire, fx: 'cook', tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, outdoor: false, meters: ['energy'] }));
       break;
     case 'dry': {
       const r = sim.sites.find((x) => x.type === 'dryrack' && x.done); if (!r) return null;
@@ -1086,11 +1471,24 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = activeSites(sim).find((q) => (q.need.wood > q.have.wood && sim.stock.wood > 0) || (q.need.stone > q.have.stone && sim.stock.stone > 0));
+      const x = activeSites(sim).find((q) => wanted(q).some((k) => canSupply(sim, k)));
       if (!x) return null;
-      const item = x.need.wood > x.have.wood && sim.stock.wood > 0 ? 'wood' : 'stone';
-      T.site = x.id; T.label = 'Bring ' + item + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
-      S.push(go(lay.pile, 'walk to storage'), work('pick', 1, 'load up ' + item, { fx: 'takeStock', site: x.id, item, outdoor: false, meters: [] }),
+      // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
+      const est = { ...sim.stock }, load = {}, splits = [];
+      for (const k of wanted(x)) {
+        if (roomFor(s, load, k) < 1) break;
+        if (k === 'sM' && !(est.sM > 0) && est.sL > 0) { addTo(est, 'sL', -1); addTo(est, 'sM', 2); splits.push(['sL', 'sM']); }
+        if (k === 'sS' && !(est.sS > 0)) {
+          if (!(est.sM > 0) && est.sL > 0) { addTo(est, 'sL', -1); addTo(est, 'sM', 2); splits.push(['sL', 'sM']); }
+          if (est.sM > 0) { addTo(est, 'sM', -1); addTo(est, 'sS', 4); splits.push(['sM', 'sS']); }
+        }
+        if (takeFromStock(est, k)) addTo(load, k, 1);
+      }
+      if (!countOf(load)) return null;
+      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
+      S.push(go(lay.pile, 'walk to storage'));
+      for (const [from, to] of splits) S.push(work('mine', from === 'sL' ? 12 : 8, from === 'sL' ? 'split a block into slabs' : 'split a slab into small stones', { tool: toolFree(sim, 'pick', s) ? 'pick' : null, optTool: true, attr: 'STR', fx: 'split', from, to, heavy: true, outdoor: false }));
+      S.push(work('pick', 1, 'load up', { fx: 'takeStock', site: x.id, outdoor: false, meters: [] }),
         go(x, 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -1126,6 +1524,59 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
   return T;
 }
 
+/* ------------------------------ wood ------------------------------ */
+// The tree to fell: of the nearest standing trees in reach of the stack, the one whose wood best
+// fits what is wanted (large and medium logs count most), nearer is better
+const CLASS_W = { L: 4, M: 2, S: 1.5, K: 0.15 };
+// The best of the 16 nearest standing trees for what is wanted; if none of those yields any of it
+// (the nearest big trees are already down and only large wood is wanted), the nearest that does,
+// out to 260 m. Only looking at the nearest 16 left a gatherer idle for days with large wood
+// standing 30 m further out (seed 32, 2026-12-05).
+treeToFell = function treeToFell(sim, W, all) {
+  const lay = sim.lay;
+  const cand = sim.isl.trees.filter((t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, lay.pile) < 260)
+    .sort((a, b) => dist(a, lay.pile) - dist(b, lay.pile));
+  let best = null, bs = 0;
+  for (let i = 0; i < cand.length; i++) {
+    if (i >= 16 && best) break;
+    const t = cand[i], y = {};
+    for (const p of treePieces(sim.isl, t).pieces) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
+    let sc = 0; for (const c of LOG_CLASSES) sc += CLASS_W[c] * Math.min(all ? y[c] || 0 : W[c], y[c] || 0);
+    sc /= 1 + dist(t, lay.pile) / 40;
+    if (sc > bs) { bs = sc; best = t; }
+  }
+  return best;
+}
+// Cutting up a fallen tree: the pieces still on it, in the order they come off (limbs from their
+// tips, the trunk last), those of a wanted size, as many as one load holds, then home to the stack
+function buckTask(sim, s, T, W, all) {
+  const lay = sim.lay;
+  let best = null, bd = 1e9;
+  for (const id in sim.world.fallen) {
+    const t = sim.isl.trees[id], d = dist(t, lay.pile); if (d > 260) continue;
+    const f = sim.world.fallen[id], P = fallenPieces(sim.isl, t, f.dir);
+    const left = P.filter((p) => !f.taken.includes(p.i) && sim.world.reserved['f' + id + ':' + p.i] == null && (all || W[p.key[0]] > 0));
+    if (left.length && d < bd) { bd = d; best = { id, t, left }; }
+  }
+  if (!best) return null;
+  const S = T.steps, load = {};
+  for (const p of best.left) {
+    if (roomFor(s, load, p.key) < 1) continue;
+    addTo(load, p.key, 1);
+    sim.world.reserved['f' + best.id + ':' + p.i] = s.id;
+    // stand beside the cut, off the line of the log
+    const ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], L = Math.hypot(ax, az) || 1;
+    const at = nearestPassable(sim.nav, { x: p.a[0] - az / L * 0.7, z: p.a[2] + ax / L * 0.7 });
+    S.push(go(at, 'climb to the next cut'), work('buck', Math.max(1, p.mins), 'cut ' + labelOf(p.key) + ' free', { tool: 'axe', attr: 'STR', fx: 'buck', tree: +best.id, piece: p.i, key: p.key, face: { x: p.a[0], z: p.a[2], y: p.a[1] }, heavy: true, role: 'gatherer' }));
+    if (countOf(load) >= 12) break;
+  }
+  if (!countOf(load)) return null;
+  T.label = 'Cut up the fallen ' + best.t.kind;
+  S.push(go(lay.pile, 'carry ' + describe(load) + ' to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+  T.keepCarry = true;
+  return T;
+}
+
 /* ------------------------------ the player's orders ------------------------------ */
 applyPlayerInput = function applyPlayerInput(sim, rec) {
   const s = rec.sid != null ? sim.settlers[rec.sid] : null;
@@ -1134,12 +1585,13 @@ applyPlayerInput = function applyPlayerInput(sim, rec) {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
       sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id); return true;
     }
+    case 'call': return callMainland(sim);
     case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); return true;
     case 'goalRemove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
       sim.goals.splice(i, 1);
       // its unfinished sites go; what was delivered to them goes back to storage
-      for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) { sim.stock.wood += x.have.wood; sim.stock.stone += x.have.stone; }
+      for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) addAll(sim.stock, x.have);
       sim.sites = sim.sites.filter((q) => q.goal !== rec.id || q.done);
       return true;
     }
@@ -1195,6 +1647,9 @@ forecastNeeds = function forecastNeeds(sim, s) {
 
 
 
+
+
+
 TICK = 10;
 const HOUR = 3600, DAYS = 86400;
 DAY = DAYS;
@@ -1215,13 +1670,16 @@ layoutOf = function layoutOf(isl) {
   const yaw = Math.atan2(fwd.z, fwd.x);
   const slots = {};
   for (const k in BUILDINGS) if (BUILDINGS[k].f !== undefined) slots[k] = { ...at(BUILDINGS[k].f, BUILDINGS[k].r), yaw };
-  // beds inside the huts: three in the first, two (room for three) in the second
-  const beds = [];
-  for (const [hk, n] of [['hut1', 3], ['hut2', 3]]) {
-    const b = BUILDINGS[hk];
-    for (let i = 0; i < n; i++) beds.push({ ...at(b.f + 0.9, b.r - 1.7 + i * 1.7), yaw: yaw + Math.PI / 2, hut: hk });
-  }
-  const seats = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.3; seats.push(at(Math.cos(a) * 2.6, Math.sin(a) * 2.6)); }
+  // a point in a building's own frame (structures.js: x to the camp's right, z inland) to the world
+  const local = (type, x, z) => at(BUILDINGS[type].f + z, BUILDINGS[type].r + x);
+  // places round the fire: on the log seats once they are built, on the ground until then (a little
+  // nearer the fire, between where the seats will go), all facing the fire
+  const face = (p) => ({ ...p, yaw: Math.atan2(c.z - p.z, c.x - p.x) });
+  const seats = SEAT_SPOTS.map((q) => face(local('seats', q.x, q.z)));
+  const groundSeats = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; groundSeats.push(face(at(Math.sin(a) * 1.9, Math.cos(a) * 1.9))); }
+  // sleeping places under the lean-tos: four abreast under the big one, two under each small one
+  const beds = {};
+  for (const k of SLEEP_ORDER) { const n = BUILDINGS[k].sleeps; beds[k] = []; for (let i = 0; i < n; i++) beds[k].push({ ...local(k, (i - (n - 1) / 2) * 1.15, 0.15), yaw }); }
   const ground = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ground.push(at(Math.cos(a) * 4.2 + 1, Math.sin(a) * 4.2)); }
   // a bathing spot: the beach just above the waterline, straight down from camp
   let bx = L.x, bz = L.z; for (let s = 0; s < 40; s++) { const x = L.x + fwd.x * -s, z = L.z + fwd.z * -s; if (heightAt(isl, x, z) < 0.3) break; bx = x; bz = z; }
@@ -1234,38 +1692,45 @@ layoutOf = function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, yaw, slots, beds, seats, ground, bath: { x: bx, z: bz }, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
 }
 
 /* ------------------------------ creation ------------------------------ */
 createSim = function createSim(seed, opts = {}) {
   const isl = genIsland(seed), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
   const sim = {
-    v: 1, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
+    v: SAVE_V, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
-    settlers: [], stock: { wood: 0, stone: 0 }, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
+    settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
+    world: { felled: {}, fallen: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
-    phase1: null, okSince: null, nextId: 1, speedHint: 1,
+    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
-  FOUNDERS.forEach((f, i) => {
-    const a = (i - 1.5) * 1.6;
-    const p = nearestPassable(nav, { x: isl.landing.x + lay.right.x * a - lay.fwd.x * 0, z: isl.landing.z + lay.right.z * a });
-    sim.settlers.push({
-      id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder: true,
-      x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
-      m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
-      carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
-      sleep: null, ateHot: -1e9, bathT: 0, persevere: false,
-      stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
-    });
-  });
+  FOUNDERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, true)));
   for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21);
   event(sim, null, 'landed', 'The four come ashore with one crate of rations and one set of tools.');
+  setFallen([]);   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page)
   return sim;
 }
+
+// A settler stepping ashore: the i-th of a group of four at the landing
+function newSettler(sim, f, i, founder) {
+  const lay = sim.lay, isl = sim.isl, a = (i - 1.5) * 1.6;
+  const p = nearestPassable(sim.nav, { x: isl.landing.x + lay.right.x * a, z: isl.landing.z + lay.right.z * a });
+  return {
+    id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder,
+    x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
+    m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
+    carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
+    sleep: null, ateHot: -1e9, bathT: 0, persevere: false, sore: 0, groundMins: 0,
+    stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
+  };
+}
+// The save's version: a save of another version is refused whole (the page sets it aside and starts
+// fresh). 2 (2026-12-05): logs and stones by size, felled trees, lean-tos for eight.
+SAVE_V = 2;
 
 /* ------------------------------ helpers ------------------------------ */
 event = function event(sim, s, type, text) {
@@ -1309,9 +1774,9 @@ foodTarget = (sim) => TUNE.foodGoalDays * (sim.settlers.length + 1) * TUNE.meals
 toolEff = function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 1; }
 
 /* ------------------------------ needs ------------------------------ */
-const HEAVY = new Set(['chop', 'mine', 'build', 'carry']);
+const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
 const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look']);
-const DIRTY = new Set(['chop', 'mine', 'build', 'trap', 'forage', 'carry']);
+const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 moodTarget = function moodTarget(sim, s) {
   let t = 62;
@@ -1324,6 +1789,7 @@ moodTarget = function moodTarget(sim, s) {
   for (const k of ['health', 'energy', 'hunger', 'clean']) if (s.m[k] < 25) t -= 12;
   if (sim.stock && built(sim, 'latrine')) t += 2;
   if (s.role === 'leader' && s.act === 'sit') t += 8;
+  if (s.sore > 30) t -= Math.min(10, s.sore / 12);       // a sore back from the bare ground
   return clamp(t, 5, 100);
 }
 
@@ -1339,6 +1805,10 @@ function drain(sim, s, dt) {
   m.bladder -= (asleep ? TUNE.bladderSleep : TUNE.bladderAwake) * h;
   m.bowel -= (asleep ? TUNE.bowelSleep : TUNE.bowelAwake) * h;
   m.clean -= (asleep ? TUNE.cleanSleep : DIRTY.has(act) ? TUNE.cleanDirty : TUNE.cleanAwake) * h;
+  // sitting on the bare ground: dirtier, and sore for a while after
+  const st = s.task && s.task.steps ? s.task.steps[s.task.i] : null;
+  if ((act === 'sit' || act === 'eat') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
+  else if (s.sore > 0) s.sore = Math.max(0, s.sore - TUNE.soreFade * h);
   m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 ? 1 : 0.2);
   const mt = moodTarget(sim, s);
   m.mood += clamp(mt - m.mood, -TUNE.moodRate * h, TUNE.moodRate * h);
@@ -1380,7 +1850,7 @@ function moveAlong(sim, s, step, dt) {
   }
   const terrain = sim.nav.costAt(s.x, s.z);
   const mob = Math.max(0.45, Math.min(1, eff(s.m.energy) * 0.5 + 0.5) * Math.min(1, eff(s.m.health) * 0.6 + 0.4));
-  let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? 0.85 : 1) * (s.persevere ? 0.5 : 1);
+  let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? (s.carry.drag ? DRAG_PACE : 0.85) : 1) * (s.persevere ? 0.5 : 1);
   if (isDark(sim)) sp *= 0.85;
   let left = sp * dt, moved = 0;
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -1472,7 +1942,7 @@ function maybeInjure(sim, s, st, dt) {
 dropCarry = function dropCarry(sim, s) {
   if (!s.carry) return;
   if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
-  else sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, item: s.carry.item, n: s.carry.n });
+  else if (countOf(s.carry.load)) sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: s.carry.load });
   s.carry = null;
 }
 
@@ -1509,6 +1979,10 @@ preempt = function preempt(sim, s, T2) {
   const T = s.task;
   if (T && T.kind !== 'collapse' && T.kind !== 'persevere') {
     releaseTask(sim, s, T);
+    // resume by walking back: a job interrupted at its work (a meal, bedtime) is picked up where it
+    // was left, so the walk to it comes first (without this, a chop resumed by the fire was chopped
+    // at the fire: 18% of all chopping, traced 2026-12-05)
+    if (T.steps[T.i] && T.steps[T.i].do === 'work' && T.i > 0 && T.steps[T.i - 1].do === 'go') T.i--;
     const st = T.steps[T.i]; if (st && st.do === 'go') st.path = null;
     if (!s.carry || T.keepCarry) s.plan.unshift(T); else { dropCarry(sim, s); }
   }
@@ -1577,35 +2051,56 @@ FX = {
     s.m.mood = Math.min(100, s.m.mood + (st.pond ? 8 : 3));
     if (st.pond) s.pondUntil = sim.t + 12 * HOUR;
   },
-  // a resumed chop: the tree may have been felled, or claimed, while this settler was away
+  // a resumed fell: the tree may have been felled, or claimed, while this settler was away
   treeStanding(sim, s, st) {
     if (sim.world.felled[st.tree]) return false;
     const k = 't' + st.tree, who = sim.world.reserved[k];
     if (who != null && who !== s.id) return false;
     sim.world.reserved[k] = s.id;
   },
+  // the tree comes down, its top away from camp (seeded jitter of up to 0.6 rad)
   fell(sim, s, st) {
-    const tr = sim.isl.trees[st.tree];
+    const tr = sim.isl.trees[st.tree], fire = sim.lay.fire;
+    const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (sim.R.work.next() - 0.5) * 1.2;
     sim.world.felled[tr.id] = sim.t;
+    sim.world.fallen[tr.id] = { dir, taken: [] };
     delete sim.world.reserved['t' + tr.id];
-    const n = 3, take = Math.min(n, carryCap(s, 'wood'));
-    s.carry = { item: 'wood', n: take };
-    if (n - take > 0) sim.piles.push({ id: sim.nextId++, x: tr.x + 1, z: tr.z, item: 'wood', n: n - take });
-    event(sim, s, 'fell', null);
+    event(sim, s, 'fell', s.name + ' felled a ' + tr.kind + ' (' + tr.h.toFixed(0) + ' m).');
+    updateObstacles(sim);
   },
+  // one piece cut free of a fallen tree and added to the load
+  buck(sim, s, st) {
+    const f = sim.world.fallen[st.tree];
+    if (!f || f.taken.includes(st.piece)) return;                // someone else took it: on to the next
+    f.taken.push(st.piece);
+    if (!s.carry || !s.carry.load) s.carry = { load: {} };
+    addTo(s.carry.load, st.key, 1); s.carry.drag = dragged(s, s.carry.load);
+    if (f.taken.length >= fallenPieces(sim.isl, sim.isl.trees[st.tree], f.dir).length) delete sim.world.fallen[st.tree];
+    updateObstacles(sim);
+  },
+  // quarrying: a large block chipped off a rock with the pick, or two slabs of a small rock by hand
   takeRock(sim, s, st) {
-    const rk = sim.isl.rocks[st.rock], left = sim.world.rocks[rk.id] ?? rk.n;
-    const take = Math.min(left, carryCap(s, 'stone'));
-    sim.world.rocks[rk.id] = left - take; delete sim.world.reserved['r' + rk.id];
-    s.carry = { item: 'stone', n: take };
+    const rk = sim.isl.rocks[st.rock], left = sim.world.rocks[rk.id] ?? rockBlocks(rk.s);
+    delete sim.world.reserved['r' + rk.id];
+    if (left <= 0) return false;
+    sim.world.rocks[rk.id] = left - 1;
+    s.carry = { load: st.small ? { sM: 2 } : { sL: 1 } }; s.carry.drag = dragged(s, s.carry.load);
+  },
+  // a block split in two at the stack, or a slab into four cubes (the pick as a wedge)
+  split(sim, s, st) {
+    if (!(sim.stock[st.from] > 0)) return;
+    addTo(sim.stock, st.from, -1); addTo(sim.stock, st.to, st.from === 'sL' ? 2 : 4);
   },
   pickPile(sim, s, st) {
     const p = sim.piles.find((x) => x.id === st.pile); if (!p) return false;
-    const take = Math.min(p.n, carryCap(s, p.item)); p.n -= take; s.carry = { item: p.item, n: take };
-    if (p.n <= 0) sim.piles = sim.piles.filter((x) => x !== p);
     delete sim.world.reserved['p' + p.id];
+    const load = {};
+    for (const k of Object.keys(p.load)) { const n = Math.min(p.load[k], roomFor(s, load, k)); if (n > 0) { addTo(load, k, n); addTo(p.load, k, -n); } }
+    if (!countOf(p.load)) sim.piles = sim.piles.filter((x) => x !== p);
+    if (!countOf(load)) return false;
+    s.carry = { load, drag: dragged(s, load) };
   },
-  dropStock(sim, s) { if (s.carry && !s.carry.food) { sim.stock[s.carry.item] = (sim.stock[s.carry.item] || 0) + s.carry.n; s.carry = null; } },
+  dropStock(sim, s) { if (s.carry && s.carry.load) { addAll(sim.stock, s.carry.load); s.carry = null; } },
   dropFood(sim, s) { if (s.carry && s.carry.food) { addFood(sim, s.carry.item, s.carry.n); s.carry = null; } },
   pickBerries(sim, s, st) {
     const b = sim.world.bushes[st.bush] ?? sim.isl.bushes[st.bush].berries;
@@ -1638,24 +2133,32 @@ FX = {
     const meat = takeFood(sim, 'meat', 4), fish = takeFood(sim, 'fish', 4);
     const n = meat * 2 + fish * 1.5; if (n) addFood(sim, 'dried', n);
   },
+  // load up at the stack for a site: what its next parts want, in the order they go up; a longer
+  // log of the right size is cut to length here and the offcut goes back on the stack
   takeStock(sim, s, st) {
     const x = site(sim, st.site); if (!x) return false;
-    const item = st.item, want = Math.min(carryCap(s, item), x.need[item] - x.have[item], sim.stock[item]);
-    if (want <= 0) return false;
-    sim.stock[item] -= want; s.carry = { item, n: want };
+    const load = {};
+    for (const k of wanted(x)) {
+      if (roomFor(s, load, k) < 1) break;
+      if (!takeFromStock(sim.stock, k)) continue;
+      addTo(load, k, 1);
+    }
+    if (!countOf(load)) return false;
+    s.carry = { load, drag: dragged(s, load) };
   },
   toSite(sim, s, st) {
     const x = site(sim, st.site);
-    if (!x || !s.carry) { dropCarry(sim, s); return; }
-    const room = x.need[s.carry.item] - x.have[s.carry.item], put = Math.min(room, s.carry.n);
-    x.have[s.carry.item] += put; s.carry.n -= put;
-    if (s.carry.n > 0) sim.stock[s.carry.item] += s.carry.n;
+    if (!x || !s.carry || !s.carry.load) { dropCarry(sim, s); return; }
+    for (const k in s.carry.load) {
+      const put = Math.min(s.carry.load[k], (x.need[k] || 0) - (x.have[k] || 0));
+      if (put > 0) addTo(x.have, k, put);
+      if (s.carry.load[k] - Math.max(0, put) > 0) addTo(sim.stock, k, s.carry.load[k] - Math.max(0, put));
+    }
     s.carry = null;
   },
   buildEach(sim, s, st, T, dt, rate) {
     const x = site(sim, st.site); if (!x || x.done) return;
-    const frac = Math.min(x.have.wood / Math.max(1, x.need.wood), x.need.stone ? x.have.stone / x.need.stone : 1);
-    const allowed = frac * x.hours + 1e-9;
+    const allowed = readyParts(x) / STRUCTURES[x.type].length * x.hours + 1e-9;
     if (x.prog >= allowed) { st.done = st.mins * 60; return; }
     x.prog = Math.min(allowed, x.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
@@ -1670,14 +2173,64 @@ FX = {
     event(sim, s, 'cheer', s.name + ' talked things through with ' + o.name + '.');
   },
   fixEach(sim, s, st, T, dt, rate) {
-    const k = TOOLS.filter((t) => sim.tools[t].by == null || sim.tools[t].by === s.id).sort((a, b) => sim.tools[a].cond - sim.tools[b].cond)[0];
+    const k = Object.keys(sim.tools).filter((t) => sim.tools[t].by == null || sim.tools[t].by === s.id).sort((a, b) => sim.tools[a].cond - sim.tools[b].cond)[0];
     if (k) sim.tools[k].cond = Math.min(100, sim.tools[k].cond + TUNE.toolFix * rate * dt / HOUR);
   },
   look(sim, s) { discover(sim, s); },
   idle() {},
 };
 
-carryCap = function carryCap(s, item) { return (TUNE.carry[item] || 4) + (item === 'wood' && s.attrs.STR >= 15 ? 1 : 0) + (item === 'stone' && s.attrs.STR >= 15 ? 1 : 0); }
+/* ------------------------------ materials ------------------------------ */
+// How many of a building's parts can go up with what has been delivered: its parts in order, up to
+// the first one whose log or stone is not there yet (thatch needs nothing counted)
+readyParts = function readyParts(x) {
+  const used = {}; let n = 0;
+  for (const p of STRUCTURES[x.type]) {
+    if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
+    n++;
+  }
+  return n;
+}
+// What a site still wants, one key per missing part, in the order the parts go up
+wanted = function wanted(x) {
+  const used = {}, out = [];
+  for (const p of STRUCTURES[x.type]) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
+  return out;
+}
+// The stock a log of key k can be cut from: k itself, or the shortest longer log of its size
+sourceOf = function sourceOf(stock, k) {
+  if ((stock[k] || 0) > 0) return k;
+  if (!isLog(k)) return null;
+  for (let ft = logFt(k) + 1; ft <= 8; ft++) { const q = logKey(logClass(k), ft); if ((stock[q] || 0) > 0) return q; }
+  return null;
+}
+// Take one k from a stock map, cutting a longer log down (the offcut back in): false if none
+takeFromStock = function takeFromStock(stock, k) {
+  const q = sourceOf(stock, k); if (!q) return false;
+  addTo(stock, q, -1);
+  if (q !== k) addTo(stock, logKey(logClass(k), logFt(q) - logFt(k)), 1);
+  return true;
+}
+// What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
+// carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
+// with a fallen limb in it costs one more, like scrub)
+updateObstacles = function updateObstacles(sim) {
+  const extra = new Map(), C = NAV_CELL, lying = [];
+  for (const id in sim.world.fallen) {
+    const f = sim.world.fallen[id];
+    for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) {
+      if (p.key[0] === 'K' || f.taken.includes(p.i)) continue;
+      lying.push(p);
+      const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+      for (let i = 0; i <= n; i++) {
+        const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
+        if (c >= 0) extra.set(c, 1);
+      }
+    }
+  }
+  setObstacles(sim.nav, extra);
+  setFallen(lying);
+}
 
 completeSite = function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
@@ -1694,7 +2247,9 @@ const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', clean: 'hygiene', heal
 function nightlyReview(sim) {
   for (const s of sim.settlers) {
     for (const k in REVIEW) if (s.dayMin && s.dayMin[k] < 50) learnEvent(sim, s, REVIEW[k]);
-    s.dayMin = {};
+    // an hour a day sat on the bare ground, and a sore back to show for it
+    if ((s.groundMins || 0) >= TUNE.groundLesson && !built(sim, 'seats')) learnEvent(sim, s, 'groundSit');
+    s.dayMin = {}; s.groundMins = 0;
   }
 }
 function worldHourly(sim) {
@@ -1742,7 +2297,7 @@ function social(sim) {
 
 function phase1Check(sim) {
   if (sim.phase1) return;
-  const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sim.sites.filter((x) => x.type === 'bed' && x.done).length >= 5;
+  const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sleepPlaces(sim) >= PHASE1_SLEEPS;
   const food = mealUnits(sim) >= foodTarget(sim);
   const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].every((k) => s.m[k] >= 50));
   if (!ok) {
@@ -1752,8 +2307,30 @@ function phase1Check(sim) {
   sim.p1 = { builtAll, food, okHours: sim.okSince == null ? 0 : (sim.t - sim.okSince) / HOUR };
   if (builtAll && food && sim.okSince != null && sim.t - sim.okSince >= 48 * HOUR) {
     sim.phase1 = { done: true, t: sim.t, day: dayOf(sim) };
-    event(sim, null, 'phase1', 'Phase 1 complete: the camp can take a fifth settler.');
+    event(sim, null, 'phase1', 'Phase 1 complete: the camp can sleep eight. Time to call the mainland.');
   }
+}
+sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && BUILDINGS[x.type].sleeps || 0), 0);
+
+// The phone call (CD, 2026-12-05): after phase 1, a call to the mainland reports the camp's state
+// and brings a boat: four newcomers, rations, and a crate of tools for phase 2. Input {type:'call'}.
+callMainland = function callMainland(sim) {
+  if (!sim.phase1 || sim.call) return false;
+  sim.call = { t: sim.t, arrive: sim.t + ARRIVAL_HOURS * HOUR, landed: null };
+  const lead = sim.settlers.find((s) => s.role === 'leader');
+  event(sim, lead, 'call', (lead ? lead.name : 'The leader') + ' called the mainland: the camp is ready for four more. A boat is on its way.');
+  return true;
+}
+function arrivals(sim) {
+  if (!sim.call || sim.call.landed != null || sim.t < sim.call.arrive) return;
+  sim.call.landed = sim.t;
+  const k0 = sim.settlers.length;
+  NEWCOMERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, false)));
+  const S = sim.settlers;
+  for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(sim.R.social.next() * 21); }
+  addFood(sim, 'dried', ARRIVAL_RATIONS);
+  for (const k of CRATE_TOOLS) sim.tools[k] = { cond: 100, by: null };
+  event(sim, null, 'arrive', 'The boat landed: ' + NEWCOMERS.map((f) => f.name).join(', ') + ' came ashore with ' + ARRIVAL_RATIONS + ' dried rations and a crate of tools: a sledgehammer, a hand planer and large saws.');
 }
 
 /* ------------------------------ the tick ------------------------------ */
@@ -1764,6 +2341,7 @@ step = function step(sim) {
   if (sim.tick % 6 === 0) { social(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
   if (sim.tick % 60 === 0) leaderTick(sim);
   if (sim.tick % 360 === 0) { worldHourly(sim); phase1Check(sim); }
+  if (sim.call) arrivals(sim);
   // the hour as ticks: pin any player input to the tick it arrived on
 }
 runFor = function runFor(sim, secs) { const n = Math.round(secs / TICK); for (let i = 0; i < n; i++) step(sim); }
@@ -1807,7 +2385,8 @@ validateSnap = function validateSnap(o) {
   if (!o || typeof o !== 'object') bad('not an object');
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
   for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
-  if (o.settlers.length !== FOUNDERS.length) bad('settler count');
+  if (o.v !== SAVE_V) bad('version ' + o.v);
+  if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
@@ -1815,8 +2394,12 @@ validateSnap = function validateSnap(o) {
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
   if (!o.tools || TOOLS.some((k) => !o.tools[k] || !Number.isFinite(o.tools[k].cond))) bad('tools');
-  if (!o.stock || !Number.isFinite(o.stock.wood) || !Number.isFinite(o.stock.stone)) bad('stock');
-  if (!o.world || !o.world.felled || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k)) && Number.isInteger(m[k]) && m[k] >= 0);
+  if (!isMap(o.stock)) bad('stock');
+  for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
+  for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
+  if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
   if (!o.R) bad('random streams');
   for (const k of ['life', 'work', 'learn', 'food', 'social']) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
 }
@@ -1825,8 +2408,10 @@ restore = function restore(snap) {
   const sim = createSim(snap.seed);
   for (const k in snap) if (k !== 'R') sim[k] = snap[k];
   for (const k in snap.R) sim.R[k].load(snap.R[k]);
-  for (const s of sim.settlers) s.look = FOUNDERS[s.id] ? FOUNDERS[s.id].look : s.look;
+  const defs = [...FOUNDERS, ...NEWCOMERS];
+  for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
+  updateObstacles(sim);
   return sim;
 }
 simHash = function simHash(sim) { return hashState(snapshot(sim)); }
@@ -4642,6 +5227,9 @@ buildNextSkin = function buildNextSkin(looks) {
 
 
 
+
+
+
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
 const mul = (a, k) => V(a.x * k, a.y * k, a.z * k), madd = (a, b, k) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k);
@@ -4708,18 +5296,20 @@ viewOf = function viewOf(s, prev, a, mult, sim) {
   const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
-    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null };
+    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null };
 }
 
 // What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
 // far its near side is from that centre toward the worker (r, metres). Only for acts whose thing
 // is drawn in the world (a trunk, a rock, a bush, the tool bench); the others carry their own props.
-const TRUNK = { oak: 0.225, pine: 0.175, palm: 0.14 };   // half the trunk boxes render.js draws
 anchorOf = function anchorOf(sim, s, st) {
   const f = st.face; if (!f) return null;
-  if (s.act === 'chop') return { x: f.x, z: f.z, r: TRUNK[f.kind] || 0.2 };
-  if (s.act === 'mine') {
-    const left = (sim.world && sim.world.rocks[f.id]) ?? f.n, sc = f.s * (0.6 + 0.4 * left / f.n);
+  // the trunk as the page draws it: the butt of the tree's own skeleton (trees.js)
+  if (s.act === 'chop') return { x: f.x, z: f.z, r: f.kind ? treePieces(sim.isl, f).baseDia / 2 : 0.2 };
+  if (s.act === 'buck') return { x: f.x, z: f.z, r: 0.08 };    // a log on the ground, the axe swung down onto it
+  if (s.act === 'mine' && st.rock != null) {
+    const n = rockBlocks(f.s), left = (sim.world && sim.world.rocks[f.id]) ?? n, sc = f.s * Math.cbrt(Math.max(0.15, left / n));
     // the pick lands 0.26 m up (zmh-anim's MINE_S): into the face of a rock taller than that (r
     // between the box's half depth and half width), onto the top of a low one, a third of the way in
     return { x: f.x, z: f.z, r: (1.1 * sc - 0.1 > 0.28 ? 0.7 : 0.3) * sc };
@@ -4747,7 +5337,11 @@ updateRig = function updateRig(rig, st, dt, isl) {
     rig.yaw = st.yaw; rig.yawRate = 0; rig.py = null; rig.pyV = 0; rig.wasMoving = false;
     plantFeet(rig, isl); rig.epoch++;
   }
-  const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
+  let act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  rig.axeDown = act === 'buck';
+  if (act === 'buck') act = 'mine';
+  rig.seat = st.seat;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
@@ -4859,7 +5453,7 @@ function motion(rig, st, isl, h, tx, tz) {
   springStep(rig, 'aOff', 0, h, 7);
   const group = rig.group, sf = swingShare(ra);
   const fw = dirOf(rig.yaw), rtF = V(-fw.z, 0, fw.x);
-  const g0 = heightAt(isl, rig.x, rig.z);
+  const g0 = surfaceAt(isl, rig.x, rig.z);   // the ground, or a fallen log being climbed over
   // the lean: the gait's posture and the slope, plus the acceleration (a/g forward; braking leans
   // back only a little, people brake with their feet)
   let leanT = 0;
@@ -4935,7 +5529,7 @@ function motion(rig, st, isl, h, tx, tz) {
       f.toYaw += wrapA(rig.yaw - f.toYaw);
       if (!f.toS) f.toS = raw;
       else if (t < 0.85) f.toS = lerpV(f.toS, raw, 1 - Math.exp(-h / 0.06));
-      f.toG = heightAt(isl, f.toS.x, f.toS.z);
+      f.toG = surfaceAt(isl, f.toS.x, f.toS.z);
       if (f.ty == null) { f.ty = f.toG; f.tyV = 0; }
       springStep(f, 'ty', f.toG, h, 40);
       if (f.t >= 1) {
@@ -4946,7 +5540,7 @@ function motion(rig, st, isl, h, tx, tz) {
     // ---- stance: planted, the heel peeling late in the stance and whenever the hip has moved past
     // what the flat foot reaches
     if (!f.sw) {
-      f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
+      f.plant.y = surfaceAt(isl, f.plant.x, f.plant.z);
       f.st += h;
       const sp = movingF ? clamp((lp - sf) / (1 - sf), 0, 1) : 0;
       const tgt = Math.max(smooth((sp - 0.62) / 0.38) * 0.09 * s * clamp(rig.mv, 0, 1), heelNeed(hipOf(i), f.plant, dirOf(f.fyaw), s));
@@ -4958,7 +5552,8 @@ function motion(rig, st, isl, h, tx, tz) {
   // ---- the pelvis height, through a spring: the gait's or the work's height, brought down to what
   // the planted feet reach, and to where a swinging foot will land, seen from where the hip will be
   let pyT;
-  if (group === 'sit') pyT = g0 + 0.47 * s;
+  // sitting: on the bare ground, on a log seat (its top, structures.js), or on a prop at chair height
+  if (group === 'sit') pyT = rig.seat === 'ground' ? g0 + 0.11 * s : rig.seat === 'log' ? g0 + SEAT_TOP + 0.07 * s : g0 + 0.47 * s;
   else {
     if (LOCO.has(group)) {
       let gs = 0, nG = 0;
@@ -5122,7 +5717,7 @@ function toolPose(rig, st, isl, fw, rt) {
   const frame = r.frame && frameW(r.frame);
   // the hand nearest the handle's butt carries the tool while a blend is under way
   const hand = frame ? (Math.hypot(J[8].x - frame.o[0], J[8].y - frame.o[1], J[8].z - frame.o[2]) < Math.hypot(J[12].x - frame.o[0], J[12].y - frame.o[1], J[12].z - frame.o[2]) ? 8 : 12) : 12;
-  rig.work = { act, tool: r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
+  rig.work = { act, tool: rig.axeDown && r.tool ? 'axe' : r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
   for (let i = 0; i < 2; i++) {
     const a = J[i ? 19 : 15], f = rig.feet[i];
     f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
@@ -5202,6 +5797,17 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
     }
     case 'squat': P.lean = 0.3; P.kneePole = fw; P.armL = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; P.armR = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; break;
     case 'eat': case 'sit': {
+      if (rig.seat === 'ground') {
+        // on the ground: legs out in front, knees up a little, leaning back on the hands between bites
+        for (let i = 0; i < 2; i++) { const a = front(0.74, 0.07, i ? 0.14 : -0.14); a.y = heightAt(isl, a.x, a.z) + 0.07 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(madd(a, fw, 0.16), UP, 0.08); }
+        P.kneePole = norm(add(UP, mul(fw, 0.4))); P.lean = -0.06;
+        const knees = front(0.42, 0.3);
+        P.gripL = front(-0.12, 0.05, -0.24); P.wL = 1;
+        if (act === 'eat') { const k = 0.5 + 0.5 * Math.sin(t * 1.4); P.gripR = lerpV(knees, madd(madd(sh, fw, 0.16 * s), UP, 0.18 * s), smooth(k)); }
+        else P.gripR = front(-0.12, 0.05, 0.24);
+        P.wR = 1;
+        break;
+      }
       for (let i = 0; i < 2; i++) { const a = front(0.42, 0.08, i ? 0.13 : -0.13); a.y = heightAt(isl, a.x, a.z) + 0.08 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, fw, 0.2); }
       P.kneePole = norm(add(fw, UP)); P.lean = 0.08;
       const knees = front(0.38, 0.55);
@@ -10520,6 +11126,211 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
 }
 
 }
+/* ===== trees.js ===== */
+{
+// trees.js — a tree as wood (CD, 2026-12-05): "One single tree should produce a realistic number of
+// logs based on its size ... chop that one tree down and then cut it into pieces over time". The
+// pieces come from the very skeleton the page draws the tree from (zmh-flora's, vendored), grown once
+// per kind and variant and scaled to the tree, so what a tree yields is what it looks like: its trunk
+// and every limb thick enough to keep, cut from the butt into whole feet, 8 ft wherever the wood
+// allows, each piece classed by its small end (materials.js). DOM-free and deterministic; nothing
+// here is saved (the save keeps which tree fell which way and which pieces are gone).
+
+
+
+
+
+
+STUMP_H = 0.4;
+// The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush
+const MIN_FT = { L: 2, M: 2, S: 2, K: 4 };            // the felling cut, above the ground (assumed)
+const SINK = 0.12;                     // render.js plants a tree this far into the ground
+
+// The variants the page grows (flora-host.js FLORA_JOBS): tree t is drawn as variant t.id % n.
+const JOBS = {};
+for (const j of FLORA_JOBS) if (j.kind === 'tree') (JOBS[j.key] ??= [])[j.variant] = j;
+treeVariant = (t) => t.id % JOBS[t.kind].length;
+// The yaw render.js gives tree t (the flora shader's R: x' = c x + s z, z' = -s x + c z)
+treeYaw = (t) => ((t.id * 2654435761 % 1000) / 1000) * 6.2832;
+
+// One skeleton per kind and variant: the branches thick enough at the base to yield a stick at the
+// smallest scale a tree is drawn at (0.6 x), as polylines of { p, r }, and the grown height.
+const SKEL = new Map();
+function skeleton(kind, v) {
+  const key = kind + v;
+  if (SKEL.has(key)) return SKEL.get(key);
+  const j = JOBS[kind][v];
+  const plant = kind === 'palm' ? growPalm(j.opts) : growTree(j.species, j.opts);
+  let h = 0; for (const b of plant.branches) for (const q of b.nodes) h = Math.max(h, q.p[1]);
+  const keep = kind === 'palm' ? plant.branches.slice(0, 1) : plant.branches.filter((b) => !b.shoot && b.nodes[0].r * 2 * 0.6 >= LOGS.K.min * 0.5);
+  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })) };
+  SKEL.set(key, sk);
+  return sk;
+}
+
+// How long one cut takes with a sharp axe, in game minutes, by the diameter at the cut (assumed: a
+// 30 cm cut about 10 minutes, rising with the area of the cut).
+cutMins = (dia) => 0.3 + 10 * (dia / 0.3) ** 2;
+
+// A standing tree's pieces, in the order they come off it once it is down: the crown's small limbs
+// first, from their tips, the trunk last (limbing, then bucking). Each { key, a, b, dia, mins }: a the
+// end toward the trunk (where it is cut), b the far end, both in the tree's standing frame (world
+// x, z; y above the stump's foot), dia the diameter at the cut.
+const CUTS = new Map();
+treePieces = function treePieces(isl, t) {
+  const ck = isl.seed + ':' + t.id;
+  if (CUTS.has(ck)) return CUTS.get(ck);
+  const sk = skeleton(t.kind, treeVariant(t)), k = t.h / sk.height, yaw = treeYaw(t), c = Math.cos(yaw), s = Math.sin(yaw);
+  const toW = (p) => [t.x + (c * p[0] + s * p[2]) * k, p[1] * k - SINK, t.z + (-s * p[0] + c * p[2]) * k];
+  const out = [];
+  sk.branches.forEach((b, bi) => {
+    const N = b.nodes, S = [0];
+    for (let i = 1; i < N.length; i++) { const a = N[i - 1].p, q = N[i].p; S.push(S[i - 1] + Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]) * k); }
+    const at = (d) => {
+      let i = 1; while (i < N.length - 1 && S[i] < d) i++;
+      const f = Math.min(1, Math.max(0, (d - S[i - 1]) / Math.max(1e-9, S[i] - S[i - 1]))), a = N[i - 1], q = N[i];
+      return { p: [a.p[0] + (q.p[0] - a.p[0]) * f, a.p[1] + (q.p[1] - a.p[1]) * f, a.p[2] + (q.p[2] - a.p[2]) * f], r: (a.r + (q.r - a.r) * f) * k };
+    };
+    const L = S[S.length - 1];
+    let d = b.order === 0 ? (STUMP_H + SINK) : 0;
+    const mine = [];
+    while (L - d >= FT - 1e-6) {
+      // the longest whole-foot piece (8 ft at most) whose small end still makes a class
+      let ft = Math.min(MAX_FT, Math.floor((L - d) / FT + 1e-6)), cls = null;
+      for (; ft >= 1; ft--) { cls = classOf(at(d + ft * FT).r * 2); if (cls) break; }
+      if (!cls || ft < MIN_FT[cls]) break;   // what is left is brush, left where it lies
+      const A = at(d), B = at(d + ft * FT);
+      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi });
+      d += ft * FT;
+    }
+    out.push(...mine.reverse());   // from the tip toward the trunk
+  });
+  out.sort((x, y) => y.order - x.order || (x.order === 0 ? 0 : x.bi - y.bi));
+  const res = { pieces: out, baseDia: out.length ? out[out.length - 1].dia : 0.2, fellMins: 2 * cutMins(sk.branches[0].nodes[0].r * 2 * k) };
+  CUTS.set(ck, res);
+  return res;
+}
+// What a tree would yield, as { key: count }
+treeYield = function treeYield(isl, t) { const m = {}; for (const p of treePieces(isl, t).pieces) m[p.key] = (m[p.key] || 0) + 1; return m; }
+
+// The pieces of a felled tree as they lie: the tree turned about its stump so its top lies `dir`
+// (radians, world x toward z) from the stump. The trunk lies on the ground; limbs that pointed the way
+// it fell are pressed flat, the ones on its far side stick up. World coords; y is height.
+fallenPieces = function fallenPieces(isl, t, dir) {
+  const P = treePieces(isl, t), dx = Math.cos(dir), dz = Math.sin(dir);
+  const g0 = heightAt(isl, t.x, t.z);
+  const fall = (p, r) => {
+    const rx = p[0] - t.x, ry = p[1] - STUMP_H, rz = p[2] - t.z;
+    const hd = rx * dx + rz * dz, px = rx - dx * hd, pz = rz - dz * hd;
+    const x = t.x + px + dx * ry, z = t.z + pz + dz * ry;
+    const up = Math.max(0, -hd) * 0.8;   // a limb from the far side, sticking up (a little sag)
+    return [x, Math.max(g0, heightAt(isl, x, z)) + r + up, z];
+  };
+  return P.pieces.map((p, i) => { const r = logR(p.key); return { i, key: p.key, a: fall(p.a, r), b: fall(p.b, r), r, mins: p.mins }; });
+}
+
+// What a walker stands on (CD, 2026-12-05: "settlers should have to climb over or under branches"):
+// the ground, or the top of a fallen log lying there. sim.js hands over the pieces still lying
+// (setFallen, from updateObstacles) and the gait plants its feet and carries its hips on surfaceAt,
+// so a settler steps up onto a trunk and down off it. A limb held up more than STEP_UP clear of the
+// ground is walked under (no duck pose yet). Not saved: rebuilt from the save's fallen trees.
+const SURF = new Map(), SC = 2, STEP_UP = 0.75;
+const cellKey = (x, z) => Math.floor(x / SC) + ',' + Math.floor(z / SC);
+setFallen = function setFallen(pieces) {
+  SURF.clear();
+  for (const p of pieces) {
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L / SC) * 2);
+    const seen = new Set();
+    for (let i = 0; i <= n; i++) {
+      const x = p.a[0] + (p.b[0] - p.a[0]) * i / n, z = p.a[2] + (p.b[2] - p.a[2]) * i / n;
+      for (const dx of [-p.r, p.r]) for (const dz of [-p.r, p.r]) {
+        const k = cellKey(x + dx, z + dz); if (seen.has(k)) continue; seen.add(k);
+        (SURF.get(k) || SURF.set(k, []).get(k)).push(p);
+      }
+    }
+  }
+}
+surfaceAt = function surfaceAt(isl, x, z) {
+  const g = heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
+  if (!list) return g;
+  let top = g;
+  for (const p of list) {
+    const ax = p.a[0], az = p.a[2], dx = p.b[0] - ax, dz = p.b[2] - az, L2 = dx * dx + dz * dz || 1e-9;
+    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    const ex = ax + dx * u - x, ez = az + dz * u - z, d2 = ex * ex + ez * ez;
+    if (d2 >= p.r * p.r) continue;
+    const y = p.a[1] + (p.b[1] - p.a[1]) * u + Math.sqrt(p.r * p.r - d2);   // the log's upper surface here
+    if (y - g < STEP_UP && y > top) top = y;
+  }
+  return top;
+}
+
+}
+/* ===== stones.js ===== */
+{
+// stones.js — a rough-hewn stone (CD, 2026-12-05): the large block "rough hewn cube shape", the
+// medium slab its half ("look like they could fit back together"), the small cube a quarter of the
+// slab. A box whose corners are knocked out of true, every face flat-shaded, drawn in zmh-materials'
+// basalt. The mesh is in the kit's format (lib/mesh.mjs: pos, nrm, tan, uv, ao, col, idx, groups)
+// and sits with its foot at y = 0. Corners are jittered by their place in the parent block, so a
+// slab's corners are the block's own where they share them. DOM-free.
+
+const hash = (a, b, c, d) => {
+  let h = 2166136261 >>> 0;
+  for (const v of [a, b, c, d]) { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619) >>> 0; h ^= h >>> 13; }
+  return (h % 100000) / 100000;
+};
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+// size [x, y, z] in metres; seed picks the parent block; rough is the corner jitter as a share of
+// the smallest side (assumed 0.12)
+hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12) {
+  const [sx, sy, sz] = size, j = Math.min(sx, sy, sz) * rough;
+  const corner = (i, k, l) => {
+    const x = (i - 0.5) * sx, y = k * sy, z = (l - 0.5) * sz;
+    const f = (n) => (hash(seed, x + n, y * 2 + n, z - n) - 0.5) * 2 * j;
+    return [x + f(1), Math.max(0, y + (k ? f(2) : 0)), z + f(3)];
+  };
+  const C = [];
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) C[i * 4 + k * 2 + l] = corner(i, k, l);
+  const c = (i, k, l) => C[i * 4 + k * 2 + l];
+  const faces = [
+    { P: [c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)], out: [1, 0, 0] },
+    { P: [c(0, 0, 1), c(0, 1, 1), c(0, 1, 0), c(0, 0, 0)], out: [-1, 0, 0] },
+    { P: [c(0, 1, 0), c(0, 1, 1), c(1, 1, 1), c(1, 1, 0)], out: [0, 1, 0] },
+    { P: [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)], out: [0, -1, 0] },
+    { P: [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], out: [0, 0, 1] },
+    { P: [c(1, 0, 0), c(0, 0, 0), c(0, 1, 0), c(1, 1, 0)], out: [0, 0, -1] },
+  ];
+  const pos = [], nrm = [], tan = [], uv = [], ao = [], col = [], idx = [];
+  const off = hash(seed, 7, 7, 7);
+  faces.forEach((F, fi) => {
+    let P = F.P, n = norm(cross(sub(P[1], P[0]), sub(P[3], P[0])));
+    if (n[0] * F.out[0] + n[1] * F.out[1] + n[2] * F.out[2] < 0) { P = [P[0], P[3], P[2], P[1]]; n = n.map((q) => -q); }
+    const t = norm(sub(P[1], P[0])), b = cross(n, t);
+    const base = pos.length / 3, tone = 0.9 + 0.2 * hash(seed, fi, 3, 1);
+    for (const p of P) {
+      pos.push(p[0], p[1], p[2]); nrm.push(n[0], n[1], n[2]); tan.push(t[0], t[1], t[2]);
+      // basalt's maps tile a metre: the face's own plane, offset per stone
+      uv.push(p[0] * t[0] + p[1] * t[1] + p[2] * t[2] + off, p[0] * b[0] + p[1] * b[1] + p[2] * b[2] + fi * 0.37);
+      ao.push(F.out[1] < 0 ? 0.5 : 0.75 + 0.25 * Math.min(1, p[1] / (sy || 1)));
+      col.push(tone, tone, tone);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
+  return {
+    pos: new Float32Array(pos), nrm: new Float32Array(nrm), tan: new Float32Array(tan), uv: new Float32Array(uv),
+    ao: new Float32Array(ao), col: new Float32Array(col), idx: new Uint32Array(idx),
+    groups: [{ material: 'basalt', start: 0, count: idx.length }], vertexCount: pos.length / 3, triangleCount: idx.length / 3,
+    bounds: { min: lo, max: hi },
+  };
+}
+
+}
 const MAT_KIT = (() => {
 let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
@@ -12222,6 +13033,10 @@ createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logM
 
 
 
+
+
+
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -12743,13 +13558,15 @@ makeRenderer = function makeRenderer(canvas, isl) {
   // a boulder at the level's subdivision: one mesh per detail, made the first time a level asks
   const rockId = (v) => matId('rock' + v + ':' + Q.rockDetail, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(Q.rockDetail != null ? { detail: Q.rockDetail } : {}) }));
   const stumpId = (v) => matId('stump' + v, () => stumpMesh({ radius: 0.2, height: 0.45, seed: v + 1 }));
-  const logId = (v) => matId('log' + v, () => logMesh({ length: 2, radius: 0.11, ends: 'chopped', seed: v + 11 }));
-  const stoneId = (v) => matId('stone' + v, () => rockMesh({ kind: 'cobble', size: 0.32, stone: 'basalt', seed: v + 21, detail: 2 }));
   const pebbleId = (v) => matId('pebble' + v, () => rockMesh({ kind: v < 2 ? 'cobble' : 'pebble', size: v < 2 ? 0.2 : 0.07, stone: v % 2 ? 'limestone' : 'basalt', seed: v + 31, detail: 1 }));
   const partId = (spec) => matId(partKey(spec), () => partMesh(spec));
-  const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() };   // mesh id -> instances, per pass
+  // a log of a size and length (materials.js), two of each; a hewn stone of a size, three of each
+  // (a mesh's instances are set per pass, so each pass has its own copy: s static, p parts, d dynamic)
+  const klogId = (k, v, pass) => matId('klog' + pass + ':' + k + ':' + v, () => logMesh({ length: logLen(k), radius: logR(k), ends: 'chopped', crook: logR(k) * 0.15, seed: v * 7 + k.charCodeAt(0) + +k.slice(1) * 13 }));
+  const hewnId = (k, v, pass) => matId('hewn' + pass + ':' + k + ':' + v, () => hewnMesh(STONES[k].size, v + 1));
+  const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, scatter: 0, parts: 0, loose: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -12770,7 +13587,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
-    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0;
+    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0; matCount.fallen = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
     for (const t of isl.trees) {
@@ -12778,6 +13595,15 @@ makeRenderer = function makeRenderer(canvas, isl) {
       if (W2.felled[t.id]) {
         const id = stumpId(t.id % STUMP_V), sc = Math.max(0.7, Math.min(1.4, t.h / 12));
         if (id != null) { push(MI.stat, id, { x: t.x, y: y - 0.05, z: t.z, yaw: j * 6.2832, scale: sc }); matCount.stumps++; } else box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]);
+        // the tree where it fell: every piece not yet cut free and carried off, as the log it will be
+        const f = W2.fallen && W2.fallen[t.id];
+        if (f) for (const p of fallenPieces(isl, t, f.dir)) {
+          if (f.taken.includes(p.i)) continue;
+          const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], dz = p.b[2] - p.a[2], L = Math.hypot(dx, dy, dz) || 1;
+          const o = { x: (p.a[0] + p.b[0]) / 2, y: (p.a[1] + p.b[1]) / 2, z: (p.a[2] + p.b[2]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin(dy / L) };
+          const lid = klogId(p.key, p.i % 2, 's');
+          if (lid != null) { push(MI.stat, lid, o); matCount.fallen++; } else box(S, o.x, o.y - p.r, o.z, L, p.r * 2, p.r * 2, o.yaw, [0.4, 0.29, 0.17], o.tilt);
+        }
         continue;
       }
       const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
@@ -12795,9 +13621,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
       }
     }
     for (const r of isl.rocks) {
-      const left = W2.rocks[r.id] ?? r.n; if (left <= 0) continue;
-      const y = heightAt(isl, r.x, r.z), sc = r.s * (0.6 + 0.4 * left / r.n), id = rockId(r.id % ROCK_V);
-      // a basalt boulder (1.2 m long at scale 1), smaller as it is quarried; long side 1.6 x its size, as the old box's
+      const n = rockBlocks(r.s), left = W2.rocks[r.id] ?? n; if (left <= 0) continue;
+      const y = heightAt(isl, r.x, r.z), sc = r.s * Math.cbrt(Math.max(0.15, left / n)), id = rockId(r.id % ROCK_V);
+      // a basalt boulder (1.2 m long at scale 1), smaller by the cube root of what is left as blocks are
+      // quarried off it (to 0.15 of its volume for the last); long side 1.6 x its size, as the old box's
       if (id != null) { push(MI.stat, id, { x: r.x, y, z: r.z, yaw: r.id * 2.4, scale: sc * 1.35 }); matCount.rocks++; }
       else box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
     }
@@ -12813,7 +13640,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     boxStatic.n = S.length / 11;
     if (MT.gl) {
       // every rock and stump mesh made so far, a boulder of another level's detail emptied
-      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d/.test(key)) MT.gl.setInstances(id, MI.stat.get(id) || []);
+      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d|^klogs/.test(key)) MT.gl.setInstances(id, MI.stat.get(id) || []);
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
@@ -12905,7 +13732,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // what the static scene shows: every tree felled, every rock's size and every bush's picking (the
     // whole of each: a sum or a length can stay the same while the scene changes, e.g. a bush first
     // picked bare, which adds a 0)
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
     // camera
@@ -12962,11 +13789,12 @@ makeRenderer = function makeRenderer(canvas, isl) {
     if (MT.gl) {
       const t0 = performance.now();
       scatterNear();
-      for (const id of looseIds()) MT.gl.setInstances(id, MI.dyn.get(id) || []);
+      for (const id of MI.dyn.keys()) dynSeen.add(id);
+      for (const id of dynSeen) MT.gl.setInstances(id, MI.dyn.get(id) || []);
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, rockTris, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -13042,124 +13870,137 @@ makeRenderer = function makeRenderer(canvas, isl) {
 
   /* buildings by stage, piles, carried loads, traps, the fire */
   const WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
-  // Colony Sim's buildings as zmh-materials structures: the kit's z is the site's fwd (door at -fwd,
-  // as the old boxes had it), its x is up x fwd, so a part at (px, pz) is at site + X px + fwd pz and
-  // turns by siteYaw. A part shows once the site's progress reaches its k.
-  const STRUCT = {
-    campfire: ['firepit', {}], leanto: ['leanto', { w: 5, d: 3, h: 2.2 }], storage: ['platform', { w: 4, d: 4 }],
-    foodstore: ['granary', { w: 3, d: 3 }], latrine: ['privy', { w: 1.6, d: 1.6 }], hut1: ['cabin', { w: 5.5, d: 4.5 }],
-    hut2: ['cabin', { w: 5.5, d: 4.5 }], bed: ['bed', {}], toolbench: ['bench', { w: 2.4, d: 1.2 }], dryrack: ['rack', { w: 2.4, d: 1, h: 1.6 }],
-  };
-  const structCache = new Map();
-  const partsOf = (type) => { if (!structCache.has(type)) { const [kind, o] = STRUCT[type]; structCache.set(type, structureParts(kind, { ...o, seed: 1 })); } return structCache.get(type); };
+  // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
+  // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
+  // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).
+  const frameOf = (L, o, gy) => ({ x: o.x, z: o.z, gy, rx: L.right.x, rz: L.right.z, fx: L.fwd.x, fz: L.fwd.z });
+  const toW = (F, px, pz) => [F.x + F.rx * px + F.fx * pz, F.z + F.rz * px + F.fz * pz];
+  const wyaw = (F, a) => Math.atan2(F.rz * Math.cos(a) + F.fz * Math.sin(a), F.rx * Math.cos(a) + F.fx * Math.sin(a));
+  const shown = (x) => (!STRUCTURES[x.type] ? 0 : x.done ? STRUCTURES[x.type].length : partsAt(x.type, x.prog / x.hours));
   let partsSig = '';
   function buildParts(sim) {
-    const L = sim.lay, fx = L.fwd.x, fz = L.fwd.z, siteYaw = Math.atan2(-fx, fz);
-    const sig = sim.sites.map((x) => x.type + (x.done ? 1 : Math.floor(x.prog / x.hours * 400))).join();
+    const sig = sim.sites.map((x) => x.type + ':' + shown(x)).join();
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0;
     for (const x of sim.sites) {
-      if (!STRUCT[x.type]) continue;
-      const k = x.done ? 1 : x.prog / x.hours, gy = heightAt(isl, x.x, x.z);
-      for (const p of partsOf(x.type)) {
-        if (p.k > k + 1e-9) break;
-        push(MI.parts, partId(p.mesh), { x: x.x + fz * p.x + fx * p.z, y: gy + p.y, z: x.z - fx * p.x + fz * p.z, yaw: p.yaw + siteYaw, tilt: p.tilt, scale: 1 });
+      const P = STRUCTURES[x.type]; if (!P) continue;
+      const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
+      for (let i = 0; i < n; i++) {
+        const p = P[i], [wx, wz] = toW(F, p.x, p.z);
+        if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
+        else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
+        else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;
       }
     }
     for (const id of prev) if (!MI.parts.has(id)) MT.gl.setInstances(id, []);
     for (const [id, l] of MI.parts) MT.gl.setInstances(id, l);
   }
-  // loose logs and stones (waiting at a site, in the stockpile, dropped, carried): rebuilt every frame
-  const looseIds = () => [...Array(LOG_V).keys()].map(logId).concat([...Array(STONE_V).keys()].map(stoneId));
-  // one 2 m log (r 0.11) scaled to the length asked for: 1.4 m comes out r 0.08, 2.2 m r 0.12
-  function looseLog(x, y, z, yaw, len, r, v) { const sc = len / 2; push(MI.dyn, logId(v % LOG_V), { x, y: y + 0.11 * sc, z, yaw, scale: sc }); matCount.loose++; }
-  function looseStone(x, y, z, yaw, size, v) { push(MI.dyn, stoneId(v % STONE_V), { x, y, z, yaw, scale: size / 0.32 }); matCount.loose++; }
+  // Loose materials in stacks (CD, 2026-12-05: "sitting on top of each other like in a stack"): logs
+  // lie along the frame's x, side by side in bays along z, each bay a pyramid (row j has one log
+  // fewer and sits in the hollows of the row below, r sqrt 3 higher), one size and length a bay, the
+  // longest first; stone in courses beside them. Returns pieces { k, x, y, z, yaw, tilt } in world
+  // space. o: { x0 (logs' centre along x), z0, dz (+1 / -1: which way bays go), zMax (where a raised
+  // base ends), base (its height), stoneX (where stone starts along x), max }
+  const SQ3 = Math.sqrt(3);
+  function stack(F, map, o) {
+    const out = [], keys = sortKeys(Object.keys(map).filter((k) => map[k] > 0));
+    let z = o.z0, base = o.base || 0, n = 0;
+    for (const k of keys) {
+      if (!isLog(k)) continue;
+      const r = logR(k), n0 = Math.max(2, Math.floor(0.62 / (2 * r))), cap = n0 * (n0 + 1) / 2;
+      let left = Math.min(map[k], o.max - n);
+      while (left > 0) {
+        const w = n0 * 2 * r + 0.04;
+        if (o.zMax != null && base && (z + w * o.dz) * o.dz > o.zMax * o.dz) { base = 0; z = o.zMax + 0.4 * o.dz; }
+        for (let j = 0, m = 0; j < n0 && left > 0; j++) for (let i = 0; i < n0 - j && left > 0; i++, m++) {
+          const zz = z + o.dz * (r + j * r + i * 2 * r + 0.02), [wx, wz] = toW(F, o.x0, zz);
+          out.push({ k, x: wx, y: F.gy + base + r + j * r * SQ3, z: wz, yaw: wyaw(F, 0), tilt: 0 });
+          left--; n++;
+        }
+        z += w * o.dz;
+      }
+    }
+    // stone: blocks, slabs, cubes in courses of a 3 x 2 layout, then up, a stack a size
+    let sx = o.stoneX ?? 1.6;
+    for (const k of keys) {
+      if (!isStone(k) || k === 'sG') continue;
+      const [a, h, c] = STONES[k].size;
+      for (let i = 0, m = Math.min(map[k], 60); i < m; i++) {
+        const lay = Math.floor(i / 6), q = i % 6, [wx, wz] = toW(F, sx + (q % 3) * (a + 0.02), o.z0 + o.dz * ((Math.floor(q / 3) + 0.5) * (c + 0.02)));
+        out.push({ k, x: wx, y: F.gy + lay * (h + 0.005), z: wz, yaw: wyaw(F, (i % 3) * 0.05), tilt: 0, stone: true });
+      }
+      sx += 3 * (a + 0.02) + 0.15;
+    }
+    return out;
+  }
+  const stackCache = new Map();
+  function stacked(key, F, map, o) {
+    const sig = key + JSON.stringify(map) + F.x.toFixed(2) + F.z.toFixed(2) + (o.base || 0);
+    let e = stackCache.get(key);
+    if (!e || e.sig !== sig) { e = { sig, list: stack(F, map, o) }; stackCache.set(key, e); }
+    return e.list;
+  }
+  function emit(p) {
+    if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
+    if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
+    else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
+  }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
     MI.dyn.clear(); matCount.loose = 0;
     if (kit) buildParts(sim);
-    // a point in a site's frame (f along fwd, r along right), on the ground there
-    const at = (x, f, r) => [x.x + fwd.x * f + right.x * r, x.z + fwd.z * f + right.z * r];
-    const baseYaw = Math.atan2(fwd.z, fwd.x);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      const B = BUILDINGS[x.type], k = x.done ? 1 : x.prog / x.hours, [w, d, hgt] = B.size;
-      const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) };
-      // materials waiting at the site
-      if (!x.done && kit) {
-        for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) { const [px, pz] = at(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5); looseLog(px, heightAt(isl, x.x, x.z) + Math.floor(i / 4) * 0.21, pz, baseYaw + Math.PI / 2, 1.6, 0.11, i); }
-        for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) { const [px, pz] = at(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4); looseStone(px, heightAt(isl, x.x, x.z), pz, i * 1.3, 0.32, i); }
-        if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
-      } else if (!x.done) {
-        for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) local(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5, 0.05 + Math.floor(i / 4) * 0.25, 1.6, 0.22, 0.22, LOG, 0, Math.PI / 2);
-        for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) local(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4, 0.0, 0.35, 0.28, 0.35, STONE);
-        if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
-      }
-      if (kit && STRUCT[x.type]) {
-        // the bench's finished tools still lie on its top (0.82 m, zmh-anim tool use's bench)
-        if (x.type === 'toolbench' && x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }
-        continue;
-      }
-      if (x.type === 'campfire') {
-        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; local(fy, Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0, 0.32, 0.24 * Math.min(1, k * 2), 0.32, STONE); }
-        if (k > 0.5) { local(fy, 0, 0, 0.05, 1.1, 0.16, 0.16, LOG, 0, 0.5); local(fy, 0, 0, 0.12, 1.1, 0.16, 0.16, LOG, 0, -0.6); }
-        continue;
-      }
-      if (x.type === 'bed') { local(fy, 0, 0, 0.0, d, 0.35 * Math.min(1, k * 2), w, WOOD); if (k > 0.6) local(fy, 0, 0, 0.35, d * 0.9, 0.12, w * 0.85, [0.5, 0.25, 0.22]); continue; }
-      // floor
-      local(fy, 0, 0, -0.05, d, 0.18 * Math.min(1, k * 4), w, WOOD);
-      const posts = Math.min(1, Math.max(0, (k - 0.15) / 0.2)), walls = Math.min(1, Math.max(0, (k - 0.35) / 0.35)), roof = Math.min(1, Math.max(0, (k - 0.7) / 0.3));
-      const ph = hgt * posts;
-      if (posts > 0) for (const [pf, pr] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) local(fy, pf * (d / 2 - 0.15), pr * (w / 2 - 0.15), 0.1, 0.2, ph, 0.2, WOOD);
-      const wallC = x.type === 'storage' || x.type === 'dryrack' || x.type === 'toolbench' ? null : WOOD;
-      if (walls > 0 && wallC && x.type !== 'leanto') {
-        const wh = (hgt - 0.3) * walls;
-        local(fy, d / 2 - 0.1, 0, 0.1, 0.14, wh, w, LOG);                 // back wall
-        local(fy, 0, -w / 2 + 0.1, 0.1, d, wh, 0.14, LOG); local(fy, 0, w / 2 - 0.1, 0.1, d, wh, 0.14, LOG);
-        local(fy, -d / 2 + 0.1, -w / 3, 0.1, 0.14, wh, w / 3, LOG); local(fy, -d / 2 + 0.1, w / 3, 0.1, 0.14, wh, w / 3, LOG); // a door in the front
-      }
-      if (x.type === 'leanto' && roof > 0) local(fy, 0, 0, hgt * 0.55, d * 1.1, 0.12, w * 1.05, THATCH, 0.55 * roof);
-      else if (roof > 0 && wallC) { local(fy, -d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, 0.5); local(fy, d / 4, 0, hgt - 0.1, d * 0.62, 0.14, w * 1.1, THATCH, -0.5); }
-      if (x.type === 'toolbench' && walls > 0) { local(fy, 0, 0, 0.7, d, 0.12, w, WOOD); if (x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); } }   // top at 0.82 m, zmh-anim tool use's bench
-      if (x.type === 'dryrack' && walls > 0) { local(fy, 0, 0, hgt * 0.9, 0.1, 0.1, w, WOOD); }
-      if (x.type === 'storage' && walls > 0) { local(fy, 0, 0, 0.1, d * 0.98, 0.5 * walls, 0.1, LOG); }
+      const P = STRUCTURES[x.type]; if (!P || x.done) continue;
+      // what has been brought and not yet put up, stacked in front of the site (its -z side)
+      const n = shown(x), wait = { ...x.have };
+      for (let i = 0; i < n; i++) if (P[i].k) addTo(wait, P[i].k, -1);
+      const d = BUILDINGS[x.type].size[1], F = frameOf(L, x, heightAt(isl, x.x, x.z));
+      for (const p of stacked('site' + x.id, F, wait, { x0: -0.6, z0: -d / 2 - 0.9, dz: -1, stoneX: 1.0, max: 60 })) emit(p);
+      if (!kit && n === 0) { local({ ...x, yaw: L.yaw }, 0, -1, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); }
     }
+    // the bench's sharpened tools lie on its top (0.82 m, zmh-anim tool use's bench)
+    for (const x of sim.sites) if (x.type === 'toolbench' && x.done) { const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) }; local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }
     // what the settlers at work are working on that the world does not draw (zmh-anim's props) and
     // their loose items: a board on trestles, a log seat, stones picked up, a snare's stick
     for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
-    // the stockpile: logs and stone at the storage spot
-    const pile = L.pile;
-    if (kit) {
-      // on the storage deck once it is built (its boards' top measures 0.40 m), else on the ground
-      const deck = sim.sites.some((x) => x.type === 'storage' && x.done) ? 0.4 : 0, py = heightAt(isl, pile.x, pile.z) + deck, P0 = { x: pile.x, z: pile.z };
-      for (let i = 0; i < Math.min(40, sim.stock.wood); i++) { const [px, pz] = at(P0, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32); looseLog(px, py + 0.04 + Math.floor(i / 20) * 0.23, pz, baseYaw + (i % 3 - 1) * 0.04, 2.2, 0.11, i); }
-      for (let i = 0; i < Math.min(30, sim.stock.stone); i++) { const [px, pz] = at(P0, 0.7 + (i % 3) * 0.4, -1 + Math.floor(i / 3 % 5) * 0.45); looseStone(px, py + Math.floor(i / 15) * 0.12, pz, i * 2.1, 0.36, i); }
-    } else for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
-    if (!kit) for (let i = 0; i < Math.min(30, sim.stock.stone); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, 1.2 + (i % 3) * 0.45, -1 + Math.floor(i / 3 % 5) * 0.45, 0.15 + Math.floor(i / 15) * 0.3, 0.38, 0.3, 0.38, STONE);
+    // the stockpile at the storage spot: on the deck once it is built (logs along the deck's boards,
+    // which are 8 ft), what will not fit behind it on the ground; stone to its right
+    const deck = built(sim, 'storage'), F = frameOf(L, L.pile, heightAt(isl, L.pile.x, L.pile.z));
+    for (const p of stacked('stock', F, sim.stock, { x0: 0, z0: -1.15, dz: 1, zMax: deck ? 1.15 : null, base: deck ? DECK_TOP : 0, stoneX: 1.75, max: 400 })) emit(p);
     // food: baskets by the food store
     const units = sim.food.reduce((a, b) => a + b.n, 0);
     for (let i = 0; i < Math.min(12, Math.ceil(units / 3)); i++) local({ x: L.food.x, z: L.food.z, yaw: Math.atan2(fwd.z, fwd.x) }, -2.2, -1.5 + i * 0.4, 0, 0.35, 0.3, 0.35, [0.62, 0.5, 0.3]);
-    for (const p of sim.piles) for (let i = 0; i < Math.min(4, p.n); i++) if (kit) { const y = heightAt(isl, p.x, p.z); if (p.item === 'wood') looseLog(p.x, y + i * 0.2, p.z, 0.4 * i, 1.8, 0.1, i); else looseStone(p.x, y + i * 0.1, p.z, 0.4 * i, 0.38, i); } else box(dyn, p.x, heightAt(isl, p.x, p.z) + 0.1 + i * 0.24, p.z, p.item === 'wood' ? 1.8 : 0.4, 0.24, p.item === 'wood' ? 0.24 : 0.4, 0.4 * i, p.item === 'wood' ? LOG : STONE);
+    // loads put down where they were (a job given up): a small stack each
+    for (const p of sim.piles) for (const q of stacked('pile' + p.id, frameOf(L, p, heightAt(isl, p.x, p.z)), p.load, { x0: 0, z0: -0.4, dz: 1, stoneX: 0.6, max: 30 })) emit(q);
     for (const tr of sim.traps) { box(dyn, tr.x, heightAt(isl, tr.x, tr.z), tr.z, 0.06, 0.5, 0.06, 0, WOOD); if (tr.catch) box(dyn, tr.x + 0.25, heightAt(isl, tr.x, tr.z), tr.z, 0.4, 0.22, 0.22, 0, [0.6, 0.5, 0.4]); }
-    // what each settler carries
+    // what each settler carries: logs on the shoulder along the way they walk, a log too heavy to
+    // lift dragged from the hands, sticks in a bundle, stone held in front
     sim.settlers.forEach((s, i) => {
       if (!s.carry) return; const r = rigs[i]; if (!r) return;
       const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, yaw = Math.atan2(b.z - a.z, b.x - a.x) - Math.PI / 2;
-      const it = s.carry.item, n = Math.min(4, s.carry.n);
-      for (let k = 0; k < n; k++) {
-        if (kit && it === 'wood') looseLog(m.x, m.y - 0.19 + k * 0.17, m.z, yaw + Math.PI / 2, 1.4, 0.08, k);
-        else if (kit && it === 'stone') looseStone(m.x, m.y - 0.12 + k * 0.14, m.z, yaw + k, 0.28, k);
-        else if (it === 'wood') box(dyn, m.x, m.y - 0.1 + k * 0.17, m.z, 0.4, 0.17, 1.4, yaw, LOG);
-        else if (it === 'stone') box(dyn, m.x, m.y - 0.12 + k * 0.2, m.z, 0.28, 0.2, 0.28, yaw + k, STONE);
-        else box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
-        if (it !== 'wood' && it !== 'stone') break;
+      const fx = Math.cos(yaw), fz = Math.sin(yaw);
+      if (s.carry.load) {
+        const keys = sortKeys(Object.keys(s.carry.load)); let shoulder = 0, held = 0;
+        for (const k of keys) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
+          if (isStone(k)) { const sz = STONES[k].size; emit({ k, stone: true, x: m.x + fx * 0.3, y: m.y - 0.55 + held, z: m.z + fz * 0.3, yaw }); held += sz[1] + 0.01; continue; }
+          const len = logLen(k), rr = logR(k);
+          if (s.carry.drag) {
+            // one end in the hands at hip height, the other on the ground behind
+            const g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
+            emit({ k, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
+          } else { emit({ k, x: m.x + fx * 0.1, y: m.y + rr + shoulder, z: m.z + fz * 0.1, yaw: yaw + (k[0] === 'K' ? (n - 2) * 0.03 : 0), tilt: 0 }); shoulder += k[0] === 'K' ? 0.012 : rr * 1.6; }
+        }
+        return;
       }
+      const it = s.carry.item;
+      box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
     });
   }
 
@@ -13263,6 +14104,7 @@ makeAudio = function makeAudio() {
 
 
 
+
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
@@ -13282,7 +14124,9 @@ makeUI = function makeUI(api) {
   });
   // follow
   const fsel = $('#follow-sel');
-  api.sim().settlers.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name + ' · ' + s.title; fsel.appendChild(o); });
+  // the follow list: one option per settler, rebuilt when the boat brings more (or a new island fewer)
+  const followOpts = () => { while (fsel.options.length > 1) fsel.remove(1); api.sim().settlers.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name + ' · ' + s.title; fsel.appendChild(o); }); };
+  followOpts();
   fsel.addEventListener('change', () => api.follow(fsel.value === '' ? null : +fsel.value));
   $('#settler-close').addEventListener('click', () => api.follow(null));
   // goals
@@ -13304,6 +14148,7 @@ makeUI = function makeUI(api) {
   });
   $('#info-btn').addEventListener('click', () => showInfo());
   $('#gear-btn').addEventListener('click', () => showSettings());
+  $('#phone-btn').addEventListener('click', () => { if (api.sim().phase1 && !api.sim().call) showPhase1(api.sim()); });
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') hideOverlay(); });
 
   function part(name, sig, el, html) {
@@ -13325,7 +14170,7 @@ makeUI = function makeUI(api) {
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';
-          else { const need = xs.reduce((a, x) => a + x.need.wood + x.need.stone, 0), have = xs.reduce((a, x) => a + x.have.wood + x.have.stone, 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
+          else { const need = xs.reduce((a, x) => a + countOf(x.need), 0), have = xs.reduce((a, x) => a + countOf(x.have), 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
         }
       }
       return `<li class="${done ? 'done' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
@@ -13341,13 +14186,13 @@ makeUI = function makeUI(api) {
     const sim = api.sim(), sid = api.selected(), box = $('#settler');
     if (sid == null) { box.classList.add('hidden'); ui.parts.sHead = null; return; }
     box.classList.remove('hidden');
-    const s = sim.settlers[sid], F = FOUNDERS[sid];
+    const s = sim.settlers[sid], F = [...FOUNDERS, ...NEWCOMERS][sid];
     const body = $('#settler-body');
     if (!body.querySelector('#s-head') || ui.parts.sId !== sid) {
       ui.parts.sId = sid; ui.parts.sMeters = ui.parts.sMind = ui.parts.sPlan = null;
       const L = s.look;
       body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
-      $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · founder · perseverance</div></div></div>` +
+      $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · ${s.founder ? 'founder' : 'newcomer'} · perseverance</div></div></div>` +
         `<h3>Attributes</h3><div class="attrs">${Object.entries(s.attrs).map(([k, v]) => `<div>${v}<small>${k}</small></div>`).join('')}</div>` +
         `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}</div>`;
     }
@@ -13380,8 +14225,13 @@ makeUI = function makeUI(api) {
     const sim = api.sim(), c = clockOf(sim);
     $('#clock').textContent = `Day ${c.day} · ${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}${api.nightSkip() ? ' ⏩' : ''}`;
     for (const b of document.querySelectorAll('.spd')) b.classList.toggle('on', +b.dataset.i === api.speedIdx());
+    if (fsel.options.length - 1 !== sim.settlers.length) followOpts();
     const v = api.selected() == null ? '' : String(api.selected());
     if (fsel.value !== v) fsel.value = v;
+    // the phone (CD, 2026-12-05): blinks once phase 1 is done, until the call is made; then the boat
+    const ph = $('#phone-btn'), can = !!sim.phase1 && !sim.call;
+    if (ph.hidden === can) ph.hidden = !can;
+    if (sim.call && sim.call.landed == null) $('#clock').textContent += ' · boat due ' + hhmm((sim.call.arrive % 86400) / 3600);
   }
 
   // speech bubbles over heads, for 8 real seconds each
@@ -13441,14 +14291,18 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
     $('#perf-chk').addEventListener('change', (e) => api.setPerf(e.target.checked));
     $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); confirmNew(() => api.newGame(v), showSettings); });
   }
+  // The status report the phone opens: what the camp has, then the call itself
   function showPhase1(sim) {
-    const S = sim.settlers;
-    overlay(`<h1>Phase 1 complete</h1>
-<p>Day ${sim.phase1.day}: the camp is self-sufficient. It has shelter and beds for five, three days of food, and a tool bench. Everyone has stayed in good shape for two days running.</p>
+    const S = sim.settlers, built = sim.sites.filter((x) => x.done).map((x) => BUILDINGS[x.type].label);
+    const logs = {}; for (const k in sim.stock) if (isLog(k)) logs[LOGS[k[0]].label] = (logs[LOGS[k[0]].label] || 0) + sim.stock[k];
+    overlay(`<h1>Call the mainland</h1>
+<p>Day ${sim.phase1.day}: phase 1 is done. The camp sleeps ${PHASE1_SLEEPS}, has three days of food in store and a tool bench, and everyone has stayed in good shape for two days running.</p>
+<p><b>Built:</b> ${esc(built.join(', '))}<br><b>Logs in storage:</b> ${esc(Object.entries(logs).map(([k, n]) => n + ' ' + k).join(', ') || 'none')}</p>
 <p>${S.map((s) => `<b>${esc(s.name)}</b>: ${Object.keys(s.lessons).length} lessons, lowest ${Math.round(s.stats.lowest)}% (${s.stats.lowWhat})`).join('<br>')}</p>
-<p class="role">Inviting a fifth settler comes in a later draft. The colony carries on in the meantime.</p>
-<button class="btn" id="ov-ok">Keep watching</button>`);
+<p class="role">The call asks for four more settlers, with rations, and a crate of tools for phase 2: a sledgehammer, a hand planer and large saws.</p>
+<div style="display:flex;gap:12px;margin-top:20px"><button class="btn alt" id="ov-ok">Not yet</button><button class="btn" id="ov-call" style="margin-left:auto">Make the call</button></div>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
+    $('#ov-call').addEventListener('click', () => { api.input({ type: 'call' }); hideOverlay(); });
   }
   function showLoad(day, onGo, onNew) {
     overlay(`<h1>Colony Sim</h1><p>Your island is waiting on day ${day}.</p><button class="btn" id="ov-go">Continue</button><button class="btn alt" id="ov-new">New island</button>`);
@@ -13631,6 +14485,11 @@ function frame(now) {
   }
   if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
   const a = Math.min(1, G.acc / TICK);
+  // the boat landed: bodies for the newcomers
+  for (let i = G.rigs.length; i < sim.settlers.length; i++) {
+    const s = sim.settlers[i]; G.prev[i] = { x: s.x, z: s.z }; G.views[i] = viewOf(s, G.prev[i], 1, mult, sim);
+    G.rigs[i] = makeRig(G.views[i], sim.isl); G.colors[i] = G.R.colorsFor(s.look); G.skinsPending = true;
+  }
   // bodies
   // the view carries the game speed: the rig plays its gait and its work at min(mult, 4) tempo, and freezes at 0
   sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
@@ -13655,7 +14514,6 @@ function frame(now) {
   const proj = (sid) => { const h = G.rigs[sid].J[4]; return G.R.project(h.x, h.y + 0.35, h.z); };
   ui.update(proj, now / 1000, uiT > 0.25);
   if (uiT > 0.25) uiT = 0;
-  if (sim.phase1 && !G.shownP1) { G.shownP1 = true; ui.showPhase1(sim); }
   if (sim.t - G.lastSave > 3600) { G.lastSave = sim.t; save(); }
 }
 window.addEventListener('beforeunload', () => { if (G.sim) save(); });

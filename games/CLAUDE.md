@@ -1108,12 +1108,14 @@ An island colony the CD mostly watches (commission 2026-11-26; first draft of ph
 founders (a leader, a gatherer, a hunter and an architect, each with D&D-style attributes,
 strengths, weaknesses, likes, goals and fears) land on a seeded 1 km island with one set of
 tools that wears from 100% to 50%. They keep Sims-like needs above water, chop, gather, forage,
-fish, trap, cook and build a camp (fire, lean-to, storage, food store, latrine, two huts, five
-beds, tool bench, drying rack) from a goals board the leader delegates from. They learn from
+fish, trap, cook and build a camp (fire, log seats, three lean-tos sleeping eight, storage, food
+store, latrine, tool bench, drying rack) out of logs in four diameters cut to whole feet and stone in
+four sizes, felling real trees and bucking them into logs, from a goals board the leader delegates from. They learn from
 their mistakes: each lesson is a written type whose number (when to stop work, when to go to
 bed, when to wash) moves with experience, and a settler who has learned one refuses an order
 that repeats the mistake, in a speech bubble. A settler's plan can be reordered or ordered
-"Do now". Phase 1 ends when the camp could take a fifth settler. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
+"Do now". Phase 1 ends when the camp could take four more; a blinking phone then calls the mainland,
+and a boat lands four newcomers, rations and a crate of tools. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
 buildings (going up part by part) are zmh-materials meshes and maps; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
 (capsules until each skin is built); trees, berry bushes and grass are zmh-flora plants with levels of
 detail and wind, grown in a Web Worker in the first seconds (boxes until then). `index.html` is

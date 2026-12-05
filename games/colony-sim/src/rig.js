@@ -10,6 +10,9 @@ import { ACTS, toolUse } from './anim-tooluse.js';
 import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
+import { treePieces, surfaceAt } from './trees.js';
+import { rockBlocks } from './materials.js';
+import { SEAT_TOP } from './structures.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -77,18 +80,20 @@ export function viewOf(s, prev, a, mult, sim) {
   const p = prev || s, x = p.x + (s.x - p.x) * a, z = p.z + (s.z - p.z) * a;
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
-    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null };
+    bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null };
 }
 
 // What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
 // far its near side is from that centre toward the worker (r, metres). Only for acts whose thing
 // is drawn in the world (a trunk, a rock, a bush, the tool bench); the others carry their own props.
-const TRUNK = { oak: 0.225, pine: 0.175, palm: 0.14 };   // half the trunk boxes render.js draws
 export function anchorOf(sim, s, st) {
   const f = st.face; if (!f) return null;
-  if (s.act === 'chop') return { x: f.x, z: f.z, r: TRUNK[f.kind] || 0.2 };
-  if (s.act === 'mine') {
-    const left = (sim.world && sim.world.rocks[f.id]) ?? f.n, sc = f.s * (0.6 + 0.4 * left / f.n);
+  // the trunk as the page draws it: the butt of the tree's own skeleton (trees.js)
+  if (s.act === 'chop') return { x: f.x, z: f.z, r: f.kind ? treePieces(sim.isl, f).baseDia / 2 : 0.2 };
+  if (s.act === 'buck') return { x: f.x, z: f.z, r: 0.08 };    // a log on the ground, the axe swung down onto it
+  if (s.act === 'mine' && st.rock != null) {
+    const n = rockBlocks(f.s), left = (sim.world && sim.world.rocks[f.id]) ?? n, sc = f.s * Math.cbrt(Math.max(0.15, left / n));
     // the pick lands 0.26 m up (zmh-anim's MINE_S): into the face of a rock taller than that (r
     // between the box's half depth and half width), onto the top of a low one, a third of the way in
     return { x: f.x, z: f.z, r: (1.1 * sc - 0.1 > 0.28 ? 0.7 : 0.3) * sc };
@@ -116,7 +121,11 @@ export function updateRig(rig, st, dt, isl) {
     rig.yaw = st.yaw; rig.yawRate = 0; rig.py = null; rig.pyV = 0; rig.wasMoving = false;
     plantFeet(rig, isl); rig.epoch++;
   }
-  const act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
+  let act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  rig.axeDown = act === 'buck';
+  if (act === 'buck') act = 'mine';
+  rig.seat = st.seat;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
@@ -228,7 +237,7 @@ function motion(rig, st, isl, h, tx, tz) {
   springStep(rig, 'aOff', 0, h, 7);
   const group = rig.group, sf = swingShare(ra);
   const fw = dirOf(rig.yaw), rtF = V(-fw.z, 0, fw.x);
-  const g0 = heightAt(isl, rig.x, rig.z);
+  const g0 = surfaceAt(isl, rig.x, rig.z);   // the ground, or a fallen log being climbed over
   // the lean: the gait's posture and the slope, plus the acceleration (a/g forward; braking leans
   // back only a little, people brake with their feet)
   let leanT = 0;
@@ -304,7 +313,7 @@ function motion(rig, st, isl, h, tx, tz) {
       f.toYaw += wrapA(rig.yaw - f.toYaw);
       if (!f.toS) f.toS = raw;
       else if (t < 0.85) f.toS = lerpV(f.toS, raw, 1 - Math.exp(-h / 0.06));
-      f.toG = heightAt(isl, f.toS.x, f.toS.z);
+      f.toG = surfaceAt(isl, f.toS.x, f.toS.z);
       if (f.ty == null) { f.ty = f.toG; f.tyV = 0; }
       springStep(f, 'ty', f.toG, h, 40);
       if (f.t >= 1) {
@@ -315,7 +324,7 @@ function motion(rig, st, isl, h, tx, tz) {
     // ---- stance: planted, the heel peeling late in the stance and whenever the hip has moved past
     // what the flat foot reaches
     if (!f.sw) {
-      f.plant.y = heightAt(isl, f.plant.x, f.plant.z);
+      f.plant.y = surfaceAt(isl, f.plant.x, f.plant.z);
       f.st += h;
       const sp = movingF ? clamp((lp - sf) / (1 - sf), 0, 1) : 0;
       const tgt = Math.max(smooth((sp - 0.62) / 0.38) * 0.09 * s * clamp(rig.mv, 0, 1), heelNeed(hipOf(i), f.plant, dirOf(f.fyaw), s));
@@ -327,7 +336,8 @@ function motion(rig, st, isl, h, tx, tz) {
   // ---- the pelvis height, through a spring: the gait's or the work's height, brought down to what
   // the planted feet reach, and to where a swinging foot will land, seen from where the hip will be
   let pyT;
-  if (group === 'sit') pyT = g0 + 0.47 * s;
+  // sitting: on the bare ground, on a log seat (its top, structures.js), or on a prop at chair height
+  if (group === 'sit') pyT = rig.seat === 'ground' ? g0 + 0.11 * s : rig.seat === 'log' ? g0 + SEAT_TOP + 0.07 * s : g0 + 0.47 * s;
   else {
     if (LOCO.has(group)) {
       let gs = 0, nG = 0;
@@ -491,7 +501,7 @@ function toolPose(rig, st, isl, fw, rt) {
   const frame = r.frame && frameW(r.frame);
   // the hand nearest the handle's butt carries the tool while a blend is under way
   const hand = frame ? (Math.hypot(J[8].x - frame.o[0], J[8].y - frame.o[1], J[8].z - frame.o[2]) < Math.hypot(J[12].x - frame.o[0], J[12].y - frame.o[1], J[12].z - frame.o[2]) ? 8 : 12) : 12;
-  rig.work = { act, tool: r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
+  rig.work = { act, tool: rig.axeDown && r.tool ? 'axe' : r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
   for (let i = 0; i < 2; i++) {
     const a = J[i ? 19 : 15], f = rig.feet[i];
     f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
@@ -571,6 +581,17 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
     }
     case 'squat': P.lean = 0.3; P.kneePole = fw; P.armL = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; P.armR = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; break;
     case 'eat': case 'sit': {
+      if (rig.seat === 'ground') {
+        // on the ground: legs out in front, knees up a little, leaning back on the hands between bites
+        for (let i = 0; i < 2; i++) { const a = front(0.74, 0.07, i ? 0.14 : -0.14); a.y = heightAt(isl, a.x, a.z) + 0.07 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(madd(a, fw, 0.16), UP, 0.08); }
+        P.kneePole = norm(add(UP, mul(fw, 0.4))); P.lean = -0.06;
+        const knees = front(0.42, 0.3);
+        P.gripL = front(-0.12, 0.05, -0.24); P.wL = 1;
+        if (act === 'eat') { const k = 0.5 + 0.5 * Math.sin(t * 1.4); P.gripR = lerpV(knees, madd(madd(sh, fw, 0.16 * s), UP, 0.18 * s), smooth(k)); }
+        else P.gripR = front(-0.12, 0.05, 0.24);
+        P.wR = 1;
+        break;
+      }
       for (let i = 0; i < 2; i++) { const a = front(0.42, 0.08, i ? 0.13 : -0.13); a.y = heightAt(isl, a.x, a.z) + 0.08 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, fw, 0.2); }
       P.kneePole = norm(add(fw, UP)); P.lean = 0.08;
       const knees = front(0.38, 0.55);

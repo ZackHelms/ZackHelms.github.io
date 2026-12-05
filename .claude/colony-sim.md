@@ -279,7 +279,9 @@ simulated event.
   from 100% to 50%** over use, so eventually they need a **hand tool maintenance
   bench**.
 - Buildings benefit survival and growth; phase 1 includes shelter and **beds (5
-  for settler 5's unlock)**.
+  for settler 5's unlock)**. *Superseded 2026-12-05 (CD): phase 1 sleeps eight in three lean-tos,
+  huts and beds are phase 2, and finishing it rings the mainland for four more (§ Wood, stone,
+  seats and the call).*
 - Later, once far enough along, they can **order electric tools** (table saw, chop
   saw, other power tools), but first they must build **electricity generation**:
   hydroelectric, thermal, solar...
@@ -296,7 +298,8 @@ simulated event.
     settler 5: shelter and a bed for 5, fire, a food store holding about 3 days of
     food, the tool maintenance bench, and **no settler below 50% (the bottom of the
     CD's normal range) on health, energy, hunger, mood or cleanliness at any point
-    for 2 days running**. Bladder and bowel are left out because they cycle. (The
+    for 2 days running**. Bladder and bowel are left out because they cycle. *(2026-12-05, CD:
+    shelter for eight in three lean-tos rather than beds for five; finishing rings the mainland.)* (The
     first draft said "everyone at or above 80% for 2 days", which daily drain makes
     impossible.)
   - **call, what "always succeeds" covers:** a run with **no player input** always
@@ -737,7 +740,7 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   subdivision is the level's `rockDetail` (2 on Low; one mesh per detail, keyed `rock<v>:<detail>`).
   Loose cobbles and pebbles lie on rocky ground and the beach within the level's `scatterR` of the
   camera's target (chosen once per island, re-laid when the target moves 10 m; none on Low).
-- **Buildings by progress.** `STRUCT` maps each site to a kit structure (campfire: fire pit,
+- **Buildings by progress** (*superseded the same day: see § Wood, stone, seats and the call*). `STRUCT` maps each site to a kit structure (campfire: fire pit,
   lean-to, storage: platform, food store: granary, latrine: privy, huts: cabins, bed, tool bench:
   bench, drying rack: rack) at Colony Sim's sizes, seed 1 for all, so the two huts are the same
   cabin. A part shows once the site's progress reaches its `k`, so a site goes up stone, sill, floor,
@@ -745,7 +748,8 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   up x fwd, which is **-right**: `buildParts` turns a part at (px, pz) to `site + X px + fwd pz`
   with instance yaw `p.yaw + atan2(-fwd.x, fwd.z)`. Parts are re-laid only when a site's progress
   moves 1/400 (`partsSig`). The tool bench's finished tools stay boxes on its top (0.82 m).
-- **Loads.** Logs waiting at a site, in the stockpile (on the storage deck once it is built: its
+- **Loads** (*superseded the same day by § Wood, stone, seats and the call: logs by size in
+  pyramids, buildings from `structures.js`*). Logs waiting at a site, in the stockpile (on the storage deck once it is built: its
   boards' top measures 0.40 m), dropped or carried are one 2 m log scaled to the length the old box
   had (radius follows: 1.4 m comes out 0.08 m); stones are a 0.32 m cobble scaled. Rebuilt each frame.
 - **Light.** `MAT_LIGHT` gives the kit its `matLight`: this scene's `light()` with the map's
@@ -769,6 +773,84 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   the kit pass (the 208-238 boulders are most of the triangles). Not measured on a phone.
 - **To update the materials**: change zmh-materials upstream, commit, `node
   games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>`, rebuild.
+
+### Wood, stone, seats and the call (2026-12-05)
+- **The CD's list** (2026-12-05, verbatim in the session; three answers asked first): settlers sat on
+  chairs that were not there; log piles sank into each other; settlers chopped trees that were not
+  there; a tree should yield what it looks like, felled then cut up over time, with its limbs to climb
+  over or under; logs in four diameters (large, medium, small, stick) cut to whole feet, 1-8 ft, so
+  the stack is mostly 8 ft logs; any log can be pulled from a pile; no planks yet, so everything is
+  built of logs; stone in four sizes (a large rough block chipped off a boulder with the pick, split
+  into two medium slabs, a slab into four small cubes, cubes smashed to gravel, not needed yet); and
+  after phase 1 a blinking button to phone the mainland for four more settlers and a crate of tools
+  (sledgehammer, hand planer, large saws), which means phase 1 must sleep eight. **The answers:**
+  the boat lands and play goes on with eight; lean-tos only (the founders' for four plus two for two
+  each), huts and beds move to phase 2; and the seats are *learned*: settlers sit on the ground
+  until a lesson (sore and dirty) makes the leader put "Log seats" second on the goals board.
+- **`materials.js`** keys every material: `M8` a medium log 8 ft long, `sL` a large stone block;
+  stock, a site's need and have, a pile and a load are all `{ key: count }`. Diameters (assumed) are
+  classed by the small end: large 0.30 m (from 0.25), medium 0.20 (0.16), small 0.12 (0.09), stick
+  0.05 (0.035). Stone (assumed, basalt): a 22 cm block (31 kg), a 22 x 22 x 11 slab, an 11 cm cube.
+  What a settler can carry is by weight: `capKg` = 30 + 3 (STR - 10) kg; one log too heavy to lift is
+  dragged at `DRAG_PACE` 0.55; sticks go in bundles of up to 12. Sites, the stack and loads all count
+  with `addTo` / `addAll` / `countOf`, never a total of "wood".
+- **A tree is its own skeleton** (`trees.js`): `treePieces` grows the same zmh-flora skeleton the page
+  draws (per kind and variant, scaled to the tree) and cuts its trunk and every limb thick enough,
+  from the butt, into the longest whole-foot piece whose small end still makes a class (8 ft at
+  most), so 8 ft is the commonest length by far (seed 1, within 260 m of camp: 10,985 8 ft logs
+  against at most 448 of any other length; a big oak yields about 100 pieces). Stubs under 2 ft (4 ft
+  for sticks) are brush, left lying. A cut takes `cutMins` (a 30 cm cut about 10 minutes). The gatherer
+  **fells** (`fell`: the tree falls away from the fire, `world.fallen[id] = { dir, taken }`), then
+  **bucks** it over later trips (`buck`: one piece per work step, crown limbs first, trunk last, a
+  load at a time to the stack). `fallenPieces` lays the pieces as they fell: the trunk on the ground,
+  limbs that faced the fall pressed flat, the far ones sticking up.
+- **Climbing.** Untaken pieces thicker than a stick make the 2 m nav cells they cross one dearer
+  (`updateObstacles` → `setObstacles`), and `trees.js` keeps them in a grid (`setFallen`) so
+  `surfaceAt` is the ground or the top of a log lying there; the walking gait plants its feet and
+  carries its hips on it, so a settler steps up onto a trunk and off it (a 30 cm trunk: a foot
+  planted 0.20 m up, the hips 0.13 m higher). Limbs held more than 0.75 m up are walked under,
+  with no duck pose yet.
+- **Stone.** `takeRock` chips one large block off a boulder (a boulder holds `rockBlocks(s)` of
+  them and shrinks as they go) or lifts two slabs off a rock under `SMALL_ROCK` (0.3). Splitting is
+  a step of the delivery (`split`: a block into two slabs, a slab into four cubes) and only goes
+  down; the shortfall counts what is missing in large blocks (a slab half of one, a cube an eighth).
+- **Buildings are parts** (`structures.js`): each is an ordered list of logs, stones and thatch, and
+  its cost (`costOf`) is counted off the same list the renderer draws, so the bill and the look
+  cannot disagree. Lean-to (2 bays, sleeps 4): M5 posts, an M8 beam, S8 rafters to the ground behind,
+  K8 purlins, palm thatch; the newcomers' two are 1 bay, sleep 2 each. Seats: four large 4 ft logs on
+  eight small cubes round the fire (seat 0.41 m). Campfire: 10 slabs, four small splits and six
+  sticks. Storage: a deck of small logs on two medium sleepers on six blocks. Food store: a raised
+  floor, wattle walls of sticks, a ridge and thatch. Latrine, tool bench, drying rack likewise. Huts
+  and beds are gone (phase 2). A site's progress can only reach the share of parts whose materials
+  are there (`readyParts`), and `partsAt` draws that many.
+- **Seats and the lesson.** Before the seats, a settler eating or resting sits on the ground
+  (`st.ground`): dirt (`groundDirty` 2.5 an hour), soreness (mood falls past 30, fades 40 an hour up),
+  and minutes counted; an hour in a day without seats is the `groundSit` lesson at the nightly
+  review, which also shortens how long they sit there; the first one learned moves Log seats to
+  second on the board (the leader's say). Seated settlers sit on the logs' top (`SEAT_TOP`); the rig
+  has a ground pose (legs out, leaning back on the hands).
+- **The stack and the loads.** Logs stack as pyramids of one size per bay (as many across as fill
+  0.62 m), on the storage deck once it stands and behind it when full; stones in courses of six;
+  site materials stack at the site, dropped loads where they fell. A carried log rides the shoulder,
+  a dragged one trails from the hands, sticks are a bundle, stone is held in front. Stones are a
+  rough-hewn box (`stones.js`) in the kit's basalt. Pulling any log from a pile is fine (the CD).
+- **The call.** Once phase 1 is done a gold phone blinks first in the top bar; it opens the status
+  report (what is built, logs in storage, each founder's lessons and lowest meter) with **Not yet**
+  and **Make the call** (input `call`, replayable). The boat lands `ARRIVAL_HOURS` (3) later, shown
+  as "boat due" in the bar: Dov, Esme, Fenn and Gus (`NEWCOMERS`), `ARRIVAL_RATIONS` (24) dried
+  meals and the crate (`CRATE_TOOLS`: sledge, planer, saw, at 100%). Nothing uses the crate yet.
+  Play goes on with eight (measured on 4 seeds: no collapses in the 10 days after, food holding).
+- **Saves.** `SAVE_V` 2: a save from before logs and stones by size is refused whole (the page sets
+  it aside), not half-loaded.
+- **Checks.** Sim § materials (17 rows: yields, felling at the tree, split stone, the 16-tree search,
+  the job fallback, the lesson and its negative, the seats, the call, eight-settler saves, the old
+  save refused, the climb and its flat negative), each break-tested with `negtest.sh`; the drive
+  suite's building row now draws a lean-to half and fully built.
+- **What the bugs were** (traces in `.claude/notes/20261205-colony-sim-wood-and-stone.md`): chopping
+  thin air was a preempted task resuming at its work step, not its walk (18% of chop ticks more than
+  4 m from the tree; 0 now); an idle gatherer on seed 32 was the tree search looking only at the 16
+  nearest standing trees; the lean-to's thatch fell the wrong way because the site frame is a mirror
+  of the world's.
 
 ### Graphics levels (2026-12-05)
 
@@ -892,12 +974,22 @@ cycle with no planted feet, so the two are not comparable. Read the worst and th
   planted feet, it makes the body outrun them, which the slide rows alone cannot see. With that, the
   cap at 1 reds G5 (2x step 0.986 / 0.961 m); so does making the sliding cycle play from 2x.
 
-## Measured (2026-11-26, `node games/colony-sim/tools/run.mjs`)
-| Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons |
-|---|---|---|---|---|---|
-| seeds 1-30 (tuned on) | 30/30 | 12.4 | 9-19.7 | 21/30 | 11 |
-| seeds 31-60 (held out) | 30/30 | 12.9 | 9-16.4 | 24/30 | 11 |
-| seeds 31-60, bad player (`--bad`) | 30/30 | 12.4 | 10-15.3 | 30/30 | 11 |
+## Measured (2026-12-05, `node games/colony-sim/tools/run.mjs`)
+| Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
+|---|---|---|---|---|---|---|
+| seeds 1-30 (tuned on) | 30/30 | 12.3 | 8.6-22.3 | 30/30 | 14 | 1 |
+| seeds 31-60 (held out) | 30/30 | 12.4 | 9-16 | 30/30 | 14 | 1 |
+| seeds 31-60, bad player (`--bad`) | 30/30 | 12.3 | 8.8-17.3 | 30/30 | 15 | 19 |
+| seeds 1-30, bad player | 30/30 | 12.6 | 8.3-24 | 30/30 | 15 | 5 |
+
+Against the 2026-11-26 build (12.4 / 12.9 / 12.4 median; 21, 24 and 30 of 30 struggling; 0, 0
+and 7 collapses): the medians hold, the slowest run is slower (22.3 and 24 days), every run now
+struggles, and the bad player collapses more. The extra struggle is the bare ground (dirt and
+soreness until the seats) and the camp's longer wood chain (fell, then buck over several trips). Phase 1
+now sleeps eight in three lean-tos. Earlier table (2026-11-26):
+| seeds 1-30 | 30/30 | 12.4 | 9-19.7 | 21/30 | 11 |
+| seeds 31-60 | 30/30 | 12.9 | 9-16.4 | 24/30 | 11 |
+| seeds 31-60, `--bad` | 30/30 | 12.4 | 10-15.3 | 30/30 | 11 |
 
 The bad player orders everyone to keep working at 22:30 and puts off sleep for three nights,
 and moves the tool bench to last. It makes runs more miserable (7 collapses and 2 accidents
@@ -914,9 +1006,11 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - **A lesson**: a row in `LESSONS` (param, start, target, fmt) plus lines in `REFUSALS` and
   `LEARNED`; read it with `lessonParam(s, key)` where it matters; call
   `learnEvent(sim, s, key)` where the mistake shows (or map a meter to it in `REVIEW`).
-- **A building**: a row in `BUILDINGS` (cost, hours, f/r slot, size, sleeps), a goal in
-  `GOALS` (+ `DEFAULT_GOALS` if it should be on the board), and its parts in
-  `buildDynamic` (`render.js`). Add it to `PHASE1_BUILDS` only if the finish line needs it.
+- **A building**: its parts in `structures.js` (logs with `span` / `lie` / `post`, stones, thatch
+  last; the cost is counted off them), a row in `BUILDINGS` (`cost: costOf(type)`, hours, f/r slot,
+  size, sleeps), a goal in `GOALS` (+ `DEFAULT_GOALS` if it should be on the board). Add it to
+  `PHASE1_BUILDS` only if the finish line needs it. A part's angles are in the site frame, which is a
+  mirror of the world's: convert a direction with `wyaw` first, then turn (render.js does).
 - After any balance change: `node games/colony-sim/tools/run.mjs --seeds 30 --from 31` and
   the `--bad` run; update the table above.
 
@@ -943,6 +1037,11 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - The materials (2026-12-05): see § The materials; all assumed. Basalt as the island's stone,
   coral sand, palm thatch; both huts the same cabin (seed 1); loose stones only near the camera; logs and stones in the stockpile on the
   storage deck once built.
+- Wood, stone, seats and the call (2026-12-05): every size, weight and rate in § Wood, stone, seats
+  and the call is assumed; so are the newcomers' names, roles and looks, 24 rations, a 3-hour boat,
+  the stick and log minimum lengths, splitting with the pick, an hour a day on the ground as the
+  lesson, and the fallen tree's cells costing one more to walk. The CD's: four diameters, 1-8 ft,
+  four stone sizes, lean-tos for eight, the learned seats, the boat and play going on.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).
@@ -960,7 +1059,10 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Settlers walk through buildings and each other.
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt
   (CS-4).
-- No inviting settler 5: the phase 1 screen says so. Everything after phase 1 is undecided (CD).
+- After the call: the newcomers gather and forage (phase 2 has nothing to build yet), and nothing uses
+  the crate's tools. Settlers do not duck under a raised limb (they walk through it), and a fallen
+  tree's limbs are only slower to walk, never a wall.
+- Wood: the stack overflows behind the deck as more pyramids; it is never sorted or tidied.
 - Above 4x (10x, 100x, 1000x) the gait and the work play at 4x tempo and stance feet slide (4 strides a real second is the readable limit at 60 fps).
 - Left from the final review, as minors: starting a new island does not free the old
   island's GPU buffers (it no longer draws them: see Architecture notes, A new island empties the kit's meshes); the camera's fly-to runs per frame, not per second, so it is faster

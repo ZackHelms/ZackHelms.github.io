@@ -1,9 +1,12 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
-import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, hhmm } from './data.js';
+import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt } from './island.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, carryCap, dropCarry } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
+import { treePieces, fallenPieces } from './trees.js';
+import { STRUCTURES } from './structures.js';
 
 const HOUR = 3600, DAYS = 86400;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -24,6 +27,15 @@ export function learnEvent(sim, s, key) {
   s.stats.learned++;
   event(sim, s, 'learn', s.name + (first ? ' learned: ' : ' refined: ') + L.label + ' (' + L.fmt(v) + ').');
   if (first) say(sim, s, LEARNED[key], 'learn');
+  if (key === 'groundSit' && first && !goalDone(sim, 'seats') && sim.goals.indexOf('seats') !== 1) {
+    // CD, 2026-12-05: sore and dirty from the bare ground, they learn; the leader puts the log seats
+    // near the top of the goals (second, after whatever is first)
+    const lead = sim.settlers.find((o) => o.role === 'leader') || s, i = sim.goals.indexOf('seats');
+    if (i >= 0) sim.goals.splice(i, 1);
+    sim.goals.splice(Math.min(1, sim.goals.length), 0, 'seats');
+    say(sim, lead, 'Enough sitting in the dirt. Some log seats round the fire, next.', 'say');
+    event(sim, lead, 'goal', lead.name + ' put log seats near the top of the goals.');
+  }
   if (key === 'dullTools' && s.role === 'leader' && !goalDone(sim, 'toolbench')) {
     const i = sim.goals.indexOf('toolbench'); if (i > 0) { sim.goals.splice(i, 1); sim.goals.unshift('toolbench'); }
     else if (i < 0) sim.goals.unshift('toolbench');
@@ -64,7 +76,8 @@ export function think(sim, s) {
       break;
     }
   }
-  if (!T) { const k = nextWork(sim, s); if (k) T = makeTask(sim, s, k.kind, k.opts || {}); }
+  // a job whose task cannot be made (no tree in reach, nothing to carry) is skipped for the next best
+  if (!T) { const o = {}; for (let i = 0; i < 3 && !T; i++) { const k = nextWork(sim, s, o); if (!k) break; T = makeTask(sim, s, k.kind, k.opts || {}); if (!T) { if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; } } }
   if (!T) T = makeTask(sim, s, 'idle');
   T.started = sim.t; s.task = T;
   forecast(sim, s);
@@ -133,11 +146,8 @@ function ensureSites(sim) {
     for (const b in want) {
       let n = have.filter((x) => x.type === b).length;
       while (n < want[b]) {
-        const B = BUILDINGS[b];
-        let pos;
-        if (b === 'bed') { const used = sim.sites.filter((x) => x.type === 'bed').length; pos = sim.lay.beds[used % sim.lay.beds.length]; }
-        else pos = sim.lay.slots[b];
-        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: { wood: 0, stone: 0 }, prog: 0, hours: B.hours, done: false });
+        const B = BUILDINGS[b], pos = sim.lay.slots[b];
+        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         n++;
       }
     }
@@ -145,26 +155,53 @@ function ensureSites(sim) {
   }
 }
 export const activeSites = (sim) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal)).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+// What the builds still need that the stack and the loose piles cannot supply: logs by size
+// (a longer log of the right size will do, cut down) and stone as large blocks (a block splits into
+// two slabs, a slab into four cubes). Returns { logs: { L, M, S, K }, wood, stone }.
 function shortfall(sim) {
-  const act = activeSites(sim);
-  const need = { wood: 0, stone: 0 };
-  for (const x of act) { need.wood += x.need.wood - x.have.wood; need.stone += x.need.stone - x.have.stone; }
+  const need = {};
+  for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
-  if (next) for (const b of GOALS[next].builds) { need.wood += BUILDINGS[b].cost.wood; need.stone += BUILDINGS[b].cost.stone; }
-  const piles = sim.piles.reduce((a, p) => { a[p.item] = (a[p.item] || 0) + p.n; return a; }, {});
-  return { wood: need.wood - sim.stock.wood - (piles.wood || 0), stone: need.stone - sim.stock.stone - (piles.stone || 0) };
+  if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
+  const avail = { ...sim.stock };
+  for (const p of sim.piles) addAll(avail, p.load);
+  for (const s of sim.settlers) if (s.carry && s.carry.load) addAll(avail, s.carry.load);
+  const logs = { L: 0, M: 0, S: 0, K: 0 };
+  const keys = Object.keys(need).filter(isLog).sort((a, b) => +b.slice(1) - +a.slice(1));   // longest first
+  for (const k of keys) for (let n = need[k]; n > 0; n--) if (!takeFromStock(avail, k)) logs[logClass(k)]++;
+  // stone only splits down: a block makes slabs or cubes, never the other way. Largest first; what
+  // is missing is counted in the large blocks a quarrier brings (a slab is half one, a cube an eighth)
+  let lack = 0;
+  for (const [k, per] of [['sL', 1], ['sM', 2], ['sS', 8]]) {
+    let n = Math.max(0, (need[k] || 0) - (avail[k] || 0));
+    if (k === 'sS' && n) { const m = Math.min(avail.sM || 0, Math.ceil(n / 4)); avail.sM = (avail.sM || 0) - m; n = Math.max(0, n - 4 * m); }
+    if (k !== 'sL' && n) { const l = Math.min(avail.sL || 0, Math.ceil(n / per)); avail.sL = (avail.sL || 0) - l; n = Math.max(0, n - per * l); }
+    if (k === 'sL') avail.sL = Math.max(0, (avail.sL || 0) - (need.sL || 0));
+    lack += n / per;
+  }
+  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9) };
 }
+// Logs by size worth cutting now: what the builds lack, or, if the stack is low, the buffer
+function woodWanted(sim, sh) {
+  const w = { ...sh.logs };
+  for (const c of LOG_CLASSES) {
+    let have = 0; for (const k in sim.stock) if (isLog(k) && k[0] === c) have += sim.stock[k];
+    w[c] = Math.max(w[c], TUNE.logBuffer[c] - have);
+  }
+  return w;
+}
+const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 export function leaderTick(sim) {
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
-export const buildable = (sim) => activeSites(sim).filter((x) => {
-  const frac = Math.min(x.have.wood / Math.max(1, x.need.wood), x.need.stone ? x.have.stone / x.need.stone : 1);
-  return frac * x.hours > x.prog + 0.05;
-});
-const deliverable = (sim) => activeSites(sim).find((x) => (x.need.wood > x.have.wood && sim.stock.wood > 0) || (x.need.stone > x.have.stone && sim.stock.stone > 0));
+export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05);
+const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
+// Can something the site wants be taken from the stack, as it is or split / cut down?
+const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
+const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
 const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
 const anyPile = (sim) => sim.piles.some((p) => !sim.world.reserved['p' + p.id]);
 const trapsReady = (sim) => sim.traps.some((t) => t.catch || sim.t - (t.checked || t.set) > 20 * HOUR);
@@ -181,6 +218,7 @@ export function nextWork(sim, s, o = {}) {
     if (toolFree(sim, 'spear', s) && h < 17.5) return 'fish';
     return 'forage';
   };
+  const W = woodWanted(sim, sh), wood = anyWanted(W);
   const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g));
   if (allBuilt && s.role !== 'leader' && s.role !== 'hunter' && food < target + 10 && !skip('forage')) {
     if (s.role === 'gatherer' && toolFree(sim, 'spear', s) && h < 17.5 && !skip('fish')) return { kind: 'fish' };
@@ -222,7 +260,7 @@ export function nextWork(sim, s, o = {}) {
       [anyPile(sim), 'tidy'],
       [D, 'deliver'],
       [B.length, 'build'],
-      [sim.stock.wood < 12 && toolFree(sim, 'axe', s), 'chop'],
+      [wood && toolFree(sim, 'axe', s), 'chop'],
       [food < target, foodJob()],
       [true, 'gather'],
     );
@@ -243,7 +281,7 @@ export function nextWork(sim, s, o = {}) {
 /* ------------------------------ tasks ------------------------------ */
 export const LABEL = {
   sleep: 'Sleep', collapse: 'Collapsed', persevere: 'Get back to camp', eat: 'Eat', pee: 'Pee', poo: 'Bathroom',
-  bathe: 'Wash', rest: 'Rest by the fire', chop: 'Chop a tree', gather: 'Gather stone', forage: 'Forage berries',
+  bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
   maintain: 'Sharpen the tools', explore: 'Scout inland', home: 'Head back to camp', idle: 'Take a breather',
@@ -252,21 +290,21 @@ const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, .
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
 const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr) { if (!ok(o)) continue; const d = dist(o, p); if (d < bd) { bd = d; best = o; } } return best; };
 
+// Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
+// to each small one), by the fire until it is built
 function sleepSpot(sim, s) {
-  const lay = sim.lay;
-  const beds = sim.sites.filter((x) => x.type === 'bed' && x.done);
-  if (s.bed != null && !beds.some((b) => b.id === s.bed)) s.bed = null;
-  if (s.bed == null) { const taken = new Set(sim.settlers.map((o) => o.bed)); const b = beds.find((x) => !taken.has(x.id)); if (b) s.bed = b.id; }
-  if (s.bed != null) { const b = site(sim, s.bed); return { at: b, place: 'bed' }; }
-  for (const hk of ['hut1', 'hut2']) {
-    const hut = sim.sites.find((x) => x.type === hk && x.done);
-    if (!hut) continue;
-    const users = sim.settlers.filter((o) => o !== s && o.sleep && o.sleep.slot === hk && o.act === 'sleep').length;
-    if (users < BUILDINGS[hk].sleeps) { const k = sim.settlers.indexOf(s); return { at: { x: hut.x + Math.cos(k * 1.7) * 1.2, z: hut.z + Math.sin(k * 1.7) * 1.2 }, place: 'hut', slot: hk }; }
-  }
-  const lean = sim.sites.find((x) => x.type === 'leanto' && x.done);
-  if (lean) { const k = sim.settlers.indexOf(s); return { at: sim.lay.at(BUILDINGS.leanto.f + 0.3, BUILDINGS.leanto.r - 1.8 + k * 1.2), place: 'leanto', slot: 'leanto' }; }
-  return { at: lay.ground[sim.settlers.indexOf(s) % lay.ground.length], place: 'ground', slot: 'ground' };
+  const lay = sim.lay, i = sim.settlers.indexOf(s);
+  let k = 0, n = i;
+  while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
+  const home = SLEEP_ORDER[k];
+  if (home && built(sim, home)) return { at: lay.beds[home][n], place: 'leanto', slot: home };
+  return { at: lay.ground[i % lay.ground.length], place: 'ground', slot: 'ground' };
+}
+// A place by the fire: on the log seats if they are built, on the ground if not
+export function seatOf(sim, s) {
+  const i = sim.settlers.indexOf(s), on = built(sim, 'seats');
+  const p = (on ? sim.lay.seats : sim.lay.groundSeats)[i % 8];
+  return { x: p.x, z: p.z, yaw: p.yaw, ground: !on };
 }
 function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
@@ -278,13 +316,13 @@ function bathroomSpot(sim, s) {
 }
 
 export function makeTask(sim, s, kind, opts = {}) {
-  const lay = sim.lay, fire = lay.fire, seat = lay.seats[sim.settlers.indexOf(s) % lay.seats.length];
+  const lay = sim.lay, fire = lay.fire, seat = seatOf(sim, s), sat = { seat: !seat.ground, ground: seat.ground, face: fire };
   const T = { id: sim.nextId++, kind, label: LABEL[kind] || kind, steps: [], i: 0, started: sim.t, owner: opts.owner || 'self' };
   const S = T.steps;
   switch (kind) {
     case 'sleep': {
       const sp = sleepSpot(sim, s);
-      T.label = sp.place === 'bed' ? 'Sleep in bed' : sp.place === 'hut' ? 'Sleep in the hut' : sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
+      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
       S.push(go(sp.at, 'walk to bed'), work('sleep', 480, 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: 'rested', fx: 'wake', outdoor: false, meters: [] }));
       break;
     }
@@ -292,7 +330,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       S.push(work('collapsed', 600, 'out cold', { start: 'collapseStart', until: 'recovered', outdoor: false, meters: [] }));
       break;
     case 'persevere':
-      S.push(go(fire, 'drag themselves home'), work('sit', 60, 'recover at the fire', { each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+      S.push(go(seat, 'drag themselves home'), work('sit', 60, 'recover at the fire', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
       break;
     case 'home':
@@ -311,10 +349,10 @@ export function makeTask(sim, s, kind, opts = {}) {
       }
       const ready = foodCount(sim, 'meal') + foodCount(sim, 'dried') + foodCount(sim, 'fish') + foodCount(sim, 'berries') / 4;
       if (ready >= 0.25 && dist(s, fire) < 150) {
-        S.push(go(seat, 'walk to the fire'), work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+        S.push(go(seat, 'walk to the fire'), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else if (foodCount(sim, 'meat') > 0 && dist(s, fire) < 150) {
         T.label = 'Cook something and eat';
-        S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [] }), work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+        S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [], face: fire }), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else {
         const bush = nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
         if (!bush) return null;
@@ -332,31 +370,42 @@ export function makeTask(sim, s, kind, opts = {}) {
       S.push(go(lay.bath, 'walk down to the sea'), work('bathe', 30, 'wash in the sea', { fx: 'bathe', outdoor: false, meters: [] }), go(fire, 'walk back up'));
       break;
     }
-    case 'rest':
-      S.push(go(seat, 'walk to the fire'), work('sit', 45, 'sit and rest', { each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+    case 'rest': {
+      // on the bare ground, only as long as the lesson says they will put up with it
+      const mins = seat.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
+      S.push(go(seat, 'walk to the fire'), work('sit', mins, seat.ground ? 'sit on the ground and rest' : 'sit and rest', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       break;
+    }
     case 'idle':
-      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { fx: 'idle', outdoor: false, meters: [] }));
+      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...sat, fx: 'idle', outdoor: false, meters: [] }));
       break;
     case 'chop': {
+      // CD, 2026-12-05: walk to a real tree, fell it, then cut it up where it lies over many trips
       if (!toolFree(sim, 'axe', s)) return null;
-      const tr = nearest(sim.isl.trees, lay.pile, (t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, fire) < 160);
+      const W = woodWanted(sim, shortfall(sim));
+      if (!anyWanted(W) && opts.owner !== 'player') return null;
+      const all = !anyWanted(W);
+      const B = buckTask(sim, s, T, W, all);
+      if (B) break;
+      const tr = treeToFell(sim, W, all);
       if (!tr) return null;
       sim.world.reserved['t' + tr.id] = s.id;
+      const P = treePieces(sim.isl, tr);
+      T.label = 'Fell a ' + tr.kind;
       const stand = nearestPassable(sim.nav, { x: tr.x - 1.3, z: tr.z + 0.4 });
-      S.push(go(stand, 'walk to a tree'), work('chop', 40, 'chop it down', { tool: 'axe', attr: 'STR', fx: 'fell', each: 'treeStanding', tree: tr.id, face: tr, heavy: true, role: 'gatherer' }),
-        go(lay.pile, 'carry logs to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
-      T.keepCarry = true;
+      S.push(go(stand, 'walk to a ' + tr.kind), work('chop', P.fellMins, 'fell it', { tool: 'axe', attr: 'STR', fx: 'fell', each: 'treeStanding', tree: tr.id, face: tr, heavy: true, role: 'gatherer' }));
       break;
     }
     case 'gather': {
+      // a rock: a large block chipped off with the pick, or two slabs of a small one by hand
       const big = toolFree(sim, 'pick', s);
-      const rk = nearest(sim.isl.rocks, lay.pile, (r) => (sim.world.rocks[r.id] ?? r.n) > 0 && !sim.world.reserved['r' + r.id] && (big || r.s <= 0.5) && dist(r, fire) < 220);
+      const rk = nearest(sim.isl.rocks, lay.pile, (r) => (sim.world.rocks[r.id] ?? rockBlocks(r.s)) > 0 && !sim.world.reserved['r' + r.id] && (big || r.s < SMALL_ROCK) && dist(r, fire) < 220);
       if (!rk) return null;
       sim.world.reserved['r' + rk.id] = s.id;
-      const mine = rk.s > 0.5;
-      S.push(go(nearestPassable(sim.nav, { x: rk.x - 0.9, z: rk.z }), 'walk to loose rock'),
-        work(mine ? 'mine' : 'pick', mine ? 22 : 9, mine ? 'break stone off' : 'pick up stones', { tool: mine ? 'pick' : null, attr: 'STR', fx: 'takeRock', rock: rk.id, face: rk, heavy: true, role: 'gatherer' }),
+      const small = rk.s < SMALL_ROCK;
+      T.label = small ? 'Pick up stone slabs' : 'Quarry a stone block';
+      S.push(go(nearestPassable(sim.nav, { x: rk.x - 0.9, z: rk.z }), 'walk to the rock'),
+        work(small ? 'pick' : 'mine', small ? 9 : 25, small ? 'lift two slabs' : 'chip a block off', { tool: small ? null : 'pick', attr: 'STR', fx: 'takeRock', rock: rk.id, small, face: rk, heavy: true, role: 'gatherer' }),
         go(lay.pile, 'carry stone to storage'), work('drop', 1, 'stack it', { fx: 'dropStock', outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -365,7 +414,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       const p = nearest(sim.piles, s, (q) => !sim.world.reserved['p' + q.id]);
       if (!p) return null;
       sim.world.reserved['p' + p.id] = s.id;
-      S.push(go(p, 'walk to loose ' + p.item), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
+      S.push(go(p, 'walk to the loose ' + describe(p.load)), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
         go(lay.pile, 'carry it to storage'), work('drop', 1, 'stack it', { fx: 'dropStock', outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -405,7 +454,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'cook':
-      S.push(go(seat, 'walk to the fire'), work('cook', 35, 'cook a meal', { fx: 'cook', tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, outdoor: false, meters: ['energy'] }));
+      S.push(go(seat, 'walk to the fire'), work('cook', 35, 'cook a meal', { face: fire, fx: 'cook', tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, outdoor: false, meters: ['energy'] }));
       break;
     case 'dry': {
       const r = sim.sites.find((x) => x.type === 'dryrack' && x.done); if (!r) return null;
@@ -413,11 +462,24 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = activeSites(sim).find((q) => (q.need.wood > q.have.wood && sim.stock.wood > 0) || (q.need.stone > q.have.stone && sim.stock.stone > 0));
+      const x = activeSites(sim).find((q) => wanted(q).some((k) => canSupply(sim, k)));
       if (!x) return null;
-      const item = x.need.wood > x.have.wood && sim.stock.wood > 0 ? 'wood' : 'stone';
-      T.site = x.id; T.label = 'Bring ' + item + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
-      S.push(go(lay.pile, 'walk to storage'), work('pick', 1, 'load up ' + item, { fx: 'takeStock', site: x.id, item, outdoor: false, meters: [] }),
+      // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
+      const est = { ...sim.stock }, load = {}, splits = [];
+      for (const k of wanted(x)) {
+        if (roomFor(s, load, k) < 1) break;
+        if (k === 'sM' && !(est.sM > 0) && est.sL > 0) { addTo(est, 'sL', -1); addTo(est, 'sM', 2); splits.push(['sL', 'sM']); }
+        if (k === 'sS' && !(est.sS > 0)) {
+          if (!(est.sM > 0) && est.sL > 0) { addTo(est, 'sL', -1); addTo(est, 'sM', 2); splits.push(['sL', 'sM']); }
+          if (est.sM > 0) { addTo(est, 'sM', -1); addTo(est, 'sS', 4); splits.push(['sM', 'sS']); }
+        }
+        if (takeFromStock(est, k)) addTo(load, k, 1);
+      }
+      if (!countOf(load)) return null;
+      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
+      S.push(go(lay.pile, 'walk to storage'));
+      for (const [from, to] of splits) S.push(work('mine', from === 'sL' ? 12 : 8, from === 'sL' ? 'split a block into slabs' : 'split a slab into small stones', { tool: toolFree(sim, 'pick', s) ? 'pick' : null, optTool: true, attr: 'STR', fx: 'split', from, to, heavy: true, outdoor: false }));
+      S.push(work('pick', 1, 'load up', { fx: 'takeStock', site: x.id, outdoor: false, meters: [] }),
         go(x, 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: false, meters: [] }));
       T.keepCarry = true;
       break;
@@ -453,6 +515,59 @@ export function makeTask(sim, s, kind, opts = {}) {
   return T;
 }
 
+/* ------------------------------ wood ------------------------------ */
+// The tree to fell: of the nearest standing trees in reach of the stack, the one whose wood best
+// fits what is wanted (large and medium logs count most), nearer is better
+const CLASS_W = { L: 4, M: 2, S: 1.5, K: 0.15 };
+// The best of the 16 nearest standing trees for what is wanted; if none of those yields any of it
+// (the nearest big trees are already down and only large wood is wanted), the nearest that does,
+// out to 260 m. Only looking at the nearest 16 left a gatherer idle for days with large wood
+// standing 30 m further out (seed 32, 2026-12-05).
+export function treeToFell(sim, W, all) {
+  const lay = sim.lay;
+  const cand = sim.isl.trees.filter((t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, lay.pile) < 260)
+    .sort((a, b) => dist(a, lay.pile) - dist(b, lay.pile));
+  let best = null, bs = 0;
+  for (let i = 0; i < cand.length; i++) {
+    if (i >= 16 && best) break;
+    const t = cand[i], y = {};
+    for (const p of treePieces(sim.isl, t).pieces) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
+    let sc = 0; for (const c of LOG_CLASSES) sc += CLASS_W[c] * Math.min(all ? y[c] || 0 : W[c], y[c] || 0);
+    sc /= 1 + dist(t, lay.pile) / 40;
+    if (sc > bs) { bs = sc; best = t; }
+  }
+  return best;
+}
+// Cutting up a fallen tree: the pieces still on it, in the order they come off (limbs from their
+// tips, the trunk last), those of a wanted size, as many as one load holds, then home to the stack
+function buckTask(sim, s, T, W, all) {
+  const lay = sim.lay;
+  let best = null, bd = 1e9;
+  for (const id in sim.world.fallen) {
+    const t = sim.isl.trees[id], d = dist(t, lay.pile); if (d > 260) continue;
+    const f = sim.world.fallen[id], P = fallenPieces(sim.isl, t, f.dir);
+    const left = P.filter((p) => !f.taken.includes(p.i) && sim.world.reserved['f' + id + ':' + p.i] == null && (all || W[p.key[0]] > 0));
+    if (left.length && d < bd) { bd = d; best = { id, t, left }; }
+  }
+  if (!best) return null;
+  const S = T.steps, load = {};
+  for (const p of best.left) {
+    if (roomFor(s, load, p.key) < 1) continue;
+    addTo(load, p.key, 1);
+    sim.world.reserved['f' + best.id + ':' + p.i] = s.id;
+    // stand beside the cut, off the line of the log
+    const ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], L = Math.hypot(ax, az) || 1;
+    const at = nearestPassable(sim.nav, { x: p.a[0] - az / L * 0.7, z: p.a[2] + ax / L * 0.7 });
+    S.push(go(at, 'climb to the next cut'), work('buck', Math.max(1, p.mins), 'cut ' + labelOf(p.key) + ' free', { tool: 'axe', attr: 'STR', fx: 'buck', tree: +best.id, piece: p.i, key: p.key, face: { x: p.a[0], z: p.a[2], y: p.a[1] }, heavy: true, role: 'gatherer' }));
+    if (countOf(load) >= 12) break;
+  }
+  if (!countOf(load)) return null;
+  T.label = 'Cut up the fallen ' + best.t.kind;
+  S.push(go(lay.pile, 'carry ' + describe(load) + ' to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+  T.keepCarry = true;
+  return T;
+}
+
 /* ------------------------------ the player's orders ------------------------------ */
 export function applyPlayerInput(sim, rec) {
   const s = rec.sid != null ? sim.settlers[rec.sid] : null;
@@ -461,12 +576,13 @@ export function applyPlayerInput(sim, rec) {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
       sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id); return true;
     }
+    case 'call': return callMainland(sim);
     case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); return true;
     case 'goalRemove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
       sim.goals.splice(i, 1);
       // its unfinished sites go; what was delivered to them goes back to storage
-      for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) { sim.stock.wood += x.have.wood; sim.stock.stone += x.have.stone; }
+      for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) addAll(sim.stock, x.have);
       sim.sites = sim.sites.filter((q) => q.goal !== rec.id || q.done);
       return true;
     }

@@ -343,6 +343,13 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Playtest wood, stone, seats and the call** (shipped 2026-12-05, Needs Zack; the CD's
+  fix list of that day, three answers: the boat lands and play goes on, lean-tos only, the seats are
+  learned). Watch a settler fell a tree and come back for its pieces over later trips; walk the camera
+  along the storage deck (8 ft logs stacked by size); look at the lean-to (one slope to the ground
+  behind), the log seats and who sits on the ground before them; finish phase 1 and press the
+  blinking phone. Every size and rate is assumed: list in `.claude/colony-sim.md` § Calls made while
+  building. Not done: no duck pose under a raised limb; nothing uses the crate's tools yet.
 - [colony-sim] **Try the new speeds** (shipped 2026-12-05, Needs Zack). 1x, 10x, 100x, 1000x (keys 1-5):
   at 1000x a game day passes in about 2 real seconds and the stars wheel. Calls to overrule: legs and
   work swings play at most 4x as fast, so above that settlers glide and finish jobs in fewer swings;

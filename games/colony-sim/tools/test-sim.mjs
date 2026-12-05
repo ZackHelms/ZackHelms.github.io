@@ -258,13 +258,14 @@ section('review', async () => {
 
   // removing a goal drops its unfinished sites and gives their materials back
   const g = S.createSim(5); S.runFor(g, 1.5 * DAY);
-  const st = g.sites.find((x) => !x.done && (x.have.wood || x.have.stone));
+  const n = (m) => Object.values(m).reduce((a, v) => a + v, 0);   // logs and stones by key (materials.js)
+  const st = g.sites.find((x) => !x.done && n(x.have) > 0);
   if (!st) check('removing a goal: a part-built site exists to test', false);
   else {
-    const before = g.stock.wood + g.stock.stone + st.have.wood + st.have.stone;
+    const before = n(g.stock) + n(st.have);
     S.applyInput(g, { type: 'goalRemove', id: st.goal });
     check('removing a goal removes its unfinished site', !g.sites.includes(st));
-    check('…and returns its materials to storage', g.stock.wood + g.stock.stone >= before - 1e-9, before + ' -> ' + (g.stock.wood + g.stock.stone));
+    check('…and returns its materials to storage, piece for piece', n(g.stock) === before, before + ' -> ' + n(g.stock));
     S.runFor(g, DAY);
     check('…and nobody builds it afterwards', !g.sites.some((x) => x.goal === st.goal));
   }
@@ -311,7 +312,7 @@ section('review', async () => {
 section('economy', async () => {
   const S = await import('../src/sim.js'), D = await import('../src/data.js');
   const forceBuilt = (sim, type, goal) => {
-    const pos = sim.lay.slots[type] || sim.lay.beds[sim.sites.filter(x => x.type === 'bed').length];
+    const pos = sim.lay.slots[type];
     const B = D.BUILDINGS[type];
     sim.sites.push({ id: sim.nextId++, type, goal: goal || type, x: pos.x, z: pos.z, yaw: 0, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: sim.t });
   };
@@ -339,11 +340,101 @@ section('economy', async () => {
 
   const p = S.createSim(3);
   for (const b of D.PHASE1_BUILDS) forceBuilt(p, b, b);
-  for (let i = 0; i < 5; i++) forceBuilt(p, 'bed', 'beds5');
   S.addFood(p, 'dried', 40);
   for (let i = 0; i < 60 * 360 && !p.phase1; i++) { S.step(p); for (const s of p.settlers) for (const k in s.m) s.m[k] = Math.max(s.m[k], 60); }
   check('the phase 1 finish line is recognised after 48 h at ≥ 50%', p.phase1 && p.phase1.done, JSON.stringify(p.p1));
   check('…and not before 48 h', p.phase1 && p.phase1.t - 6 * 3600 >= 48 * 3600 - 3600, p.phase1 && (p.phase1.t / 3600).toFixed(1));
+});
+
+/* ---------------- materials (CD, 2026-12-05: real trees, logs by size, stones by size, seats, the call) ---------------- */
+section('materials', async () => {
+  const S = await import('../src/sim.js'), B = await import('../src/brain.js'), T = await import('../src/trees.js');
+  const M = await import('../src/materials.js'), D = await import('../src/data.js'), I = await import('../src/island.js');
+  const R = await import('../src/rig.js'), ST = await import('../src/structures.js');
+  // a tree's yield is what it looks like: whole feet, 8 ft at most, and 8 ft the commonest length
+  const y = S.createSim(1), c = y.lay.pile, near = y.isl.trees.filter((t) => Math.hypot(t.x - c.x, t.z - c.z) < 260);
+  const len = {}; let badKey = 0, most = 0;
+  for (const t of near) {
+    const P = T.treePieces(y.isl, t).pieces; most = Math.max(most, P.length);
+    for (const p of P) { const ft = M.logFt(p.key); if (!M.isLog(p.key) || ft < 1 || ft > 8 || ft !== Math.round(ft)) badKey++; if (p.key[0] !== 'K') len[ft] = (len[ft] || 0) + 1; }
+  }
+  const other = Math.max(...Object.entries(len).filter(([k]) => k !== '8').map(([, v]) => v));
+  check('every piece of every tree is a log of 1-8 whole feet', badKey === 0, badKey + ' bad');
+  check('8 ft is the commonest length of a non-stick log, by 5x or more', len[8] >= 5 * other, JSON.stringify(len));
+  check('the biggest tree near the camp yields 50 or more logs', most >= 50, most);
+
+  // felling and bucking happen at the tree, never in thin air (a resumed task picks up at its walk)
+  const f = S.createSim(1); let far = 0, at = 0, fell = 0;
+  for (let i = 0; i < 3 * 8640; i++) {
+    S.step(f);
+    for (const s of f.settlers) {
+      const st = s.task && s.task.steps[s.task.i]; if (!st || st.do !== 'work' || !(st.fx === 'fell' || st.fx === 'buck' || st.fx === 'takeRock') || s.act === 'walk') continue;
+      at++; if (Math.hypot(s.x - st.face.x, s.z - st.face.z) > 4) far++;
+    }
+  }
+  fell = Object.keys(f.world.fallen).length + Object.keys(f.world.felled).length;
+  check('felling, bucking and quarrying happen within 4 m of the tree, piece or rock (3 days, seed 1)', at > 500 && far === 0, far + ' of ' + at + ' ticks far');
+  check('…and the stack holds only real logs and stones', Object.keys(f.stock).every((k) => (M.isLog(k) && M.logFt(k) >= 1 && M.logFt(k) <= 8) || M.isStone(k)) && fell > 0, JSON.stringify(f.stock));
+
+  // stone splits down: a quarry yields large blocks or slabs, and the cubes the seats stand on come of splitting
+  const q = S.createSim(1); S.runFor(q, 6 * 86400);
+  const seats = q.sites.find((x) => x.type === 'seats' && x.done), fire = q.sites.find((x) => x.type === 'campfire' && x.done);
+  check('the campfire\'s 10 slabs and the seats\' 8 small cubes arrive, split from quarried blocks', !!fire && fire.have.sM === 10 && !!seats && seats.have.sS === 8, JSON.stringify([fire && fire.have, seats && seats.have]));
+
+  // a large log wanted, the 16 nearest standing trees without one: the gatherer looks further out
+  const w = S.createSim(32), pc = w.lay.pile, d = (t) => Math.hypot(t.x - pc.x, t.z - pc.z);
+  const hasL = (t) => T.treePieces(w.isl, t).pieces.some((p) => p.key[0] === 'L');
+  w.isl.trees.filter((t) => d(t) < 260).sort((a, b) => d(a) - d(b)).slice(0, 40).forEach((t) => { if (hasL(t)) w.world.felled[t.id] = true; });
+  const tr = B.treeToFell(w, { L: 1, M: 0, S: 0, K: 0 }, false);
+  check('a large log wanted and none in the 16 nearest trees: the nearest tree that has one is chosen', !!tr && hasL(tr), tr ? d(tr).toFixed(0) + ' m' : 'none');
+  // a job whose task cannot be made is passed over for the next, never a breather
+  const j = S.createSim(2); for (const t of j.isl.trees) j.world.felled[t.id] = true;
+  const g = j.settlers.find((s) => s.role === 'gatherer'); g.task = null; B.think(j, g);
+  check('a gatherer with no tree to fell takes the next job, not a breather', g.task && g.task.kind !== 'idle' && g.task.kind !== 'chop', g.task && g.task.kind);
+
+  // the seats: on the ground until they are built, a lesson learned from it, the leader moves them up
+  // (learning is a roll at the settler's INT/WIS rate, likelier each time: so the same evening, night after night)
+  const sat = (sim) => { for (const o of sim.settlers) o.groundMins = D.TUNE.groundLesson + 10; };
+  const learned = (sim) => sim.settlers.some((o) => o.lessons.groundSit);
+  const L = S.createSim(3); let nights = 0;
+  while (!learned(L) && nights < 8) { S.runFor(L, 86400 - 600); sat(L); S.runFor(L, 600); nights++; }
+  check('an hour a day on the bare ground is learned (groundSit), and the leader puts Log seats second', learned(L) && L.goals.indexOf('seats') === 1, JSON.stringify([nights, L.goals.slice(0, 3)]));
+  const N = S.createSim(3); N.sites.push({ id: N.nextId++, type: 'seats', goal: 'seats', x: N.lay.fire.x, z: N.lay.fire.z, yaw: 0, need: ST.costOf('seats'), have: ST.costOf('seats'), prog: 1, hours: 1, done: true, doneT: N.t });
+  for (let i = 0; i < 8; i++) { S.runFor(N, 86400 - 600); sat(N); S.runFor(N, 600); }
+  check('…and not once the seats are built', !learned(N));
+  check('the seats are large 4 ft logs on small cubes, and a seated settler sits on their top', ST.costOf('seats').L4 === 4 && ST.costOf('seats').sS === 8 && Math.abs(ST.SEAT_TOP - 0.41) < 0.02, ST.SEAT_TOP.toFixed(3));
+
+  // the call: refused before phase 1, then a boat with four, rations and the tool crate
+  const k = S.createSim(4);
+  const early = S.callMainland(k);
+  k.phase1 = { t: k.t, done: true };
+  const before = S.foodCount(k, 'dried');
+  const ok = S.callMainland(k), again = S.callMainland(k);
+  S.runFor(k, (D.ARRIVAL_HOURS + 0.1) * 3600);
+  check('the call is refused before phase 1 and once made', early === false && ok === true && again === false, [early, ok, again].join(','));
+  check('…and the boat lands four with ' + D.ARRIVAL_RATIONS + ' dried rations and a sledgehammer, hand planer and large saws', k.settlers.length === 8 && S.foodCount(k, 'dried') >= before + D.ARRIVAL_RATIONS - 4 && D.CRATE_TOOLS.every((t) => k.tools[t] && k.tools[t].cond === 100), k.settlers.length + ' settlers, ' + S.foodCount(k, 'dried') + ' dried');
+  const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(k))));
+  check('…and a save with eight settlers restores, the newcomers with their own looks', back.settlers.length === 8 && back.settlers[5].look === D.NEWCOMERS[1].look);
+  const v1 = JSON.parse(JSON.stringify(S.snapshot(S.createSim(5)))); v1.v = 1;
+  let refused = false; try { S.restore(v1); } catch (e) { refused = true; }
+  check('a save from before logs and stones by size is refused, not half-loaded', refused);
+
+  // climbing: a fallen trunk is something to step up onto
+  const cl = S.createSim(3);
+  while (!Object.keys(cl.world.fallen).length) S.step(cl);
+  const id = Object.keys(cl.world.fallen)[0], fa = cl.world.fallen[id];
+  const p = T.fallenPieces(cl.isl, cl.isl.trees[id], fa.dir).filter((q2) => q2.key[0] !== 'K' && !fa.taken.includes(q2.i)).sort((u, v) => v.r - u.r)[0];
+  const mx = (p.a[0] + p.b[0]) / 2, mz = (p.a[2] + p.b[2]) / 2, ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], Ln = Math.hypot(ax, az), nx = -az / Ln, nz = ax / Ln;
+  const walk = () => {
+    const st = { x: mx - nx * 4, z: mz - nz * 4, yaw: Math.atan2(nz, nx), speed: 1.3, act: 'walk', mult: 1, look: cl.settlers[0].look };
+    const rig = R.makeRig(st, cl.isl); let up = 0;
+    for (let i = 0; i < 370; i++) { st.x += nx * 1.3 / 60; st.z += nz * 1.3 / 60; R.updateRig(rig, st, 1 / 60, cl.isl); for (const ft of rig.feet) if (!ft.sw) up = Math.max(up, ft.plant.y - I.heightAt(cl.isl, ft.plant.x, ft.plant.z)); }
+    return up;
+  };
+  const up = walk();
+  check('walking across a fallen ' + p.key + ', a foot is planted on it (10 cm or more up)', up >= 0.1, up.toFixed(2) + ' m');
+  T.setFallen([]); const flat = walk(); S.updateObstacles(cl);
+  check('…and with nothing lying there the same walk stays on the ground (under 3 cm)', flat < 0.03, flat.toFixed(3) + ' m');
 });
 
 /* ---------------- rig ---------------- */

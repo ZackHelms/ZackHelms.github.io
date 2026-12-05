@@ -3,9 +3,12 @@
 // they are, how fast they move and what they are doing; joints are the renderer's business.
 import { makeRng, hashState } from './rng.js';
 import { genIsland, heightAt, coverAt, COVER } from './island.js';
-import { makeNav, findPath, nearestPassable, WALK } from './nav.js';
-import { TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, LEARNED } from './data.js';
+import { makeNav, findPath, nearestPassable, setObstacles, WALK, NAV_CELL } from './nav.js';
+import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
+import { STRUCTURES, SEAT_SPOTS } from './structures.js';
+import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
+import { fallenPieces, setFallen } from './trees.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -27,13 +30,16 @@ export function layoutOf(isl) {
   const yaw = Math.atan2(fwd.z, fwd.x);
   const slots = {};
   for (const k in BUILDINGS) if (BUILDINGS[k].f !== undefined) slots[k] = { ...at(BUILDINGS[k].f, BUILDINGS[k].r), yaw };
-  // beds inside the huts: three in the first, two (room for three) in the second
-  const beds = [];
-  for (const [hk, n] of [['hut1', 3], ['hut2', 3]]) {
-    const b = BUILDINGS[hk];
-    for (let i = 0; i < n; i++) beds.push({ ...at(b.f + 0.9, b.r - 1.7 + i * 1.7), yaw: yaw + Math.PI / 2, hut: hk });
-  }
-  const seats = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.3; seats.push(at(Math.cos(a) * 2.6, Math.sin(a) * 2.6)); }
+  // a point in a building's own frame (structures.js: x to the camp's right, z inland) to the world
+  const local = (type, x, z) => at(BUILDINGS[type].f + z, BUILDINGS[type].r + x);
+  // places round the fire: on the log seats once they are built, on the ground until then (a little
+  // nearer the fire, between where the seats will go), all facing the fire
+  const face = (p) => ({ ...p, yaw: Math.atan2(c.z - p.z, c.x - p.x) });
+  const seats = SEAT_SPOTS.map((q) => face(local('seats', q.x, q.z)));
+  const groundSeats = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; groundSeats.push(face(at(Math.sin(a) * 1.9, Math.cos(a) * 1.9))); }
+  // sleeping places under the lean-tos: four abreast under the big one, two under each small one
+  const beds = {};
+  for (const k of SLEEP_ORDER) { const n = BUILDINGS[k].sleeps; beds[k] = []; for (let i = 0; i < n; i++) beds[k].push({ ...local(k, (i - (n - 1) / 2) * 1.15, 0.15), yaw }); }
   const ground = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ground.push(at(Math.cos(a) * 4.2 + 1, Math.sin(a) * 4.2)); }
   // a bathing spot: the beach just above the waterline, straight down from camp
   let bx = L.x, bz = L.z; for (let s = 0; s < 40; s++) { const x = L.x + fwd.x * -s, z = L.z + fwd.z * -s; if (heightAt(isl, x, z) < 0.3) break; bx = x; bz = z; }
@@ -46,38 +52,45 @@ export function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, yaw, slots, beds, seats, ground, bath: { x: bx, z: bz }, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
 }
 
 /* ------------------------------ creation ------------------------------ */
 export function createSim(seed, opts = {}) {
   const isl = genIsland(seed), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
   const sim = {
-    v: 1, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
+    v: SAVE_V, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
-    settlers: [], stock: { wood: 0, stone: 0 }, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
+    settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
+    world: { felled: {}, fallen: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
-    phase1: null, okSince: null, nextId: 1, speedHint: 1,
+    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
-  FOUNDERS.forEach((f, i) => {
-    const a = (i - 1.5) * 1.6;
-    const p = nearestPassable(nav, { x: isl.landing.x + lay.right.x * a - lay.fwd.x * 0, z: isl.landing.z + lay.right.z * a });
-    sim.settlers.push({
-      id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder: true,
-      x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
-      m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
-      carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
-      sleep: null, ateHot: -1e9, bathT: 0, persevere: false,
-      stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
-    });
-  });
+  FOUNDERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, true)));
   for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21);
   event(sim, null, 'landed', 'The four come ashore with one crate of rations and one set of tools.');
+  setFallen([]);   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page)
   return sim;
 }
+
+// A settler stepping ashore: the i-th of a group of four at the landing
+function newSettler(sim, f, i, founder) {
+  const lay = sim.lay, isl = sim.isl, a = (i - 1.5) * 1.6;
+  const p = nearestPassable(sim.nav, { x: isl.landing.x + lay.right.x * a, z: isl.landing.z + lay.right.z * a });
+  return {
+    id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder,
+    x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
+    m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
+    carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
+    sleep: null, ateHot: -1e9, bathT: 0, persevere: false, sore: 0, groundMins: 0,
+    stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
+  };
+}
+// The save's version: a save of another version is refused whole (the page sets it aside and starts
+// fresh). 2 (2026-12-05): logs and stones by size, felled trees, lean-tos for eight.
+export const SAVE_V = 2;
 
 /* ------------------------------ helpers ------------------------------ */
 export function event(sim, s, type, text) {
@@ -121,9 +134,9 @@ export const foodTarget = (sim) => TUNE.foodGoalDays * (sim.settlers.length + 1)
 export function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 1; }
 
 /* ------------------------------ needs ------------------------------ */
-const HEAVY = new Set(['chop', 'mine', 'build', 'carry']);
+const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
 const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look']);
-const DIRTY = new Set(['chop', 'mine', 'build', 'trap', 'forage', 'carry']);
+const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 export function moodTarget(sim, s) {
   let t = 62;
@@ -136,6 +149,7 @@ export function moodTarget(sim, s) {
   for (const k of ['health', 'energy', 'hunger', 'clean']) if (s.m[k] < 25) t -= 12;
   if (sim.stock && built(sim, 'latrine')) t += 2;
   if (s.role === 'leader' && s.act === 'sit') t += 8;
+  if (s.sore > 30) t -= Math.min(10, s.sore / 12);       // a sore back from the bare ground
   return clamp(t, 5, 100);
 }
 
@@ -151,6 +165,10 @@ function drain(sim, s, dt) {
   m.bladder -= (asleep ? TUNE.bladderSleep : TUNE.bladderAwake) * h;
   m.bowel -= (asleep ? TUNE.bowelSleep : TUNE.bowelAwake) * h;
   m.clean -= (asleep ? TUNE.cleanSleep : DIRTY.has(act) ? TUNE.cleanDirty : TUNE.cleanAwake) * h;
+  // sitting on the bare ground: dirtier, and sore for a while after
+  const st = s.task && s.task.steps ? s.task.steps[s.task.i] : null;
+  if ((act === 'sit' || act === 'eat') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
+  else if (s.sore > 0) s.sore = Math.max(0, s.sore - TUNE.soreFade * h);
   m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 ? 1 : 0.2);
   const mt = moodTarget(sim, s);
   m.mood += clamp(mt - m.mood, -TUNE.moodRate * h, TUNE.moodRate * h);
@@ -192,7 +210,7 @@ function moveAlong(sim, s, step, dt) {
   }
   const terrain = sim.nav.costAt(s.x, s.z);
   const mob = Math.max(0.45, Math.min(1, eff(s.m.energy) * 0.5 + 0.5) * Math.min(1, eff(s.m.health) * 0.6 + 0.4));
-  let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? 0.85 : 1) * (s.persevere ? 0.5 : 1);
+  let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? (s.carry.drag ? DRAG_PACE : 0.85) : 1) * (s.persevere ? 0.5 : 1);
   if (isDark(sim)) sp *= 0.85;
   let left = sp * dt, moved = 0;
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -284,7 +302,7 @@ function maybeInjure(sim, s, st, dt) {
 export function dropCarry(sim, s) {
   if (!s.carry) return;
   if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
-  else sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, item: s.carry.item, n: s.carry.n });
+  else if (countOf(s.carry.load)) sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: s.carry.load });
   s.carry = null;
 }
 
@@ -321,6 +339,10 @@ export function preempt(sim, s, T2) {
   const T = s.task;
   if (T && T.kind !== 'collapse' && T.kind !== 'persevere') {
     releaseTask(sim, s, T);
+    // resume by walking back: a job interrupted at its work (a meal, bedtime) is picked up where it
+    // was left, so the walk to it comes first (without this, a chop resumed by the fire was chopped
+    // at the fire: 18% of all chopping, traced 2026-12-05)
+    if (T.steps[T.i] && T.steps[T.i].do === 'work' && T.i > 0 && T.steps[T.i - 1].do === 'go') T.i--;
     const st = T.steps[T.i]; if (st && st.do === 'go') st.path = null;
     if (!s.carry || T.keepCarry) s.plan.unshift(T); else { dropCarry(sim, s); }
   }
@@ -389,35 +411,56 @@ export const FX = {
     s.m.mood = Math.min(100, s.m.mood + (st.pond ? 8 : 3));
     if (st.pond) s.pondUntil = sim.t + 12 * HOUR;
   },
-  // a resumed chop: the tree may have been felled, or claimed, while this settler was away
+  // a resumed fell: the tree may have been felled, or claimed, while this settler was away
   treeStanding(sim, s, st) {
     if (sim.world.felled[st.tree]) return false;
     const k = 't' + st.tree, who = sim.world.reserved[k];
     if (who != null && who !== s.id) return false;
     sim.world.reserved[k] = s.id;
   },
+  // the tree comes down, its top away from camp (seeded jitter of up to 0.6 rad)
   fell(sim, s, st) {
-    const tr = sim.isl.trees[st.tree];
+    const tr = sim.isl.trees[st.tree], fire = sim.lay.fire;
+    const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (sim.R.work.next() - 0.5) * 1.2;
     sim.world.felled[tr.id] = sim.t;
+    sim.world.fallen[tr.id] = { dir, taken: [] };
     delete sim.world.reserved['t' + tr.id];
-    const n = 3, take = Math.min(n, carryCap(s, 'wood'));
-    s.carry = { item: 'wood', n: take };
-    if (n - take > 0) sim.piles.push({ id: sim.nextId++, x: tr.x + 1, z: tr.z, item: 'wood', n: n - take });
-    event(sim, s, 'fell', null);
+    event(sim, s, 'fell', s.name + ' felled a ' + tr.kind + ' (' + tr.h.toFixed(0) + ' m).');
+    updateObstacles(sim);
   },
+  // one piece cut free of a fallen tree and added to the load
+  buck(sim, s, st) {
+    const f = sim.world.fallen[st.tree];
+    if (!f || f.taken.includes(st.piece)) return;                // someone else took it: on to the next
+    f.taken.push(st.piece);
+    if (!s.carry || !s.carry.load) s.carry = { load: {} };
+    addTo(s.carry.load, st.key, 1); s.carry.drag = dragged(s, s.carry.load);
+    if (f.taken.length >= fallenPieces(sim.isl, sim.isl.trees[st.tree], f.dir).length) delete sim.world.fallen[st.tree];
+    updateObstacles(sim);
+  },
+  // quarrying: a large block chipped off a rock with the pick, or two slabs of a small rock by hand
   takeRock(sim, s, st) {
-    const rk = sim.isl.rocks[st.rock], left = sim.world.rocks[rk.id] ?? rk.n;
-    const take = Math.min(left, carryCap(s, 'stone'));
-    sim.world.rocks[rk.id] = left - take; delete sim.world.reserved['r' + rk.id];
-    s.carry = { item: 'stone', n: take };
+    const rk = sim.isl.rocks[st.rock], left = sim.world.rocks[rk.id] ?? rockBlocks(rk.s);
+    delete sim.world.reserved['r' + rk.id];
+    if (left <= 0) return false;
+    sim.world.rocks[rk.id] = left - 1;
+    s.carry = { load: st.small ? { sM: 2 } : { sL: 1 } }; s.carry.drag = dragged(s, s.carry.load);
+  },
+  // a block split in two at the stack, or a slab into four cubes (the pick as a wedge)
+  split(sim, s, st) {
+    if (!(sim.stock[st.from] > 0)) return;
+    addTo(sim.stock, st.from, -1); addTo(sim.stock, st.to, st.from === 'sL' ? 2 : 4);
   },
   pickPile(sim, s, st) {
     const p = sim.piles.find((x) => x.id === st.pile); if (!p) return false;
-    const take = Math.min(p.n, carryCap(s, p.item)); p.n -= take; s.carry = { item: p.item, n: take };
-    if (p.n <= 0) sim.piles = sim.piles.filter((x) => x !== p);
     delete sim.world.reserved['p' + p.id];
+    const load = {};
+    for (const k of Object.keys(p.load)) { const n = Math.min(p.load[k], roomFor(s, load, k)); if (n > 0) { addTo(load, k, n); addTo(p.load, k, -n); } }
+    if (!countOf(p.load)) sim.piles = sim.piles.filter((x) => x !== p);
+    if (!countOf(load)) return false;
+    s.carry = { load, drag: dragged(s, load) };
   },
-  dropStock(sim, s) { if (s.carry && !s.carry.food) { sim.stock[s.carry.item] = (sim.stock[s.carry.item] || 0) + s.carry.n; s.carry = null; } },
+  dropStock(sim, s) { if (s.carry && s.carry.load) { addAll(sim.stock, s.carry.load); s.carry = null; } },
   dropFood(sim, s) { if (s.carry && s.carry.food) { addFood(sim, s.carry.item, s.carry.n); s.carry = null; } },
   pickBerries(sim, s, st) {
     const b = sim.world.bushes[st.bush] ?? sim.isl.bushes[st.bush].berries;
@@ -450,24 +493,32 @@ export const FX = {
     const meat = takeFood(sim, 'meat', 4), fish = takeFood(sim, 'fish', 4);
     const n = meat * 2 + fish * 1.5; if (n) addFood(sim, 'dried', n);
   },
+  // load up at the stack for a site: what its next parts want, in the order they go up; a longer
+  // log of the right size is cut to length here and the offcut goes back on the stack
   takeStock(sim, s, st) {
     const x = site(sim, st.site); if (!x) return false;
-    const item = st.item, want = Math.min(carryCap(s, item), x.need[item] - x.have[item], sim.stock[item]);
-    if (want <= 0) return false;
-    sim.stock[item] -= want; s.carry = { item, n: want };
+    const load = {};
+    for (const k of wanted(x)) {
+      if (roomFor(s, load, k) < 1) break;
+      if (!takeFromStock(sim.stock, k)) continue;
+      addTo(load, k, 1);
+    }
+    if (!countOf(load)) return false;
+    s.carry = { load, drag: dragged(s, load) };
   },
   toSite(sim, s, st) {
     const x = site(sim, st.site);
-    if (!x || !s.carry) { dropCarry(sim, s); return; }
-    const room = x.need[s.carry.item] - x.have[s.carry.item], put = Math.min(room, s.carry.n);
-    x.have[s.carry.item] += put; s.carry.n -= put;
-    if (s.carry.n > 0) sim.stock[s.carry.item] += s.carry.n;
+    if (!x || !s.carry || !s.carry.load) { dropCarry(sim, s); return; }
+    for (const k in s.carry.load) {
+      const put = Math.min(s.carry.load[k], (x.need[k] || 0) - (x.have[k] || 0));
+      if (put > 0) addTo(x.have, k, put);
+      if (s.carry.load[k] - Math.max(0, put) > 0) addTo(sim.stock, k, s.carry.load[k] - Math.max(0, put));
+    }
     s.carry = null;
   },
   buildEach(sim, s, st, T, dt, rate) {
     const x = site(sim, st.site); if (!x || x.done) return;
-    const frac = Math.min(x.have.wood / Math.max(1, x.need.wood), x.need.stone ? x.have.stone / x.need.stone : 1);
-    const allowed = frac * x.hours + 1e-9;
+    const allowed = readyParts(x) / STRUCTURES[x.type].length * x.hours + 1e-9;
     if (x.prog >= allowed) { st.done = st.mins * 60; return; }
     x.prog = Math.min(allowed, x.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
@@ -482,14 +533,64 @@ export const FX = {
     event(sim, s, 'cheer', s.name + ' talked things through with ' + o.name + '.');
   },
   fixEach(sim, s, st, T, dt, rate) {
-    const k = TOOLS.filter((t) => sim.tools[t].by == null || sim.tools[t].by === s.id).sort((a, b) => sim.tools[a].cond - sim.tools[b].cond)[0];
+    const k = Object.keys(sim.tools).filter((t) => sim.tools[t].by == null || sim.tools[t].by === s.id).sort((a, b) => sim.tools[a].cond - sim.tools[b].cond)[0];
     if (k) sim.tools[k].cond = Math.min(100, sim.tools[k].cond + TUNE.toolFix * rate * dt / HOUR);
   },
   look(sim, s) { discover(sim, s); },
   idle() {},
 };
 
-export function carryCap(s, item) { return (TUNE.carry[item] || 4) + (item === 'wood' && s.attrs.STR >= 15 ? 1 : 0) + (item === 'stone' && s.attrs.STR >= 15 ? 1 : 0); }
+/* ------------------------------ materials ------------------------------ */
+// How many of a building's parts can go up with what has been delivered: its parts in order, up to
+// the first one whose log or stone is not there yet (thatch needs nothing counted)
+export function readyParts(x) {
+  const used = {}; let n = 0;
+  for (const p of STRUCTURES[x.type]) {
+    if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
+    n++;
+  }
+  return n;
+}
+// What a site still wants, one key per missing part, in the order the parts go up
+export function wanted(x) {
+  const used = {}, out = [];
+  for (const p of STRUCTURES[x.type]) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
+  return out;
+}
+// The stock a log of key k can be cut from: k itself, or the shortest longer log of its size
+export function sourceOf(stock, k) {
+  if ((stock[k] || 0) > 0) return k;
+  if (!isLog(k)) return null;
+  for (let ft = logFt(k) + 1; ft <= 8; ft++) { const q = logKey(logClass(k), ft); if ((stock[q] || 0) > 0) return q; }
+  return null;
+}
+// Take one k from a stock map, cutting a longer log down (the offcut back in): false if none
+export function takeFromStock(stock, k) {
+  const q = sourceOf(stock, k); if (!q) return false;
+  addTo(stock, q, -1);
+  if (q !== k) addTo(stock, logKey(logClass(k), logFt(q) - logFt(k)), 1);
+  return true;
+}
+// What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
+// carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
+// with a fallen limb in it costs one more, like scrub)
+export function updateObstacles(sim) {
+  const extra = new Map(), C = NAV_CELL, lying = [];
+  for (const id in sim.world.fallen) {
+    const f = sim.world.fallen[id];
+    for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) {
+      if (p.key[0] === 'K' || f.taken.includes(p.i)) continue;
+      lying.push(p);
+      const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+      for (let i = 0; i <= n; i++) {
+        const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
+        if (c >= 0) extra.set(c, 1);
+      }
+    }
+  }
+  setObstacles(sim.nav, extra);
+  setFallen(lying);
+}
 
 export function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
@@ -506,7 +607,9 @@ const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', clean: 'hygiene', heal
 function nightlyReview(sim) {
   for (const s of sim.settlers) {
     for (const k in REVIEW) if (s.dayMin && s.dayMin[k] < 50) learnEvent(sim, s, REVIEW[k]);
-    s.dayMin = {};
+    // an hour a day sat on the bare ground, and a sore back to show for it
+    if ((s.groundMins || 0) >= TUNE.groundLesson && !built(sim, 'seats')) learnEvent(sim, s, 'groundSit');
+    s.dayMin = {}; s.groundMins = 0;
   }
 }
 function worldHourly(sim) {
@@ -554,7 +657,7 @@ function social(sim) {
 
 function phase1Check(sim) {
   if (sim.phase1) return;
-  const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sim.sites.filter((x) => x.type === 'bed' && x.done).length >= 5;
+  const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sleepPlaces(sim) >= PHASE1_SLEEPS;
   const food = mealUnits(sim) >= foodTarget(sim);
   const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].every((k) => s.m[k] >= 50));
   if (!ok) {
@@ -564,8 +667,30 @@ function phase1Check(sim) {
   sim.p1 = { builtAll, food, okHours: sim.okSince == null ? 0 : (sim.t - sim.okSince) / HOUR };
   if (builtAll && food && sim.okSince != null && sim.t - sim.okSince >= 48 * HOUR) {
     sim.phase1 = { done: true, t: sim.t, day: dayOf(sim) };
-    event(sim, null, 'phase1', 'Phase 1 complete: the camp can take a fifth settler.');
+    event(sim, null, 'phase1', 'Phase 1 complete: the camp can sleep eight. Time to call the mainland.');
   }
+}
+export const sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && BUILDINGS[x.type].sleeps || 0), 0);
+
+// The phone call (CD, 2026-12-05): after phase 1, a call to the mainland reports the camp's state
+// and brings a boat: four newcomers, rations, and a crate of tools for phase 2. Input {type:'call'}.
+export function callMainland(sim) {
+  if (!sim.phase1 || sim.call) return false;
+  sim.call = { t: sim.t, arrive: sim.t + ARRIVAL_HOURS * HOUR, landed: null };
+  const lead = sim.settlers.find((s) => s.role === 'leader');
+  event(sim, lead, 'call', (lead ? lead.name : 'The leader') + ' called the mainland: the camp is ready for four more. A boat is on its way.');
+  return true;
+}
+function arrivals(sim) {
+  if (!sim.call || sim.call.landed != null || sim.t < sim.call.arrive) return;
+  sim.call.landed = sim.t;
+  const k0 = sim.settlers.length;
+  NEWCOMERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, false)));
+  const S = sim.settlers;
+  for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(sim.R.social.next() * 21); }
+  addFood(sim, 'dried', ARRIVAL_RATIONS);
+  for (const k of CRATE_TOOLS) sim.tools[k] = { cond: 100, by: null };
+  event(sim, null, 'arrive', 'The boat landed: ' + NEWCOMERS.map((f) => f.name).join(', ') + ' came ashore with ' + ARRIVAL_RATIONS + ' dried rations and a crate of tools: a sledgehammer, a hand planer and large saws.');
 }
 
 /* ------------------------------ the tick ------------------------------ */
@@ -576,6 +701,7 @@ export function step(sim) {
   if (sim.tick % 6 === 0) { social(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
   if (sim.tick % 60 === 0) leaderTick(sim);
   if (sim.tick % 360 === 0) { worldHourly(sim); phase1Check(sim); }
+  if (sim.call) arrivals(sim);
   // the hour as ticks: pin any player input to the tick it arrived on
 }
 export function runFor(sim, secs) { const n = Math.round(secs / TICK); for (let i = 0; i < n; i++) step(sim); }
@@ -619,7 +745,8 @@ export function validateSnap(o) {
   if (!o || typeof o !== 'object') bad('not an object');
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
   for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
-  if (o.settlers.length !== FOUNDERS.length) bad('settler count');
+  if (o.v !== SAVE_V) bad('version ' + o.v);
+  if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
@@ -627,8 +754,12 @@ export function validateSnap(o) {
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
   if (!o.tools || TOOLS.some((k) => !o.tools[k] || !Number.isFinite(o.tools[k].cond))) bad('tools');
-  if (!o.stock || !Number.isFinite(o.stock.wood) || !Number.isFinite(o.stock.stone)) bad('stock');
-  if (!o.world || !o.world.felled || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k)) && Number.isInteger(m[k]) && m[k] >= 0);
+  if (!isMap(o.stock)) bad('stock');
+  for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
+  for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
+  if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
   if (!o.R) bad('random streams');
   for (const k of ['life', 'work', 'learn', 'food', 'social']) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
 }
@@ -637,8 +768,10 @@ export function restore(snap) {
   const sim = createSim(snap.seed);
   for (const k in snap) if (k !== 'R') sim[k] = snap[k];
   for (const k in snap.R) sim.R[k].load(snap.R[k]);
-  for (const s of sim.settlers) s.look = FOUNDERS[s.id] ? FOUNDERS[s.id].look : s.look;
+  const defs = [...FOUNDERS, ...NEWCOMERS];
+  for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
+  updateObstacles(sim);
   return sim;
 }
 export function simHash(sim) { return hashState(snapshot(sim)); }

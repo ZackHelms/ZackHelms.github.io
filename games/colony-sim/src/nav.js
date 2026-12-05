@@ -36,7 +36,16 @@ export function makeNav(isl) {
     return cx < 0 || cz < 0 || cx >= NW || cz >= NH ? -1 : cz * NW + cx;
   };
   nav.costAt = (x, z) => { const c = nav.cellOf(x, z); return c < 0 ? Infinity : cost[c]; };
+  nav.base = Float32Array.from(cost);
   return nav;
+}
+
+// What lies on the ground and has to be climbed over or ducked under (a felled tree's limbs and
+// trunk): extra cost on top of the ground's, by cell. The regions do not change: nothing on the
+// ground makes a cell impassable. Called whenever what lies there changes, and after a load.
+export function setObstacles(nav, extra) {
+  nav.cost.set(nav.base);
+  for (const [c, v] of extra) if (Number.isFinite(nav.cost[c])) nav.cost[c] += v;
 }
 
 const centre = (nav, c) => ({ x: (c % nav.NW + 0.5) * NAV_CELL, z: (Math.floor(c / nav.NW) + 0.5) * NAV_CELL });

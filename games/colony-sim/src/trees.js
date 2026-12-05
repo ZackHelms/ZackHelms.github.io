@@ -1,0 +1,136 @@
+// trees.js — a tree as wood (CD, 2026-12-05): "One single tree should produce a realistic number of
+// logs based on its size ... chop that one tree down and then cut it into pieces over time". The
+// pieces come from the very skeleton the page draws the tree from (zmh-flora's, vendored), grown once
+// per kind and variant and scaled to the tree, so what a tree yields is what it looks like: its trunk
+// and every limb thick enough to keep, cut from the butt into whole feet, 8 ft wherever the wood
+// allows, each piece classed by its small end (materials.js). DOM-free and deterministic; nothing
+// here is saved (the save keeps which tree fell which way and which pieces are gone).
+import { growTree } from './flora-tree.js';
+import { growPalm } from './flora-palm.js';
+import { FLORA_JOBS } from './flora-host.js';
+import { FT, MAX_FT, classOf, logKey, logR, LOGS } from './materials.js';
+import { heightAt } from './island.js';
+
+export const STUMP_H = 0.4;
+// The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush
+const MIN_FT = { L: 2, M: 2, S: 2, K: 4 };            // the felling cut, above the ground (assumed)
+const SINK = 0.12;                     // render.js plants a tree this far into the ground
+
+// The variants the page grows (flora-host.js FLORA_JOBS): tree t is drawn as variant t.id % n.
+const JOBS = {};
+for (const j of FLORA_JOBS) if (j.kind === 'tree') (JOBS[j.key] ??= [])[j.variant] = j;
+export const treeVariant = (t) => t.id % JOBS[t.kind].length;
+// The yaw render.js gives tree t (the flora shader's R: x' = c x + s z, z' = -s x + c z)
+export const treeYaw = (t) => ((t.id * 2654435761 % 1000) / 1000) * 6.2832;
+
+// One skeleton per kind and variant: the branches thick enough at the base to yield a stick at the
+// smallest scale a tree is drawn at (0.6 x), as polylines of { p, r }, and the grown height.
+const SKEL = new Map();
+function skeleton(kind, v) {
+  const key = kind + v;
+  if (SKEL.has(key)) return SKEL.get(key);
+  const j = JOBS[kind][v];
+  const plant = kind === 'palm' ? growPalm(j.opts) : growTree(j.species, j.opts);
+  let h = 0; for (const b of plant.branches) for (const q of b.nodes) h = Math.max(h, q.p[1]);
+  const keep = kind === 'palm' ? plant.branches.slice(0, 1) : plant.branches.filter((b) => !b.shoot && b.nodes[0].r * 2 * 0.6 >= LOGS.K.min * 0.5);
+  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })) };
+  SKEL.set(key, sk);
+  return sk;
+}
+
+// How long one cut takes with a sharp axe, in game minutes, by the diameter at the cut (assumed: a
+// 30 cm cut about 10 minutes, rising with the area of the cut).
+export const cutMins = (dia) => 0.3 + 10 * (dia / 0.3) ** 2;
+
+// A standing tree's pieces, in the order they come off it once it is down: the crown's small limbs
+// first, from their tips, the trunk last (limbing, then bucking). Each { key, a, b, dia, mins }: a the
+// end toward the trunk (where it is cut), b the far end, both in the tree's standing frame (world
+// x, z; y above the stump's foot), dia the diameter at the cut.
+const CUTS = new Map();
+export function treePieces(isl, t) {
+  const ck = isl.seed + ':' + t.id;
+  if (CUTS.has(ck)) return CUTS.get(ck);
+  const sk = skeleton(t.kind, treeVariant(t)), k = t.h / sk.height, yaw = treeYaw(t), c = Math.cos(yaw), s = Math.sin(yaw);
+  const toW = (p) => [t.x + (c * p[0] + s * p[2]) * k, p[1] * k - SINK, t.z + (-s * p[0] + c * p[2]) * k];
+  const out = [];
+  sk.branches.forEach((b, bi) => {
+    const N = b.nodes, S = [0];
+    for (let i = 1; i < N.length; i++) { const a = N[i - 1].p, q = N[i].p; S.push(S[i - 1] + Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]) * k); }
+    const at = (d) => {
+      let i = 1; while (i < N.length - 1 && S[i] < d) i++;
+      const f = Math.min(1, Math.max(0, (d - S[i - 1]) / Math.max(1e-9, S[i] - S[i - 1]))), a = N[i - 1], q = N[i];
+      return { p: [a.p[0] + (q.p[0] - a.p[0]) * f, a.p[1] + (q.p[1] - a.p[1]) * f, a.p[2] + (q.p[2] - a.p[2]) * f], r: (a.r + (q.r - a.r) * f) * k };
+    };
+    const L = S[S.length - 1];
+    let d = b.order === 0 ? (STUMP_H + SINK) : 0;
+    const mine = [];
+    while (L - d >= FT - 1e-6) {
+      // the longest whole-foot piece (8 ft at most) whose small end still makes a class
+      let ft = Math.min(MAX_FT, Math.floor((L - d) / FT + 1e-6)), cls = null;
+      for (; ft >= 1; ft--) { cls = classOf(at(d + ft * FT).r * 2); if (cls) break; }
+      if (!cls || ft < MIN_FT[cls]) break;   // what is left is brush, left where it lies
+      const A = at(d), B = at(d + ft * FT);
+      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi });
+      d += ft * FT;
+    }
+    out.push(...mine.reverse());   // from the tip toward the trunk
+  });
+  out.sort((x, y) => y.order - x.order || (x.order === 0 ? 0 : x.bi - y.bi));
+  const res = { pieces: out, baseDia: out.length ? out[out.length - 1].dia : 0.2, fellMins: 2 * cutMins(sk.branches[0].nodes[0].r * 2 * k) };
+  CUTS.set(ck, res);
+  return res;
+}
+// What a tree would yield, as { key: count }
+export function treeYield(isl, t) { const m = {}; for (const p of treePieces(isl, t).pieces) m[p.key] = (m[p.key] || 0) + 1; return m; }
+
+// The pieces of a felled tree as they lie: the tree turned about its stump so its top lies `dir`
+// (radians, world x toward z) from the stump. The trunk lies on the ground; limbs that pointed the way
+// it fell are pressed flat, the ones on its far side stick up. World coords; y is height.
+export function fallenPieces(isl, t, dir) {
+  const P = treePieces(isl, t), dx = Math.cos(dir), dz = Math.sin(dir);
+  const g0 = heightAt(isl, t.x, t.z);
+  const fall = (p, r) => {
+    const rx = p[0] - t.x, ry = p[1] - STUMP_H, rz = p[2] - t.z;
+    const hd = rx * dx + rz * dz, px = rx - dx * hd, pz = rz - dz * hd;
+    const x = t.x + px + dx * ry, z = t.z + pz + dz * ry;
+    const up = Math.max(0, -hd) * 0.8;   // a limb from the far side, sticking up (a little sag)
+    return [x, Math.max(g0, heightAt(isl, x, z)) + r + up, z];
+  };
+  return P.pieces.map((p, i) => { const r = logR(p.key); return { i, key: p.key, a: fall(p.a, r), b: fall(p.b, r), r, mins: p.mins }; });
+}
+
+// What a walker stands on (CD, 2026-12-05: "settlers should have to climb over or under branches"):
+// the ground, or the top of a fallen log lying there. sim.js hands over the pieces still lying
+// (setFallen, from updateObstacles) and the gait plants its feet and carries its hips on surfaceAt,
+// so a settler steps up onto a trunk and down off it. A limb held up more than STEP_UP clear of the
+// ground is walked under (no duck pose yet). Not saved: rebuilt from the save's fallen trees.
+const SURF = new Map(), SC = 2, STEP_UP = 0.75;
+const cellKey = (x, z) => Math.floor(x / SC) + ',' + Math.floor(z / SC);
+export function setFallen(pieces) {
+  SURF.clear();
+  for (const p of pieces) {
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L / SC) * 2);
+    const seen = new Set();
+    for (let i = 0; i <= n; i++) {
+      const x = p.a[0] + (p.b[0] - p.a[0]) * i / n, z = p.a[2] + (p.b[2] - p.a[2]) * i / n;
+      for (const dx of [-p.r, p.r]) for (const dz of [-p.r, p.r]) {
+        const k = cellKey(x + dx, z + dz); if (seen.has(k)) continue; seen.add(k);
+        (SURF.get(k) || SURF.set(k, []).get(k)).push(p);
+      }
+    }
+  }
+}
+export function surfaceAt(isl, x, z) {
+  const g = heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
+  if (!list) return g;
+  let top = g;
+  for (const p of list) {
+    const ax = p.a[0], az = p.a[2], dx = p.b[0] - ax, dz = p.b[2] - az, L2 = dx * dx + dz * dz || 1e-9;
+    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    const ex = ax + dx * u - x, ez = az + dz * u - z, d2 = ex * ex + ez * ez;
+    if (d2 >= p.r * p.r) continue;
+    const y = p.a[1] + (p.b[1] - p.a[1]) * u + Math.sqrt(p.r * p.r - d2);   // the log's upper surface here
+    if (y - g < STEP_UP && y > top) top = y;
+  }
+  return top;
+}

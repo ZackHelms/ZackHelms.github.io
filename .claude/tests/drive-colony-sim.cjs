@@ -360,8 +360,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const notGrass = cells.filter((c) => isl.cover[Math.floor((c.z + 1) / 2) * isl.W + Math.floor((c.x + 1) / 2)] !== 3).length;
     const farGrass = draw({ dist: 70 }).flora.grassBlades;
     Object.assign(k, was);
-    // zmh-materials: a hut site drawn at half and at full progress (parts appear in build order)
-    const h = { type: 'hut1', x: isl.camp.x + 30, z: isl.camp.z + 30, prog: 7.25, hours: 14.5, done: false, have: { wood: 0, stone: 0 }, need: { wood: 30, stone: 15 } };
+    // a lean-to site (structures.js: its logs, then its thatch) drawn at half and at full progress
+    const h = { type: 'leanto', x: isl.camp.x + 30, z: isl.camp.z + 30, prog: 5, hours: 10, done: false, have: {}, need: {} };
     const partsBefore = draw({ tx: isl.camp.x, tz: isl.camp.z, dist: 70, pitch: 0.6 }).mat.parts;
     sim.sites.push(h); const hutHalf = draw({}).mat.parts - partsBefore; h.done = true; const hutFull = draw({}).mat.parts - partsBefore; sim.sites.pop(); draw({});
     // the ground is textured: looking straight down at sand, the picture is not one flat colour
@@ -377,8 +377,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks and stumps are zmh-materials meshes',
     plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.mat.failed.length === 0,
     JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, mat: plants.mat }), true);
-  check('a building goes up part by part: a hut half built draws some of its parts, built all of them',
-    plants.hutHalf > 10 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
+  check('a building goes up part by part: a lean-to half built draws some of its parts, built all of them',
+    plants.hutHalf >= 8 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
   // trodden ground: the terrain under a cell the sim has worn turns from turf to soil, and back when the
   // wear is gone; no wear is painted where the sim has none (the camp's old fixed ring of soil is gone)
