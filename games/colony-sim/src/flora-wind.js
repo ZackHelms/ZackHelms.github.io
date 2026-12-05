@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit b9ab606 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -92,7 +92,7 @@ export function windGrass(x, z, phase, W) {
 //            (default 0.8, 45 deg) over periods.dir seconds (300).
 //   strength 0.03 + 0.72 L^3 + 0.18 g L, at most 1: L a spell from calm to fresh over periods.spell
 //            seconds (140), g a gust within it over periods.gust (9). Mostly light (median about
-//            0.09, so plants mostly only sway, at CALM), with spells up to about 0.8.
+//            0.14 over a day, so plants mostly only sway, at CALM), with spells up to about 0.8.
 // Smooth value noise on t, so it is the same every time for a seed and never repeats. Give it real
 // seconds, not game time, if the game has a speed control, or the weather races at 16x.
 function windNoise(x, k) {   // smooth value noise in -1..1, its own sequence for each k
