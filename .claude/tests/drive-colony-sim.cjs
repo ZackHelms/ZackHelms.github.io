@@ -7,7 +7,7 @@
  *
  * Page checks: loads with no console errors; WebGL draws (non-blank, several colours);
  * the follow dropdown selects each settler, opens their panel and flies the camera to them;
- * 16x advances the clock; a ▲ in a settler's Next list reorders their plan (input logged);
+ * 1000x advances the clock at the full rate; a new island draws nothing of the old; starting over asks first; a ▲ in a settler's Next list reorders their plan (input logged);
  * a goal's ▲ reorders the board; a rightward drag (mouse, one finger) turns yaw up and Q / E keep
  * their direction (Q up, E down); a save survives a reload (Continue = same day and minute);
  * a corrupt save starts a fresh island without an error; a huge time backlog is capped at
@@ -542,15 +542,25 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   const de = (await yawNow()) - y0;
   check('Q / E still turn the way they did (Q yaw up, E yaw down)', dq > 0 && de < 0, 'Q ' + dq.toFixed(3) + ', E ' + de.toFixed(3));
 
-  // 16x advances the clock (a frame's step is capped at 0.1 s, so in software GL, where a frame of the
+  // 1000x advances the clock (a frame's step is capped at 0.1 s, so in software GL, where a frame of the
   // plants can take longer than that, the game day runs slower than on a phone: hence the long wait)
   // looked at from 400 m up (impostors only, no grass), so the row times the speed button, not the frame
   const cam16 = await page.evaluate(() => { const G = window.__CS.G, k = G.R.cam, was = { ...k, fly: null, following: G.following }; G.following = false; Object.assign(k, { fly: null, dist: 400, pitch: 0.7 }); return was; });
   const t0 = await page.evaluate(() => window.__CS.G.sim.t);
-  await page.click('.spd[data-i="5"]');
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.spd')].map((b) => b.textContent).join(' '));
+  check('the speeds are pause, 1×, 10×, 100× and 1000× (CD, 2026-12-05)', labels === '⏸ 1× 10× 100× 1000×', labels);
+  await page.click('.spd[data-i="4"]');
   await page.waitForFunction((t0) => window.__CS.G.sim.t - t0 >= 4 * 3600, t0, { timeout: 180000 }).catch(() => {});
   const t1 = await page.evaluate(() => window.__CS.G.sim.t);
-  check('16× advances the clock ≥ 4 game hours', t1 - t0 >= 4 * 3600, ((t1 - t0) / 3600).toFixed(1) + ' h');
+  check('1000× advances the clock ≥ 4 game hours', t1 - t0 >= 4 * 3600, ((t1 - t0) / 3600).toFixed(1) + ' h');
+  // ...at the full rate: a frame runs its real seconds (capped at 0.1) x 48 x 1000 game seconds of ticks,
+  // so the sky (drawn from the sim's clock), the walking and the work all go 1000x, none held back by the tick cap
+  const rate = await page.evaluate(async () => {
+    const G = window.__CS.G, raf = () => new Promise((r) => requestAnimationFrame(r));
+    await raf(); const ts0 = await raf(), k0 = G.sim.tick, a0 = G.acc; const ts1 = await raf();
+    return { ran: G.sim.tick - k0, want: Math.floor((a0 + Math.min(0.1, (ts1 - ts0) / 1000) * 48 * 1000) / 10), dt: +((ts1 - ts0) / 1000).toFixed(3) };
+  });
+  check('…at the full rate: one frame runs dt × 48 × 1000 game seconds of ticks', Math.abs(rate.ran - rate.want) <= 1 && rate.want > 0, JSON.stringify(rate));
   await page.evaluate((w) => { const G = window.__CS.G; G.following = w.following; delete w.following; Object.assign(G.R.cam, w); }, cam16);
   await page.click('.spd[data-i="0"]');
   check('the clock label shows the day', /Day \d+ · \d\d:\d\d/.test(await page.textContent('#clock')));
@@ -627,17 +637,45 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   });
   check('panned off the island with sound on: no errors and the clock still runs', errs.length === 0 && edge.advanced > 0 && edge.clock, JSON.stringify(edge) + ' ' + errs.join('|'));
 
+  // a new island draws none of the old island's buildings, logs or stones: the materials meshes are
+  // the page's, so the new renderer must empty them (CD, 2026-12-05: "structures from the previous game were left over")
+  const left = await page.evaluate(() => {
+    const C = window.__CS, G = C.G, fr = () => { let o; for (let i = 0; i < 2; i++) o = G.R.frame(G.sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); return o.mat; };
+    const was = G.speedIdx; G.speedIdx = 0;
+    const t1 = G.sim.t + 3 * 86400; while (G.sim.t < t1) C.step(G.sim);
+    const a = fr(); C.api.newGame(4243); const b = fr(); G.speedIdx = was;
+    const drawn = (m) => m.rocks + m.stumps + m.scatter + m.parts + m.loose;
+    return { partsBefore: a.parts, after: { instances: b.instances, drawn: drawn(b), parts: b.parts, sites: G.sim.sites.length } };
+  });
+  check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps and stones)',
+    left.partsBefore > 0 && left.after.parts === 0 && left.after.instances === left.after.drawn, JSON.stringify(left));
+  // starting over asks first, with "Yes" nowhere near where "Start a new island" was
+  await page.click('#gear-btn'); await page.waitForSelector('#ov-new');
+  const seedWas = await page.evaluate(() => window.__CS.G.sim.seed);
+  const startBox = await page.evaluate(() => { document.getElementById('seed-in').value = '777'; return JSON.parse(JSON.stringify(document.getElementById('ov-new').getBoundingClientRect())); });
+  await page.click('#ov-new');
+  const ask = await page.evaluate(() => { const y = document.getElementById('ov-yes'), k = document.getElementById('ov-keep'); return { yes: y && JSON.parse(JSON.stringify(y.getBoundingClientRect())), keep: !!k, text: document.getElementById('overlay-card').textContent, seed: window.__CS.G.sim.seed, paused: window.__CS.G.overlay }; });
+  const apart = ask.yes && (ask.yes.left > startBox.right || ask.yes.right < startBox.left || ask.yes.top > startBox.bottom || ask.yes.bottom < startBox.top);
+  check('"Start a new island" asks "discard this island and start over?" and changes nothing yet; its Yes does not overlap where the button was',
+    !!ask.yes && ask.keep && /discard this island and start over/.test(ask.text) && ask.seed === seedWas && apart, JSON.stringify({ startBox, yes: ask.yes, seed: ask.seed }));
+  await page.evaluate(() => { const b = document.getElementById('ov-keep'); if (b) b.click(); });   // dispatched: a missing button is a red row, not a timeout
+  const kept = await page.evaluate(() => ({ seed: window.__CS.G.sim.seed, settings: !!document.getElementById('gfx-sel') }));
+  check('…"No, keep this island" goes back to the settings with the same island', kept.seed === seedWas && kept.settings, JSON.stringify(kept));
+  await page.evaluate(() => { const n = document.getElementById('ov-new'), si = document.getElementById('seed-in'); if (si) si.value = '777'; if (n) n.click(); const y = document.getElementById('ov-yes'); if (y) y.click(); else document.getElementById('overlay').click(); });
+  const over = await page.evaluate(() => ({ seed: window.__CS.G.sim.seed, open: !document.getElementById('overlay').classList.contains('hidden') }));
+  check('…and "Yes, start over" starts the new island with the seed asked for', over.seed === 777 && !over.open, JSON.stringify(over));
+
   // a new island autosaves on its own clock
   const ng = await page.evaluate(() => { const G = window.__CS.G; for (let i = 0; i < 8640 * 2; i++) window.__CS.step(G.sim); G.lastSave = G.sim.t; window.__CS.api.newGame(4242); return { lastSave: G.lastSave, t: G.sim.t }; });
   check('starting a new island resets the autosave clock', ng.lastSave === ng.t, JSON.stringify(ng));
 
   // a time backlog (a hidden tab) is capped
   const cap = await page.evaluate(async () => {
-    const G = window.__CS.G; G.speedIdx = 5; const k0 = G.sim.tick; G.acc = 1e9;
+    const G = window.__CS.G; G.speedIdx = 4; const k0 = G.sim.tick; G.acc = 1e9;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return { ran: G.sim.tick - k0, acc: G.acc };
   });
-  check('a backlog runs at most ~400 ticks a frame and is then dropped', cap.ran <= 820 && cap.acc < 1e6, JSON.stringify(cap));
+  check('a backlog runs at most ~600 ticks a frame and is then dropped', cap.ran <= 1220 && cap.acc < 1e6, JSON.stringify(cap));
   check('no console errors through the whole drive', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(fails ? `DRIVE: RED (${passes} passed, ${fails} failed)` : `DRIVE: GREEN (${passes} passed)`);

@@ -40,14 +40,16 @@ const STAND_DUR = 0.3;     // motion-seconds a settle step takes
 // Motion time. The gait runs on its own clock, real seconds x tempo, tempo = min(game speed, 4): at
 // 1x-4x a settler plays its natural walk or run faster, feet planted, like sped-up film; above 4x the
 // cycle stays at 4x tempo and stance feet are carried along (the sliding cycle); paused, it freezes
-// mid-stride. Work poses, breathing and the 0.35 s blend keep real seconds (rig.t).
+// mid-stride. Work poses run on the same tempo (rig.wt: a chop at 4x swings four times as fast, and
+// stops when paused; CD, 2026-12-05: speed must reach how fast they work); breathing and the 0.35 s
+// blend keep real seconds (rig.t).
 export function makeRig(st, isl) {
   const s = st.look.height || 1;
   const rig = {
     s, x: st.x, z: st.z, xV: 0, zV: 0, tx0: st.x, tz0: st.z, aF: 0, yaw: st.yaw, yawRate: 0,
     py: null, pyV: 0, phase: 0, rate: 0, cyc: strideFor(1.6, s), aOff: 0, aOffV: 0, mv: 0, mvV: 0, lean: 0, leanV: 0, runAmt: 0, runAmtV: 0,
     wasMoving: false, steps: 0, nLift: 0, nEarly: 0, nReach: 0, feet: [null, null], J: null, Jprev: null, lastMdt: 0,
-    act: null, group: null, snap: null, snapV: null, blendT: 1, blendM: 0, t: 0, mdt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length,
+    act: null, group: null, snap: null, snapV: null, blendT: 1, blendM: 0, t: 0, wt: 0, mdt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length,
   };
   plantFeet(rig, isl);
   motion(rig, st, isl, 0, st.x, st.z);
@@ -107,6 +109,7 @@ export function updateRig(rig, st, dt, isl) {
   const mult = Number.isFinite(st.mult) ? Math.max(0, st.mult) : 1;   // a view with no game speed plays at 1x
   const mdt = dt * Math.min(mult, 4);
   rig.mdt = mdt;                                                       // read-only: motion seconds this frame (tools/gait.mjs)
+  rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) {
     rig.x = rig.tx0 = st.x; rig.z = rig.tz0 = st.z; rig.xV = rig.zV = rig.aF = 0;
@@ -462,7 +465,7 @@ function pose(rig, st, isl) {
 // feet's plants, so walking off starts from where the feet are.
 function toolPose(rig, st, isl, fw, rt) {
   const s = rig.s, act = rig.act, A = ACTS[act], bare = !!(A.optional && st.bare);
-  const r = toolUse(act, rig.t + rig.seed * 0.07 * A.period, s, { bare });
+  const r = toolUse(act, rig.wt + rig.seed * 0.07 * A.period, s, { bare });
   let ox = rig.x, oz = rig.z, slid = 0;
   const an = st.anchor;
   if (an) {
@@ -535,7 +538,7 @@ export function workTools(rig) {
 }
 
 function workPose(rig, st, isl, P, fw, rt, g0) {
-  const s = rig.s, t = rig.t, act = rig.act, pel = P.pelvis;
+  const s = rig.s, t = rig.wt, act = rig.act, pel = P.pelvis;
   const sh = madd(pel, UP, 0.5 * s);
   const front = (d, h, side = 0) => V(rig.x + fw.x * d * s + rt.x * side * s, g0 + h * s, rig.z + fw.z * d * s + rt.z * side * s);
   switch (act) {

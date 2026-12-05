@@ -435,7 +435,7 @@ section('tools', async () => {
   // so the blends meet the grips in every phase (a straight lerp of the hands flips them in some)
   const cycle = (act, k) => {
     const st = view(act, { x: c0.x - 3, speed: 1.4, act: 'walk' }), rig = R.makeRig(st, isl), out = [];
-    rig.t += k * TU.ACTS[act].period / 12;
+    rig.wt += k * TU.ACTS[act].period / 12;
     for (let i = 0; i < 60 * 6; i++) {
       const ph = i < 60 ? 0 : i < 120 + k * 5 ? 1 : 2;
       st.speed = ph === 1 ? 0 : 1.4; st.act = ph === 1 ? act : 'walk'; st.yaw = ph === 2 ? 2.5 : 0; st.carry = ph === 2 && k % 2 ? { item: 'food', n: 1 } : null;
@@ -449,6 +449,21 @@ section('tools', async () => {
   for (const act of Object.keys(TU.ACTS)) for (let k = 0; k < 12; k++) turns.push([act + ' ' + k + '/12', thumbTurn(cycle(act, k))]);
   const worstT = turns.reduce((a, b) => (b[1] > a[1] ? b : a));
   check('walking in to work and off again, from any point of the swing, turns no thumb more than 0.5 rad in a frame (zmh-anim\'s own swings reach 0.4; a straight lerp of the hands reached 3.1)', worstT[1] < 0.5, worstT[0] + ' ' + worstT[1].toFixed(2));
+  // work plays at the game speed's tempo (CD, 2026-12-05: speed reaches how fast they work), capped at
+  // 4x like the gait, and stands still when paused: after a second at rest for the blend, the axe at
+  // 4x after n frames is where it is at 1x after 4n, at 1000x where it is at 4x, and paused it is where it was
+  const axeAt = (mult, n) => {
+    const st = view('chop', { mult: 0 }), rig = R.makeRig(st, isl);
+    for (let i = 0; i < 60; i++) R.updateRig(rig, st, 1 / 60, isl);
+    const o0 = rig.work.frame.o.slice(); st.mult = mult;
+    for (let i = 0; i < n; i++) R.updateRig(rig, st, 1 / 60, isl);
+    return { o0, o: rig.work.frame.o, wt: rig.wt };
+  };
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const w1 = axeAt(1, 52), w4 = axeAt(4, 13), wK = axeAt(1000, 13), w0 = axeAt(0, 40);
+  check('a chop swings at the game speed\'s tempo up to 4x (the axe at 4x after 13 frames is where 1x puts it after 52; 1000x is 4x) and holds still when paused',
+    d3(w4.o, w1.o) < 1e-6 && d3(wK.o, w4.o) < 1e-6 && d3(w1.o, w1.o0) > 0.05 && d3(w0.o, w0.o0) < 1e-9 && w0.wt === 0,
+    '4x vs 1x ' + d3(w4.o, w1.o).toExponential(1) + ', 1000x vs 4x ' + d3(wK.o, w4.o).toExponential(1) + ', moved ' + d3(w1.o, w1.o0).toFixed(2) + ' m, paused ' + d3(w0.o, w0.o0).toExponential(1));
   // negative: the checks can fail
   const flipped = cycle('chop', 0); flipped[100] = { L: flipped[100].L, R: { x: -flipped[100].R.x, y: -flipped[100].R.y, z: -flipped[100].R.z } };
   const missed = lowest('chop', { x: c0.x, z: c0.z, r: 0.225 }) + 0.05;

@@ -540,6 +540,9 @@ export function makeRenderer(canvas, isl) {
   }
   /* zmh-materials: meshes by key (made once a page), instances gathered per pass */
   const MT = matsFor(gl);
+  // The meshes are the page's, not this island's: a new island's renderer starts them all empty, or the
+  // last island's buildings, logs and stones stay drawn (buildParts only empties what it drew itself)
+  if (MT.gl) for (const id of MT.meshes.values()) MT.gl.setInstances(id, []);
   const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { const m = make(); id = MT.gl.addMesh(m); MT.meshes.set(key, id); MT.tris.set(id, m.idx.length / 3); } return id; };
   const ROCK_V = 6, STUMP_V = 3, LOG_V = 3, STONE_V = 4, PEBBLE_V = 4;
   // a boulder at the level's subdivision: one mesh per detail, made the first time a level asks

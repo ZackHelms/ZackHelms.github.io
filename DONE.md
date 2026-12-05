@@ -1,5 +1,14 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Speeds 10x, 100x, 1000x; start over asks; a new island shows nothing of
+  the old** (CD: "Change 2x, 4x, 8x, 16x speed up to 10x, 100x, 1000x ... affects everything
+  appropriately"; "'Start a new island' should double check"; "some of the structures from the
+  previous game were left over. Debug and fix"). Speeds pause/1x/10x/100x/1000x (keys 1-5), the frame's
+  tick cap 400 -> 600 so 1000x runs at its full rate; work poses now play at the gait's tempo (capped
+  at 4x) and stop when paused; the sky already ran on the sim's clock. "Start over?" confirm with Yes
+  away from where the button was. The leftover buildings: the kit's meshes are shared across islands
+  and a new renderer never emptied them (traced); now it does. The phone top bar wraps to two rows so
+  all five speeds and the settings fit. Sim § tools +1 row, drive +6 rows, all negative-tested.
 - 2026-12-05 [colony-sim] **Trodden ground** (CD: "the worn dirt ground around camp should happen
   naturally based on where the settlers travel/walk around"). The sim records wear on each 2 m cell
   a settler walks across (`world.wear`, in the save; about 25 crossings wear a cell bare, 10% grows

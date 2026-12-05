@@ -7,7 +7,7 @@ import { lessonParam, forecastNeeds } from './brain.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const SPEEDS = [0, 1, 2, 4, 8, 16];
+export const SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
 const METERS = [['health', 'Health'], ['energy', 'Energy'], ['hunger', 'Fed'], ['mood', 'Mood'], ['clean', 'Clean'], ['bladder', 'Bladder'], ['bowel', 'Bowel']];
 const ACT_WORD = { walk: 'walking', run: 'running', chop: 'chopping', mine: 'breaking stone', pick: 'picking up', build: 'building', cook: 'cooking', eat: 'eating', sleep: 'asleep', collapsed: 'collapsed', sit: 'resting', talk: 'talking', bathe: 'washing', forage: 'foraging', trap: 'setting snares', fish: 'fishing', squat: 'in private', maintain: 'sharpening tools', look: 'looking around', drop: 'setting down', idle: 'idle' };
 
@@ -156,7 +156,7 @@ export function makeUI(api) {
     overlay(`<h1>Colony Sim</h1>
 <p>Four settlers, chosen by the people paying for their expedition, have landed on an island with one set of tools and a crate of rations. Watch them make a camp, learn from their mistakes and get ready for a fifth.</p>
 <h3>Camera</h3><p>Drag to orbit · right-drag or shift-drag to pan · wheel to zoom · WASD / arrows to move · Q / E to turn · click a settler to follow them · pick one from <em>follow</em> to fly to them.</p>
-<h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–6 pick a speed. While everyone sleeps the night runs at 16× (⏩).</p>
+<h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, mood or cleanliness for two days.</p>
@@ -181,7 +181,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
     $('#ov-ok').addEventListener('click', hideOverlay);
     $('#gfx-sel').addEventListener('change', (e) => api.setGraphics(e.target.value));
     $('#perf-chk').addEventListener('change', (e) => api.setPerf(e.target.checked));
-    $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); hideOverlay(); api.newGame(v); });
+    $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); confirmNew(() => api.newGame(v), showSettings); });
   }
   function showPhase1(sim) {
     const S = sim.settlers;
@@ -195,7 +195,16 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
   function showLoad(day, onGo, onNew) {
     overlay(`<h1>Colony Sim</h1><p>Your island is waiting on day ${day}.</p><button class="btn" id="ov-go">Continue</button><button class="btn alt" id="ov-new">New island</button>`);
     $('#ov-go').addEventListener('click', () => { hideOverlay(); onGo(); });
-    $('#ov-new').addEventListener('click', () => { hideOverlay(); onNew(); });
+    $('#ov-new').addEventListener('click', () => confirmNew(onNew, () => showLoad(day, onGo, onNew)));
+  }
+  // Discarding an island asks first. "Keep" sits where the button that asked was (top left of the
+  // card) and "Yes" at the far right of a row below the question, so a double tap keeps the island.
+  function confirmNew(onYes, onBack) {
+    overlay(`<h1>Start over?</h1>
+<p>Are you sure you want to discard this island and start over? It cannot be brought back.</p>
+<div style="display:flex;gap:12px;margin-top:28px"><button class="btn alt" id="ov-keep">No, keep this island</button><button class="btn" id="ov-yes" style="margin-left:auto">Yes, start over</button></div>`);
+    $('#ov-keep').addEventListener('click', onBack);
+    $('#ov-yes').addEventListener('click', () => { hideOverlay(); onYes(); });
   }
   ui.update = (project, nowReal, full) => { topbar(); if (full) { goals(); } settler(); bubbles(project, nowReal); };
   ui.refreshAll = () => { ui.parts = {}; ui.shown.clear(); $('#settler-body').innerHTML = ''; for (const [, o] of ui.bubbleEls) o.el.remove(); ui.bubbleEls.clear(); };

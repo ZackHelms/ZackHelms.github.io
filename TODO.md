@@ -343,6 +343,11 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Try the new speeds** (shipped 2026-12-05, Needs Zack). 1x, 10x, 100x, 1000x (keys 1-5):
+  at 1000x a game day passes in about 2 real seconds and the stars wheel. Calls to overrule: legs and
+  work swings play at most 4x as fast, so above that settlers glide and finish jobs in fewer swings;
+  wind, waves and the flame stay on real time; the night skip still lifts only 1x (to 16x).
+  Context: `.claude/colony-sim.md` § Architecture notes, Game speed.
 - [colony-sim] **Look at the trodden ground** (shipped 2026-12-05, Needs Zack). Run a few days and
   look at the camp: the yard between the huts, storage and food store wears to soil where the
   settlers walk, faint lines run out to work, and unused ground grows back. Calls to overrule: the

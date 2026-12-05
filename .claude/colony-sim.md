@@ -226,7 +226,8 @@ A. Goals board (colony)        B. Settler's list
   goals, fears, attributes, meters, lessons, friendships, current task and
   subtasks, then what they plan next (reorderable, control B).
 - **call:** a game clock and a **speed control, 1x to 16x** (CD chose this pacing,
-  option B), plus a pause. While everyone is asleep the clock runs ahead fast so
+  option B), plus a pause. **Since 2026-12-05 the speeds are 1x, 10x, 100x and 1000x** (CD:
+  "Change 2x, 4x, 8x, 16x speed up to 10x, 100x, 1000x"); see § Game speed. While everyone is asleep the clock runs ahead fast so
   nights don't drag (call).
 
 ## Time and space (CD handed the scale to Claude: "Scale Island size and day length appropriately")
@@ -246,7 +247,7 @@ learned as the colony progresses (CD: "realistic enough").
   - the waterfall about 450 m inland (~4 hours each way: a full day trip);
   - the far coast and the caves are expeditions that need temporary camps.
 - **call:** phase 1 lasts about 10-15 game days: 5-7.5 hours at 1x, about 1.5 hours
-  at 4x. The speed control (1x-16x) and the night skip are how it is watched.
+  at 4x. The speed control (1x to 1000x since 2026-12-05) and the night skip are how it is watched.
 
 ## The island (CD)
 
@@ -449,7 +450,7 @@ listed under § Calls made while building.
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
-| `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
+| `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 600 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports |
 | `tools/test-sim.mjs` | 80 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait) |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
@@ -460,8 +461,32 @@ listed under § Calls made while building.
 
 ### Architecture notes
 - **A tick is 10 game seconds.** The page runs `48 x speed` game seconds per real second
-  (a 30-minute day at 1x) and interpolates positions between ticks; at 16x a frame may run
-  about 8 ticks, and any backlog over 400 ticks in one frame is dropped (a hidden tab never bursts).
+  (a 30-minute day at 1x) and interpolates positions between ticks; at 1000x a 60 fps frame runs
+  80 ticks and a frame at the 0.1 s step cap 480, and any backlog over 600 ticks in one frame is
+  dropped (a hidden tab never bursts). A tick costs about 6 us in node (16 at worst, day 1), so 1000x
+  is a few ms a frame.
+- **Game speed (CD, 2026-12-05).** Speeds `SPEEDS = [0, 1, 10, 100, 1000]` in `ui.js`, keys 1-5,
+  Space pauses. What follows the game clock: everything the sim does (walking, work, building,
+  needs, wear) and the sky, sun, moon and the turning stars (`render.js` draws them from `sim.t`, so
+  1000x is a game day every 1.8 real seconds). Legs and arms: the gait and, since this change, the
+  work poses play at `min(mult, 4)` tempo (`rig.wt`), so above 4x settlers glide (the sliding cycle)
+  and a job finishes before as many swings as it took at 1x (§ Motion). **Assumed, not decided:** the
+  4x cap on work as well as the gait (4 swings a real second is about the readable limit); the
+  night skip still lifts 1x to 16x while everyone sleeps (10x and up are left alone); on real
+  seconds, as before: wind, waves, the campfire's flame, breathing, the blend between acts, speech
+  bubbles (8 s), the ground-wear repaint (twice a second) and the chop sound.
+- **Start over asks first (CD, 2026-12-05).** Settings > Start a new island, and New island on the
+  load screen, open "Start over?" ("Are you sure you want to discard this island and start
+  over?"): "No, keep this island" sits where the asking button was (left) and goes back,
+  "Yes, start over" sits at the far right of a row lower down, so a double tap keeps the island. The
+  clock is held while it is open (as on the load screen).
+- **A new island empties the kit's meshes (bug, 2026-12-05; traced).** The CD saw a previous game's
+  structures on a new island. zmh-materials' renderer and meshes are one set a page (`matsFor`), and
+  each mesh keeps its instances until told otherwise; `buildParts` empties only the meshes it drew
+  itself (`MI.parts`, which a new renderer starts empty) and returns early on an unchanged signature
+  (a new island's `''` is the initial one). So the old camp's 276 part instances stayed drawn
+  (`mat.instances` 567 against 291 the new island drew). `makeRenderer` now sets every kit mesh's
+  instances to none on creation; the drive suite checks `instances` equals what the new island drew.
 - **Needs: urgent vs soft.** Urgent ones (bladder, bowel, energy below the learned stop point,
   hunger below the learned eat point) interrupt work every 5 game minutes. Soft ones
   (bedtime, mealtimes, washing, rest) wait for the current task to end, except that mealtimes
@@ -783,8 +808,9 @@ Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and 
 - The gait runs at tempo `min(mult, 4)`, in substeps of at most 1/60 motion-second; the pose is built
   once a frame. `rig.mdt` is the motion seconds that frame.
 - Above 4x (8x, 16x) the gait plays at 4x tempo and the sliding cycle takes over (`rig.skate`).
-- Paused, the walker moves exactly 0: only breathing moves. Work poses, breathing and the blend
-  between acts run on real seconds.
+- Paused, the walker moves exactly 0: only breathing moves. Breathing and the blend between acts run
+  on real seconds. Work poses run on `rig.wt`, the same motion time (since 2026-12-05: the CD asked
+  that speed reach "how fast the workers work"); before that they kept real seconds at any speed.
 
 **Gait from the natural pace.** `viewOf` hands the rig `speed: s.speed * 48` (the pace at 1x) and
 `mult`. Walk or run is chosen from that pace, never from the on-screen speed, so a walker at 4x still
@@ -921,7 +947,7 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).
 - The campfire (plan colonysimd, 2026-11-27): zmh-vfx's particle fire with embers, as the library ships it (no parameter changes, no fog); Colony Sim keeps its own hearth and firelight. By day the additive flame reads paler than the old boxes did; the knob is the module's `flames.alpha`.
-- Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo.
+- Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo (since 2026-12-05 they play at the gait's tempo, `rig.wt`).
 
 ## Known limits of the draft
 - Graphics: Low's frame rate on the CD's phone is not measured here (software GL only); Low's 1x
@@ -935,9 +961,9 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt
   (CS-4).
 - No inviting settler 5: the phase 1 screen says so. Everything after phase 1 is undecided (CD).
-- At 8x and 16x the gait plays at 4x tempo and stance feet slide (4 strides a real second is the readable limit at 60 fps).
+- Above 4x (10x, 100x, 1000x) the gait and the work play at 4x tempo and stance feet slide (4 strides a real second is the readable limit at 60 fps).
 - Left from the final review, as minors: starting a new island does not free the old
-  island's GPU buffers; the camera's fly-to runs per frame, not per second, so it is faster
+  island's GPU buffers (it no longer draws them: see Architecture notes, A new island empties the kit's meshes); the camera's fly-to runs per frame, not per second, so it is faster
   at 120 Hz; a followed settler under forest canopy can be hidden (no canopy fade).
 - How this draft was tuned, and every bug the final review found with its root cause:
   `.claude/notes/20261126-colony-sim-a-watched-simulation.md`.

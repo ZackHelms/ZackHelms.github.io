@@ -119,7 +119,7 @@ const keys = new Set();
 window.addEventListener('keydown', (e) => {
   const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')) return;
   if (e.code === 'Space') { e.preventDefault(); G.speedIdx = G.speedIdx ? 0 : (G.lastSpeed || 1); if (G.speedIdx) G.lastSpeed = G.speedIdx; }
-  if (/^Digit[1-6]$/.test(e.code)) G.speedIdx = +e.code.slice(5) - 1;
+  if (/^Digit[1-5]$/.test(e.code)) G.speedIdx = +e.code.slice(5) - 1;
   keys.add(e.code); audio.init();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -145,17 +145,19 @@ function frame(now) {
   let mult = SPEEDS[G.speedIdx];
   G.nightSkip = mult > 0 && mult < 16 && sim.settlers.every((s) => s.act === 'sleep' || s.act === 'collapsed');
   if (G.nightSkip) mult = 16;
-  if (G.overlay && document.querySelector('#ov-go')) mult = 0;
+  if (G.overlay && document.querySelector('#ov-go, #ov-yes')) mult = 0;   // the load screen and "start over?" hold the clock
   G.acc += dt * 48 * mult;
   let n = 0;
-  while (G.acc >= TICK && n < 400) {
+  // 1000x is 4,800 ticks a real second: 480 in a frame at the 0.1 s step cap (a tick costs ~6 us in
+  // node); a backlog past 600 (a hidden tab) is dropped
+  while (G.acc >= TICK && n < 600) {
     if (G.acc < 2 * TICK) G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
     step(sim); G.acc -= TICK; n++;
   }
-  if (n >= 400) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
+  if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
   const a = Math.min(1, G.acc / TICK);
   // bodies
-  // the view carries the game speed: the rig plays its gait at min(mult, 4) tempo, and freezes at 0
+  // the view carries the game speed: the rig plays its gait and its work at min(mult, 4) tempo, and freezes at 0
   sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
