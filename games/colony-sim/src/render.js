@@ -16,6 +16,7 @@ import { TOOL_MATERIALS, toolMesh } from './handtools.js';
 import { workBoxes, workTools } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 import { createFloraGL } from './flora-gl.js';
+import { makeWind } from './flora-wind.js';
 import { grassPatch } from './flora-grass.js';
 import { GRASSES } from './flora-species.js';
 import { FLORA_JOBS, startFlora } from './flora-host.js';
@@ -37,20 +38,8 @@ const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a m
 // of a fresh breeze in which crowns lean, limbs push and leaves trail downwind. Where it blows from
 // starts in the trade wind's quarter at 15 deg S, the east-south-east (assumed, not decided), turned
 // up to 35 deg either way by the island's seed, and wanders up to 45 deg either way over minutes.
-function windNoise(x, k) {   // smooth value noise in -1..1, its own sequence for each k
-  const h = (i) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
-  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
-  return h(i) + (h(i + 1) - h(i)) * u;
-}
-function makeWind(seed) {
-  const r = (seed * 0.6180339887) % 1, base = Math.atan2(-0.383, -0.924) + (r - 0.5) * 1.22, k = seed % 997;
-  return (t) => {
-    const a = base + 0.8 * windNoise(t / 300, k + 1);
-    const L = 0.5 + 0.5 * windNoise(t / 140, k + 2);                       // the spell: calm .. fresh
-    const g = Math.max(0, windNoise(t / 9, k + 3));                        // a gust within it
-    return { dir: [Math.cos(a), Math.sin(a)], strength: Math.min(1, 0.03 + 0.72 * L * L * L + 0.18 * g * L) };
-  };
-}
+// The generator is zmh-flora's makeWind (it began here); this is the island's prevailing direction.
+const TRADE_WIND = [-0.924, -0.383];                                      // toward x- and a little z-
 // Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
 // at 0.45 of the distance, and grass is thinner and nearer.
 // ?flora=high|medium|low picks one by hand (for checks and comparisons).
@@ -411,7 +400,7 @@ export function makeRenderer(canvas, isl) {
      Each kind replaces its boxes as its plant arrives (buildStatic). */
   const FL = floraFor(gl);
   FL.notify = () => { staticSig = ''; }; FL.cellAt = null;
-  const windOf = makeWind(isl.seed);
+  const windOf = makeWind({ seed: isl.seed, toward: TRADE_WIND });
   const VARIANTS = {};
   for (const j of FLORA_JOBS) VARIANTS[j.key] = Math.max(VARIANTS[j.key] ?? 0, j.variant + 1);
   // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,

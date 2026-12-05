@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit fcf5589 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit b9ab606 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -80,6 +80,36 @@ export function windTree(p, n, w, H, o, W) {
 export function windGrass(x, z, phase, W) {
   const s = W.strength * gust(x, z, W);
   return { bend: s * 0.9 + (0.08 + 0.18 * s) * Math.sin(W.t * 2.3 + phase + (x * W.dir[0] + z * W.dir[1]) * 0.8), turn: s };
+}
+
+// A wind that wanders: W.dir and W.strength over time, for a host that wants its trees to show which
+// way the wind blows (the lean only reads if the wind changes; a fixed W never shows a lull). From
+// Colony Sim, 2026-12-05 (the CD: "a random windspeed and wind direction ... so that observing the
+// trees and leaves gives a slight indication of which direction the wind is blowing").
+//   makeWind({ seed, toward, turn, wander, periods }) -> (t) => { dir: [x, z], strength }
+//   toward   the prevailing direction it blows toward (default [1, 0]); the seed turns it up to
+//            `turn` radians either way (default 0.61, 35 deg), and it wanders up to `wander` more
+//            (default 0.8, 45 deg) over periods.dir seconds (300).
+//   strength 0.03 + 0.72 L^3 + 0.18 g L, at most 1: L a spell from calm to fresh over periods.spell
+//            seconds (140), g a gust within it over periods.gust (9). Mostly light (median about
+//            0.09, so plants mostly only sway, at CALM), with spells up to about 0.8.
+// Smooth value noise on t, so it is the same every time for a seed and never repeats. Give it real
+// seconds, not game time, if the game has a speed control, or the weather races at 16x.
+function windNoise(x, k) {   // smooth value noise in -1..1, its own sequence for each k
+  const h = (i) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  return h(i) + (h(i + 1) - h(i)) * u;
+}
+export function makeWind({ seed = 0, toward = [1, 0], turn = 0.61, wander = 0.8, periods = {} } = {}) {
+  const P = { dir: 300, spell: 140, gust: 9, ...periods };
+  const r = (seed * 0.6180339887) % 1, k = seed % 997;
+  const base = Math.atan2(toward[1], toward[0]) + (r - 0.5) * 2 * turn;
+  return (t) => {
+    const a = base + wander * windNoise(t / P.dir, k + 1);
+    const L = 0.5 + 0.5 * windNoise(t / P.spell, k + 2);                    // the spell: calm .. fresh
+    const g = Math.max(0, windNoise(t / P.gust, k + 3));                    // a gust within it
+    return { dir: [Math.cos(a), Math.sin(a)], strength: Math.min(1, 0.03 + 0.72 * L * L * L + 0.18 * g * L) };
+  };
 }
 
 export const WIND_GLSL = /* glsl */ `
