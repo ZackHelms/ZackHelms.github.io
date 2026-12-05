@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -11,7 +11,8 @@
 //   drawDepth(S, mesh, sunCam, MATERIALS);    // depth only (shadow maps), alpha-tested
 //   const rgb = shadeTarget(T, light, { shadow: S, shadowCam: sunCam });
 //
-// A mesh is { pos, nrm, tan, uv, ao, idx, groups: [{ material, start, count }] } (typed arrays,
+// A mesh is { pos, nrm, tan, uv, ao, col?, idx, groups: [{ material, start, count }] } (typed arrays,
+// col: an optional linear colour multiplier, 3 a vertex, as zmh-materials' meshes carry;
 // tangent-space normal maps along tan / cross(nrm, tan)). A material is
 // { albedo, normal?, mat?, alphaTest?, twoSided? }: textures are { w, h, data: Uint8Array RGBA,
 // wrap: 'repeat' | 'clamp' }, albedo display-encoded with alpha = coverage, normal in tangent
@@ -62,7 +63,7 @@ function project(m, x, y, z, out, o) {
 
 // The shared triangle walker. mode 'g' writes the G-buffer, 'd' depth only.
 function raster(T, mesh, cam, materials, mode, idTag = 0) {
-  const { pos, nrm, tan, uv, ao, idx } = mesh;
+  const { pos, nrm, tan, uv, ao, idx } = mesh, col = mesh.col || null;
   const W = T.w, H = T.h, m = cam.viewProj;
   const nv = pos.length / 3;
   const clip = new Float64Array(nv * 4);
@@ -144,6 +145,7 @@ function raster(T, mesh, cam, materials, mode, idTag = 0) {
             let v = M.albedo ? toLin[Math.round(S4[k] * 255)] : M.color[k];
             if (tint) v *= tint[k];
             if (back) v *= back[k];
+            if (col) v *= u0 * col[a * 3 + k] + u1 * col[b * 3 + k] + u2 * col[c * 3 + k];
             T.alb[pi * 4 + k] = v;
           }
           T.alb[pi * 4 + 3] = 1;

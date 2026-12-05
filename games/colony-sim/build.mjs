@@ -18,7 +18,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 // FLORA_KIT, run once where they stand: its source is also the Web Worker that grows the plants
 // (src/flora-host.js), so FLORA_KIT.names lists the names those modules export.
 const FLORA = ['rng', 'vec', 'species', 'wind', 'grass', 'raster', 'tree', 'palm', 'shrub', 'mesh', 'textures', 'bake', 'lod', 'shaders', 'flora', 'gl'].map((n) => 'flora-' + n + '.js');
-const ORDER = ['rng.js', 'island.js', 'nav.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', ...FLORA, 'flora-host.js', 'render.js', 'audio.js', 'ui.js', 'main.js'];
+// zmh-materials' modules (vendored, tools/vendor-materials.mjs), in load order. Their exported names
+// (MeshBuilder, hash32, MATERIALS...) collide with flora's and the game's, so the kit is SCOPED: it
+// runs in its own closure, and only the names some module outside it imports come out (MAT_KIT).
+const MAT = ['rng', 'noise', 'textures', 'mesh', 'lumber', 'rocks', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
+const ORDER = ['rng.js', 'island.js', 'nav.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', ...FLORA, 'flora-host.js', ...MAT, 'render.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 
 // Each module becomes its own block, so private helpers (HOUR, clamp, lerp...) never collide.
@@ -50,8 +54,26 @@ const wrap = (f) => {
 const missing = ORDER.filter((f) => !existsSync(join(here, 'src', f)));
 if (missing.length) throw new Error('missing modules: ' + missing.join(', '));
 const blocks = [];
+// what the game imports from the scoped kit: those names are the outer bindings the kit hands back
+const fromKit = new Set();
+for (const f of ORDER.filter((g) => !MAT.includes(g))) {
+  for (const m of src(f).matchAll(/^\s*import\s*\{([^}]*)\}\s*from\s*(['"])\.\/mat-[^'"]*\2/gm)) {
+    for (const part of m[1].split(',')) { const name = part.trim().split(/\s+as\s+/)[0]; if (name) fromKit.add(name); }
+  }
+}
 for (const f of ORDER) {
-  if (f === FLORA[0]) {
+  if (f === MAT[0]) {
+    const outer = new Map(exported), outerImported = imported.length;
+    exported.clear();
+    const kit = MAT.map(wrap), inner = [...exported.keys()];
+    for (const { name, f: g } of imported.splice(outerImported)) if (!exported.has(name)) throw new Error(name + ' is imported by ' + g + ' but no kit module exports it');
+    for (const n of fromKit) if (!exported.has(n)) throw new Error(n + ' is imported from the materials kit, which does not export it');
+    exported.clear(); for (const [k, v] of outer) exported.set(k, v);
+    for (const n of fromKit) claim(n, 'mat-*.js');
+    blocks.push('const MAT_KIT = (() => {\nlet ' + inner.join(', ') + ';\n' + kit.join('\n') + '\nreturn { ' + [...fromKit].join(', ') + ' };\n})();\n'
+      + [...fromKit].map((n) => n + ' = MAT_KIT.' + n + ';').join(' '));
+  } else if (MAT.includes(f)) continue;
+  else if (f === FLORA[0]) {
     const before = new Set(exported.keys());
     const kit = FLORA.map(wrap);
     const names = [...exported.keys()].filter((n) => !before.has(n));

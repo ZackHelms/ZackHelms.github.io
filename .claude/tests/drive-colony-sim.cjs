@@ -360,11 +360,26 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const notGrass = cells.filter((c) => isl.cover[Math.floor((c.z + 1) / 2) * isl.W + Math.floor((c.x + 1) / 2)] !== 3).length;
     const farGrass = draw({ dist: 70 }).flora.grassBlades;
     Object.assign(k, was);
-    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps,
+    // zmh-materials: a hut site drawn at half and at full progress (parts appear in build order)
+    const h = { type: 'hut1', x: isl.camp.x + 30, z: isl.camp.z + 30, prog: 7.25, hours: 14.5, done: false, have: { wood: 0, stone: 0 }, need: { wood: 30, stone: 15 } };
+    const partsBefore = draw({ tx: isl.camp.x, tz: isl.camp.z, dist: 70, pitch: 0.6 }).mat.parts;
+    sim.sites.push(h); const hutHalf = draw({}).mat.parts - partsBefore; h.done = true; const hutFull = draw({}).mat.parts - partsBefore; sim.sites.pop(); draw({});
+    // the ground is textured: looking straight down at sand, the picture is not one flat colour
+    let sx = 0, sz = 0, sy = 0; for (let i = 0; i < isl.cover.length; i++) if (isl.cover[i] === 1 && isl.h[i] > 1) { sx = (i % isl.W + 0.5) * 2; sz = (Math.floor(i / isl.W) + 0.5) * 2; sy = isl.h[i]; break; }
+    draw({ tx: sx, tz: sz, ty: sy, dist: 5, pitch: 1.35 });
+    const cv = document.getElementById('view'), c2 = document.createElement('canvas'); c2.width = 48; c2.height = 48;
+    c2.getContext('2d').drawImage(cv, cv.width * 0.35, cv.height * 0.35, cv.width * 0.3, cv.height * 0.3, 0, 0, 48, 48);
+    const px = c2.getContext('2d').getImageData(0, 0, 48, 48).data; let m = 0, m2 = 0; for (let i = 0; i < px.length; i += 4) { const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; m += l; m2 += l * l; }
+    m /= px.length / 4; const sandStd = Math.sqrt(Math.max(0, m2 / (px.length / 4) - m * m));
+    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
       defLod: def.flora.instances, farLod: far.flora.instances, bare, half, blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
   });
-  check('once grown, every standing tree and every bush is a plant, and the static boxes left are the rocks and stumps',
-    plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === plants.rocksLeft + plants.stumps, JSON.stringify(plants), true);
+  check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks and stumps are zmh-materials meshes',
+    plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.mat.failed.length === 0,
+    JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, mat: plants.mat }), true);
+  check('a building goes up part by part: a hut half built draws some of its parts, built all of them',
+    plants.hutHalf > 10 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
+  check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
   check('levels of detail: the default view draws plants at 2+ levels, a far one impostors only',
     plants.defLod.filter((n) => n > 0).length >= 2 && plants.farLod[3] > 0 && plants.farLod[0] + plants.farLod[1] + plants.farLod[2] === 0, JSON.stringify({ def: plants.defLod, far: plants.farLod }), true);
   check('a bush picked bare is drawn as the bare currant, one with 2 portions left as the half-picked one',

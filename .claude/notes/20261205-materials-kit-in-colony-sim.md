@@ -1,0 +1,32 @@
+# 2026-12-05: zmh-materials in Colony Sim
+
+The CD asked for better lumber, rocks of various sizes, sandy beaches and buildings, from the
+zmhstudio plugins, into the library, then into Colony Sim. zmhstudio grew a new kit,
+`zmh-materials` (plan `zmhmat`); Colony Sim vendors it as `src/mat-*.js`. Design and every
+assumed call: `.claude/colony-sim.md` section The materials.
+
+## What bit, and why
+
+1. **The ground came out one flat colour.** Colony Sim's `prog()` stored each uniform under the
+   name `getActiveUniform` reports, and an array is reported as `uGroundTile[0]`. `bindGround`
+   looks up `U.uGroundTile`, found nothing, never set the tile sizes, and every uv was
+   `x / 0`. Fix: store arrays under their bare name, as both kits' own programs already did.
+2. **That fix broke two things the suite caught.** `render.js` had looked up
+   `U['uSkinBones[0]']` and `U['uRing[0]']` by the old name, so the bones were never sent (the
+   skinned bodies vanished: the body-placement row read an empty bounding box) and the horizon
+   ring was unset (near-black pixels at 17:30 in the sea-meets-sky row). Rule: when a uniform
+   table's key convention changes, grep for every `U['...[0]']` lookup in the same commit.
+3. **Rocks and logs read black.** Traced: basalt's mean albedo measured 0.044 linear, below the
+   0.1-0.15 its own source line cites. Lifted in the kit (1bddc15) with bark, library re-rendered.
+   A material's mean albedo is cheap to measure; measure it against its cited figure before
+   blaming the host's light.
+4. **The stockpile sat inside the storage deck.** The old boxes were drawn from the ground; the
+   kit's platform has boards whose top measures 0.40 m. Measure a part's height from the kit
+   (`placeMesh(partMesh(p.mesh), p).bounds`), never guess it.
+
+## Frames and mapping
+
+The kit's structure frame (z forward, door at -z, x = up x forward) maps onto a site's `fwd`
+with `X = (fwd.z, 0, -fwd.x)`, which is `-right` in Colony Sim's layout. A right-handed mapping
+keeps the kit's winding, so back-face culling still works; mapping kit x to `+right` would have
+mirrored every building and turned it inside out.

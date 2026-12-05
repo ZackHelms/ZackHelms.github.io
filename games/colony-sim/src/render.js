@@ -1,6 +1,7 @@
-// render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
-// like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; buildings, rocks, stumps and loads are instanced boxes. Trees, bushes and grass are
+// render.js — hand-written WebGL2. Terrain is the heightfield the settlers walk on, smooth-shaded
+// and textured with zmh-materials' ground (sand, wet sand, turf, soil, gravel, basalt splatted per
+// corner); rocks, stumps, logs, stones and the buildings are zmh-materials meshes (src/mat-*.js,
+// vendored), a building drawn part by part as it goes up; a few props are still boxes. Trees, bushes and grass are
 // zmh-flora plants (src/flora-*.js, vendored; grown by src/flora-host.js). Settlers are zmh-anim skinned meshes
 // posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
@@ -20,6 +21,11 @@ import { makeWind } from './flora-wind.js';
 import { grassPatch } from './flora-grass.js';
 import { GRASSES } from './flora-species.js';
 import { FLORA_JOBS, startFlora } from './flora-host.js';
+import { createMaterialsGL } from './mat-gl.js';
+import { rockMesh } from './mat-rocks.js';
+import { logMesh, stumpMesh } from './mat-lumber.js';
+import { structureParts, partMesh, partKey } from './mat-structures.js';
+import { groundMaps, groundTextures, bindGround, GROUND_GLSL } from './mat-ground.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -58,10 +64,11 @@ let FLORA_Q = FLORA_PRESETS[gfxLevel()];
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
 
+// the terrain: a splat per corner (sand, turf, soil, gravel; basalt the rest), see TERRAIN_SPLAT
 const VS_TERRAIN = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
-uniform mat4 uVP; out vec3 vW, vN, vC;
-void main(){ vW = aPos; vN = aN; vC = aC; gl_Position = uVP * vec4(aPos, 1.0); }`;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aS;
+uniform mat4 uVP; out vec3 vW, vN; out vec4 vS;
+void main(){ vW = aPos; vN = aN; vS = aS; gl_Position = uVP * vec4(aPos, 1.0); }`;
 const LIGHT = `
 uniform vec3 uSun, uSunCol, uMoon, uMoonCol, uAmbSky, uAmbGround, uFog, uEye, uFire; uniform float uFogD, uFireI, uTime;
 vec3 light(vec3 W, vec3 N, vec3 alb){
@@ -85,11 +92,27 @@ vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
   c += alb * m.z * uSunCol * back * 0.8 * (1.0 - f);
   return pow(c, vec3(1.0 / 2.2));
 }`;
+// zmh-materials' lighting hook (src/mat-shaders.js): this scene's light(), the map's occlusion
+// darkening the ambient and direct light alike, a little sheen where the map is smooth (wet sand,
+// a hewn board), and the same gamma as every program here.
+const MAT_LIGHT = `${LIGHT}
+vec3 matLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
+  vec3 c = light(W, N, alb * mix(0.45, 1.0, m.z));
+  vec3 H = normalize(uSun + V);
+  c += uSunCol * pow(max(dot(N, H), 0.0), mix(60.0, 8.0, m.x)) * (1.0 - m.x) * 0.12 * max(dot(N, uSun), 0.0);
+  return pow(c, vec3(1.0 / 2.2));
+}`;
 const FS_TERRAIN = `#version 300 es
 precision highp float;
-in vec3 vW, vN, vC; out vec4 o;
+in vec3 vW, vN; in vec4 vS; out vec4 o;
 ${LIGHT}
-void main(){ vec3 c = light(vW, normalize(vN), pow(vC, vec3(2.2))); o = vec4(pow(c, vec3(1.0/2.2)), 1.0); }`;
+${GROUND_GLSL}
+void main(){
+  vec3 alb, N; float rough, ao;
+  groundShade(vW, normalize(vN), vS, alb, N, rough, ao);
+  vec3 c = light(vW, N, alb * mix(0.55, 1.0, ao));
+  o = vec4(pow(c, vec3(1.0/2.2)), 1.0);
+}`;
 const VS_BOX = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN;
 layout(location=2) in vec4 iP; layout(location=3) in vec3 iS; layout(location=4) in vec4 iC;
@@ -233,6 +256,10 @@ function inv(m) {
 }
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => Math.pow(v, 2.2)); };
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+// Each land cover's ground layers (sand, turf, soil, gravel; basalt is what is left). Sea floor
+// and beach are sand (wet below 0.8 m: zmh-materials' uGroundWet); rocky ground gravel with grit;
+// forest floor soil under a little turf; the pond's bed soil, the river's gravel. Assumed, not decided.
+const TERRAIN_SPLAT = { 0: [1, 0, 0, 0], 1: [1, 0, 0, 0], 2: [0, 0, 0.2, 0.8], 3: [0, 1, 0, 0], 4: [0, 0.3, 0.7, 0], 5: [0, 0, 0, 0], 6: [0, 0, 1, 0], 7: [0, 0, 0, 1] };
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
 /* ------------------------------ the renderer ------------------------------ */
@@ -257,6 +284,20 @@ function floraFor(gl) {
   return FL;
 }
 
+// zmh-materials: the renderer and the ground's texture array, one set a page like the plants (a new
+// island draws on the same context). The mesh materials are drawn the first time a mesh names them;
+// the ground's six layers are drawn here, smaller on a phone (measured: ~0.4 s at 256 px, desktop).
+let MATS = null;
+function matsFor(gl) {
+  if (MATS && MATS.ctx === gl) return MATS;
+  const t0 = performance.now(), px = gfxLevel() === 'low' ? 128 : 256;
+  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), failed: [], px, ms: 0 };
+  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128 }); M.ground = groundTextures(gl, groundMaps({ px })); }
+  catch (e) { M.failed.push(String(e.message || e)); }
+  M.ms = Math.round(performance.now() - t0);
+  return M;
+}
+
 export function makeRenderer(canvas, isl) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
@@ -269,7 +310,7 @@ export function makeRenderer(canvas, isl) {
     }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const U = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
+    for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); } // an array by its bare name (uGroundTile, uSkinBones, uRing)
     return { p, U };
   };
   const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
@@ -278,30 +319,41 @@ export function makeRenderer(canvas, isl) {
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
   const sky = ZMH_SKY_WEBGL.createSky(gl, { data: SKY_DATA, observer: SKY_OBSERVER, frame: SKY_FRAME, dpr: skyDpr });
 
-  /* terrain: one flat-shaded quad per 2 m cell, coloured by land cover */
+  /* terrain: one quad per 2 m cell over the heightfield, its corners shared (the same height,
+     normal and splat wherever four cells meet), so the ground is smooth-shaded and its layers blend
+     across cell edges. Splat per corner: the mean of its four cells' TERRAIN_SPLAT, steep ground
+     turning to basalt, and worn soil round the camp. */
   const W = isl.W, H = isl.H, C = isl.CELL;
   const cellY = (cx, cz) => isl.h[Math.min(H - 1, Math.max(0, cz)) * W + Math.min(W - 1, Math.max(0, cx))];
   const cornerY = (x, z) => (cellY(x - 1, z - 1) + cellY(x, z - 1) + cellY(x - 1, z) + cellY(x, z)) / 4;
-  const pos = [], nor = [], col = [], idx = [];
+  const coverOf = (cx, cz) => isl.cover[Math.min(H - 1, Math.max(0, cz)) * W + Math.min(W - 1, Math.max(0, cx))];
+  const cornerN = (x, z) => { const nx = cornerY(x - 1, z) - cornerY(x + 1, z), nz = cornerY(x, z - 1) - cornerY(x, z + 1), ny = 2 * C, l = Math.hypot(nx, ny, nz); return [nx / l, ny / l, nz / l]; };
+  const cornerS = (x, z) => {
+    const w = [0, 0, 0, 0];
+    for (const [dx, dz] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const sp = TERRAIN_SPLAT[coverOf(x + dx, z + dz)]; for (let k = 0; k < 4; k++) w[k] += sp[k] / 4; }
+    const n = cornerN(x, z), steep = Math.max(0, Math.min(1, (0.72 - n[1]) / 0.2));
+    for (let k = 0; k < 4; k++) w[k] *= 1 - steep;
+    const dc = Math.hypot(x * C - isl.camp.x, z * C - isl.camp.z), wear = Math.max(0, Math.min(1, (14 - dc) / 8)) * 0.55 * (w[1] + w[2]);
+    if (wear > 0) { const take = Math.min(w[1], wear); w[1] -= take; w[2] += take; }
+    return w;
+  };
+  const pos = [], nor = [], spl = [], idx = [];
   let vi = 0;
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
     const y00 = cornerY(cx, cz), y10 = cornerY(cx + 1, cz), y01 = cornerY(cx, cz + 1), y11 = cornerY(cx + 1, cz + 1);
     if (Math.max(y00, y10, y01, y11) < -4) continue;
-    const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx];
-    let c = COVER_COL[k];
-    if (k === COVER.SEA || h < 0.4) c = mix3(COVER_COL[1], [0.4, 0.38, 0.3], Math.min(1, -h / 4));
-    if (k === COVER.GRASS && h > 22) c = mix3(c, [0.42, 0.5, 0.28], Math.min(1, (h - 22) / 20));
-    const j = 0.94 + 0.12 * (((cx * 73856093) ^ (cz * 19349663)) % 1000 / 1000);
     const x0 = cx * C, z0 = cz * C, x1 = x0 + C, z1 = z0 + C;
-    const ux = C, uy = y10 - y00, vx = C, vy = y01 - y00;
-    let nx = -uy * C, ny = C * C, nz = -vy * C; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     pos.push(x0, y00, z0, x1, y10, z0, x0, y01, z1, x1, y11, z1);
-    for (let q = 0; q < 4; q++) { nor.push(nx * 127, ny * 127, nz * 127); col.push(Math.min(255, c[0] * j * 255), Math.min(255, c[1] * j * 255), Math.min(255, c[2] * j * 255)); }
+    for (const [x, z] of [[cx, cz], [cx + 1, cz], [cx, cz + 1], [cx + 1, cz + 1]]) {
+      const n = cornerN(x, z), w = cornerS(x, z);
+      nor.push(Math.round(n[0] * 127), Math.round(n[1] * 127), Math.round(n[2] * 127));
+      spl.push(...w.map((v) => Math.round(v * 255)));
+    }
     idx.push(vi, vi + 2, vi + 1, vi + 1, vi + 2, vi + 3); vi += 4;
   }
   const tVAO = gl.createVertexArray(); gl.bindVertexArray(tVAO);
   const buf = (data, loc, size, type, normd) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, normd, 0, 0); return b; };
-  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true); buf(new Uint8Array(col), 2, 3, gl.UNSIGNED_BYTE, true);
+  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true); buf(new Uint8Array(spl), 2, 4, gl.UNSIGNED_BYTE, true);
   const tIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
   const tCount = idx.length;
 
@@ -422,15 +474,48 @@ export function makeRenderer(canvas, isl) {
     }
     FL.gl.setGrassCells(FL.cells);
   }
+  /* zmh-materials: meshes by key (made once a page), instances gathered per pass */
+  const MT = matsFor(gl);
+  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { id = MT.gl.addMesh(make()); MT.meshes.set(key, id); } return id; };
+  const ROCK_V = 6, STUMP_V = 3, LOG_V = 3, STONE_V = 4, PEBBLE_V = 4;
+  const rockId = (v) => matId('rock' + v, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(gfxLevel() === 'low' ? { detail: 2 } : {}) }));
+  const stumpId = (v) => matId('stump' + v, () => stumpMesh({ radius: 0.2, height: 0.45, seed: v + 1 }));
+  const logId = (v) => matId('log' + v, () => logMesh({ length: 2, radius: 0.11, ends: 'chopped', seed: v + 11 }));
+  const stoneId = (v) => matId('stone' + v, () => rockMesh({ kind: 'cobble', size: 0.32, stone: 'basalt', seed: v + 21, detail: 2 }));
+  const pebbleId = (v) => matId('pebble' + v, () => rockMesh({ kind: v < 2 ? 'cobble' : 'pebble', size: v < 2 ? 0.2 : 0.07, stone: v % 2 ? 'limestone' : 'basalt', seed: v + 31, detail: 1 }));
+  const partId = (spec) => matId(partKey(spec), () => partMesh(spec));
+  const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() };   // mesh id -> instances, per pass
+  const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
+  const matCount = { rocks: 0, stumps: 0, scatter: 0, parts: 0, loose: 0 };
+  // loose stones on rocky ground and the beach: chosen once, drawn within SCATTER_R of the camera's target
+  const SCATTER_R = 140, scatter = [];
+  for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
+    const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx], r = ((cx * 73856093) ^ (cz * 19349663)) >>> 0, u = (r % 1000) / 1000, v = ((r >>> 10) % 1000) / 1000;
+    if (k === COVER.ROCKY && u < 0.22) scatter.push({ x: (cx + v) * C, z: (cz + u * 4.5) * C, v: r % 2, scale: 0.8 + v * 1.6 });
+    else if (k === COVER.SAND && h > -0.2 && u < 0.05) scatter.push({ x: (cx + v) * C, z: (cz + u * 20) * C, v: 2 + (r % 2), scale: 0.7 + v * 0.8 });
+  }
+  for (const o of scatter) { o.y = heightAt(isl, o.x, o.z); o.yaw = (o.x * 1.7 + o.z) % 6.2832; }
+  let scatterAt = null;
+  function scatterNear() {
+    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10) return;
+    scatterAt = [cam.tx, cam.tz]; MI.scat.clear(); matCount.scatter = 0;
+    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < SCATTER_R) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
+    for (let v = 0; v < PEBBLE_V; v++) { const id = pebbleId(v); if (id != null) MT.gl.setInstances(id, []); }
+    for (const [id, l] of MI.scat) MT.gl.setInstances(id, l);
+  }
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
-    S.length = 0;
+    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
-      if (W2.felled[t.id]) { box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]); continue; }
+      if (W2.felled[t.id]) {
+        const id = stumpId(t.id % STUMP_V), sc = Math.max(0.7, Math.min(1.4, t.h / 12));
+        if (id != null) { push(MI.stat, id, { x: t.x, y: y - 0.05, z: t.z, yaw: j * 6.2832, scale: sc }); matCount.stumps++; } else box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]);
+        continue;
+      }
       const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
       if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
@@ -447,8 +532,10 @@ export function makeRenderer(canvas, isl) {
     }
     for (const r of isl.rocks) {
       const left = W2.rocks[r.id] ?? r.n; if (left <= 0) continue;
-      const y = heightAt(isl, r.x, r.z), sc = r.s * (0.6 + 0.4 * left / r.n);
-      box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
+      const y = heightAt(isl, r.x, r.z), sc = r.s * (0.6 + 0.4 * left / r.n), id = rockId(r.id % ROCK_V);
+      // a basalt boulder (1.2 m long at scale 1), smaller as it is quarried; long side 1.6 x its size, as the old box's
+      if (id != null) { push(MI.stat, id, { x: r.x, y, z: r.z, yaw: r.id * 2.4, scale: sc * 1.35 }); matCount.rocks++; }
+      else box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
     }
     for (const b of isl.bushes) {
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
@@ -460,6 +547,10 @@ export function makeRenderer(canvas, isl) {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
+    if (MT.gl) {
+      for (let v = 0; v < ROCK_V; v++) MT.gl.setInstances(rockId(v), MI.stat.get(rockId(v)) || []);
+      for (let v = 0; v < STUMP_V; v++) MT.gl.setInstances(stumpId(v), MI.stat.get(stumpId(v)) || []);
+    }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
   }
@@ -575,6 +666,7 @@ export function makeRenderer(canvas, isl) {
     // terrain
     gl.disable(gl.CULL_FACE);
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
+    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1 });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
@@ -600,6 +692,16 @@ export function makeRenderer(canvas, isl) {
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(boxDyn.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, dyn.length / 11);
+    // zmh-materials: rocks, stumps, stones on the ground, buildings by progress, loose logs and stones
+    let mat = null;
+    if (MT.gl) {
+      const t0 = performance.now();
+      if (gfxLevel() !== 'low') scatterNear(); else if (matCount.scatter) { scatterAt = null; for (let v = 0; v < PEBBLE_V; v++) MT.gl.setInstances(pebbleId(v), []); matCount.scatter = 0; }
+      for (const id of looseIds()) MT.gl.setInstances(id, MI.dyn.get(id) || []);
+      MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
+      const st = MT.gl.stats;
+      mat = { rocks: matCount.rocks, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+    }
     // settlers
     caps.length = 0;
     const skins = opts.skins || [];
@@ -613,7 +715,7 @@ export function makeRenderer(canvas, isl) {
       const skin = skins[i]; if (!skin) continue;
       if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
       const o = skinVAO(skin);
-      gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.uniform4fv(P.skin.U.uSkinBones, packSkinBones(skin, rigs[i].J, bonesBuf));
       gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
     }
     // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
@@ -636,7 +738,7 @@ export function makeRenderer(canvas, isl) {
     // the far sea: background pixels below the horizon (the kit leaves them black); see VS_FAR
     gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
     gl.useProgram(P.far.p); setCommon(P.far, P.far.U, env, t, fire);
-    gl.uniformMatrix4fv(P.far.U.uInvVP, false, invVP); gl.uniform3fv(P.far.U['uRing[0]'], horRing);
+    gl.uniformMatrix4fv(P.far.U.uInvVP, false, invVP); gl.uniform3fv(P.far.U.uRing, horRing);
     gl.bindVertexArray(farVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.depthFunc(gl.LESS); gl.depthMask(true);
     // water (blended)
@@ -669,13 +771,53 @@ export function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, staticBoxes: boxStatic.n };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
   const WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  // Colony Sim's buildings as zmh-materials structures: the kit's z is the site's fwd (door at -fwd,
+  // as the old boxes had it), its x is up x fwd, so a part at (px, pz) is at site + X px + fwd pz and
+  // turns by siteYaw. A part shows once the site's progress reaches its k.
+  const STRUCT = {
+    campfire: ['firepit', {}], leanto: ['leanto', { w: 5, d: 3, h: 2.2 }], storage: ['platform', { w: 4, d: 4 }],
+    foodstore: ['granary', { w: 3, d: 3 }], latrine: ['privy', { w: 1.6, d: 1.6 }], hut1: ['cabin', { w: 5.5, d: 4.5 }],
+    hut2: ['cabin', { w: 5.5, d: 4.5 }], bed: ['bed', {}], toolbench: ['bench', { w: 2.4, d: 1.2 }], dryrack: ['rack', { w: 2.4, d: 1, h: 1.6 }],
+  };
+  const structCache = new Map();
+  const partsOf = (type) => { if (!structCache.has(type)) { const [kind, o] = STRUCT[type]; structCache.set(type, structureParts(kind, { ...o, seed: 1 })); } return structCache.get(type); };
+  let partsSig = '';
+  function buildParts(sim) {
+    const L = sim.lay, fx = L.fwd.x, fz = L.fwd.z, siteYaw = Math.atan2(-fx, fz);
+    const sig = sim.sites.map((x) => x.type + (x.done ? 1 : Math.floor(x.prog / x.hours * 400))).join();
+    if (sig === partsSig) return;
+    partsSig = sig;
+    const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0;
+    for (const x of sim.sites) {
+      if (!STRUCT[x.type]) continue;
+      const k = x.done ? 1 : x.prog / x.hours, gy = heightAt(isl, x.x, x.z);
+      for (const p of partsOf(x.type)) {
+        if (p.k > k + 1e-9) break;
+        push(MI.parts, partId(p.mesh), { x: x.x + fz * p.x + fx * p.z, y: gy + p.y, z: x.z - fx * p.x + fz * p.z, yaw: p.yaw + siteYaw, tilt: p.tilt, scale: 1 });
+        matCount.parts++;
+      }
+    }
+    for (const id of prev) if (!MI.parts.has(id)) MT.gl.setInstances(id, []);
+    for (const [id, l] of MI.parts) MT.gl.setInstances(id, l);
+  }
+  // loose logs and stones (waiting at a site, in the stockpile, dropped, carried): rebuilt every frame
+  const looseIds = () => [...Array(LOG_V).keys()].map(logId).concat([...Array(STONE_V).keys()].map(stoneId));
+  // one 2 m log (r 0.11) scaled to the length asked for: 1.4 m comes out r 0.08, 2.2 m r 0.12
+  function looseLog(x, y, z, yaw, len, r, v) { const sc = len / 2; push(MI.dyn, logId(v % LOG_V), { x, y: y + 0.11 * sc, z, yaw, scale: sc }); matCount.loose++; }
+  function looseStone(x, y, z, yaw, size, v) { push(MI.dyn, stoneId(v % STONE_V), { x, y, z, yaw, scale: size / 0.32 }); matCount.loose++; }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
+    const kit = !!MT.gl;
+    MI.dyn.clear(); matCount.loose = 0;
+    if (kit) buildParts(sim);
+    // a point in a site's frame (f along fwd, r along right), on the ground there
+    const at = (x, f, r) => [x.x + fwd.x * f + right.x * r, x.z + fwd.z * f + right.z * r];
+    const baseYaw = Math.atan2(fwd.z, fwd.x);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
@@ -684,10 +826,19 @@ export function makeRenderer(canvas, isl) {
       const B = BUILDINGS[x.type], k = x.done ? 1 : x.prog / x.hours, [w, d, hgt] = B.size;
       const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) };
       // materials waiting at the site
-      if (!x.done) {
+      if (!x.done && kit) {
+        for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) { const [px, pz] = at(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5); looseLog(px, heightAt(isl, x.x, x.z) + Math.floor(i / 4) * 0.21, pz, baseYaw + Math.PI / 2, 1.6, 0.11, i); }
+        for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) { const [px, pz] = at(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4); looseStone(px, heightAt(isl, x.x, x.z), pz, i * 1.3, 0.32, i); }
+        if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
+      } else if (!x.done) {
         for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) local(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5, 0.05 + Math.floor(i / 4) * 0.25, 1.6, 0.22, 0.22, LOG, 0, Math.PI / 2);
         for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) local(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4, 0.0, 0.35, 0.28, 0.35, STONE);
         if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
+      }
+      if (kit && STRUCT[x.type]) {
+        // the bench's finished tools still lie on its top (0.82 m, zmh-anim tool use's bench)
+        if (x.type === 'toolbench' && x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }
+        continue;
       }
       if (x.type === 'campfire') {
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; local(fy, Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0, 0.32, 0.24 * Math.min(1, k * 2), 0.32, STONE); }
@@ -718,12 +869,17 @@ export function makeRenderer(canvas, isl) {
     for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
     // the stockpile: logs and stone at the storage spot
     const pile = L.pile;
-    for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
-    for (let i = 0; i < Math.min(30, sim.stock.stone); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, 1.2 + (i % 3) * 0.45, -1 + Math.floor(i / 3 % 5) * 0.45, 0.15 + Math.floor(i / 15) * 0.3, 0.38, 0.3, 0.38, STONE);
+    if (kit) {
+      // on the storage deck once it is built (its boards' top measures 0.40 m), else on the ground
+      const deck = sim.sites.some((x) => x.type === 'storage' && x.done) ? 0.4 : 0, py = heightAt(isl, pile.x, pile.z) + deck, P0 = { x: pile.x, z: pile.z };
+      for (let i = 0; i < Math.min(40, sim.stock.wood); i++) { const [px, pz] = at(P0, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32); looseLog(px, py + 0.04 + Math.floor(i / 20) * 0.23, pz, baseYaw + (i % 3 - 1) * 0.04, 2.2, 0.11, i); }
+      for (let i = 0; i < Math.min(30, sim.stock.stone); i++) { const [px, pz] = at(P0, 0.7 + (i % 3) * 0.4, -1 + Math.floor(i / 3 % 5) * 0.45); looseStone(px, py + Math.floor(i / 15) * 0.12, pz, i * 2.1, 0.36, i); }
+    } else for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
+    if (!kit) for (let i = 0; i < Math.min(30, sim.stock.stone); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, 1.2 + (i % 3) * 0.45, -1 + Math.floor(i / 3 % 5) * 0.45, 0.15 + Math.floor(i / 15) * 0.3, 0.38, 0.3, 0.38, STONE);
     // food: baskets by the food store
     const units = sim.food.reduce((a, b) => a + b.n, 0);
     for (let i = 0; i < Math.min(12, Math.ceil(units / 3)); i++) local({ x: L.food.x, z: L.food.z, yaw: Math.atan2(fwd.z, fwd.x) }, -2.2, -1.5 + i * 0.4, 0, 0.35, 0.3, 0.35, [0.62, 0.5, 0.3]);
-    for (const p of sim.piles) for (let i = 0; i < Math.min(4, p.n); i++) box(dyn, p.x, heightAt(isl, p.x, p.z) + 0.1 + i * 0.24, p.z, p.item === 'wood' ? 1.8 : 0.4, 0.24, p.item === 'wood' ? 0.24 : 0.4, 0.4 * i, p.item === 'wood' ? LOG : STONE);
+    for (const p of sim.piles) for (let i = 0; i < Math.min(4, p.n); i++) if (kit) { const y = heightAt(isl, p.x, p.z); if (p.item === 'wood') looseLog(p.x, y + i * 0.2, p.z, 0.4 * i, 1.8, 0.1, i); else looseStone(p.x, y + i * 0.1, p.z, 0.4 * i, 0.38, i); } else box(dyn, p.x, heightAt(isl, p.x, p.z) + 0.1 + i * 0.24, p.z, p.item === 'wood' ? 1.8 : 0.4, 0.24, p.item === 'wood' ? 0.24 : 0.4, 0.4 * i, p.item === 'wood' ? LOG : STONE);
     for (const tr of sim.traps) { box(dyn, tr.x, heightAt(isl, tr.x, tr.z), tr.z, 0.06, 0.5, 0.06, 0, WOOD); if (tr.catch) box(dyn, tr.x + 0.25, heightAt(isl, tr.x, tr.z), tr.z, 0.4, 0.22, 0.22, 0, [0.6, 0.5, 0.4]); }
     // what each settler carries
     sim.settlers.forEach((s, i) => {
@@ -731,7 +887,9 @@ export function makeRenderer(canvas, isl) {
       const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, yaw = Math.atan2(b.z - a.z, b.x - a.x) - Math.PI / 2;
       const it = s.carry.item, n = Math.min(4, s.carry.n);
       for (let k = 0; k < n; k++) {
-        if (it === 'wood') box(dyn, m.x, m.y - 0.1 + k * 0.17, m.z, 0.4, 0.17, 1.4, yaw, LOG);
+        if (kit && it === 'wood') looseLog(m.x, m.y - 0.19 + k * 0.17, m.z, yaw + Math.PI / 2, 1.4, 0.08, k);
+        else if (kit && it === 'stone') looseStone(m.x, m.y - 0.12 + k * 0.14, m.z, yaw + k, 0.28, k);
+        else if (it === 'wood') box(dyn, m.x, m.y - 0.1 + k * 0.17, m.z, 0.4, 0.17, 1.4, yaw, LOG);
         else if (it === 'stone') box(dyn, m.x, m.y - 0.12 + k * 0.2, m.z, 0.28, 0.2, 0.28, yaw + k, STONE);
         else box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
         if (it !== 'wood' && it !== 'stone') break;

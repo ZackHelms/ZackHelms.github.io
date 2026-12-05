@@ -73,7 +73,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media (max-width:820px){#perf{top:calc(80px + env(safe-area-inset-top))}.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 03:16 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 06:03 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -104,7 +104,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -7665,7 +7665,7 @@ function FLORA_KIT() {
 /* ===== flora-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7710,7 +7710,7 @@ streams = function streams(seed) {
 /* ===== flora-vec.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7744,7 +7744,7 @@ DEG = Math.PI / 180;
 /* ===== flora-species.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7902,7 +7902,7 @@ GRASS_NAMES = Object.freeze(Object.keys(GRASSES));
 /* ===== flora-wind.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8078,7 +8078,7 @@ windMesh = function windMesh(mesh, W, H, o = [0, 0]) {
 /* ===== flora-grass.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8210,7 +8210,7 @@ vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
 /* ===== flora-raster.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8222,7 +8222,8 @@ vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
 //   drawDepth(S, mesh, sunCam, MATERIALS);    // depth only (shadow maps), alpha-tested
 //   const rgb = shadeTarget(T, light, { shadow: S, shadowCam: sunCam });
 //
-// A mesh is { pos, nrm, tan, uv, ao, idx, groups: [{ material, start, count }] } (typed arrays,
+// A mesh is { pos, nrm, tan, uv, ao, col?, idx, groups: [{ material, start, count }] } (typed arrays,
+// col: an optional linear colour multiplier, 3 a vertex, as zmh-materials' meshes carry;
 // tangent-space normal maps along tan / cross(nrm, tan)). A material is
 // { albedo, normal?, mat?, alphaTest?, twoSided? }: textures are { w, h, data: Uint8Array RGBA,
 // wrap: 'repeat' | 'clamp' }, albedo display-encoded with alpha = coverage, normal in tangent
@@ -8273,7 +8274,7 @@ function project(m, x, y, z, out, o) {
 
 // The shared triangle walker. mode 'g' writes the G-buffer, 'd' depth only.
 function raster(T, mesh, cam, materials, mode, idTag = 0) {
-  const { pos, nrm, tan, uv, ao, idx } = mesh;
+  const { pos, nrm, tan, uv, ao, idx } = mesh, col = mesh.col || null;
   const W = T.w, H = T.h, m = cam.viewProj;
   const nv = pos.length / 3;
   const clip = new Float64Array(nv * 4);
@@ -8355,6 +8356,7 @@ function raster(T, mesh, cam, materials, mode, idTag = 0) {
             let v = M.albedo ? toLin[Math.round(S4[k] * 255)] : M.color[k];
             if (tint) v *= tint[k];
             if (back) v *= back[k];
+            if (col) v *= u0 * col[a * 3 + k] + u1 * col[b * 3 + k] + u2 * col[c * 3 + k];
             T.alb[pi * 4 + k] = v;
           }
           T.alb[pi * 4 + 3] = 1;
@@ -8466,7 +8468,7 @@ mul = function mul(a, b) {
 /* ===== flora-tree.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8793,7 +8795,7 @@ growTree = function growTree(name, opts = {}) {
 /* ===== flora-palm.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8890,7 +8892,7 @@ growPalm = function growPalm(opts = {}) {
 /* ===== flora-shrub.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8979,7 +8981,7 @@ growShrub = function growShrub(name = 'currant', opts = {}) {
 /* ===== flora-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9180,7 +9182,7 @@ treeMesh = function treeMesh(tree, opts = {}) {
 /* ===== flora-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9531,7 +9533,7 @@ barkMaps = function barkMaps(style, o) {
 /* ===== flora-bake.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9667,7 +9669,7 @@ bakeImpostor = function bakeImpostor(mesh, materials, opts = {}) {
 /* ===== flora-lod.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9816,7 +9818,7 @@ makeLods = function makeLods(plant, opts = {}) {
 /* ===== flora-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10017,7 +10019,7 @@ void main() {
 /* ===== flora-flora.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10136,7 +10138,7 @@ makeTree = function makeTree(name, opts = {}) {
 /* ===== flora-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 0e566e3 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10480,16 +10482,1657 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
 }
 
 }
+const MAT_KIT = (() => {
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+/* ===== mat-rng.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// rng.mjs - seeded randomness for zmh-materials. Every generator takes a seed and draws from named
+// streams, so adding a draw to one part (the bark) never changes another (the end grain).
+// The same generator as zmh-flora's (FNV-1a hash, mulberry32), so the two kits agree on a seed.
+
+hash32 = function hash32(...parts) {
+  let h = 0x811c9dc5;
+  const s = parts.join('|');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+
+rng = function rng(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    range: (lo, hi) => lo + next() * (hi - lo),
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    chance: (p) => next() < p,
+    bell: () => (next() + next() + next()) / 1.5 - 1,   // a cheap bell in [-1, 1]
+  };
+}
+
+// streams(seed)('bark') -> an rng that depends only on the seed and the name.
+streams = (seed) => (name) => rng(hash32(seed, name));
+
+}
+/* ===== mat-noise.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// noise.mjs - the noises the textures and meshes are made of, all deterministic from a seed.
+//   tiling (2D, period 1 in u and v, for texture maps that repeat):
+//     fbm2(seed, bx, by, octaves)  smooth value noise, octave k on a (bx << k) x (by << k) lattice
+//     cells2(seed, nx, ny)         Worley: (u, v) -> { f1, f2, id, cx, cy } distances in cell units
+//   free (3D, for rock shapes and their colour):
+//     fbm3(seed, octaves)          smooth value noise in 3D, about -1..1
+
+
+const fade = (t) => t * t * (3 - 2 * t);
+
+function lattice2(seed, px, py) {
+  const R = rng(seed), g = new Float32Array(px * py);
+  for (let i = 0; i < g.length; i++) g[i] = R.next();
+  return (x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), ux = fade(x - x0), uy = fade(y - y0);
+    const X0 = ((x0 % px) + px) % px, X1 = (X0 + 1) % px, Y0 = ((y0 % py) + py) % py, Y1 = (Y0 + 1) % py;
+    const a = g[Y0 * px + X0], b = g[Y0 * px + X1], c = g[Y1 * px + X0], d = g[Y1 * px + X1];
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+}
+
+// 0..1 (mean 0.5), tiles with period 1 in u and v
+fbm2 = function fbm2(seed, bx, by, octaves = 4, gain = 0.5) {
+  const L = [];
+  for (let k = 0; k < octaves; k++) L.push(lattice2(hash32(seed, k), bx << k, by << k));
+  return (u, v) => {
+    let s = 0, a = 1, n = 0;
+    for (let k = 0; k < octaves; k++) { s += L[k](u * (bx << k), v * (by << k)) * a; n += a; a *= gain; }
+    return s / n;
+  };
+}
+
+// Worley over an nx x ny grid of cells, one point a cell, tiling. Distances in cell widths.
+cells2 = function cells2(seed, nx, ny) {
+  const R = rng(seed), P = new Float32Array(nx * ny * 2);
+  for (let i = 0; i < nx * ny; i++) { P[i * 2] = R.range(0.1, 0.9); P[i * 2 + 1] = R.range(0.1, 0.9); }
+  const out = { f1: 0, f2: 0, id: 0, cx: 0, cy: 0 };
+  return (u, v) => {
+    const x = u * nx, y = v * ny, ix = Math.floor(x), iy = Math.floor(y);
+    let f1 = 1e9, f2 = 1e9, id = 0, cx = 0, cy = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const gx = ix + i, gy = iy + j, X = ((gx % nx) + nx) % nx, Y = ((gy % ny) + ny) % ny, k = Y * nx + X;
+      const px = gx + P[k * 2], py = gy + P[k * 2 + 1], d = Math.hypot(px - x, py - y);
+      if (d < f1) { f2 = f1; f1 = d; id = k; cx = px; cy = py; } else if (d < f2) f2 = d;
+    }
+    out.f1 = f1; out.f2 = f2; out.id = id; out.cx = cx / nx; out.cy = cy / ny;
+    return out;
+  };
+}
+
+// A hash in 0..1 of integer coordinates (per-texel speckle that tiles when the coordinates wrap).
+hash01 = function hash01(seed, x, y, z = 0) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647) ^ Math.imul(seed | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// 3D value noise, about -1..1 (smooth), and its fbm.
+noise3 = function noise3(seed) {
+  return (x, y, z) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z);
+    const ux = fade(x - x0), uy = fade(y - y0), uz = fade(z - z0);
+    const h = (i, j, k) => hash01(seed, x0 + i, y0 + j, z0 + k);
+    const l = (a, b, t) => a + (b - a) * t;
+    return 2 * l(l(l(h(0, 0, 0), h(1, 0, 0), ux), l(h(0, 1, 0), h(1, 1, 0), ux), uy),
+      l(l(h(0, 0, 1), h(1, 0, 1), ux), l(h(0, 1, 1), h(1, 1, 1), ux), uy), uz) - 1;
+  };
+}
+fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
+  const N = [];
+  for (let k = 0; k < octaves; k++) N.push(noise3(hash32(seed, 'o', k)));
+  return (x, y, z) => {
+    let s = 0, a = 1, f = 1, n = 0;
+    for (let k = 0; k < octaves; k++) { s += N[k](x * f + k * 17.3, y * f, z * f) * a; n += a; a *= gain; f *= 2.03; }
+    return s / n;
+  };
+}
+
+}
+/* ===== mat-textures.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// textures.mjs - texture maps for wood, stone, sand, earth and thatch, drawn in plain JS (no canvas),
+// deterministic from a seed. The same map format as zmh-flora's, so its rasteriser and its WebGL2
+// conventions take them unchanged:
+//   albedo  RGBA bytes, display-encoded colour, alpha 255;
+//   normal  RGBA bytes, tangent-space normal (x along +u, y along +v, z out), from a height field in
+//           metres over the tile's real size, so a 3 mm sand ripple and a 2 cm bark fissure light as
+//           deep as they are;
+//   mat     RGBA bytes: R roughness, G unused (0), B occlusion (cavities darker), A 255.
+// Texture { w, h, data, wrap }. Every map here tiles ('repeat') but the end grain ('clamp': a log's
+// cut face, u and v across it with the pith near the middle).
+//
+// materialMaps(name, { seed, px }) -> { albedo, normal, mat, height (Float32Array, metres), size: [u metres, v metres] }
+// MATERIALS lists the names and what each is: its tile's real size, its colours (display-encoded
+// 0..1) and where they come from. A host maps world or mesh coordinates in metres onto a tile by
+// dividing by `size`; lib/lumber.mjs, lib/rocks.mjs and lib/structures.mjs already do.
+
+
+
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+const TAU = Math.PI * 2;
+
+// The catalogue. size: one tile's real extent [along u, along v] in metres. Colours are display-
+// encoded (sRGB-like) 0..1. `source` says where the look and the numbers come from.
+MATERIALS = Object.freeze({
+  bark: { size: [0.5, 1.0], what: 'Bark on a felled log: coarse ridges along the trunk, split by fissures, with grey weathering and a little lichen.', dark: rgb(0x382b20), light: rgb(0x8e7d69), source: 'assumed: a generic hardwood, mean albedo ~0.12 linear; fissure depth ~1.5 cm (typical of mature oak bark)' },
+  endgrain: { size: [1, 1], what: 'A cut log end: growth rings, pale sapwood under the bark, a darker heart, a pith and drying checks running in from the edge. Mapped across the cut (u, v 0..1).', heart: rgb(0xa0703f), sap: rgb(0xd8b98a), bark: rgb(0x3a2c20), source: 'rings 2-6 mm apart; checks are radial, from drying (USDA Wood Handbook ch. 4, drying defects)' },
+  sawn: { size: [0.25, 1.0], what: 'A hand-hewn board face: grain along the board, latewood lines and the odd knot, with faint adze scallops across it.', early: rgb(0xc49a68), late: rgb(0x8a6038), source: 'assumed: a light tropical hardwood, unfinished; adze scallops ~8 cm apart' },
+  thatch: { size: [1, 1], what: 'Straw or reed thatch, v down the slope: strands in courses about 25 cm deep, each course\'s butt ends shading the one below.', straw: rgb(0xb89a5e), weathered: rgb(0x7d7260), source: 'courses ~25 cm; a coat is ~30 cm thick (water reed and long straw thatching practice)' },
+  palmthatch: { size: [1, 1], what: 'Coconut-frond thatch, v down the slope: folded leaflets lying diagonally in courses about 20 cm deep, sun-bleached grey-brown.', leaf: rgb(0x9c8a66), dry: rgb(0x6e6250), source: 'Pacific practice: plaited or folded coconut fronds lapped ~20 cm (assumed spacing)' },
+  basalt: { size: [1, 1], what: 'Basalt, the dark volcanic rock of a high island: fine-grained grey-black, gas vesicles, tan weathering rind.', base: rgb(0x5e5c58), rind: rgb(0x80715f), source: 'basalt albedo ~0.1-0.15 (dark; the mean here measures ~0.1 linear); vesicles mm to cm' },
+  granite: { size: [0.6, 0.6], what: 'Granite: pale feldspar and quartz speckled with black mica and hornblende.', base: rgb(0xa49c92), pink: rgb(0xb5978a), dark: rgb(0x2a2826), source: 'crystals 1-5 mm' },
+  limestone: { size: [1, 1], what: 'Coral limestone: pale cream-grey, pitted by solution, with darker streaks.', base: rgb(0xc8c0ac), stain: rgb(0x8a8575), source: 'raised reef limestone (makatea) on Pacific islands' },
+  sand: { size: [2, 2], what: 'Dry coral sand: cream, fine grains with white shell fragments and a few dark volcanic ones, combed into wind ripples ~7 cm apart.', base: rgb(0xe0cfa6), source: 'coral sand is bright (albedo ~0.4-0.5); wind ripples 5-15 cm apart, a few mm high (Bagnold, The Physics of Blown Sand)' },
+  sandwet: { size: [2, 2], what: 'Wet sand below the swash: darker and smoother, a sheen, with fine swash lines.', base: rgb(0xa89670), source: 'wet sand reflects about half what dry sand does (water fills the pores); low roughness gives the sheen' },
+  soil: { size: [1.5, 1.5], what: 'Bare earth under trees and round a camp: brown clods, leaf litter and twigs.', base: rgb(0x5e4630), litter: rgb(0x8a6a3e), source: 'assumed' },
+  turf: { size: [2, 2], what: 'The ground under the grass, seen from too far to draw blades: green mottled with straw-coloured patches and soil.', base: rgb(0x5c9438), dry: rgb(0xa09a50), soil: rgb(0x5a4a30), source: 'assumed; the colour Colony Sim gives its grass cells' },
+  matting: { size: [0.5, 0.5], what: 'A woven mat of dried pandanus or palm leaf: strips about 2.5 cm wide in a two-over-two twill, for floors and bedding.', a: rgb(0xc7ae7a), b: rgb(0x9e8358), source: 'Pacific plaited mats (pandanus), strips 1-3 cm (assumed width)' },
+  gravel: { size: [1, 1], what: 'Rocky ground and scree: grey pebbles packed in dark grit.', base: rgb(0x77726a), grit: rgb(0x3e3a35), source: 'assumed; pebbles 2-6 cm' },
+});
+MATERIAL_NAMES = Object.freeze(Object.keys(MATERIALS));
+// The kit's version: the library's asset ids carry it (materials.<what>-v<N>.<view>).
+MATERIALS_VERSION = 1;
+
+const tex = (w, h, wrap) => ({ w, h, wrap, data: new Uint8Array(w * h * 4) });
+
+// Run a recipe over a w x h tile: f(u, v, x, y) -> { c: [r, g, b] display 0..1, h: height in metres,
+// r: roughness, o: occlusion }. Returns the three maps. The normal comes from the heights over the
+// tile's real size (texel = size / px); `bump` scales it (1 = true depth).
+function paint(w, h, size, wrap, f, bump = 1) {
+  const A = tex(w, h, wrap), M = tex(w, h, wrap), N = tex(w, h, wrap), hf = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const s = f((x + 0.5) / w, (y + 0.5) / h, x, y), i = y * w + x;
+    for (let k = 0; k < 3; k++) A.data[i * 4 + k] = Math.round(clamp(s.c[k]) * 255);
+    A.data[i * 4 + 3] = 255;
+    hf[i] = s.h ?? 0;
+    M.data[i * 4] = Math.round(clamp(s.r ?? 0.85) * 255); M.data[i * 4 + 1] = 0;
+    M.data[i * 4 + 2] = Math.round(clamp(s.o ?? 1) * 255); M.data[i * 4 + 3] = 255;
+  }
+  const tu = size[0] / w, tv = size[1] / h, rep = wrap === 'repeat';
+  const at = (x, y) => {
+    if (rep) { x = ((x % w) + w) % w; y = ((y % h) + h) % h; } else { x = clamp(x, 0, w - 1); y = clamp(y, 0, h - 1); }
+    return hf[y * w + x];
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) / (2 * tu) * bump, dy = (at(x, y + 1) - at(x, y - 1)) / (2 * tv) * bump;
+    const il = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    N.data[i] = Math.round((-dx * il * 0.5 + 0.5) * 255);
+    N.data[i + 1] = Math.round((-dy * il * 0.5 + 0.5) * 255);
+    N.data[i + 2] = Math.round((il * 0.5 + 0.5) * 255);
+    N.data[i + 3] = 255;
+  }
+  return { albedo: A, normal: N, mat: M, height: hf };
+}
+
+// ---------------------------------------------------------------------------------------- wood
+
+function bark(o) {
+  const M = MATERIALS.bark, w = o.px, h = o.px * 2, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 4, 2, 4), G = fbm2(hash32(s, 'g'), 16, 4, 3), P = fbm2(hash32(s, 'p'), 6, 5, 4), L = fbm2(hash32(s, 'l'), 4, 4, 3);
+  const Fib = fbm2(hash32(s, 'fib'), 64, 4, 2);
+  return paint(w, h, M.size, 'repeat', (u, v, x, y) => {
+    // plates run along v (the trunk), parted by narrow dark fissures that wander and fork; cross
+    // breaks cut the plates into lengths
+    const warp = (F(u, v) - 0.5) * 1.6;
+    const ph = u * 14 + warp, fr = ph - Math.floor(ph);
+    const fiss = 1 - sstep(0.0, 0.16, Math.min(fr, 1 - fr) * (1.4 - 0.8 * P(u, v)));
+    const brk = sstep(0.66, 0.7, P(u * 2, v)) * (1 - sstep(0.72, 0.76, P(u * 2, v)));
+    const top = (1 - fiss) * (1 - brk * 0.8);
+    const fib = Fib(u, v), g = G(u, v), sp = hash01(s, x, y) - 0.5;
+    const lich = sstep(0.7, 0.75, L(u, v)) * top;
+    let c = mix(M.dark, M.light, clamp(0.3 + top * 0.35 + (g - 0.5) * 0.6 + (fib - 0.5) * 0.3));
+    c = mix(c, [0.58, 0.6, 0.5], lich * 0.6);
+    c = c.map((q) => q * (1 + sp * 0.1) * (1 - fiss * 0.7));
+    return { c, h: top * 0.012 + (fib - 0.5) * 0.002 + (g - 0.5) * 0.003, r: 0.92, o: 1 - fiss * 0.6 };
+  }, 1);
+}
+
+// u, v across the cut: the log's centre at (0.5, 0.5), its bark at radius 0.5.
+function endgrain(o) {
+  const M = MATERIALS.endgrain, n = o.px * 2, s = o.seed;
+  const A = fbm2(hash32(s, 'a'), 6, 6, 3), B = fbm2(hash32(s, 'b'), 3, 3, 3), C = fbm2(hash32(s, 'c'), 16, 16, 2);
+  const cx = 0.5 + (hash01(s, 1, 2) - 0.5) * 0.08, cy = 0.5 + (hash01(s, 3, 4) - 0.5) * 0.08;   // the pith is rarely central
+  const rings = 22 + Math.floor(hash01(s, 5, 6) * 14);
+  const checks = [];
+  for (let k = 0, nk = 2 + Math.floor(hash01(s, 7, 8) * 3); k < nk; k++) checks.push({ a: hash01(s, k, 9) * TAU, len: 0.25 + hash01(s, k, 10) * 0.45, w: 0.006 + hash01(s, k, 11) * 0.008 });
+  return paint(n, n, M.size, 'clamp', (u, v, x, y) => {
+    const dx = u - 0.5, dy = v - 0.5, R = Math.hypot(dx, dy) * 2;          // 1 at the bark
+    const px = u - cx, py = v - cy, a = Math.atan2(py, px);
+    const rp = Math.hypot(px, py) / (0.5 + (cx - 0.5) * Math.cos(a) + (cy - 0.5) * Math.sin(a));   // 0 at the pith, ~1 at the bark
+    if (R > 1.0) return { c: M.bark, h: 0, r: 0.95, o: 0.6 };
+    if (R > 0.9) {                                                          // the bark's own thickness
+      const t = A(u, v);
+      return { c: mix(M.bark, [0.45, 0.36, 0.27], t * 0.5), h: 0.003 * t - 0.002, r: 0.95, o: 0.85 };
+    }
+    // rings: closer toward the bark (growth slows), wobbling with the angle
+    const wob = (B(0.5 + Math.cos(a) * 0.3, 0.5 + Math.sin(a) * 0.3) - 0.5) * 0.06;
+    const ph = Math.pow(clamp(rp + wob), 0.85) * rings;
+    const f = ph - Math.floor(ph);
+    const late = sstep(0.72, 0.9, f) * (1 - sstep(0.96, 1.0, f));
+    const sap = sstep(0.68, 0.76, rp);                                      // sapwood: the outer band, paler
+    let c = mix(M.heart, M.sap, sap);
+    c = mix(c, c.map((q) => q * 0.72), late);
+    const pith = 1 - sstep(0.008, 0.02, Math.hypot(px, py));
+    c = mix(c, [0.3, 0.2, 0.12], pith);
+    // radial checks from drying, wider at the bark
+    let ck = 0;
+    for (const k of checks) {
+      let da = Math.abs(((a - k.a + Math.PI) % TAU + TAU) % TAU - Math.PI);
+      const span = 1 - k.len;
+      if (rp > span) ck = Math.max(ck, 1 - sstep(0, k.w * (0.3 + (rp - span) / k.len), da * rp));
+    }
+    const grain = (C(u, v) - 0.5) * 0.08 + (hash01(s, x, y) - 0.5) * 0.05;
+    c = c.map((q) => q * (1 + grain) * (1 - ck * 0.75));
+    return { c, h: -ck * 0.004 + late * 0.0003 + grain * 0.002, r: 0.8, o: 1 - ck * 0.6 };
+  }, 1);
+}
+
+function sawn(o) {
+  const M = MATERIALS.sawn, w = o.px / 2, h = o.px * 2, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 2, 4, 4), G = fbm2(hash32(s, 'g'), 24, 2, 2), K = fbm2(hash32(s, 'k'), 4, 8, 3);
+  // a knot or two per tile
+  const knots = [];
+  for (let k = 0, nk = 1 + Math.floor(hash01(s, 1, 1) * 2); k < nk; k++) knots.push({ u: hash01(s, k, 2), v: hash01(s, k, 3), r: 0.012 + hash01(s, k, 4) * 0.014 });
+  return paint(w, h, M.size, 'repeat', (u, v, x, y) => {
+    // grain lines: across u, bent into arches by a slow wave down the board and round the knots
+    let f = u * 18 + (F(u, v) - 0.5) * 5 + Math.sin(v * TAU * 2 + F(v, u) * 3) * 1.2;
+    let kn = 0;
+    for (const k of knots) {
+      for (const dv of [-1, 0, 1]) for (const du of [-1, 0, 1]) {
+        const ex = (u - k.u - du) * M.size[0], ey = (v - k.v - dv) * M.size[1], d = Math.hypot(ex, ey * 0.55);
+        f += Math.exp(-(d * d) / (k.r * k.r * 30)) * 4 * Math.sign(ex || 1);
+        kn = Math.max(kn, 1 - sstep(k.r * 0.6, k.r, d));
+      }
+    }
+    const fr = f - Math.floor(f);
+    const late = sstep(0.62, 0.8, fr) * (1 - sstep(0.9, 1, fr));
+    const fine = (G(u, v) - 0.5) * 0.12 + (hash01(s, x, y) - 0.5) * 0.05;
+    let c = mix(M.early, M.late, clamp(late * 0.75 + (K(u, v) - 0.5) * 0.5));
+    c = mix(c, [0.32, 0.2, 0.12], kn);
+    c = c.map((q) => q * (1 + fine));
+    const adze = Math.pow(Math.abs(Math.sin(v * TAU * 12 + (F(u, v) - 0.5) * 2)), 0.5);   // 12 scallops a metre
+    return { c, h: adze * 0.0012 - late * 0.0002 - kn * 0.001, r: 0.78 - late * 0.05, o: 1 - kn * 0.3 };
+  }, 1);
+}
+
+// ------------------------------------------------------------------------------------- thatch
+
+function thatch(o, palm) {
+  const M = MATERIALS[palm ? 'palmthatch' : 'thatch'], n = o.px * 2, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 4, 4, 4), G = fbm2(hash32(s, 'g'), 8, 4, 3), W = fbm2(hash32(s, 'w'), 6, 2, 3);
+  const courses = palm ? 5 : 4;   // per metre down the slope
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    // the course this texel is in: butt ends make a ragged edge at the course's foot
+    const edge = (W(u, 0.37) - 0.5) * 0.35;
+    const cv = v * courses + edge, ci = Math.floor(cv), t = cv - ci;      // t: 0 at the course's top .. 1 at its butts
+    let hgt, c, rough = 0.9, occ;
+    if (!palm) {
+      const sw = (hash01(s, ci, 99) - 0.5) * 0.6;
+      const strand = 0.5 + 0.5 * Math.sin((u * 220 + sw * 30 + (F(u, v) - 0.5) * 8) * TAU);
+      const s2 = 0.5 + 0.5 * Math.sin((u * 97 + (G(u, v) - 0.5) * 6) * TAU);
+      const butt = sstep(0.75, 1.0, t);                                     // the cut ends: lighter, rougher
+      hgt = t * 0.06 + strand * 0.004 + s2 * 0.003;
+      c = mix(M.weathered, M.straw, clamp(0.35 + strand * 0.25 + s2 * 0.2 + (F(u, v) - 0.5) * 0.6 + butt * 0.2));
+      occ = 0.55 + 0.45 * sstep(0, 0.35, t);
+    } else {
+      // leaflets ~3 cm wide lying 35 deg across the slope, each with a midrib
+      const lw = 33, lu = u * lw + t * 1.4 + (hash01(s, ci, 7) - 0.5) * 3, li = Math.floor(lu), lf = lu - li;
+      const rib = 1 - sstep(0, 0.08, Math.abs(lf - 0.5));
+      const gap = sstep(0.0, 0.08, lf) * sstep(0.0, 0.08, 1 - lf);
+      const shade = hash01(s, li, ci);
+      hgt = t * 0.04 + gap * 0.003 + rib * 0.001;
+      c = mix(M.dry, M.leaf, clamp(0.3 + shade * 0.5 + (F(u, v) - 0.5) * 0.6 + rib * 0.15));
+      c = c.map((q) => q * (0.65 + 0.35 * gap));
+      occ = (0.55 + 0.45 * sstep(0, 0.4, t)) * (0.7 + 0.3 * gap);
+      rough = 0.8;
+    }
+    c = c.map((q) => q * (0.7 + 0.3 * occ) * (1 + (hash01(s, x, y) - 0.5) * 0.08));
+    return { c, h: hgt, r: rough, o: occ };
+  }, 1);
+}
+
+// --------------------------------------------------------------------------------------- stone
+
+function basalt(o) {
+  const M = MATERIALS.basalt, n = o.px, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 4, 4, 5), V = cells2(hash32(s, 'v'), 24, 24), V2 = cells2(hash32(s, 'v2'), 9, 9), R = fbm2(hash32(s, 'r'), 5, 5, 4);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const f = F(u, v);
+    const ves = Math.max(1 - sstep(0.12, 0.2, V(u, v).f1), (1 - sstep(0.07, 0.13, V2(u, v).f1)) * 0.8);   // gas holes
+    const rind = sstep(0.5, 0.75, R(u, v));
+    const sp = hash01(s, x, y);
+    let c = mix(M.base, M.rind, rind * 0.35);
+    c = c.map((q) => q * (0.85 + f * 0.3) * (1 - ves * 0.55) * (sp > 0.985 ? 1.35 : 1));
+    return { c, h: f * 0.01 - ves * 0.004, r: 0.85 + ves * 0.1, o: 1 - ves * 0.5 };
+  }, 1);
+}
+
+function granite(o) {
+  const M = MATERIALS.granite, n = o.px, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 4, 4, 4), C = cells2(hash32(s, 'c'), 60, 60), D = cells2(hash32(s, 'd'), 34, 34);
+  return paint(n, n, M.size, 'repeat', (u, v) => {
+    const c1 = C(u, v), crystal = hash01(s, c1.id, 1), edge = sstep(0.0, 0.08, c1.f2 - c1.f1);
+    const mica = D(u, v).f1 < 0.18 && hash01(s, D(u, v).id, 2) < 0.45 ? 1 : 0;
+    let c = crystal < 0.3 ? M.pink : crystal < 0.85 ? M.base : [0.82, 0.82, 0.8];
+    c = mix(M.dark, c, 1 - mica);
+    c = mix(M.base, c, 0.7).map((q) => q * (0.88 + F(u, v) * 0.22) * (0.9 + 0.1 * edge));
+    return { c, h: F(u, v) * 0.006 + edge * 0.0004, r: mica ? 0.5 : 0.75, o: 0.9 + 0.1 * edge };
+  }, 1);
+}
+
+function limestone(o) {
+  const M = MATERIALS.limestone, n = o.px, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 3, 3, 5), P = cells2(hash32(s, 'p'), 20, 20), S = fbm2(hash32(s, 's'), 2, 12, 3);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const f = F(u, v), pit = 1 - sstep(0.08, 0.16, P(u, v).f1 * (0.7 + f * 0.6));
+    const streak = sstep(0.6, 0.8, S(u, v));
+    let c = mix(M.base, M.stain, clamp(streak * 0.5 + pit * 0.5 + (0.5 - f) * 0.3));
+    c = c.map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.06));
+    return { c, h: f * 0.012 - pit * 0.008, r: 0.9, o: 1 - pit * 0.45 };
+  }, 1);
+}
+
+// ---------------------------------------------------------------------------------- the ground
+
+function sand(o, wet) {
+  const M = MATERIALS[wet ? 'sandwet' : 'sand'], n = o.px * 2, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 3, 3, 4), W = fbm2(hash32(s, 'w'), 2, 2, 3), Q = fbm2(hash32(s, 'q'), 32, 32, 2);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    // ripples: crests across a direction with whole cycles over the tile (so it tiles), ~7 cm apart
+    // on a 2 m tile, bent by a slow warp; lee faces steeper than stoss
+    const ph = u * 26 + v * 9 + (W(u, v) - 0.5) * 3.5;
+    const fr = ph - Math.floor(ph), rip = fr < 0.7 ? fr / 0.7 : (1 - fr) / 0.3;
+    const amp = (wet ? 0.0008 : 0.003) * (0.4 + 0.6 * F(u, v));
+    const g = hash01(s, x, y), g2 = hash01(s + 1, x >> 1, y >> 1);
+    let c = M.base.map((q) => q * (0.92 + (F(u, v) - 0.5) * 0.18 + (Q(u, v) - 0.5) * 0.08));
+    const grainAmp = wet ? 0.06 : 0.14;
+    c = c.map((q) => q * (1 + (g - 0.5) * grainAmp));
+    if (g2 > 0.985) c = wet ? c.map((q) => q * 1.15) : [0.96, 0.93, 0.88];           // shell fragments
+    else if (g2 < 0.012) c = c.map((q) => q * 0.45);                                  // dark grains
+    if (wet) {                                                                        // swash lines
+      const sw = Math.abs(Math.sin((v * 3 + (W(u * 2, v) - 0.5) * 1.5) * TAU));
+      c = c.map((q) => q * (1 - (1 - sstep(0, 0.04, sw)) * 0.12));
+    } else c = c.map((q) => q * (0.9 + rip * 0.14));                               // crests catch more light
+    return { c, h: rip * amp, r: wet ? 0.35 : 0.95, o: 1 };
+  }, 1);
+}
+
+function soil(o) {
+  const M = MATERIALS.soil, n = o.px, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 4, 4, 5), C = cells2(hash32(s, 'c'), 18, 18), L = cells2(hash32(s, 'l'), 30, 30);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const f = F(u, v), cl = C(u, v), clod = sstep(0.0, 0.25, cl.f2 - cl.f1);
+    const lc = L(u, v), leaf = lc.f1 < 0.33 && hash01(s, lc.id, 1) < 0.22 ? 1 : 0;
+    const twig = Math.abs(Math.sin((u * 7 + v * 3 + hash01(s, lc.id, 3)) * TAU * 3)) < 0.03 && hash01(s, lc.id, 2) < 0.15 ? 1 : 0;
+    let c = M.base.map((q) => q * (0.75 + f * 0.45) * (0.75 + 0.25 * clod));
+    if (leaf) c = mix(M.litter, [0.55, 0.42, 0.25], hash01(s, lc.id, 4));
+    if (twig) c = [0.36, 0.28, 0.2];
+    c = c.map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.1));
+    return { c, h: f * 0.012 + clod * 0.004 + leaf * 0.001, r: 0.95, o: 0.7 + 0.3 * clod };
+  }, 1);
+}
+
+function turf(o) {
+  const M = MATERIALS.turf, n = o.px * 2, s = o.seed;
+  const F = fbm2(hash32(s, 'f'), 6, 6, 5), D = fbm2(hash32(s, 'd'), 8, 8, 4), B = fbm2(hash32(s, 'b'), 64, 64, 2);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const f = F(u, v), dry = sstep(0.55, 0.75, D(u, v)), bare = sstep(0.72, 0.85, F(u + 0.37, v + 0.61));
+    const blade = B(u, v), g = hash01(s, x, y);
+    let c = mix(M.base, M.dry, dry * 0.35);                 // small dry tufts; big patches are the host's (low-frequency) job
+    c = mix(c, M.soil, bare * 0.5);
+    c = c.map((q) => q * (0.78 + blade * 0.35 + (g - 0.5) * 0.12) * (0.9 + f * 0.2));
+    return { c, h: blade * 0.006 + f * 0.01 - bare * 0.004, r: 0.9, o: 0.75 + 0.25 * blade };
+  }, 1);
+}
+
+function gravel(o) {
+  const M = MATERIALS.gravel, n = o.px, s = o.seed;
+  const C = cells2(hash32(s, 'c'), 22, 22), F = fbm2(hash32(s, 'f'), 4, 4, 4);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const c1 = C(u, v), e = c1.f2 - c1.f1, top = sstep(0.0, 0.35, e), tone = hash01(s, c1.id, 1);
+    let c = mix(M.grit, M.base.map((q) => q * (0.75 + tone * 0.5)), top);
+    if (tone > 0.85) c = mix(c, [0.48, 0.42, 0.34], top * 0.6);                        // a rusty one
+    c = c.map((q) => q * (0.9 + F(u, v) * 0.2) * (1 + (hash01(s, x, y) - 0.5) * 0.08));
+    return { c, h: Math.sqrt(top) * 0.02, r: 0.85, o: 0.55 + 0.45 * top };
+  }, 1);
+}
+
+function matting(o) {
+  const M = MATERIALS.matting, n = o.px, s = o.seed, F = fbm2(hash32(s, 'f'), 4, 4, 3);
+  const strips = 20;   // across the 0.5 m tile: 2.5 cm strips
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const a = u * strips, b = v * strips, ia = Math.floor(a), ib = Math.floor(b), fa = a - ia, fb = b - ib;
+    const over = ((ia + (ib >> 1) * 0 + Math.floor((ib + ia) / 2)) & 1) === 0;            // two over, two under
+    const along = over ? fa : fb, edge = sstep(0, 0.12, Math.min(along, 1 - along));
+    const tone = hash01(s, over ? ia : 1000 + ib, 3);
+    let c = mix(M.b, M.a, clamp(0.4 + tone * 0.5 + (F(u, v) - 0.5) * 0.4));
+    c = c.map((q) => q * (0.72 + 0.28 * edge) * (over ? 1 : 0.9) * (1 + (hash01(s, x, y) - 0.5) * 0.06));
+    return { c, h: edge * 0.0015 + (over ? 0.0012 : 0), r: 0.75, o: 0.6 + 0.4 * edge };
+  }, 1);
+}
+
+const RECIPES = {
+  bark, endgrain, sawn, thatch: (o) => thatch(o, false), palmthatch: (o) => thatch(o, true),
+  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting,
+};
+
+// The maps for one material. px: the tile's base resolution (the recipe picks its aspect: a board
+// is long, a sand tile square and doubled, since it covers 2 m). seed: any integer.
+materialMaps = function materialMaps(name, opts = {}) {
+  const M = MATERIALS[name];
+  if (!M) throw new Error(`zmh-materials: no material '${name}'`);
+  const maps = RECIPES[name]({ seed: opts.seed ?? 1, px: opts.px ?? 128 });
+  return { name, albedo: maps.albedo, normal: maps.normal, mat: maps.mat, height: maps.height, size: M.size.slice() };
+}
+
+// The average display colour of an albedo map (for a host's far-away flat colour that matches).
+meanColor = function meanColor(albedo) {
+  const d = albedo.data, n = d.length / 4, s = [0, 0, 0];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) s[k] += Math.pow(d[i * 4 + k] / 255, 2.2);
+  return s.map((v) => Math.pow(v / n, 1 / 2.2));
+}
+
+// Every material's maps, made once per (px, seed): { bark: { albedo, normal, mat, size }, ... }.
+// The object a mesh's groups name their materials in (zmh-flora's rasteriser and lib/gl.mjs take it).
+const SETS = new Map();
+materialSet = function materialSet(opts = {}) {
+  const key = (opts.px ?? 128) + ':' + (opts.seed ?? 1) + ':' + (opts.names ?? MATERIAL_NAMES).join(',');
+  if (!SETS.has(key)) {
+    const set = {};
+    for (const n of opts.names ?? MATERIAL_NAMES) set[n] = materialMaps(n, opts);
+    SETS.set(key, set);
+  }
+  return SETS.get(key);
+}
+
+}
+/* ===== mat-mesh.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// mesh.mjs - the mesh format and the small builders the lumber, rocks and structures are made of.
+//
+// Mesh = { pos, nrm, tan, uv (Float32Array), ao (Float32Array, 1 = open), col (Float32Array, 3 a
+// vertex: a linear multiplier on the albedo, 1 1 1 = the map as it is), idx (Uint32Array),
+// groups: [{ material, start, count }] } - one draw per group; `material` names a texture set
+// (lib/textures.mjs). The same layout as zmh-flora's meshes, plus `col` and minus `wind`, so
+// zmh-flora's rasteriser draws these too.
+//
+// Texture coordinates are in TILES: a vertex's uv is its position on the surface in metres divided
+// by the material's tile size, so a map never stretches whatever a log's length or a rock's size.
+// Tangents point along +u, and N x T points along +v (the normal maps' convention); quad() and
+// tri() mirror u where a face's mapping would break that, so no caller has to think about it.
+//
+// placeMesh(mesh, { x, y, z, yaw, tilt, scale }) applies the instance transform every host uses
+// (lib/gl.mjs, lib/shaders.mjs): p' = [x y z] + Ry(yaw) Rz(tilt) (p * scale), where tilt turns +x
+// toward +y and yaw turns +x toward +z (yaw = atan2(dz, dx) points local +x along (dx, dz)).
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+MeshBuilder = class MeshBuilder {
+  constructor() { this.g = new Map(); }
+  group(material) {
+    if (!this.g.has(material)) this.g.set(material, { pos: [], nrm: [], tan: [], uv: [], ao: [], col: [], idx: [] });
+    return this.g.get(material);
+  }
+  vert(G, p, n, t, u, v, ao = 1, c = null) {
+    G.pos.push(p[0], p[1], p[2]); G.nrm.push(n[0], n[1], n[2]); G.tan.push(t[0], t[1], t[2]);
+    G.uv.push(u, v); G.ao.push(ao); G.col.push(c ? c[0] : 1, c ? c[1] : 1, c ? c[2] : 1);
+    return G.pos.length / 3 - 1;
+  }
+  // A flat quad p0 p1 p2 p3 (counter-clockwise seen from outside) with uv per corner (tiles).
+  // `out`, if given, is the way the face should look: the corners are turned round to face it.
+  quad(material, P, UV, ao = [1, 1, 1, 1], c = null, out = null) {
+    let n = norm(cross(sub(P[1], P[0]), sub(P[3], P[0])));
+    if (out && dot(n, out) < 0) { P = [P[0], P[3], P[2], P[1]]; UV = [UV[0], UV[3], UV[2], UV[1]]; ao = [ao[0], ao[3], ao[2], ao[1]]; n = n.map((x) => -x); }
+    const G = this.group(material);
+    const { t, mirror } = frame(P[0], P[1], P[3], UV[0], UV[1], UV[3], n);
+    const base = G.pos.length / 3;
+    for (let i = 0; i < 4; i++) this.vert(G, P[i], n, t, mirror ? -UV[i][0] : UV[i][0], UV[i][1], ao[i], c);
+    G.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  build(order = []) {
+    const rank = (k) => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
+    const names = [...this.g.keys()].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+    let nv = 0, ni = 0;
+    for (const k of names) { nv += this.g.get(k).pos.length / 3; ni += this.g.get(k).idx.length; }
+    const M = {
+      pos: new Float32Array(nv * 3), nrm: new Float32Array(nv * 3), tan: new Float32Array(nv * 3), uv: new Float32Array(nv * 2),
+      ao: new Float32Array(nv), col: new Float32Array(nv * 3), idx: new Uint32Array(ni), groups: [],
+    };
+    let ov = 0, oi = 0;
+    for (const k of names) {
+      const G = this.g.get(k), n = G.pos.length / 3;
+      M.pos.set(G.pos, ov * 3); M.nrm.set(G.nrm, ov * 3); M.tan.set(G.tan, ov * 3); M.uv.set(G.uv, ov * 2);
+      M.ao.set(G.ao, ov); M.col.set(G.col, ov * 3);
+      for (let i = 0; i < G.idx.length; i++) M.idx[oi + i] = G.idx[i] + ov;
+      M.groups.push({ material: k, start: oi, count: G.idx.length });
+      ov += n; oi += G.idx.length;
+    }
+    M.vertexCount = nv; M.triangleCount = ni / 3;
+    M.bounds = bounds(M.pos);
+    return M;
+  }
+}
+
+// The tangent (dP/du) of a triangle, and whether its mapping is mirrored (N x T against dP/dv).
+frame = function frame(p0, p1, p2, t0, t1, t2, n) {
+  const e1 = sub(p1, p0), e2 = sub(p2, p0), du1 = t1[0] - t0[0], dv1 = t1[1] - t0[1], du2 = t2[0] - t0[0], dv2 = t2[1] - t0[1];
+  const r = du1 * dv2 - du2 * dv1 || 1e-9;
+  const T = [(e1[0] * dv2 - e2[0] * dv1) / r, (e1[1] * dv2 - e2[1] * dv1) / r, (e1[2] * dv2 - e2[2] * dv1) / r];
+  const B = [(e2[0] * du1 - e1[0] * du2) / r, (e2[1] * du1 - e1[1] * du2) / r, (e2[2] * du1 - e1[2] * du2) / r];
+  const mirror = dot(cross(n, T), B) < 0;
+  const t = norm(mirror ? T.map((x) => -x) : T);
+  return { t, mirror };
+}
+
+bounds = function bounds(pos) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
+  return { min: lo, max: hi };
+}
+
+// Smooth vertex normals from triangle areas (for meshes built as shared vertices, like rocks).
+smoothNormals = function smoothNormals(pos, idx) {
+  const n = new Float32Array(pos.length);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const e1 = [pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]], e2 = [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]];
+    const f = cross(e1, e2);
+    for (const v of [a, b, c]) { n[v] += f[0]; n[v + 1] += f[1]; n[v + 2] += f[2]; }
+  }
+  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  return n;
+}
+
+// The instance transform (see the header), on a whole mesh: a copy with new pos, nrm and tan.
+placeMesh = function placeMesh(mesh, o = {}) {
+  const s = o.scale ?? 1, cy = Math.cos(o.yaw ?? 0), sy = Math.sin(o.yaw ?? 0), ct = Math.cos(o.tilt ?? 0), st = Math.sin(o.tilt ?? 0);
+  const X = o.x ?? 0, Y = o.y ?? 0, Z = o.z ?? 0;
+  const rot = (x, y, z) => { const x1 = x * ct - y * st, y1 = x * st + y * ct; return [x1 * cy - z * sy, y1, x1 * sy + z * cy]; };
+  const pos = new Float32Array(mesh.pos.length), nrm = new Float32Array(mesh.nrm.length), tan = new Float32Array(mesh.tan.length);
+  for (let i = 0; i < mesh.pos.length; i += 3) {
+    const p = rot(mesh.pos[i] * s, mesh.pos[i + 1] * s, mesh.pos[i + 2] * s), n = rot(mesh.nrm[i], mesh.nrm[i + 1], mesh.nrm[i + 2]), t = rot(mesh.tan[i], mesh.tan[i + 1], mesh.tan[i + 2]);
+    pos[i] = p[0] + X; pos[i + 1] = p[1] + Y; pos[i + 2] = p[2] + Z;
+    nrm.set(n, i); tan.set(t, i);
+  }
+  return { ...mesh, pos, nrm, tan, bounds: bounds(pos) };
+}
+
+// Many meshes (already placed) as one, groups of the same material merged.
+mergeMeshes = function mergeMeshes(meshes) {
+  const by = new Map();
+  for (const m of meshes) for (const g of m.groups) {
+    if (!by.has(g.material)) by.set(g.material, []);
+    by.get(g.material).push({ m, g });
+  }
+  let nv = 0, ni = 0;
+  for (const m of meshes) { nv += m.pos.length / 3; ni += m.idx.length; }
+  const M = { pos: new Float32Array(nv * 3), nrm: new Float32Array(nv * 3), tan: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), ao: new Float32Array(nv), col: new Float32Array(nv * 3), idx: new Uint32Array(ni), groups: [] };
+  const off = new Map();
+  let ov = 0;
+  for (const m of meshes) {
+    const n = m.pos.length / 3; off.set(m, ov);
+    M.pos.set(m.pos, ov * 3); M.nrm.set(m.nrm, ov * 3); M.tan.set(m.tan, ov * 3); M.uv.set(m.uv, ov * 2); M.ao.set(m.ao, ov);
+    if (m.col) M.col.set(m.col, ov * 3); else M.col.fill(1, ov * 3, (ov + n) * 3);
+    ov += n;
+  }
+  let oi = 0;
+  for (const [material, list] of by) {
+    const start = oi;
+    for (const { m, g } of list) { const o = off.get(m); for (let i = g.start; i < g.start + g.count; i++) M.idx[oi++] = m.idx[i] + o; }
+    M.groups.push({ material, start, count: oi - start });
+  }
+  M.vertexCount = nv; M.triangleCount = ni / 3; M.bounds = bounds(M.pos);
+  return M;
+}
+
+}
+/* ===== mat-lumber.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// lumber.mjs - logs, poles and boards at real size, with bark, end grain and hewn faces.
+//
+//   logMesh({ length, radius, taper, crook, ends, seed })   a log with its bark on: centred on the
+//       origin, its axis along +x; `ends` 'sawn' (flat) or 'chopped' (the two kerf faces an axe
+//       leaves); taper = the fraction of radius lost from the -x end to the +x end.
+//   plankMesh({ length, width, thickness, seed })           a hewn board: centred, its length along
+//       +x, its width along z, its thickness along y; faces hewn, ends end grain.
+// `ends` may also be a pair, [-x end, +x end]. plankMesh's `material` puts another material on its
+// faces (a 'matting' mat; its ends then take the same, unless `endMaterial` says otherwise).
+//   stumpMesh({ radius, height, seed })                     a felled tree's stump, chopped top up,
+//       its base at y = 0.
+// Materials used: 'bark', 'endgrain', 'sawn' (lib/textures.mjs). Sizes are metres; the typical
+// sizes a builder reaches for are in SIZES, with their sources.
+
+
+
+
+
+SIZES = Object.freeze({
+  wallLog: { radius: 0.1, source: 'hand-built log walls use 15-30 cm logs; 20 cm is what one person can lift and an axe can notch (assumed from pioneer cabin practice)' },
+  pole: { radius: 0.05, source: 'rafters, rails and rack poles: 8-12 cm (assumed)' },
+  firewood: { radius: 0.045, length: 0.5, source: 'split firewood ~40-50 cm long (assumed)' },
+  board: { width: 0.25, thickness: 0.04, source: 'a hand-split or adzed board: 20-30 cm wide, 3-5 cm thick (assumed)' },
+});
+
+const TAU = Math.PI * 2;
+const BARK = MATERIALS.bark.size;
+
+logMesh = function logMesh(o = {}) {
+  const L = o.length ?? 2, R = o.radius ?? 0.1, taper = o.taper ?? 0.08, seed = o.seed ?? 1;
+  const endOf = (side) => { const e = o.ends ?? 'sawn'; return Array.isArray(e) ? e[side < 0 ? 0 : 1] : e; };
+  const ends = Array.isArray(o.ends) ? o.ends.join('/') : (o.ends ?? 'sawn');
+  const crook = o.crook ?? R * 0.25;
+  const B = new MeshBuilder(), R1 = rng(hash32(seed, 'log'));
+  const sides = o.sides ?? Math.max(10, Math.min(24, Math.round(10 + R * 80)));
+  const segs = Math.max(2, Math.ceil(L / 0.3));
+  const around = Math.max(1, Math.round((TAU * R) / BARK[0]));              // whole bark tiles around, so u wraps
+  const N3 = fbm3(hash32(seed, 'shape'), 3), ov = R1.range(0.02, 0.07), ovA = R1.range(0, Math.PI);
+  const bend = R1.range(0, TAU), vShift = R1.next(), uShift = R1.next();
+  const radiusAt = (x) => R * (1 - taper * ((x + L / 2) / L));
+  const centreAt = (x) => { const s = Math.sin(Math.PI * (x + L / 2) / L) * crook; return [s * Math.cos(bend), s * Math.sin(bend)]; };
+  const surf = (x, th) => {
+    const r = radiusAt(x) * (1 + ov * Math.cos(2 * (th - ovA)) + 0.05 * N3(Math.cos(th) * 2, Math.sin(th) * 2, x * 1.5));
+    const c = centreAt(x);
+    return [x, c[0] + r * Math.cos(th), c[1] + r * Math.sin(th)];
+  };
+  // where the end faces are: a flat cut, or an axe's two kerf faces (a shallow ridge across the end)
+  const endX = (side, y, z) => {
+    const x0 = side * L / 2;
+    if (endOf(side) !== 'chopped') return x0;
+    const a = hash32(seed, side) / 4294967296 * TAU, d = Math.abs(y * Math.cos(a) + z * Math.sin(a));
+    return x0 - side * d * 0.55;
+  };
+  // the bark: rings of `sides` vertices from end to end, the end rings bent onto the end faces
+  const G = B.group('bark');
+  const grid = [];
+  for (let i = 0; i <= segs; i++) {
+    const xi = -L / 2 + (L * i) / segs, row = [];
+    for (let j = 0; j <= sides; j++) {
+      const th = (j / sides) * TAU, p = surf(xi, th);
+      if (i === 0 || i === segs) p[0] = endX(i === 0 ? -1 : 1, p[1], p[2]);
+      // normal: the tube's around direction crossed with its length, from neighbours
+      const dt = 1e-3, pa = surf(xi, th + dt), pb = surf(xi, th - dt), px = surf(xi + 0.01, th), pm = surf(xi - 0.01, th);
+      const T = [pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]], X = [px[0] - pm[0], px[1] - pm[1], px[2] - pm[2]];
+      let n = [T[1] * X[2] - T[2] * X[1], T[2] * X[0] - T[0] * X[2], T[0] * X[1] - T[1] * X[0]];
+      const nl = Math.hypot(...n) || 1; n = n.map((q) => q / nl);
+      const tl = Math.hypot(...T) || 1;
+      row.push(B.vert(G, p, n, T.map((q) => q / tl), (j / sides) * around + uShift, (p[0] + L / 2) / BARK[1] + vShift, 1));
+    }
+    grid.push(row);
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < sides; j++) {
+    const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
+    G.idx.push(a, d, c, a, c, b);
+  }
+  // the end faces: a fan of end grain, mapped across the cut so the map's bark ring meets the bark
+  const E = B.group('endgrain');
+  for (const side of [-1, 1]) {
+    const xi = side * L / 2, c = centreAt(xi), Re = radiusAt(xi) * (1 + ov), rot = hash32(seed, 'rot', side) / 4294967296 * TAU;
+    const cr = Math.cos(rot), sr = Math.sin(rot);
+    const uvOf = (y, z) => { const a = (y - c[0]) / (2 * Re), b = (z - c[1]) / (2 * Re); return [0.5 + a * cr - b * sr, 0.5 + side * (a * sr + b * cr)]; };
+    const ctr = [endX(side, c[0], c[1]), c[0], c[1]];
+    const ring = [];
+    const rim = side < 0 ? grid[0] : grid[segs];
+    for (let j = 0; j <= sides; j++) ring.push([...B.g.get('bark').pos.slice(rim[j] * 3, rim[j] * 3 + 3)]);
+    const fan = [ctr, ...ring];
+    const vi = fan.map((p) => {
+      // a chopped face is two planes: the normal of the one this point is on
+      let n = [side, 0, 0];
+      if (endOf(side) === 'chopped') {
+        const a = hash32(seed, side) / 4294967296 * TAU, d = (p[1]) * Math.cos(a) + (p[2]) * Math.sin(a), s = Math.sign(d) || 1;
+        n = [side, s * 0.55 * Math.cos(a), s * 0.55 * Math.sin(a)]; const l = Math.hypot(...n); n = n.map((q) => q / l);
+      }
+      const t = [0, cr, -sr];
+      const uv = uvOf(p[1], p[2]);
+      return B.vert(E, p, n, t, uv[0], uv[1], 1);
+    });
+    for (let j = 1; j <= sides; j++) {
+      if (side > 0) E.idx.push(vi[0], vi[j], vi[j + 1]); else E.idx.push(vi[0], vi[j + 1], vi[j]);
+    }
+  }
+  const M = B.build(['bark', 'endgrain']);
+  M.info = { kind: 'log', length: L, radius: R, ends };
+  return M;
+}
+
+// A board: a slightly uneven box (hand-hewn), split along its length so it can wind a little.
+plankMesh = function plankMesh(o = {}) {
+  const L = o.length ?? 2, W = o.width ?? 0.25, T = o.thickness ?? 0.04, seed = o.seed ?? 1, face = o.material ?? 'sawn', endMat = o.endMaterial ?? (o.material ? face : 'endgrain');
+  const FS = MATERIALS[face].size;
+  const B = new MeshBuilder(), N3 = fbm3(hash32(seed, 'plank'), 2), R1 = rng(hash32(seed, 'p'));
+  const segs = Math.max(1, Math.ceil(L / 0.4)), vS = R1.next(), uS = R1.next();
+  const wob = (x, k) => N3(x * 1.3, k * 3.1, seed % 97) * 0.004;            // a few millimetres
+  const corner = (x, sy, sz) => [x, sy * (T / 2 + wob(x, sy * 2 + sz)), sz * (W / 2 + wob(x, sy + sz * 3))];
+  for (let i = 0; i < segs; i++) {
+    const x0 = -L / 2 + (L * i) / segs, x1 = -L / 2 + (L * (i + 1)) / segs;
+    // top (+y), bottom (-y), the two edges (+z, -z): u across the face (tiles), v along the board
+    for (const [sy, sz, out] of [[1, 0, [0, 1, 0]], [-1, 0, [0, -1, 0]], [0, 1, [0, 0, 1]], [0, -1, [0, 0, -1]]]) {
+      const lat = sy ? [[sy, -1], [sy, 1]] : [[-1, sz], [1, sz]];
+      const P = [corner(x0, ...lat[0]), corner(x0, ...lat[1]), corner(x1, ...lat[1]), corner(x1, ...lat[0])];
+      const u0 = uS + (sy ? (sy > 0 ? 0 : 0.37) : (sz > 0 ? 0.61 : 0.83));
+      const UV = P.map((p) => [u0 + (sy ? p[2] : p[1]) / FS[0], (p[0] + L / 2) / FS[1] + vS]);
+      B.quad(face, P, UV, undefined, null, out);
+    }
+  }
+  // the ends: end grain off-centre in a log of about 25 cm radius (where a board is split from)
+  const Rl = 0.25, cu = 0.5 + R1.range(0.08, 0.18), cv = 0.5 + R1.range(-0.05, 0.05);
+  for (const side of [-1, 1]) {
+    const x = side * L / 2, P = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([sy, sz]) => corner(x, sy, sz));
+    const UV = endMat === 'endgrain' ? P.map((p) => [cu + p[2] / (2 * Rl), cv + p[1] / (2 * Rl)]) : P.map((p) => [p[2] / FS[0], p[1] / FS[1]]);
+    B.quad(endMat, P, UV, undefined, null, [side, 0, 0]);
+  }
+  const M = B.build([face, endMat]);
+  M.info = { kind: 'plank', length: L, width: W, thickness: T };
+  return M;
+}
+
+// A stump: a short upright log whose top is the axe's cut, its base at y = 0.
+stumpMesh = function stumpMesh(o = {}) {
+  const r = o.radius ?? 0.2, h = o.height ?? 0.45;
+  const log = logMesh({ length: h, radius: r * 1.1, taper: 0.12, crook: 0, ends: ['sawn', 'chopped'], seed: o.seed ?? 1 });
+  // stand it up: +x becomes +y (the narrower end is +x, so it is the top), base at 0
+  const pos = log.pos, nrm = log.nrm, tan = log.tan;
+  const P = new Float32Array(pos.length), N = new Float32Array(nrm.length), T = new Float32Array(tan.length);
+  for (let i = 0; i < pos.length; i += 3) {
+    P[i] = -pos[i + 1]; P[i + 1] = pos[i] + h / 2; P[i + 2] = pos[i + 2];
+    N[i] = -nrm[i + 1]; N[i + 1] = nrm[i]; N[i + 2] = nrm[i + 2];
+    T[i] = -tan[i + 1]; T[i + 1] = tan[i]; T[i + 2] = tan[i + 2];
+  }
+  return { ...log, pos: P, nrm: N, tan: T, bounds: bounds(P), info: { kind: 'stump', radius: r, height: h } };
+}
+
+}
+/* ===== mat-rocks.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// rocks.mjs - rocks of every size, from a pebble to a bedrock outcrop, in basalt, granite or limestone.
+//
+//   rockMesh({ kind, size, stone, seed, detail, lichen, wet })
+//     kind    'pebble' | 'cobble' | 'boulder' | 'outcrop' (ROCK_KINDS: the size classes and shapes)
+//     size    its longest axis in metres (default: the kind's typical size)
+//     stone   'basalt' | 'granite' | 'limestone' (a material in lib/textures.mjs)
+//     detail  icosphere subdivisions (default: the kind's; each step is 4x the triangles)
+//     lichen  0..1, how much lichen grows on its top (default: the kind's)
+//     wet     0..1, darkens it (a rock in the swash)
+// The rock's origin is on the ground line: it sits with its smallest axis upright and the part
+// below y = 0 is buried (the kind's `embed`, a share of its height). Colour comes from the stone's
+// maps (fine grain, vesicles, crystals) times a per-vertex colour (`col`: tone, lichen, damp at the
+// foot); `ao` darkens hollows.
+//
+// Shape: an icosphere pushed onto a polytope of random fracture planes, its edges rounded by a
+// smooth minimum (how round is the kind's: river pebbles rounder than a boulder fresh off a cliff),
+// then roughened by 3D noise and stretched to a Zingg shape (long, intermediate and short axes).
+// Texture coordinates are a box projection: each triangle takes the axis its face looks along.
+
+
+
+
+
+// Size classes after Wentworth (1922): pebble 4-64 mm, cobble 64-256 mm, boulder > 256 mm.
+ROCK_KINDS = Object.freeze({
+  pebble: { size: 0.04, range: [0.004, 0.064], detail: 2, planes: [6, 9], round: 0.85, soft: 6, rough: 0.012, axes: [[0.6, 0.85], [0.35, 0.6]], embed: 0.15, lichen: 0, what: 'a water-worn pebble: smooth, rounded, flattish' },
+  cobble: { size: 0.15, range: [0.064, 0.256], detail: 3, planes: [7, 11], round: 0.55, soft: 10, rough: 0.03, axes: [[0.6, 0.85], [0.45, 0.7]], embed: 0.12, lichen: 0, what: 'a cobble: a stone a hand can lift, sub-rounded' },
+  boulder: { size: 1.0, range: [0.256, 4], detail: 3, planes: [8, 13], round: 0.15, soft: 20, rough: 0.05, axes: [[0.65, 0.9], [0.6, 0.85]], embed: 0.18, lichen: 0.6, what: 'a boulder: sub-angular, fracture faces with rounded edges, lichen on top' },
+  outcrop: { size: 3.0, range: [1, 20], detail: 4, planes: [10, 16], round: 0.12, soft: 22, rough: 0.06, axes: [[0.6, 0.85], [0.55, 0.8]], embed: 0.3, lichen: 0.8, strata: true, what: 'a bedrock outcrop: blocky, jointed in ledges, half buried' },
+});
+ROCK_STONES = Object.freeze(['basalt', 'granite', 'limestone']);
+const LICHEN = { basalt: [0.62, 0.64, 0.5], granite: [0.72, 0.7, 0.42], limestone: [0.42, 0.44, 0.38] };   // display colours
+
+const lin = (c) => c.map((v) => Math.pow(v, 2.2));
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+
+function icosphere(level) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
+  V = V.map((v) => { const l = Math.hypot(...v); return v.map((q) => q / l); });
+  let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  for (let l = 0; l < level; l++) {
+    const mid = new Map(), F2 = [];
+    const m = (a, b) => {
+      const k = a < b ? a * 1e6 + b : b * 1e6 + a;
+      if (!mid.has(k)) { const p = [V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2]], q = Math.hypot(...p); V.push(p.map((x) => x / q)); mid.set(k, V.length - 1); }
+      return mid.get(k);
+    };
+    for (const [a, b, c] of F) { const ab = m(a, b), bc = m(b, c), ca = m(c, a); F2.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
+    F = F2;
+  }
+  return { V, F };
+}
+
+rockMesh = function rockMesh(o = {}) {
+  const kind = o.kind ?? 'boulder', K = ROCK_KINDS[kind];
+  if (!K) throw new Error(`zmh-materials: no rock kind '${kind}'`);
+  const stone = o.stone ?? 'basalt', seed = o.seed ?? 1, size = o.size ?? K.size;
+  if (!MATERIALS[stone]) throw new Error(`zmh-materials: no stone '${stone}'`);
+  const R = rng(hash32(seed, kind, 'rock')), N3 = fbm3(hash32(seed, 'n'), 4), T3 = fbm3(hash32(seed, 'tone'), 3), L3 = fbm3(hash32(seed, 'lichen'), 4);
+  const { V, F } = icosphere(o.detail ?? K.detail);
+  // fracture planes (unit normals, offsets); an outcrop's include flat joints (ledges)
+  const planes = [];
+  for (let i = 0, n = R.int(K.planes[0], K.planes[1]); i < n; i++) {
+    let d;
+    if (K.strata && i % 3 === 0) d = [R.range(-0.15, 0.15), R.chance(0.5) ? 1 : -1, R.range(-0.15, 0.15)];
+    else { const z = R.range(-1, 1), a = R.range(0, Math.PI * 2), s = Math.sqrt(1 - z * z); d = [s * Math.cos(a), z, s * Math.sin(a)]; }
+    const l = Math.hypot(...d);
+    planes.push({ n: d.map((q) => q / l), o: R.range(0.72, 0.96) });
+  }
+  // Zingg: intermediate / long from axes[0], short / intermediate from axes[1]
+  const inter = R.range(...K.axes[0]), short = inter * R.range(...K.axes[1]), half = size / 2;
+  const scl = [half, half * short, half * inter];                         // x long, y short (up), z intermediate
+  const pos = new Float32Array(V.length * 3);
+  V.forEach((d, i) => {
+    // distance to the polytope along d, by a smooth minimum over the planes facing d
+    let s = 0;
+    for (const p of planes) { const c = p.n[0] * d[0] + p.n[1] * d[1] + p.n[2] * d[2]; if (c > 1e-3) s += Math.exp(-K.soft * (p.o / c)); }
+    const tp = s > 0 ? -Math.log(s) / K.soft : 1;
+    let r = Math.min(1.25, tp) * (1 - K.round) + K.round;
+    r *= 1 + K.rough * N3(d[0] * 2.2, d[1] * 2.2, d[2] * 2.2) * 2 + K.rough * 0.5 * N3(d[0] * 7, d[1] * 7, d[2] * 7);
+    pos[i * 3] = d[0] * r * scl[0]; pos[i * 3 + 1] = d[1] * r * scl[1]; pos[i * 3 + 2] = d[2] * r * scl[2];
+  });
+  // sit it down: the underside flattened (it has settled), the foot buried by `embed` of its height
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
+  const H = hi - lo, floor = lo + H * 0.3;
+  for (let i = 1; i < pos.length; i += 3) if (pos[i] < floor) pos[i] = floor - (floor - pos[i]) * 0.35;
+  lo = Infinity; for (let i = 1; i < pos.length; i += 3) lo = Math.min(lo, pos[i]);
+  const H2 = hi - lo, ground = lo + H2 * K.embed;
+  for (let i = 1; i < pos.length; i += 3) pos[i] -= ground;
+  const idx = [];
+  for (const f of F) idx.push(f[0], f[1], f[2]);
+  const nrm = smoothNormals(pos, idx);
+  // occlusion from concavity: how far a vertex sits below the mean of its neighbours, along its normal
+  const nb = V.map(() => [0, 0, 0, 0]);
+  for (let t = 0; t < idx.length; t += 3) for (let k = 0; k < 3; k++) {
+    const a = idx[t + k], b = idx[t + (k + 1) % 3];
+    for (const [p, q] of [[a, b], [b, a]]) { nb[p][0] += pos[q * 3]; nb[p][1] += pos[q * 3 + 1]; nb[p][2] += pos[q * 3 + 2]; nb[p][3]++; }
+  }
+  const ao = new Float32Array(V.length), col = new Float32Array(V.length * 3);
+  const base = lin(MATERIALS[stone].base), lich = lin(LICHEN[stone]), lichAmt = o.lichen ?? K.lichen, wet = o.wet ?? 0;
+  for (let i = 0; i < V.length; i++) {
+    const m = nb[i], dx = m[0] / m[3] - pos[i * 3], dy = m[1] / m[3] - pos[i * 3 + 1], dz = m[2] / m[3] - pos[i * 3 + 2];
+    const conc = (dx * nrm[i * 3] + dy * nrm[i * 3 + 1] + dz * nrm[i * 3 + 2]) / (size * 0.02);
+    const y = pos[i * 3 + 1];
+    ao[i] = clamp(1 - conc * 0.5, 0.45, 1) * (0.7 + 0.3 * clamp((y + 0.05 * size) / (0.25 * H2 + 1e-6)));   // hollows, and the foot in the ground's shade
+    const P = [pos[i * 3] / size * 3, y / size * 3, pos[i * 3 + 2] / size * 3];
+    const tone = 1 + 0.22 * T3(P[0], P[1], P[2]);
+    const up = nrm[i * 3 + 1];
+    const lc = lichAmt * clamp((L3(P[0] * 2, P[1] * 2, P[2] * 2) * 0.5 + 0.5 - 0.48) * 5) * clamp((up - 0.15) * 2.5);
+    const damp = 1 - 0.3 * clamp(1 - (y + 0.02) / (0.12 * H2 + 1e-6));
+    for (let k = 0; k < 3; k++) {
+      let c = tone * damp * (1 - wet * 0.45);
+      c = c * (1 - lc) + (lich[k] / base[k]) * lc;
+      col[i * 3 + k] = c;
+    }
+  }
+  // box projection: per triangle, the axis its face looks along; vertices shared within an axis
+  // a small stone's grain is shown finer than life: at true scale a pebble is a few texels across
+  const fine = Math.min(1, Math.max(0.2, size * 2)), size2 = MATERIALS[stone].size.map((q) => q * fine), Rr = rng(hash32(seed, 'uv')), off = [Rr.next(), Rr.next(), Rr.next()];
+  const B = new MeshBuilder(), G = B.group(stone), dup = new Map();
+  const proj = (ax2, sg, p) => {   // (u, v, tangent) for a face looking along +/- axis ax2, N x T = +v
+    const [x, y, z] = p;
+    if (ax2 === 0) return sg > 0 ? [-z, y, [0, 0, -1]] : [z, y, [0, 0, 1]];
+    if (ax2 === 1) return sg > 0 ? [x, -z, [1, 0, 0]] : [x, z, [1, 0, 0]];
+    return sg > 0 ? [x, y, [1, 0, 0]] : [-x, y, [-1, 0, 0]];
+  };
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+    const e1 = [pos[b * 3] - pos[a * 3], pos[b * 3 + 1] - pos[a * 3 + 1], pos[b * 3 + 2] - pos[a * 3 + 2]];
+    const e2 = [pos[c * 3] - pos[a * 3], pos[c * 3 + 1] - pos[a * 3 + 1], pos[c * 3 + 2] - pos[a * 3 + 2]];
+    const fn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const A = [Math.abs(fn[0]), Math.abs(fn[1]), Math.abs(fn[2])], axis = A[0] >= A[1] && A[0] >= A[2] ? 0 : A[1] >= A[2] ? 1 : 2, sg = Math.sign(fn[axis]) || 1;
+    const out = [a, b, c].map((v) => {
+      const key = v * 6 + axis * 2 + (sg > 0 ? 1 : 0);
+      if (!dup.has(key)) {
+        const p = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], [u, w, tg] = proj(axis, sg, p);
+        dup.set(key, B.vert(G, p, [nrm[v * 3], nrm[v * 3 + 1], nrm[v * 3 + 2]], tg, u / size2[0] + off[axis], w / size2[1] + off[(axis + 1) % 3], ao[v], [col[v * 3], col[v * 3 + 1], col[v * 3 + 2]]));
+      }
+      return dup.get(key);
+    });
+    G.idx.push(...out);
+  }
+  const M = B.build();
+  M.info = { kind, stone, size, height: H2, buried: H2 * K.embed, axes: scl.map((s) => s * 2) };
+  return M;
+}
+
+}
+/* ===== mat-roof.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// roof.mjs - thatch: one side of a roof as a thick slab of thatch, at real thickness.
+//
+//   roofMesh({ length, run, pitch, thick, from, to, material, seed })
+//     One side of a roof, its ridge along x (centred, `length` long) at the origin's top, falling
+//     toward +z at `pitch` radians for `run` metres measured level (eave overhang included). `from`
+//     and `to` (0 = ridge .. 1 = eave) cut a band of it: a roof is thatched from the eave up, a
+//     course at a time, so a host can show it part done. The far side is the same mesh turned
+//     round (yaw = pi). Its underside is the thatch seen from inside, darker (ao).
+//   material: 'thatch' (straw or reed, a coat ~30 cm thick) or 'palmthatch' (coconut fronds, ~15 cm).
+
+
+
+THATCH = Object.freeze({
+  thatch: { thick: 0.3, pitch: 50 * Math.PI / 180, source: 'long straw and water reed: a coat 25-40 cm thick, pitched 45-55 deg so it sheds rain' },
+  palmthatch: { thick: 0.15, pitch: 45 * Math.PI / 180, source: 'palm-frond thatch in the Pacific: thinner coats, pitched ~40-50 deg (assumed)' },
+});
+
+roofMesh = function roofMesh(o = {}) {
+  const mat = o.material ?? 'palmthatch', T = THATCH[mat];
+  const len = o.length ?? 4, run = o.run ?? 2, pitch = o.pitch ?? T.pitch, thick = o.thick ?? T.thick;
+  const from = o.from ?? 0, to = o.to ?? 1, S = run / Math.cos(pitch);          // slope length
+  const sz = MATERIALS[mat].size, cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const n = [0, cp, sp];                                                           // up and out
+  const P = (x, s, d) => [x, -s * sp - d * cp, s * cp - d * sp];                    // s down the slope, d into the coat
+  const B = new MeshBuilder(), segs = Math.max(1, Math.round(len / 0.5));
+  const s0 = from * S, s1 = to * S, x0 = -len / 2;
+  // the eave: thatch thins to its butt ends; the ridge rides a little proud
+  const dAt = (s) => thick * (0.55 + 0.45 * Math.min(1, (S - s) / 0.4));
+  for (let i = 0; i < segs; i++) {
+    const xa = x0 + (len * i) / segs, xb = x0 + (len * (i + 1)) / segs;
+    // top
+    B.quad(mat, [P(xa, s0, 0), P(xb, s0, 0), P(xb, s1, 0), P(xa, s1, 0)], [[xa / sz[0], s0 / sz[1]], [xb / sz[0], s0 / sz[1]], [xb / sz[0], s1 / sz[1]], [xa / sz[0], s1 / sz[1]]], [1, 1, 1, 1], null, n);
+    // underside (darker: inside the roof)
+    B.quad(mat, [P(xa, s0, dAt(s0)), P(xb, s0, dAt(s0)), P(xb, s1, dAt(s1)), P(xa, s1, dAt(s1))], [[xa / sz[0] + 0.3, s0 / sz[1]], [xb / sz[0] + 0.3, s0 / sz[1]], [xb / sz[0] + 0.3, s1 / sz[1]], [xa / sz[0] + 0.3, s1 / sz[1]]], [0.45, 0.45, 0.45, 0.45], null, n.map((q) => -q));
+    // the eave's butt ends (only on the band that reaches the eave)
+    if (to >= 1) {
+      const d = dAt(S), v0 = 0.8 / (MATERIALS[mat].size[1]) , v1 = v0 + d / sz[1];
+      B.quad(mat, [P(xa, S, 0), P(xb, S, 0), P(xb, S, d), P(xa, S, d)], [[xa / sz[0], v0], [xb / sz[0], v0], [xb / sz[0], v1], [xa / sz[0], v1]], [0.9, 0.9, 0.7, 0.7], null, [0, -sp, cp]);
+    }
+  }
+  // the gable edges (the coat's thickness seen end-on), in strips down the slope
+  const ss = Math.max(1, Math.round((s1 - s0) / 0.4));
+  for (const side of [-1, 1]) {
+    const x = side * len / 2;
+    for (let j = 0; j < ss; j++) {
+      const a = s0 + ((s1 - s0) * j) / ss, b = s0 + ((s1 - s0) * (j + 1)) / ss;
+      B.quad(mat, [P(x, a, 0), P(x, b, 0), P(x, b, dAt(b)), P(x, a, dAt(a))], [[a / sz[0], 0], [b / sz[0], 0], [b / sz[0], dAt(b) / sz[1]], [a / sz[0], dAt(a) / sz[1]]], [0.85, 0.85, 0.6, 0.6], null, [side, 0, 0]);
+    }
+  }
+  const M = B.build();
+  M.info = { kind: 'roof', material: mat, length: len, run, pitch, thick, slope: S, rise: run * Math.tan(pitch) };
+  return M;
+}
+
+}
+/* ===== mat-structures.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// structures.mjs - the buildings of a camp in the wild, made of real logs, boards, stones and thatch,
+// in the order they are built.
+//
+//   const parts = structureParts('cabin', { w: 5.5, d: 4.5, seed: 1 });
+//   // [{ mesh: { type: 'log', length, radius, ... }, x, y, z, yaw, tilt, k }, ...]
+//   for (const p of parts) if (p.k <= progress) draw(partMesh(p.mesh), p);   // p: the instance transform
+//
+// A structure's frame: its origin on the ground at the middle of its footprint, its width w along x,
+// its depth d along z, its front (the door, the open side) facing -z. Each part is a mesh spec
+// (partMesh() builds it, once per distinct spec: logs share lengths to the 5 cm and come in three
+// variants, so a cabin of ~70 logs is a dozen meshes) placed by the transform of lib/mesh.mjs
+// (yaw, tilt; no scale). `k` (0..1) is how far into the build the part is in place: footings and
+// sills first, floor, then the walls a course at a time, the gables, ridge and rafters, and the
+// thatch from the eaves up. A host shows the parts with k <= its progress.
+//
+// STRUCTURES lists the kinds, their default sizes and how each is built.
+
+
+
+
+
+STRUCTURES = Object.freeze({
+  cabin: { w: 5.5, d: 4.5, wallH: 1.6, what: 'A log cabin: footing stones, sill logs, a board floor, saddle-notched log walls with a door, log gables, a ridge pole and rafters, palm thatch.' },
+  leanto: { w: 5, d: 3, h: 2.2, what: 'A lean-to: two tall posts in front, two short behind, beams, rafters and a thatch roof falling to the back; mats on the floor.' },
+  granary: { w: 3, d: 3, wallH: 1.0, raise: 0.7, what: 'A store on stilts (out of reach of rats and damp): posts on stones, a log floor, low log walls, a small door, thatch.' },
+  platform: { w: 4, d: 4, what: 'A storage deck: stones, sleeper logs, a board deck and a rail along the back.' },
+  privy: { w: 1.6, d: 1.6, h: 2.0, what: 'A privy: a palisade of poles round three sides and half the front, a thatch roof.' },
+  firepit: { r: 0.75, what: 'A fire pit: a ring of cobbles and split firewood stacked in a cone.' },
+  bench: { w: 2.4, d: 1.0, top: 0.82, what: 'A work bench: log legs and stretchers, a top of heavy boards (top at 0.82 m, zmh-anim tool use\'s bench height).' },
+  rack: { w: 2.4, d: 1.0, h: 1.6, what: 'A drying rack: an A-frame of poles at each end, a ridge pole and two rails to hang fish and meat from.' },
+  bed: { w: 0.9, d: 2.0, h: 0.42, what: 'A bed: four short legs, log rails, board slats and a woven mat.' },
+});
+STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
+
+const round5 = (x) => Math.round(x * 20) / 20;
+const PI = Math.PI;
+
+// The mesh for a part spec, built once per distinct spec.
+const CACHE = new Map();
+partKey = function partKey(m) { return JSON.stringify(m); }
+partMesh = function partMesh(m) {
+  const key = partKey(m);
+  if (CACHE.has(key)) return CACHE.get(key);
+  let mesh;
+  if (m.type === 'log') mesh = logMesh(m);
+  else if (m.type === 'plank') mesh = plankMesh(m);
+  else if (m.type === 'rock') mesh = rockMesh(m);
+  else if (m.type === 'roof') mesh = roofMesh(m);
+  else throw new Error(`zmh-materials: no part type '${m.type}'`);
+  CACHE.set(key, mesh);
+  return mesh;
+}
+
+function builder(seed) {
+  const parts = [], R = rng(hash32(seed, 'structure'));
+  let v = 0;
+  const variant = () => (v++ % 3) + 1 + (seed % 7) * 3;
+  const add = (mesh, x, y, z, yaw = 0, tilt = 0, w = 1) => parts.push({ mesh, x, y, z, yaw, tilt, w });
+  const api = {
+    R, parts,
+    log: (len, r, x, y, z, yaw = 0, tilt = 0, ends = 'sawn', w = 1) => add({ type: 'log', length: round5(len), radius: r, seed: variant(), ends }, x, y, z, yaw, tilt, w),
+    // a log along x (yaw 0) or z (yaw pi/2), lying
+    logX: (len, r, x, y, z, ends) => api.log(len, r, x, y, z, 0, 0, ends),
+    logZ: (len, r, x, y, z, ends) => api.log(len, r, x, y, z, PI / 2, 0, ends),
+    // a post: upright, its foot at y0
+    post: (h, r, x, y0, z) => api.log(h, r, x, y0 + h / 2, z, 0, PI / 2, ['sawn', 'chopped']),
+    plank: (len, wid, th, x, y, z, yaw = 0, extra = {}) => add({ type: 'plank', length: round5(len), width: wid, thickness: th, seed: variant(), ...extra }, x, y, z, yaw, 0, 0.5),
+    stone: (size, x, z, stone = 'basalt', kind = 'boulder') => add({ type: 'rock', kind, stone, size, seed: variant() + 40, detail: 2 }, x, 0, z, R.range(0, 2 * PI), 0, 0.5),
+    roof: (spec, x, y, z, yaw, w = 3) => add({ type: 'roof', ...spec }, x, y, z, yaw, 0, w),
+    done() {
+      const total = parts.reduce((a, p) => a + p.w, 0);
+      let acc = 0;
+      for (const p of parts) { acc += p.w; p.k = Math.round((acc / total) * 1e4) / 1e4; delete p.w; }
+      return parts;
+    },
+  };
+  return api;
+}
+
+// A gable roof on a ridge along x at height ridgeY over depth d: ridge pole, rafters, thatch in
+// three bands a side from the eaves up.
+function gableRoof(B, o) {
+  const { w, d, ridgeY, pitch, mat, eave = 0.45, gableOver = 0.35, rr = 0.07 } = o;
+  const run = d / 2, thick = THATCH[mat].thick * (o.thin ?? 1), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  B.logX(w + 2 * gableOver, rr, 0, ridgeY, 0);                                   // the ridge pole
+  const slope = (run + eave) / cp, nRaft = Math.max(2, Math.round(w / 0.9) + 1);
+  for (let i = 0; i < nRaft; i++) {
+    const x = -w / 2 + (w * i) / (nRaft - 1);
+    for (const s of [1, -1]) {
+      const zc = s * (slope / 2) * cp, yc = ridgeY - (slope / 2) * sp;
+      B.log(slope, 0.045, x, yc, zc, s > 0 ? PI / 2 : -PI / 2, -pitch);
+    }
+  }
+  const len = w + 2 * gableOver, top = ridgeY + rr;
+  const bands = [[0.62, 1], [0.3, 0.66], [0, 0.34]];
+  for (const [from, to] of bands) for (const s of [1, -1]) {
+    B.roof({ material: mat, length: round5(len), run: round5(run + eave), pitch, thick, from, to }, 0, top + thick * cp, s * thick * sp, s > 0 ? 0 : PI, 3);
+  }
+}
+
+function cabin(o, seed) {
+  const B = builder(seed), { w, d, wallH = 1.6, raise = 0 } = o, D = o.logD ?? 2 * SIZES.wallLog.radius, r = D / 2, sp = D * 0.8, over = 0.18;
+  const mat = o.thatch ?? 'palmthatch', pitch = o.pitch ?? THATCH[mat].pitch;
+  // footings: stones under the corners and the middle of each long side (and the stilts' feet)
+  const foot = [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]];
+  for (const [fx, fz] of foot) B.stone(raise ? 0.42 : 0.38, fx * (w / 2 - r), fz * (d / 2 - r));
+  let y0 = 0.16 + r;
+  if (raise) {
+    for (const [fx, fz] of foot) B.post(raise + 0.1, 0.07, fx * (w / 2 - r), 0.12, fz * (d / 2 - r));
+    y0 = raise + 0.12 + r;
+    for (let i = 0, n = Math.round((w - D) / D); i < n; i++) B.logZ(d - D * 0.5, r * 0.75, -w / 2 + D + (i + 0.5) * ((w - 2 * D) / n), y0 - r * 0.3, 0);   // a floor of poles
+  } else {
+    const n = Math.floor((w - D) / 0.25);
+    for (let i = 0; i < n; i++) B.plank(d - D, 0.25, 0.04, -((n - 1) * 0.25) / 2 + i * 0.25, y0 - r * 0.2, 0, PI / 2);   // boards across, on the sills
+  }
+  const courses = Math.max(3, Math.round(wallH / sp)), door = o.door ?? { w: 0.8, h: Math.min(1.7, wallH - 0.1) };
+  for (let i = 0; i < courses; i++) {
+    const yf = y0 + i * sp, ys = yf + sp / 2;
+    // back wall whole; front wall split round the door while the course is below its lintel
+    B.logX(w + 2 * over, r, 0, yf, d / 2 - r);
+    if (yf + r < y0 + door.h) {
+      const L = w / 2 + over - door.w / 2;
+      B.logX(L, r, -(w / 2 + over + door.w / 2) / 2, yf, -(d / 2 - r));
+      B.logX(L, r, (w / 2 + over + door.w / 2) / 2, yf, -(d / 2 - r));
+    } else B.logX(w + 2 * over, r, 0, yf, -(d / 2 - r));
+    B.logZ(d + 2 * over, r, -(w / 2 - r), ys, 0);
+    B.logZ(d + 2 * over, r, w / 2 - r, ys, 0);
+  }
+  const wallTop = y0 + (courses - 1) * sp + sp / 2 + r;
+  // door posts and lintel
+  for (const s of [-1, 1]) B.post(door.h, 0.06, s * (door.w / 2 + 0.03), y0 - r, -(d / 2 - r));
+  // gables: the side walls go on up in logs that shorten to the ridge
+  const rise = (d / 2) * Math.tan(pitch), ridgeY = wallTop + rise;
+  for (let j = 0; ; j++) {
+    const y = wallTop + j * sp + r, frac = 1 - (y - wallTop + r) / rise, len = d * frac;
+    if (len < 0.4) break;
+    for (const s of [-1, 1]) B.logZ(len, r * 0.9, s * (w / 2 - r), y, 0);
+  }
+  gableRoof(B, { w, d, ridgeY, pitch, mat, eave: o.eave ?? 0.45 });
+  return B.done();
+}
+
+function leanto(o, seed) {
+  const B = builder(seed), { w, d, h } = o, hb = o.hBack ?? 0.9, mat = o.thatch ?? 'palmthatch', r = 0.08;
+  const xs = w > 3.5 ? [-w / 2, 0, w / 2] : [-w / 2, w / 2];
+  for (const x of xs) { B.stone(0.32, x, -d / 2); B.stone(0.3, x, d / 2); }
+  for (const x of xs) { B.post(h, r, x, 0.08, -d / 2); B.post(hb, r * 0.9, x, 0.06, d / 2); }
+  B.logX(w + 0.6, r, 0, h + 0.02, -d / 2);                                         // front beam
+  B.logX(w + 0.6, r * 0.9, 0, hb + 0.02, d / 2);                                    // back beam
+  const pitch = Math.atan2(h - hb, d), front = 0.35, back = 0.5, slope = (d + front + back) / Math.cos(pitch);
+  const nR = Math.max(3, Math.round(w / 0.8) + 1);
+  for (let i = 0; i < nR; i++) {
+    const x = -w / 2 + (w * i) / (nR - 1), zc = -d / 2 - front + (d + front + back) / 2, yc = h + r + 0.045 - ((zc + d / 2) * Math.tan(pitch));
+    B.log(slope, 0.045, x, yc, zc, PI / 2, -pitch);
+  }
+  const thick = THATCH[mat].thick, cp = Math.cos(pitch), spn = Math.sin(pitch);
+  const z0 = -d / 2 - front, yTop = h + r + 0.09 + front * Math.tan(pitch);
+  for (const [from, to] of [[0.62, 1], [0.3, 0.66], [0, 0.34]]) B.roof({ material: mat, length: round5(w + 0.8), run: round5(d + front + back), pitch, thick, from, to }, 0, yTop + thick * cp, z0 + thick * spn, 0, 3);
+  // sleeping mats on the floor
+  for (let i = 0; i < Math.max(1, Math.floor(w / 1.2)); i++) B.plank(1.9, 0.9, 0.02, -w / 2 + 0.7 + i * 1.15, 0.01, 0.1, PI / 2, { material: 'matting' });
+  return B.done();
+}
+
+function platform(o, seed) {
+  const B = builder(seed), { w, d } = o, r = 0.1;
+  for (const fx of [-1, 0, 1]) for (const fz of [-1, 1]) B.stone(0.34, fx * (w / 2 - 0.3), fz * (d / 2 - 0.3));
+  for (const fz of [-1, 0, 1]) B.logX(w, r, 0, 0.16 + r, fz * (d / 2 - 0.3));        // sleepers
+  const n = Math.floor(w / 0.25);
+  for (let i = 0; i < n; i++) B.plank(d, 0.25, 0.04, -((n - 1) * 0.25) / 2 + i * 0.25, 0.16 + 2 * r + 0.02, 0, PI / 2);
+  const top = 0.16 + 2 * r + 0.04;
+  for (const x of [-w / 2 + 0.1, 0, w / 2 - 0.1]) B.post(0.75, 0.06, x, top, d / 2 - 0.1);
+  for (const s of [-1, 1]) B.post(0.75, 0.06, s * (w / 2 - 0.1), top, 0);
+  B.logX(w, 0.06, 0, top + 0.68, d / 2 - 0.1);
+  for (const s of [-1, 1]) B.logZ(d / 2 + 0.1, 0.055, s * (w / 2 - 0.1), top + 0.66, d / 4);
+  return B.done();
+}
+
+function privy(o, seed) {
+  const B = builder(seed), { w, d, h } = o, r = 0.05, gap = 0.7, mat = o.thatch ?? 'palmthatch';
+  const line = (x0, z0, x1, z1, skip) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / (2 * r + 0.005));
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n;
+      if (skip && skip(x, z)) continue;
+      B.post(h * (z > 0 ? 0.92 : 1) + B.R.range(-0.05, 0.05), r, x, -0.05, z);
+    }
+  };
+  line(-w / 2, d / 2, w / 2, d / 2);
+  line(-w / 2, -d / 2 + 0.11, -w / 2, d / 2 - 0.11);
+  line(w / 2, -d / 2 + 0.11, w / 2, d / 2 - 0.11);
+  line(-w / 2, -d / 2, w / 2, -d / 2, (x) => Math.abs(x - 0.15) < gap / 2);
+  const pitch = 0.35, thick = THATCH[mat].thick * 0.8;
+  B.logX(w + 0.3, 0.06, 0, h + 0.02, -d / 2); B.logX(w + 0.3, 0.06, 0, h * 0.92 + 0.02, d / 2);
+  B.roof({ material: mat, length: round5(w + 0.6), run: round5(d + 0.6), pitch, thick, from: 0, to: 1 }, 0, h + 0.1 + thick * Math.cos(pitch) + 0.3 * Math.tan(pitch), -d / 2 - 0.3 + thick * Math.sin(pitch), 0, 3);
+  return B.done();
+}
+
+function firepit(o, seed) {
+  const B = builder(seed), R0 = o.r ?? 0.75, n = 9;
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI + B.R.range(-0.08, 0.08); B.stone(B.R.range(0.26, 0.34), Math.cos(a) * R0, Math.sin(a) * R0, 'basalt', 'boulder'); }
+  // split wood in a cone: each stick leans in, its foot out on the ash
+  const m = 6;
+  for (let i = 0; i < m; i++) {
+    const a = (i / m) * 2 * PI + 0.3, L = 0.6, lean = 0.95, rf = 0.28;
+    const cx = Math.cos(a) * (rf - (L / 2) * Math.cos(lean)), cz = Math.sin(a) * (rf - (L / 2) * Math.cos(lean));
+    B.log(L, SIZES.firewood.radius, cx, 0.03 + (L / 2) * Math.sin(lean), cz, a + PI, lean, 'chopped', 0.4);
+  }
+  return B.done();
+}
+
+function bench(o, seed) {
+  const B = builder(seed), { w, d } = o, top = o.top ?? 0.82, th = 0.06, legH = top - th, r = 0.055;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.post(legH, r, sx * (w / 2 - 0.2), 0, sz * (d / 2 - 0.12));
+  for (const sx of [-1, 1]) B.logZ(d - 0.1, 0.04, sx * (w / 2 - 0.2), 0.25, 0);       // stretchers
+  B.logX(w - 0.3, 0.04, 0, 0.25, 0);
+  const n = Math.max(2, Math.round(d / 0.25));
+  for (let i = 0; i < n; i++) B.plank(w, d / n - 0.005, th, 0, top - th / 2, -d / 2 + (i + 0.5) * (d / n));
+  return B.done();
+}
+
+function rack(o, seed) {
+  const B = builder(seed), { w, d, h } = o, foot = d / 2, L = Math.hypot(h, foot) + 0.2, t = Math.atan2(h, -foot);
+  for (const sx of [-1, 1]) for (const sz of [1, -1]) {
+    // a leg from (z = sz * foot, y = 0) to the apex (z = 0, y = h), along (0, sin t, cos t) toward the apex
+    const tt = sz > 0 ? t : PI - t;
+    B.log(L, 0.045, sx * (w / 2 - 0.1), h / 2, sz * foot / 2, PI / 2, tt, ['chopped', 'sawn']);
+  }
+  B.logX(w + 0.3, 0.05, 0, h + 0.03, 0);
+  for (const s of [-1, 1]) B.logX(w - 0.1, 0.035, 0, h * 0.55, s * foot * 0.45);
+  return B.done();
+}
+
+function bed(o, seed) {
+  const B = builder(seed), { w, d, h } = o, r = 0.05, legH = h - 0.1;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.post(legH, r, sx * (w / 2 - r), 0, sz * (d / 2 - r));
+  for (const sx of [-1, 1]) B.logZ(d, r, sx * (w / 2 - r), legH - r, 0);
+  for (const sz of [-1, 1]) B.logX(w - 4 * r, r * 0.9, 0, legH - r, sz * (d / 2 - r));
+  const n = Math.round((d - 0.2) / 0.22);
+  for (let i = 0; i < n; i++) B.plank(w - 0.04, 0.16, 0.025, 0, legH + 0.012, -d / 2 + 0.15 + i * ((d - 0.3) / (n - 1)));
+  B.plank(d - 0.12, w - 0.14, 0.07, 0, legH + 0.06, 0, PI / 2, { material: 'matting' });
+  return B.done();
+}
+
+const BUILDERS = { cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed };
+
+structureParts = function structureParts(kind, opts = {}) {
+  const S = STRUCTURES[kind];
+  if (!S) throw new Error(`zmh-materials: no structure '${kind}'`);
+  const { what, ...defaults } = S;
+  return BUILDERS[kind]({ ...defaults, ...opts }, opts.seed ?? 1);
+}
+
+}
+/* ===== mat-ground.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// ground.mjs - textured terrain: a beach of dry and wet sand, turf, bare soil, gravel and basalt cliff,
+// splatted on a host's heightfield in a WebGL2 fragment shader.
+//
+//   const G = groundMaps({ px: 256 });           // six layers, one texture array per map
+//   // upload G.albedo / G.normal / G.mat as TEXTURE_2D_ARRAY (G.w x G.h x G.layers), REPEAT, mipmaps
+//   // in the host's terrain fragment shader, after GROUND_GLSL:
+//   //   vec3 alb, N; float rough, ao;
+//   //   groundShade(vW, normalize(vN), vSplat, alb, N, rough, ao);   // alb linear
+//
+// Layers (GROUND_LAYERS, in texture-array order): sand, sandwet, turf, soil, gravel, basalt.
+// A vertex carries four weights, vSplat = (sand, turf, soil, gravel); basalt takes what is left
+// (1 - their sum), and sand turns to wet sand by height above the sea (uGroundWet: the height where
+// it is fully dry, and below 0 it is wet whatever). Layers meet by HEIGHT BLENDING: where two
+// overlap, the one whose texture stands higher at that point shows (sand fills between pebbles,
+// turf thins to soil in its hollows) over a band uGroundBlend wide, rather than cross-fading.
+//
+// Mapping: world x and z in metres over each layer's real tile size (MATERIALS[*].size), u along +x
+// and v along -z, so the normal maps' convention (N x T = +v) holds on flat ground and the tangent
+// follows the slope. Anti-tiling (uGroundDetail 1): each layer is read twice, at its tile and at a
+// rotated 2.7x tile, mixed by a noise at ~4 m, and the albedo is mottled at 20 m and drier or
+// lusher at 40 m; with uGroundDetail 0
+// (phones), once. Every read uses textureGrad, because the reads sit in branches (a layer with no
+// weight here is skipped), where implicit derivatives are undefined.
+//
+// The mat map here packs R roughness, G height (0..1 over the layer's own range), B occlusion.
+
+
+GROUND_LAYERS = Object.freeze(['sand', 'sandwet', 'turf', 'soil', 'gravel', 'basalt']);
+
+// Bilinear resample of an RGBA tile (wrapping) to n x n.
+function resample(t, n) {
+  if (t.w === n && t.h === n) return t.data;
+  const o = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const fx = (x + 0.5) * t.w / n - 0.5, fy = (y + 0.5) * t.h / n - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+    const at = (xx, yy, k) => t.data[((((yy % t.h) + t.h) % t.h) * t.w + (((xx % t.w) + t.w) % t.w)) * 4 + k];
+    for (let k = 0; k < 4; k++) {
+      o[(y * n + x) * 4 + k] = Math.round((at(x0, y0, k) * (1 - ax) + at(x0 + 1, y0, k) * ax) * (1 - ay) + (at(x0, y0 + 1, k) * (1 - ax) + at(x0 + 1, y0 + 1, k) * ax) * ay);
+    }
+  }
+  return o;
+}
+
+// The six layers' maps at one square size (px x px, px a power of two), stacked for a texture array.
+// tile: each layer's size in metres (u = v for all of these).
+groundMaps = function groundMaps(opts = {}) {
+  const n = opts.px ?? 256, seed = opts.seed ?? 1, L = GROUND_LAYERS.length, sz = n * n * 4;
+  const albedo = new Uint8Array(sz * L), normal = new Uint8Array(sz * L), mat = new Uint8Array(sz * L), tile = [], mean = [];
+  GROUND_LAYERS.forEach((name, i) => {
+    const big = MATERIALS[name].size[0] >= 2;              // the 2 m tiles are drawn at twice px
+    const m = materialMaps(name, { seed, px: big ? n / 2 : n });
+    let lo = Infinity, hi = -Infinity;
+    for (const v of m.height) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const span = hi - lo || 1, M = { w: m.mat.w, h: m.mat.h, data: m.mat.data.slice() };
+    for (let p = 0; p < m.height.length; p++) M.data[p * 4 + 1] = Math.round((m.height[p] - lo) / span * 255);
+    albedo.set(resample(m.albedo, n), sz * i); normal.set(resample(m.normal, n), sz * i); mat.set(resample(M, n), sz * i);
+    tile.push(MATERIALS[name].size[0]);
+    const a = albedo.subarray(sz * i, sz * (i + 1)), s = [0, 0, 0];
+    for (let p = 0; p < n * n; p++) for (let k = 0; k < 3; k++) s[k] += Math.pow(a[p * 4 + k] / 255, 2.2);
+    mean.push(s.map((v) => v / (n * n)));                     // linear
+  });
+  return { w: n, h: n, layers: L, names: GROUND_LAYERS.slice(), albedo, normal, mat, tile, mean };
+}
+
+// Upload groundMaps() output as three TEXTURE_2D_ARRAYs; returns { alb, nrm, mat, tile }.
+groundTextures = function groundTextures(gl, G) {
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const make = (data, srgb) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, G.w, G.h, G.layers, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return t;
+  };
+  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile };
+}
+
+// Bind groundTextures() to units u0..u0+2 and set the ground uniforms on the bound program.
+bindGround = function bindGround(gl, U, T, o = {}) {
+  const u0 = o.unit ?? 0;
+  [[T.alb, 'uGroundAlb'], [T.nrm, 'uGroundNrm'], [T.mat, 'uGroundMat']].forEach(([t, nm], i) => {
+    gl.activeTexture(gl.TEXTURE0 + u0 + i); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); if (U[nm]) gl.uniform1i(U[nm], u0 + i);
+  });
+  if (U.uGroundTile) gl.uniform1fv(U.uGroundTile, T.tile);
+  if (U.uGroundWet) gl.uniform1f(U.uGroundWet, o.wet ?? 0.8);
+  if (U.uGroundBlend) gl.uniform1f(U.uGroundBlend, o.blend ?? 0.25);
+  if (U.uGroundDetail) gl.uniform1f(U.uGroundDetail, o.detail ?? 1);
+}
+
+// The splat shader (GLSL ES 3.00). Albedo arrays are sRGB textures, so reads come back linear.
+GROUND_GLSL = /* glsl */ `
+uniform mediump sampler2DArray uGroundAlb, uGroundNrm, uGroundMat;
+uniform float uGroundTile[6];
+uniform float uGroundWet, uGroundBlend, uGroundDetail;
+float groundHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float groundNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(groundHash(i), groundHash(i + vec2(1, 0)), f.x), mix(groundHash(i + vec2(0, 1)), groundHash(i + vec2(1, 1)), f.x), f.y);
+}
+// one layer at one uv (with its gradients): albedo (linear), tangent normal, mat
+void groundRead(float L, vec2 uv, vec2 dx, vec2 dy, out vec3 a, out vec3 n, out vec4 m) {
+  vec3 p = vec3(uv, L);
+  a = textureGrad(uGroundAlb, p, dx, dy).rgb;
+  n = textureGrad(uGroundNrm, p, dx, dy).xyz * 2.0 - 1.0;
+  m = textureGrad(uGroundMat, p, dx, dy);
+}
+void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out float rough, out float ao) {
+  float wet = W.y < 0.0 ? 1.0 : 1.0 - smoothstep(uGroundWet * 0.35, uGroundWet, W.y);
+  float w[6];
+  w[0] = splat.x * (1.0 - wet); w[1] = splat.x * wet; w[2] = splat.y; w[3] = splat.z; w[4] = splat.w;
+  w[5] = max(0.0, 1.0 - splat.x - splat.y - splat.z - splat.w);
+  vec2 xz = vec2(W.x, -W.z), dX = dFdx(xz), dY = dFdy(xz);
+  float mixB = uGroundDetail * smoothstep(0.25, 0.75, groundNoise(W.xz * 0.23));
+  const mat2 ROT = mat2(0.80, 0.60, -0.60, 0.80);
+  vec3 A[6], Nt[6]; vec4 M[6]; float h[6]; float top = -1.0;
+  for (int i = 0; i < 6; i++) {
+    A[i] = vec3(0.0); Nt[i] = vec3(0.0, 0.0, 1.0); M[i] = vec4(0.8, 0.0, 1.0, 1.0); h[i] = -1.0;
+    if (w[i] < 0.01) continue;
+    float s = 1.0 / uGroundTile[i];
+    vec3 a, n; vec4 m;
+    groundRead(float(i), xz * s, dX * s, dY * s, a, n, m);
+    if (mixB > 0.001) {
+      vec2 uv2 = ROT * xz * (s / 2.7) + vec2(0.37, 0.71);
+      vec3 a2, n2; vec4 m2;
+      groundRead(float(i), uv2, ROT * dX * (s / 2.7), ROT * dY * (s / 2.7), a2, n2, m2);
+      n2.xy = n2.xy * mat2(0.80, 0.60, -0.60, 0.80);       // back from the rotated frame
+      a = mix(a, a2, mixB); n = normalize(mix(n, n2, mixB)); m = mix(m, m2, mixB);
+    }
+    A[i] = a; Nt[i] = n; M[i] = m;
+    h[i] = m.g + w[i] * 1.5;
+    top = max(top, h[i]);
+  }
+  float sw = 0.0; alb = vec3(0.0); vec3 nt = vec3(0.0); vec4 mm = vec4(0.0);
+  for (int i = 0; i < 6; i++) {
+    float b = max(h[i] - top + uGroundBlend, 0.0);
+    alb += A[i] * b; nt += Nt[i] * b; mm += M[i] * b; sw += b;
+  }
+  alb /= sw; nt /= sw; mm /= sw;
+  // macro variation the tiles cannot carry: brightness at ~20 m, and a dry/lush shift at ~40 m
+  float mac = groundNoise(W.xz * 0.05), dry = smoothstep(0.35, 0.8, groundNoise(W.xz * 0.025 + 17.0));
+  alb *= 0.88 + 0.24 * mac;
+  alb = mix(alb, alb * vec3(1.18, 1.06, 0.72), dry * 0.45);
+  vec3 T = normalize(vec3(1.0, 0.0, 0.0) - Ng * Ng.x), B = cross(Ng, T);
+  N = normalize(T * nt.x + B * nt.y + Ng * max(nt.z, 0.05));
+  rough = mm.r; ao = mm.b;
+}`;
+
+}
+/* ===== mat-shaders.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// shaders.mjs - reference GLSL ES 3.00 for drawing zmh-materials meshes (logs, boards, rocks, roofs,
+// whole structures) on a WebGL2 host, instanced. lib/gl.mjs builds its program from these; a host
+// with its own renderer can lift them.
+//
+// Lighting is the host's: the fragment shader ends in
+//   vec3 matLight(vec3 W, vec3 N, vec3 V, vec3 albedo, vec4 m)   // m = rough, 0, ao, 0
+// returning display-encoded colour (zmh-flora's floraLight has the same shape, so one host chunk can
+// define both). MAT_LIGHT_DEFAULT is a sun + sky model on uSun, uSunCol, uAmbSky, uAmbGround
+// (linear colours). The camera is uMatEye.
+//
+// Per vertex (lib/mesh.mjs): aPos, aN, aT, aUV (tiles), aAO, aCol (a linear multiplier on the map).
+// Per instance: iP = x, y, z, yaw; iS = scale, tilt, 0, 0; iC = tint (linear multiplier), 0.
+// The transform is lib/mesh.mjs placeMesh's: p' = iP.xyz + Ry(yaw) Rz(tilt) (p * scale).
+
+MAT_LIGHT_DEFAULT = /* glsl */ `
+uniform vec3 uSun, uSunCol, uAmbSky, uAmbGround;
+vec3 matLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m) {
+  float d = max(dot(N, uSun), 0.0);
+  vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5) * m.z;
+  vec3 H = normalize(uSun + V);
+  float spec = pow(max(dot(N, H), 0.0), mix(64.0, 4.0, m.x)) * (1.0 - m.x) * 0.25 * d;
+  vec3 c = alb * (amb + uSunCol * d * mix(1.0, 0.6 + 0.4 * m.z, 0.5)) + uSunCol * spec;
+  c = c / (1.0 + c * 0.15);
+  return pow(c, vec3(1.0 / 2.2));
+}`;
+
+MAT_VS = /* glsl */ `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aT;
+layout(location=3) in vec2 aUV; layout(location=4) in float aAO; layout(location=5) in vec3 aCol;
+layout(location=6) in vec4 iP; layout(location=7) in vec4 iS; layout(location=8) in vec4 iC;
+uniform mat4 uVP;
+out vec3 vW, vN, vT, vC; out vec2 vUV; out float vAO;
+vec3 matPlace(vec3 p, float ct, float st, float cy, float sy) {
+  p = vec3(p.x * ct - p.y * st, p.x * st + p.y * ct, p.z);
+  return vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy);
+}
+void main() {
+  float ct = cos(iS.y), st = sin(iS.y), cy = cos(iP.w), sy = sin(iP.w);
+  vW = iP.xyz + matPlace(aPos * iS.x, ct, st, cy, sy);
+  vN = matPlace(aN, ct, st, cy, sy); vT = matPlace(aT, ct, st, cy, sy);
+  vUV = aUV; vAO = aAO; vC = aCol * iC.rgb;
+  gl_Position = uVP * vec4(vW, 1.0);
+}`;
+
+matFS = (light = MAT_LIGHT_DEFAULT) => /* glsl */ `#version 300 es
+precision highp float;
+in vec3 vW, vN, vT, vC; in vec2 vUV; in float vAO;
+uniform sampler2D uAlb, uNrm, uMat; uniform vec3 uMatEye;
+out vec4 o;
+${light}
+void main() {
+  vec3 N = normalize(vN), T = normalize(vT - N * dot(N, vT)), B = cross(N, T);
+  vec3 tn = texture(uNrm, vUV).xyz * 2.0 - 1.0;
+  vec3 n = normalize(T * tn.x + B * tn.y + N * max(tn.z, 0.05));
+  vec3 alb = texture(uAlb, vUV).rgb * vC;              // sRGB texture: read back linear
+  vec4 m = texture(uMat, vUV);
+  o = vec4(matLight(vW, n, normalize(uMatEye - vW), alb, vec4(m.r, 0.0, m.b * vAO, 0.0)), 1.0);
+}`;
+
+}
+/* ===== mat-gl.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// gl.mjs - a small WebGL2 renderer for zmh-materials meshes, for hosts that draw their own world in
+// WebGL2 and want real logs, boards, stones and buildings dropped in (Colony Sim is the first).
+//
+//   const M = createMaterialsGL(gl, { light, px: 128 });     // light: GLSL, see lib/shaders.mjs
+//   const log = M.addMesh(logMesh({ length: 2 }));            // any lib/mesh.mjs mesh; returns an id
+//   M.setInstances(log, [{ x, y, z, yaw, tilt, scale, tint: [r, g, b] }, ...]);
+//   // each frame, inside the host's pass (depth test on, its framebuffer bound):
+//   M.draw({ VP, eye, uniforms(prog, U) {...} });
+//
+// Each material's maps (lib/textures.mjs) are made and uploaded the first time a mesh names it, at
+// `px`; albedo goes up as sRGB, so shaders read linear colour. draw() draws every mesh with
+// instances as one instanced call per material group, back faces culled (every mesh here is
+// closed or faces outward). setInstances() re-uploads that mesh's instance buffer only.
+// uniforms(prog, U) is called once after the program is bound, for the host's lighting uniforms.
+
+
+
+const STRIDE = 12;
+
+createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
+  const px = opts.px ?? 128, seed = opts.seed ?? 1;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('zmh-materials shader: ' + gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, MAT_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, matFS(opts.light ?? MAT_LIGHT_DEFAULT))); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('zmh-materials link: ' + gl.getProgramInfoLog(p));
+  const U = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < nu; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); }
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+
+  function texture(t, srgb) {
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, t.w, t.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, t.data);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const w = t.wrap === 'clamp' ? gl.CLAMP_TO_EDGE : gl.REPEAT;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return tx;
+  }
+  const mats = new Map();
+  function material(name) {
+    if (!mats.has(name)) {
+      const m = (opts.maps && opts.maps[name]) || materialMaps(name, { px, seed });
+      mats.set(name, { alb: texture(m.albedo, true), nrm: texture(m.normal, false), mat: texture(m.mat, false) });
+    }
+    return mats.get(name);
+  }
+
+  const meshes = [];
+  function addMesh(m) {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const attr = (data, loc, size) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    const nv = m.pos.length / 3;
+    attr(m.pos, 0, 3); attr(m.nrm, 1, 3); attr(m.tan, 2, 3); attr(m.uv, 3, 2); attr(m.ao, 4, 1); attr(m.col ?? new Float32Array(nv * 3).fill(1), 5, 3);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+    for (const [loc, off] of [[6, 0], [7, 16], [8, 32]]) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STRIDE * 4, off); gl.vertexAttribDivisor(loc, 1); }
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    for (const g of m.groups) material(g.material);
+    meshes.push({ vao, ib, groups: m.groups, n: 0, tris: m.idx.length / 3 });
+    return meshes.length - 1;
+  }
+  const scratch = { buf: new Float32Array(STRIDE * 64) };
+  function setInstances(id, list) {
+    const M = meshes[id], n = list.length;
+    if (scratch.buf.length < n * STRIDE) scratch.buf = new Float32Array(n * STRIDE * 2);
+    const b = scratch.buf;
+    for (let i = 0; i < n; i++) {
+      const o = list[i], q = i * STRIDE, t = o.tint;
+      b[q] = o.x; b[q + 1] = o.y; b[q + 2] = o.z; b[q + 3] = o.yaw ?? 0;
+      b[q + 4] = o.scale ?? 1; b[q + 5] = o.tilt ?? 0; b[q + 6] = 0; b[q + 7] = 0;
+      b[q + 8] = t ? t[0] : 1; b[q + 9] = t ? t[1] : 1; b[q + 10] = t ? t[2] : 1; b[q + 11] = 0;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.ib); gl.bufferData(gl.ARRAY_BUFFER, b.subarray(0, n * STRIDE), gl.DYNAMIC_DRAW);
+    M.n = n;
+  }
+
+  const stats = { meshes: 0, instances: 0, draws: 0, triangles: 0 };
+  function draw(f) {
+    stats.meshes = 0; stats.instances = 0; stats.draws = 0; stats.triangles = 0;
+    if (!meshes.some((m) => m.n)) return;
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(U.uVP, false, f.VP);
+    if (U.uMatEye) gl.uniform3fv(U.uMatEye, f.eye);
+    if (f.lightValues) for (const [k, v] of Object.entries(f.lightValues)) if (U[k]) gl.uniform3fv(U[k], v);
+    if (f.uniforms) f.uniforms(p, U);
+    gl.uniform1i(U.uAlb, 0); gl.uniform1i(U.uNrm, 1); gl.uniform1i(U.uMat, 2);
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+    let bound = null;
+    for (const M of meshes) {
+      if (!M.n) continue;
+      stats.meshes++; stats.instances += M.n; stats.triangles += M.n * M.tris;
+      gl.bindVertexArray(M.vao);
+      for (const g of M.groups) {
+        const t = mats.get(g.material);
+        if (t !== bound) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.alb);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.nrm);
+          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.mat);
+          bound = t;
+        }
+        gl.drawElementsInstanced(gl.TRIANGLES, g.count, gl.UNSIGNED_INT, g.start * 4, M.n);
+        stats.draws++;
+      }
+    }
+    gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(null);
+  }
+
+  return { addMesh, setInstances, draw, stats, program: { p, U }, materials: mats };
+}
+
+}
+return { createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, bindGround, GROUND_GLSL };
+})();
+createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL;
 /* ===== render.js ===== */
 {
-// render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
-// like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; buildings, rocks, stumps and loads are instanced boxes. Trees, bushes and grass are
+// render.js — hand-written WebGL2. Terrain is the heightfield the settlers walk on, smooth-shaded
+// and textured with zmh-materials' ground (sand, wet sand, turf, soil, gravel, basalt splatted per
+// corner); rocks, stumps, logs, stones and the buildings are zmh-materials meshes (src/mat-*.js,
+// vendored), a building drawn part by part as it goes up; a few props are still boxes. Trees, bushes and grass are
 // zmh-flora plants (src/flora-*.js, vendored; grown by src/flora-host.js). Settlers are zmh-anim skinned meshes
 // posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
+
+
+
+
+
 
 
 
@@ -10542,10 +12185,11 @@ let FLORA_Q = FLORA_PRESETS[gfxLevel()];
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
 
+// the terrain: a splat per corner (sand, turf, soil, gravel; basalt the rest), see TERRAIN_SPLAT
 const VS_TERRAIN = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
-uniform mat4 uVP; out vec3 vW, vN, vC;
-void main(){ vW = aPos; vN = aN; vC = aC; gl_Position = uVP * vec4(aPos, 1.0); }`;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aS;
+uniform mat4 uVP; out vec3 vW, vN; out vec4 vS;
+void main(){ vW = aPos; vN = aN; vS = aS; gl_Position = uVP * vec4(aPos, 1.0); }`;
 const LIGHT = `
 uniform vec3 uSun, uSunCol, uMoon, uMoonCol, uAmbSky, uAmbGround, uFog, uEye, uFire; uniform float uFogD, uFireI, uTime;
 vec3 light(vec3 W, vec3 N, vec3 alb){
@@ -10569,11 +12213,27 @@ vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
   c += alb * m.z * uSunCol * back * 0.8 * (1.0 - f);
   return pow(c, vec3(1.0 / 2.2));
 }`;
+// zmh-materials' lighting hook (src/mat-shaders.js): this scene's light(), the map's occlusion
+// darkening the ambient and direct light alike, a little sheen where the map is smooth (wet sand,
+// a hewn board), and the same gamma as every program here.
+const MAT_LIGHT = `${LIGHT}
+vec3 matLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
+  vec3 c = light(W, N, alb * mix(0.45, 1.0, m.z));
+  vec3 H = normalize(uSun + V);
+  c += uSunCol * pow(max(dot(N, H), 0.0), mix(60.0, 8.0, m.x)) * (1.0 - m.x) * 0.12 * max(dot(N, uSun), 0.0);
+  return pow(c, vec3(1.0 / 2.2));
+}`;
 const FS_TERRAIN = `#version 300 es
 precision highp float;
-in vec3 vW, vN, vC; out vec4 o;
+in vec3 vW, vN; in vec4 vS; out vec4 o;
 ${LIGHT}
-void main(){ vec3 c = light(vW, normalize(vN), pow(vC, vec3(2.2))); o = vec4(pow(c, vec3(1.0/2.2)), 1.0); }`;
+${GROUND_GLSL}
+void main(){
+  vec3 alb, N; float rough, ao;
+  groundShade(vW, normalize(vN), vS, alb, N, rough, ao);
+  vec3 c = light(vW, N, alb * mix(0.55, 1.0, ao));
+  o = vec4(pow(c, vec3(1.0/2.2)), 1.0);
+}`;
 const VS_BOX = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN;
 layout(location=2) in vec4 iP; layout(location=3) in vec3 iS; layout(location=4) in vec4 iC;
@@ -10717,6 +12377,10 @@ function inv(m) {
 }
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => Math.pow(v, 2.2)); };
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+// Each land cover's ground layers (sand, turf, soil, gravel; basalt is what is left). Sea floor
+// and beach are sand (wet below 0.8 m: zmh-materials' uGroundWet); rocky ground gravel with grit;
+// forest floor soil under a little turf; the pond's bed soil, the river's gravel. Assumed, not decided.
+const TERRAIN_SPLAT = { 0: [1, 0, 0, 0], 1: [1, 0, 0, 0], 2: [0, 0, 0.2, 0.8], 3: [0, 1, 0, 0], 4: [0, 0.3, 0.7, 0], 5: [0, 0, 0, 0], 6: [0, 0, 1, 0], 7: [0, 0, 0, 1] };
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
 /* ------------------------------ the renderer ------------------------------ */
@@ -10741,6 +12405,20 @@ function floraFor(gl) {
   return FL;
 }
 
+// zmh-materials: the renderer and the ground's texture array, one set a page like the plants (a new
+// island draws on the same context). The mesh materials are drawn the first time a mesh names them;
+// the ground's six layers are drawn here, smaller on a phone (measured: ~0.4 s at 256 px, desktop).
+let MATS = null;
+function matsFor(gl) {
+  if (MATS && MATS.ctx === gl) return MATS;
+  const t0 = performance.now(), px = gfxLevel() === 'low' ? 128 : 256;
+  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), failed: [], px, ms: 0 };
+  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128 }); M.ground = groundTextures(gl, groundMaps({ px })); }
+  catch (e) { M.failed.push(String(e.message || e)); }
+  M.ms = Math.round(performance.now() - t0);
+  return M;
+}
+
 makeRenderer = function makeRenderer(canvas, isl) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
@@ -10753,7 +12431,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const U = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
+    for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); } // an array by its bare name (uGroundTile, uSkinBones, uRing)
     return { p, U };
   };
   const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
@@ -10762,30 +12440,41 @@ makeRenderer = function makeRenderer(canvas, isl) {
   let skyDpr = Math.min(2, window.devicePixelRatio || 1);
   const sky = ZMH_SKY_WEBGL.createSky(gl, { data: SKY_DATA, observer: SKY_OBSERVER, frame: SKY_FRAME, dpr: skyDpr });
 
-  /* terrain: one flat-shaded quad per 2 m cell, coloured by land cover */
+  /* terrain: one quad per 2 m cell over the heightfield, its corners shared (the same height,
+     normal and splat wherever four cells meet), so the ground is smooth-shaded and its layers blend
+     across cell edges. Splat per corner: the mean of its four cells' TERRAIN_SPLAT, steep ground
+     turning to basalt, and worn soil round the camp. */
   const W = isl.W, H = isl.H, C = isl.CELL;
   const cellY = (cx, cz) => isl.h[Math.min(H - 1, Math.max(0, cz)) * W + Math.min(W - 1, Math.max(0, cx))];
   const cornerY = (x, z) => (cellY(x - 1, z - 1) + cellY(x, z - 1) + cellY(x - 1, z) + cellY(x, z)) / 4;
-  const pos = [], nor = [], col = [], idx = [];
+  const coverOf = (cx, cz) => isl.cover[Math.min(H - 1, Math.max(0, cz)) * W + Math.min(W - 1, Math.max(0, cx))];
+  const cornerN = (x, z) => { const nx = cornerY(x - 1, z) - cornerY(x + 1, z), nz = cornerY(x, z - 1) - cornerY(x, z + 1), ny = 2 * C, l = Math.hypot(nx, ny, nz); return [nx / l, ny / l, nz / l]; };
+  const cornerS = (x, z) => {
+    const w = [0, 0, 0, 0];
+    for (const [dx, dz] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const sp = TERRAIN_SPLAT[coverOf(x + dx, z + dz)]; for (let k = 0; k < 4; k++) w[k] += sp[k] / 4; }
+    const n = cornerN(x, z), steep = Math.max(0, Math.min(1, (0.72 - n[1]) / 0.2));
+    for (let k = 0; k < 4; k++) w[k] *= 1 - steep;
+    const dc = Math.hypot(x * C - isl.camp.x, z * C - isl.camp.z), wear = Math.max(0, Math.min(1, (14 - dc) / 8)) * 0.55 * (w[1] + w[2]);
+    if (wear > 0) { const take = Math.min(w[1], wear); w[1] -= take; w[2] += take; }
+    return w;
+  };
+  const pos = [], nor = [], spl = [], idx = [];
   let vi = 0;
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
     const y00 = cornerY(cx, cz), y10 = cornerY(cx + 1, cz), y01 = cornerY(cx, cz + 1), y11 = cornerY(cx + 1, cz + 1);
     if (Math.max(y00, y10, y01, y11) < -4) continue;
-    const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx];
-    let c = COVER_COL[k];
-    if (k === COVER.SEA || h < 0.4) c = mix3(COVER_COL[1], [0.4, 0.38, 0.3], Math.min(1, -h / 4));
-    if (k === COVER.GRASS && h > 22) c = mix3(c, [0.42, 0.5, 0.28], Math.min(1, (h - 22) / 20));
-    const j = 0.94 + 0.12 * (((cx * 73856093) ^ (cz * 19349663)) % 1000 / 1000);
     const x0 = cx * C, z0 = cz * C, x1 = x0 + C, z1 = z0 + C;
-    const ux = C, uy = y10 - y00, vx = C, vy = y01 - y00;
-    let nx = -uy * C, ny = C * C, nz = -vy * C; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     pos.push(x0, y00, z0, x1, y10, z0, x0, y01, z1, x1, y11, z1);
-    for (let q = 0; q < 4; q++) { nor.push(nx * 127, ny * 127, nz * 127); col.push(Math.min(255, c[0] * j * 255), Math.min(255, c[1] * j * 255), Math.min(255, c[2] * j * 255)); }
+    for (const [x, z] of [[cx, cz], [cx + 1, cz], [cx, cz + 1], [cx + 1, cz + 1]]) {
+      const n = cornerN(x, z), w = cornerS(x, z);
+      nor.push(Math.round(n[0] * 127), Math.round(n[1] * 127), Math.round(n[2] * 127));
+      spl.push(...w.map((v) => Math.round(v * 255)));
+    }
     idx.push(vi, vi + 2, vi + 1, vi + 1, vi + 2, vi + 3); vi += 4;
   }
   const tVAO = gl.createVertexArray(); gl.bindVertexArray(tVAO);
   const buf = (data, loc, size, type, normd) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, normd, 0, 0); return b; };
-  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true); buf(new Uint8Array(col), 2, 3, gl.UNSIGNED_BYTE, true);
+  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true); buf(new Uint8Array(spl), 2, 4, gl.UNSIGNED_BYTE, true);
   const tIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
   const tCount = idx.length;
 
@@ -10906,15 +12595,48 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     FL.gl.setGrassCells(FL.cells);
   }
+  /* zmh-materials: meshes by key (made once a page), instances gathered per pass */
+  const MT = matsFor(gl);
+  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { id = MT.gl.addMesh(make()); MT.meshes.set(key, id); } return id; };
+  const ROCK_V = 6, STUMP_V = 3, LOG_V = 3, STONE_V = 4, PEBBLE_V = 4;
+  const rockId = (v) => matId('rock' + v, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(gfxLevel() === 'low' ? { detail: 2 } : {}) }));
+  const stumpId = (v) => matId('stump' + v, () => stumpMesh({ radius: 0.2, height: 0.45, seed: v + 1 }));
+  const logId = (v) => matId('log' + v, () => logMesh({ length: 2, radius: 0.11, ends: 'chopped', seed: v + 11 }));
+  const stoneId = (v) => matId('stone' + v, () => rockMesh({ kind: 'cobble', size: 0.32, stone: 'basalt', seed: v + 21, detail: 2 }));
+  const pebbleId = (v) => matId('pebble' + v, () => rockMesh({ kind: v < 2 ? 'cobble' : 'pebble', size: v < 2 ? 0.2 : 0.07, stone: v % 2 ? 'limestone' : 'basalt', seed: v + 31, detail: 1 }));
+  const partId = (spec) => matId(partKey(spec), () => partMesh(spec));
+  const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() };   // mesh id -> instances, per pass
+  const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
+  const matCount = { rocks: 0, stumps: 0, scatter: 0, parts: 0, loose: 0 };
+  // loose stones on rocky ground and the beach: chosen once, drawn within SCATTER_R of the camera's target
+  const SCATTER_R = 140, scatter = [];
+  for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
+    const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx], r = ((cx * 73856093) ^ (cz * 19349663)) >>> 0, u = (r % 1000) / 1000, v = ((r >>> 10) % 1000) / 1000;
+    if (k === COVER.ROCKY && u < 0.22) scatter.push({ x: (cx + v) * C, z: (cz + u * 4.5) * C, v: r % 2, scale: 0.8 + v * 1.6 });
+    else if (k === COVER.SAND && h > -0.2 && u < 0.05) scatter.push({ x: (cx + v) * C, z: (cz + u * 20) * C, v: 2 + (r % 2), scale: 0.7 + v * 0.8 });
+  }
+  for (const o of scatter) { o.y = heightAt(isl, o.x, o.z); o.yaw = (o.x * 1.7 + o.z) % 6.2832; }
+  let scatterAt = null;
+  function scatterNear() {
+    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10) return;
+    scatterAt = [cam.tx, cam.tz]; MI.scat.clear(); matCount.scatter = 0;
+    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < SCATTER_R) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
+    for (let v = 0; v < PEBBLE_V; v++) { const id = pebbleId(v); if (id != null) MT.gl.setInstances(id, []); }
+    for (const [id, l] of MI.scat) MT.gl.setInstances(id, l);
+  }
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
-    S.length = 0;
+    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
-      if (W2.felled[t.id]) { box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]); continue; }
+      if (W2.felled[t.id]) {
+        const id = stumpId(t.id % STUMP_V), sc = Math.max(0.7, Math.min(1.4, t.h / 12));
+        if (id != null) { push(MI.stat, id, { x: t.x, y: y - 0.05, z: t.z, yaw: j * 6.2832, scale: sc }); matCount.stumps++; } else box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]);
+        continue;
+      }
       const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
       if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
@@ -10931,8 +12653,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     for (const r of isl.rocks) {
       const left = W2.rocks[r.id] ?? r.n; if (left <= 0) continue;
-      const y = heightAt(isl, r.x, r.z), sc = r.s * (0.6 + 0.4 * left / r.n);
-      box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
+      const y = heightAt(isl, r.x, r.z), sc = r.s * (0.6 + 0.4 * left / r.n), id = rockId(r.id % ROCK_V);
+      // a basalt boulder (1.2 m long at scale 1), smaller as it is quarried; long side 1.6 x its size, as the old box's
+      if (id != null) { push(MI.stat, id, { x: r.x, y, z: r.z, yaw: r.id * 2.4, scale: sc * 1.35 }); matCount.rocks++; }
+      else box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
     }
     for (const b of isl.bushes) {
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
@@ -10944,6 +12668,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
+    if (MT.gl) {
+      for (let v = 0; v < ROCK_V; v++) MT.gl.setInstances(rockId(v), MI.stat.get(rockId(v)) || []);
+      for (let v = 0; v < STUMP_V; v++) MT.gl.setInstances(stumpId(v), MI.stat.get(stumpId(v)) || []);
+    }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
   }
@@ -11059,6 +12787,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // terrain
     gl.disable(gl.CULL_FACE);
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
+    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1 });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
@@ -11084,6 +12813,16 @@ makeRenderer = function makeRenderer(canvas, isl) {
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(boxDyn.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, dyn.length / 11);
+    // zmh-materials: rocks, stumps, stones on the ground, buildings by progress, loose logs and stones
+    let mat = null;
+    if (MT.gl) {
+      const t0 = performance.now();
+      if (gfxLevel() !== 'low') scatterNear(); else if (matCount.scatter) { scatterAt = null; for (let v = 0; v < PEBBLE_V; v++) MT.gl.setInstances(pebbleId(v), []); matCount.scatter = 0; }
+      for (const id of looseIds()) MT.gl.setInstances(id, MI.dyn.get(id) || []);
+      MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
+      const st = MT.gl.stats;
+      mat = { rocks: matCount.rocks, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+    }
     // settlers
     caps.length = 0;
     const skins = opts.skins || [];
@@ -11097,7 +12836,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const skin = skins[i]; if (!skin) continue;
       if (!skinned++) { gl.useProgram(P.skin.p); setCommon(P.skin, P.skin.U, env, t, fire); }
       const o = skinVAO(skin);
-      gl.uniform4fv(P.skin.U['uSkinBones[0]'], packSkinBones(skin, rigs[i].J, bonesBuf));
+      gl.uniform4fv(P.skin.U.uSkinBones, packSkinBones(skin, rigs[i].J, bonesBuf));
       gl.bindVertexArray(o.vao); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0);
     }
     // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
@@ -11120,7 +12859,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // the far sea: background pixels below the horizon (the kit leaves them black); see VS_FAR
     gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
     gl.useProgram(P.far.p); setCommon(P.far, P.far.U, env, t, fire);
-    gl.uniformMatrix4fv(P.far.U.uInvVP, false, invVP); gl.uniform3fv(P.far.U['uRing[0]'], horRing);
+    gl.uniformMatrix4fv(P.far.U.uInvVP, false, invVP); gl.uniform3fv(P.far.U.uRing, horRing);
     gl.bindVertexArray(farVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.depthFunc(gl.LESS); gl.depthMask(true);
     // water (blended)
@@ -11153,13 +12892,53 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, staticBoxes: boxStatic.n };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
   const WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  // Colony Sim's buildings as zmh-materials structures: the kit's z is the site's fwd (door at -fwd,
+  // as the old boxes had it), its x is up x fwd, so a part at (px, pz) is at site + X px + fwd pz and
+  // turns by siteYaw. A part shows once the site's progress reaches its k.
+  const STRUCT = {
+    campfire: ['firepit', {}], leanto: ['leanto', { w: 5, d: 3, h: 2.2 }], storage: ['platform', { w: 4, d: 4 }],
+    foodstore: ['granary', { w: 3, d: 3 }], latrine: ['privy', { w: 1.6, d: 1.6 }], hut1: ['cabin', { w: 5.5, d: 4.5 }],
+    hut2: ['cabin', { w: 5.5, d: 4.5 }], bed: ['bed', {}], toolbench: ['bench', { w: 2.4, d: 1.2 }], dryrack: ['rack', { w: 2.4, d: 1, h: 1.6 }],
+  };
+  const structCache = new Map();
+  const partsOf = (type) => { if (!structCache.has(type)) { const [kind, o] = STRUCT[type]; structCache.set(type, structureParts(kind, { ...o, seed: 1 })); } return structCache.get(type); };
+  let partsSig = '';
+  function buildParts(sim) {
+    const L = sim.lay, fx = L.fwd.x, fz = L.fwd.z, siteYaw = Math.atan2(-fx, fz);
+    const sig = sim.sites.map((x) => x.type + (x.done ? 1 : Math.floor(x.prog / x.hours * 400))).join();
+    if (sig === partsSig) return;
+    partsSig = sig;
+    const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0;
+    for (const x of sim.sites) {
+      if (!STRUCT[x.type]) continue;
+      const k = x.done ? 1 : x.prog / x.hours, gy = heightAt(isl, x.x, x.z);
+      for (const p of partsOf(x.type)) {
+        if (p.k > k + 1e-9) break;
+        push(MI.parts, partId(p.mesh), { x: x.x + fz * p.x + fx * p.z, y: gy + p.y, z: x.z - fx * p.x + fz * p.z, yaw: p.yaw + siteYaw, tilt: p.tilt, scale: 1 });
+        matCount.parts++;
+      }
+    }
+    for (const id of prev) if (!MI.parts.has(id)) MT.gl.setInstances(id, []);
+    for (const [id, l] of MI.parts) MT.gl.setInstances(id, l);
+  }
+  // loose logs and stones (waiting at a site, in the stockpile, dropped, carried): rebuilt every frame
+  const looseIds = () => [...Array(LOG_V).keys()].map(logId).concat([...Array(STONE_V).keys()].map(stoneId));
+  // one 2 m log (r 0.11) scaled to the length asked for: 1.4 m comes out r 0.08, 2.2 m r 0.12
+  function looseLog(x, y, z, yaw, len, r, v) { const sc = len / 2; push(MI.dyn, logId(v % LOG_V), { x, y: y + 0.11 * sc, z, yaw, scale: sc }); matCount.loose++; }
+  function looseStone(x, y, z, yaw, size, v) { push(MI.dyn, stoneId(v % STONE_V), { x, y, z, yaw, scale: size / 0.32 }); matCount.loose++; }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
+    const kit = !!MT.gl;
+    MI.dyn.clear(); matCount.loose = 0;
+    if (kit) buildParts(sim);
+    // a point in a site's frame (f along fwd, r along right), on the ground there
+    const at = (x, f, r) => [x.x + fwd.x * f + right.x * r, x.z + fwd.z * f + right.z * r];
+    const baseYaw = Math.atan2(fwd.z, fwd.x);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
@@ -11168,10 +12947,19 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const B = BUILDINGS[x.type], k = x.done ? 1 : x.prog / x.hours, [w, d, hgt] = B.size;
       const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) };
       // materials waiting at the site
-      if (!x.done) {
+      if (!x.done && kit) {
+        for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) { const [px, pz] = at(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5); looseLog(px, heightAt(isl, x.x, x.z) + Math.floor(i / 4) * 0.21, pz, baseYaw + Math.PI / 2, 1.6, 0.11, i); }
+        for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) { const [px, pz] = at(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4); looseStone(px, heightAt(isl, x.x, x.z), pz, i * 1.3, 0.32, i); }
+        if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
+      } else if (!x.done) {
         for (let i = 0; i < Math.min(8, x.have.wood - Math.floor(k * x.need.wood)); i++) local(fy, -d / 2 - 1.2, -1 + (i % 4) * 0.5, 0.05 + Math.floor(i / 4) * 0.25, 1.6, 0.22, 0.22, LOG, 0, Math.PI / 2);
         for (let i = 0; i < Math.min(6, x.have.stone - Math.floor(k * x.need.stone)); i++) local(fy, -d / 2 - 1.6, 1.2 + (i % 3) * 0.4, 0.0, 0.35, 0.28, 0.35, STONE);
         if (k <= 0) { local(fy, 0, -w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); local(fy, 0, w / 2, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); continue; }
+      }
+      if (kit && STRUCT[x.type]) {
+        // the bench's finished tools still lie on its top (0.82 m, zmh-anim tool use's bench)
+        if (x.type === 'toolbench' && x.done) { local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }
+        continue;
       }
       if (x.type === 'campfire') {
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; local(fy, Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0, 0.32, 0.24 * Math.min(1, k * 2), 0.32, STONE); }
@@ -11202,12 +12990,17 @@ makeRenderer = function makeRenderer(canvas, isl) {
     for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
     // the stockpile: logs and stone at the storage spot
     const pile = L.pile;
-    for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
-    for (let i = 0; i < Math.min(30, sim.stock.stone); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, 1.2 + (i % 3) * 0.45, -1 + Math.floor(i / 3 % 5) * 0.45, 0.15 + Math.floor(i / 15) * 0.3, 0.38, 0.3, 0.38, STONE);
+    if (kit) {
+      // on the storage deck once it is built (its boards' top measures 0.40 m), else on the ground
+      const deck = sim.sites.some((x) => x.type === 'storage' && x.done) ? 0.4 : 0, py = heightAt(isl, pile.x, pile.z) + deck, P0 = { x: pile.x, z: pile.z };
+      for (let i = 0; i < Math.min(40, sim.stock.wood); i++) { const [px, pz] = at(P0, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32); looseLog(px, py + 0.04 + Math.floor(i / 20) * 0.23, pz, baseYaw + (i % 3 - 1) * 0.04, 2.2, 0.11, i); }
+      for (let i = 0; i < Math.min(30, sim.stock.stone); i++) { const [px, pz] = at(P0, 0.7 + (i % 3) * 0.4, -1 + Math.floor(i / 3 % 5) * 0.45); looseStone(px, py + Math.floor(i / 15) * 0.12, pz, i * 2.1, 0.36, i); }
+    } else for (let i = 0; i < Math.min(40, sim.stock.wood); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, -0.6 + (i % 4) * 0.3, -1.2 + Math.floor(i / 4 % 5) * 0.32, 0.15 + Math.floor(i / 20) * 0.3, 2.2, 0.26, 0.26, LOG, 0, 0);
+    if (!kit) for (let i = 0; i < Math.min(30, sim.stock.stone); i++) local({ x: pile.x, z: pile.z, yaw: Math.atan2(fwd.z, fwd.x) }, 1.2 + (i % 3) * 0.45, -1 + Math.floor(i / 3 % 5) * 0.45, 0.15 + Math.floor(i / 15) * 0.3, 0.38, 0.3, 0.38, STONE);
     // food: baskets by the food store
     const units = sim.food.reduce((a, b) => a + b.n, 0);
     for (let i = 0; i < Math.min(12, Math.ceil(units / 3)); i++) local({ x: L.food.x, z: L.food.z, yaw: Math.atan2(fwd.z, fwd.x) }, -2.2, -1.5 + i * 0.4, 0, 0.35, 0.3, 0.35, [0.62, 0.5, 0.3]);
-    for (const p of sim.piles) for (let i = 0; i < Math.min(4, p.n); i++) box(dyn, p.x, heightAt(isl, p.x, p.z) + 0.1 + i * 0.24, p.z, p.item === 'wood' ? 1.8 : 0.4, 0.24, p.item === 'wood' ? 0.24 : 0.4, 0.4 * i, p.item === 'wood' ? LOG : STONE);
+    for (const p of sim.piles) for (let i = 0; i < Math.min(4, p.n); i++) if (kit) { const y = heightAt(isl, p.x, p.z); if (p.item === 'wood') looseLog(p.x, y + i * 0.2, p.z, 0.4 * i, 1.8, 0.1, i); else looseStone(p.x, y + i * 0.1, p.z, 0.4 * i, 0.38, i); } else box(dyn, p.x, heightAt(isl, p.x, p.z) + 0.1 + i * 0.24, p.z, p.item === 'wood' ? 1.8 : 0.4, 0.24, p.item === 'wood' ? 0.24 : 0.4, 0.4 * i, p.item === 'wood' ? LOG : STONE);
     for (const tr of sim.traps) { box(dyn, tr.x, heightAt(isl, tr.x, tr.z), tr.z, 0.06, 0.5, 0.06, 0, WOOD); if (tr.catch) box(dyn, tr.x + 0.25, heightAt(isl, tr.x, tr.z), tr.z, 0.4, 0.22, 0.22, 0, [0.6, 0.5, 0.4]); }
     // what each settler carries
     sim.settlers.forEach((s, i) => {
@@ -11215,7 +13008,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, yaw = Math.atan2(b.z - a.z, b.x - a.x) - Math.PI / 2;
       const it = s.carry.item, n = Math.min(4, s.carry.n);
       for (let k = 0; k < n; k++) {
-        if (it === 'wood') box(dyn, m.x, m.y - 0.1 + k * 0.17, m.z, 0.4, 0.17, 1.4, yaw, LOG);
+        if (kit && it === 'wood') looseLog(m.x, m.y - 0.19 + k * 0.17, m.z, yaw + Math.PI / 2, 1.4, 0.08, k);
+        else if (kit && it === 'stone') looseStone(m.x, m.y - 0.12 + k * 0.14, m.z, yaw + k, 0.28, k);
+        else if (it === 'wood') box(dyn, m.x, m.y - 0.1 + k * 0.17, m.z, 0.4, 0.17, 1.4, yaw, LOG);
         else if (it === 'stone') box(dyn, m.x, m.y - 0.12 + k * 0.2, m.z, 0.28, 0.2, 0.28, yaw + k, STONE);
         else box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
         if (it !== 'wood' && it !== 'stone') break;

@@ -1,5 +1,14 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Ground, rocks, lumber and buildings from zmh-materials** (CD: "improve
+  appearance of materials like lumber, rocks (various sizes), sandy beaches, and buildings ... add to
+  library, then update colony sim"). New zmhstudio kit `zmh-materials` (e4706bd, basalt and bark lifted
+  in 1bddc15 after its mean measured below its cited albedo): maps drawn in code at real size, logs,
+  stumps, rocks in four size classes, nine camp buildings as ordered parts, a six-layer splat ground
+  and a WebGL2 renderer, with library GIFs. Colony Sim vendors it (`src/mat-*.js`): splatted smooth
+  terrain, boulders, stumps, loose stones near the camera, buildings by progress, logs and stones as
+  meshes. Drive suite rows for no static boxes, a half-built hut and textured sand (negative-tested);
+  `build BADGE`.
 - 2026-12-05 [colony-sim] **Trees sway on their own clocks in a wind that wanders** (CD: the sway
   "in near a lockstep for many trees"; "reduce the sway to about 10%", "randomize it", "a random
   windspeed and wind direction" the trees show). Cause: zmh-flora baked its sway phases into each

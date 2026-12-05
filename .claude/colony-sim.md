@@ -443,9 +443,10 @@ listed under § Calls made while building.
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (0e566e3), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
+| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (1bddc15), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
-| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
+| `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
@@ -454,6 +455,7 @@ listed under § Calls made while building.
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
+| `tools/vendor-materials.mjs` | copies zmh-materials' `lib` into `src/mat-*.js` (above) |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
 
 ### Architecture notes
@@ -518,7 +520,7 @@ listed under § Calls made while building.
   thumb bones: 175 vec4s) into `uSkinBones` and `VS_SKIN` calls the kit's `zmhSkin` (dual
   quaternions, hems mixed linear). The CPU cost per settler is 35 bone transforms; the GPU draws about 30,000-42,000 vertices per settler. Lit by the
   same `light()` and rim term as the capsules (`FS_CAP`).
-- What a rig carries (logs, stone, food) is still boxes. The tool in hand is zmh-3d's mesh (§ Tools
+- What a rig carries is zmh-materials' logs and stones (food is still a box). The tool in hand is zmh-3d's mesh (§ Tools
   in hand), so a skinned settler draws no capsules at all. `frame()` returns `skinned`, `capsules`
   (instances drawn) and `tools` (meshes drawn) for the drive suite's body rows: all four built
   within a minute, four skinned and no capsules, and
@@ -597,7 +599,7 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   coconut palm, two grown variants each, a tree's own height by instance scale), every bush the
   red currant in its state of picking (4-6 portions left, 1-3, none: three plants grown with the
   kit's `makeShrub(..., { fruit })`, 1 / 0.5 / 0), and meadow grass blades round the camera's
-  target. Felled stumps, rocks, buildings and loads are still boxes.
+  target. Felled stumps, rocks, buildings and loads are zmh-materials meshes (§ The materials).
 - **Grown off the main thread.** A plant takes about a second (oak 1.3 s, currant 0.4 s; all nine
   about 10-12 s in headless Chromium). `build.mjs` wraps the 16 vendored modules in one function,
   `FLORA_KIT`, run once where it stands and given `FLORA_KIT.names`; `startFlora` makes a Web Worker
@@ -678,6 +680,51 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   Write it in zmh-flora, test it there, re-vendor; render.js keeps only what is Colony Sim's own
   (here `TRADE_WIND` and the island's seed). Assumed: the same holds for the other vendored kits
   (anim, sky, vfx, hand tools).
+
+### The materials (2026-12-05)
+- **The CD's ask** (2026-12-05): "improve appearance of materials like lumber, rocks (various
+  sizes), sandy beaches, and buildings ... add or update plugins/assets as appropriate, make sure to
+  add to library, then update colony sim." No questions were asked; every call is assumed. The kit
+  is zmhstudio's new `zmh-materials` (plan `zmhmat`, library `library/materials/`).
+- **Ground.** The terrain is now smooth-shaded (shared corner normals) and each corner carries four
+  splat weights (sand, turf, soil, gravel; basalt takes the rest) from its four cells' cover
+  (`TERRAIN_SPLAT`), steep corners turning to basalt and the ground within 14 m of the camp worn from
+  turf toward soil. `FS_TERRAIN` calls the kit's `groundShade` (height blending, wet sand below
+  0.8 m, anti-tiling) and this scene's `light()`. The six layers are drawn once a page
+  (`matsFor`, 256 px a layer, 128 on phones; ~0.35 s measured headless) and bound with `bindGround`;
+  phones skip the anti-tiling second read (`detail: 0`).
+- **Rocks and stumps.** Each quarry rock is one of six basalt boulders (1.2 m long at scale 1),
+  scaled so its long side is 1.6 x the rock's size, as the old box's was, shrinking as it is
+  quarried; each felled tree leaves one of three stumps scaled by the tree's height. Phones get
+  the boulders at `detail: 2`. Loose cobbles and pebbles lie on rocky ground and the beach within
+  140 m of the camera's target (chosen once per island, re-laid when the target moves 10 m; not on
+  the low preset).
+- **Buildings by progress.** `STRUCT` maps each site to a kit structure (campfire: fire pit,
+  lean-to, storage: platform, food store: granary, latrine: privy, huts: cabins, bed, tool bench:
+  bench, drying rack: rack) at Colony Sim's sizes, seed 1 for all, so the two huts are the same
+  cabin. A part shows once the site's progress reaches its `k`, so a site goes up stone, sill, floor,
+  wall course by course, roof. The kit's z is the site's `fwd` (door at -fwd, as before), its x is
+  up x fwd, which is **-right**: `buildParts` turns a part at (px, pz) to `site + X px + fwd pz`
+  with instance yaw `p.yaw + atan2(-fwd.x, fwd.z)`. Parts are re-laid only when a site's progress
+  moves 1/400 (`partsSig`). The tool bench's finished tools stay boxes on its top (0.82 m).
+- **Loads.** Logs waiting at a site, in the stockpile (on the storage deck once it is built: its
+  boards' top measures 0.40 m), dropped or carried are one 2 m log scaled to the length the old box
+  had (radius follows: 1.4 m comes out 0.08 m); stones are a 0.32 m cobble scaled. Rebuilt each frame.
+- **Light.** `MAT_LIGHT` gives the kit its `matLight`: this scene's `light()` with the map's
+  occlusion and a small sun sheen, gamma as everywhere else.
+- **Checks.** `frame()` returns `mat`: rocks, stumps, scatter, parts, loose, the kit's draw stats,
+  ms, `groundMs`, `failed`. The drive suite requires no static boxes once the plants are grown, a rock
+  mesh per rock left and a stump per felled tree, a hut drawn at half progress with fewer parts
+  than built, and sand seen from above that is not one flat colour.
+- **The bug that showed first.** The terrain came out one flat colour: Colony Sim's uniform table
+  kept `uGroundTile[0]` under that name, so `bindGround` never set the tile sizes and every uv was
+  infinite. render.js now strips `[0]` like the kits do, so an array uniform is `U.uSkinBones`,
+  `U.uRing`, never `U['uSkinBones[0]']` (the two old lookups broke the bodies and the horizon ring
+  until the suite caught them). Trace: `.claude/notes/20261205-materials-kit-in-colony-sim.md`.
+- **Cost.** At day 4 with the camp half built: ~180 meshes, ~300 draw calls, ~0.4 M triangles for
+  the kit pass (the 208-238 boulders are most of the triangles). Not measured on a phone.
+- **To update the materials**: change zmh-materials upstream, commit, `node
+  games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>`, rebuild.
 
 ### Motion
 
@@ -814,6 +861,10 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - The plants (2026-12-04): two variants per tree kind grown at 10 m (oak, pine) and 7.5 m (palm),
   scaled to each tree; the bush in three states of picking; grass coloured from the terrain, not
   the meadow's KB colours; desktop high and phones low; the wind's base direction (`TRADE_WIND`) and range (the kit's `makeWind` defaults). See § The plants.
+- The materials (2026-12-05): see § The materials; all assumed. Basalt as the island's stone,
+  coral sand, palm thatch; both huts the same cabin (seed 1); the camp's ground worn to soil within
+  14 m; loose stones only near the camera and not on phones; logs and stones in the stockpile on the
+  storage deck once built.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).
@@ -821,6 +872,8 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo.
 
 ## Known limits of the draft
+- Materials: the far meadow reads as flat, bright turf (the turf map's mean); the camp is ~300 draw
+  calls, untested on a phone; both huts are the same cabin; buildings still do not block walking.
 - Plants: a settler working in the oak wood can be lost under the crowns from the default camera
   (real crowns are wider than the old boxes; no canopy fade yet). On the low preset a view at eye
   level in the wood still draws a few oaks at full detail (2.6M triangles), heavy for a phone.

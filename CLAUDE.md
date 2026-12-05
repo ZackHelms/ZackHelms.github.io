@@ -144,7 +144,7 @@ available there — verify the Pages run instead, per `.claude/zmh/producer.md`
   scale, lessons learned by trial and error, a goals board the leader delegates from and
   reorderable plans. `src/` is the source (ES modules; the simulation is DOM-free and runs in
   Node); `index.html` is **generated, do NOT edit by hand** — `node games/colony-sim/build.mjs`.
-  Hand-written WebGL2: the land and buildings blocky on purpose for now, the settlers zmh-anim skinned
+  Hand-written WebGL2: the ground, rocks, lumber and buildings zmh-materials (textured splat ground, buildings going up part by part; vendored `src/mat-*.js`), the settlers zmh-anim skinned
   meshes working with zmh-3d's hand tools (vendored `src/anim-*.js`, `src/handtools*.js`), the trees,
   bushes and grass zmh-flora plants grown in a Web Worker (vendored `src/flora-*.js`). Tune with `node games/colony-sim/tools/run.mjs`.
   Open (MIT). See `.claude/colony-sim.md`; its roadmap is TODO.md § Colony Sim

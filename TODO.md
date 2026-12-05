@@ -343,6 +343,14 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Review the materials** (shipped 2026-12-05, Needs Zack; "improve appearance of
+  materials like lumber, rocks (various sizes), sandy beaches, and buildings ... I will review it all
+  in the morning"). zmhstudio's new zmh-materials kit (library: `library/materials/README.md` in
+  zmhstudio) in Colony Sim: a textured ground (dry and wet sand, turf, soil, gravel, basalt), basalt
+  boulders, stumps, loose stones, logs, and every building going up part by part. Every call was
+  assumed: the list is in `.claude/colony-sim.md` § The materials and zmhstudio
+  `.claude/plans/zmhmat.materials-kit.md`. Open: the far meadow reads flat and bright; ~300 draw
+  calls for the camp, not tried on a phone; both huts the same cabin.
 - [colony-sim] **Playtest the zmh-flora plants** (shipped 2026-12-04, "improve foliage... then import
   into colony sim"; `build 2026-12-05 00:43 UTC`). The trees are zmh-flora's oak, Scots pine and coconut palm (two of
   each, scaled to each tree), the berry bushes red currants that lose their berries as they are
