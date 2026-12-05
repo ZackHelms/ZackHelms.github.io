@@ -22,7 +22,10 @@
  * one draws nothing. The bodies (zmh-anim skinned meshes on the GPU): all four built within a minute,
  * then four skinned and no capsules, each standing where its rig is (against the capsule figure). Hand tools
  * (zmh-3d meshes posed by zmh-anim's tool use): a settler set to chop holds an axe, one mesh drawn per tool
- * in use, and drawing it changes the pixels round its head.
+ * in use, and drawing it changes the pixels round its head. Plants (zmh-flora): all nine grow in a worker with
+ * none failing; then every standing tree and bush is a plant (only rocks and stumps left as boxes); the
+ * default view uses 2+ levels of detail and a far one impostors only; a bush is drawn in its state of
+ * picking; grass blades close in only, on grass cover and clear of sites.
  * Prints DRIVE: GREEN / RED.
  */
 'use strict';
@@ -280,29 +283,89 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     return true;
   });
   await frames(45);
-  const held = await sky((T) => {
+  // drawn with the axe up (the swing's clock runs on frames, so where it is after 45 of them depends on
+  // how long a frame takes: catch it raised, where the head is in clear air, not in the trunk)
+  let held = { retry: true };
+  for (let n = 0; held.retry && n < 400; n++) { if (n) await frames(1); held = await sky((T) => {
     const G = window.__CS.G, k = G.R.cam, cv = document.getElementById('view'), r = G.rigs[0], w = r.work;
     if (!w || w.tool !== 'axe') return { why: 'no axe in hand: ' + (w && w.tool) };
+    const ph = ((r.t / 1.35 + r.seed * 0.07) % 1 + 1) % 1;
+    if (ph < 0.3 || ph > 0.58) return { retry: true };
     const skins = G.sim.settlers.map((s) => window.__CS.skinOf(s.look)), caps = (i) => window.__CS.rigCapsules(G.rigs[i], G.views[i]);
     G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 12 * 3600;
     const F = w.frame, head = [0, 1, 2].map((q) => F.o[q] + F.y[q] * 0.8 * r.s);
     Object.assign(k, { fly: null, tx: head[0], ty: head[1], tz: head[2], dist: 2.2, pitch: 0.3, yaw: r.yaw + Math.PI / 2 });
     const want = G.rigs.reduce((n, q) => n + (q.work ? (q.work.tool ? 1 : 0) + q.work.items.filter((i) => i.kind === 'tool').length : 0), 0);
-    const on = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }), A = T.px();
-    const keep = r.work; r.work = { ...keep, tool: null };
-    const off = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }), B = T.px();
-    r.work = keep;
+    // the plants are left out of these two frames: on some islands the camera, 2.2 m off, stands
+    // inside the next tree's crown, and this row is about the axe, not the wood round it
+    const FL = G.R.flora, drawPlants = FL.gl.draw;
+    FL.gl.draw = () => ({ instances: [0, 0, 0, 0], grassBlades: 0, grassCells: 0, triangles: 0 });
+    let on, off, A, B;
+    try {
+      on = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }); A = T.px();
+      const keep = r.work; r.work = { ...keep, tool: null };
+      off = G.R.frame(G.sim, G.rigs, caps, 1, { colors: G.colors, selected: null, skins }); B = T.px();
+      r.work = keep;
+    } finally { FL.gl.draw = drawPlants; }
     const sp = G.R.project(head[0], head[1], head[2]), sc = cv.width / cv.clientWidth;
     let near = 0, all = 0;
     for (let y = 0; y < A.height; y++) for (let x = 0; x < A.width; x++) { const i = (y * A.width + x) * 4;
       if (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2]) > 30) { all++; if (sp && Math.hypot(x - sp.sx * sc, y - sp.sy * sc) < 120 * sc) near++; } }
-    return { tools: on.tools, want, offTools: off.tools, capsules: on.capsules, all, near };
-  });
+    return { tools: on.tools, want, offTools: off.tools, capsules: on.capsules, all, near, ph: +ph.toFixed(2) };
+  }); }
+  if (held.retry) held.why = 'the swing never came round to the raised axe';
   await page.evaluate(() => { const G = window.__CS.G, s = G.sim.settlers[0], w = window.__toolWas; Object.assign(s, w.s); G.prev[0] = { x: s.x, z: s.z }; G.speedIdx = w.was.speed; G.following = w.was.following; });
   check('a settler at work holds zmh-3d\'s tool: one tool mesh drawn per tool in use, none drawn as capsules',
     !held.err && !held.why && held.tools === held.want && held.want >= 1 && held.offTools === held.want - 1 && held.capsules === 0, JSON.stringify(held), true);
   check('the axe shows: drawing it changes 300+ pixels, 40%+ of them within 120 px of its head',
     !held.err && !held.why && held.all >= 300 && held.near > 0.4 * held.all, JSON.stringify(held), true);
+
+  // 10. plants (zmh-flora, src/flora-*.js vendored, grown by src/flora-host.js). All nine grow in a
+  // Web Worker made from the bundle (the page is file:// here, as on a phone's saved copy) with none
+  // failing; then every standing tree and every bush is a plant and the only boxes left in the static
+  // pass are rocks and stumps; the default view uses more than one level of detail and a far one only
+  // impostors; a bush is drawn in its state of picking; grass blades only close in, never on a site.
+  const floraT0 = Date.now();
+  const grown = await page.waitForFunction(() => { const f = window.__CS.G.R.flora; return f.pending() === 0 || f.failed.length > 0; }, null, { timeout: 180000, polling: 500 }).then(() => Date.now() - floraT0).catch(() => null);
+  const fl0 = await page.evaluate(() => { const f = window.__CS.G.R.flora; return { mode: f.mode, ready: f.ready, failed: f.failed, kinds: Object.fromEntries(Object.entries(f.plants).map(([k, v]) => [k, v.filter(Boolean).length])) }; });
+  check('every plant grows in a worker within three minutes, none failing (oak, pine, palm x2; the currant full, half and bare)',
+    grown != null && fl0.mode === 'worker' && fl0.failed.length === 0 && fl0.ready === 9 && fl0.kinds.oak === 2 && fl0.kinds.pine === 2 && fl0.kinds.palm === 2 && fl0.kinds.currant === 3,
+    JSON.stringify({ ms: grown, ...fl0 }), true);
+  const plants = await page.evaluate(() => {
+    const G = window.__CS.G, R = G.R, F = R.flora, sim = G.sim, isl = sim.isl, k = R.cam, was = { ...k, fly: null };
+    G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 12 * 3600;
+    const draw = (v) => { Object.assign(k, { fly: null }, v); return R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); };
+    const def = draw({ tx: isl.camp.x, tz: isl.camp.z, dist: 70, pitch: 0.6 });
+    const ids = (key) => F.plants[key].filter(Boolean).map((p) => p.id), count = (key) => ids(key).reduce((n, id) => n + (F.inst[id] || []).length, 0);
+    const standing = isl.trees.filter((t) => !sim.world.felled[t.id]).length;
+    const rocksLeft = isl.rocks.filter((r) => (sim.world.rocks[r.id] ?? r.n) > 0).length, stumps = isl.trees.length - standing;
+    const far = draw({ dist: 400, pitch: 0.7 });
+    // a bush picked bare, then to 2 portions: drawn as the bare plant, then the half one
+    const b = isl.bushes[7], had = sim.world.bushes[b.id], at = (key, v) => (F.inst[F.plants[key][v].id] || []).some((o) => Math.abs(o.x - b.x) < 1e-6 && Math.abs(o.z - b.z) < 1e-6);
+    sim.world.bushes[b.id] = 0; draw({ tx: b.x, tz: b.z, dist: 70 }); const bare = [at('currant', 0), at('currant', 1), at('currant', 2)];
+    sim.world.bushes[b.id] = 2; draw({}); const half = [at('currant', 0), at('currant', 1), at('currant', 2)];
+    if (had === undefined) delete sim.world.bushes[b.id]; else sim.world.bushes[b.id] = had; draw({});
+    // grass round a grassy target, close and far
+    // (at the first site, where the rule about sites can bite; else on grass 20-60 m from camp)
+    let gx = isl.camp.x, gz = isl.camp.z;
+    if (sim.sites.length) { gx = sim.sites[0].x; gz = sim.sites[0].z; } else for (let i = 0; i < isl.cover.length; i++) { const x = (i % isl.W + 0.5) * 2, z = (Math.floor(i / isl.W) + 0.5) * 2; if (isl.cover[i] === 3 && Math.hypot(x - isl.camp.x, z - isl.camp.z) < 60 && Math.hypot(x - isl.camp.x, z - isl.camp.z) > 20) { gx = x; gz = z; break; } }
+    const close = draw({ tx: gx, tz: gz, dist: 12, pitch: 0.4 }), cells = F.cells.slice();
+    const onSite = cells.filter((c) => sim.sites.some((st) => Math.hypot(st.x - (c.x + 1), st.z - (c.z + 1)) < 3.2)).length;
+    const notGrass = cells.filter((c) => isl.cover[Math.floor((c.z + 1) / 2) * isl.W + Math.floor((c.x + 1) / 2)] !== 3).length;
+    const farGrass = draw({ dist: 70 }).flora.grassBlades;
+    Object.assign(k, was);
+    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps,
+      defLod: def.flora.instances, farLod: far.flora.instances, bare, half, blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
+  });
+  check('once grown, every standing tree and every bush is a plant, and the static boxes left are the rocks and stumps',
+    plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === plants.rocksLeft + plants.stumps, JSON.stringify(plants), true);
+  check('levels of detail: the default view draws plants at 2+ levels, a far one impostors only',
+    plants.defLod.filter((n) => n > 0).length >= 2 && plants.farLod[3] > 0 && plants.farLod[0] + plants.farLod[1] + plants.farLod[2] === 0, JSON.stringify({ def: plants.defLod, far: plants.farLod }), true);
+  check('a bush picked bare is drawn as the bare currant, one with 2 portions left as the half-picked one',
+    plants.bare.join() === 'false,false,true' && plants.half.join() === 'false,true,false', JSON.stringify({ bare: plants.bare, half: plants.half }), true);
+  check('grass blades close in (on grass cover only, none within 3.2 m of a site), none at the default 70 m camera',
+    plants.blades > 10000 && plants.cells > 50 && plants.onSite === 0 && plants.notGrass === 0 && plants.farGrass === 0,
+    JSON.stringify({ blades: plants.blades, cells: plants.cells, onSite: plants.onSite, notGrass: plants.notGrass, farGrass: plants.farGrass, sites: plants.sites }), true);
 
   // follow each settler
   const follow = [];
@@ -359,10 +422,11 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   const de = (await yawNow()) - y0;
   check('Q / E still turn the way they did (Q yaw up, E yaw down)', dq > 0 && de < 0, 'Q ' + dq.toFixed(3) + ', E ' + de.toFixed(3));
 
-  // 16x advances the clock
+  // 16x advances the clock (a frame's step is capped at 0.1 s, so in software GL, where a frame of the
+  // plants can take longer than that, the game day runs slower than on a phone: hence the long wait)
   const t0 = await page.evaluate(() => window.__CS.G.sim.t);
   await page.click('.spd[data-i="5"]');
-  await page.waitForFunction((t0) => window.__CS.G.sim.t - t0 >= 4 * 3600, t0, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction((t0) => window.__CS.G.sim.t - t0 >= 4 * 3600, t0, { timeout: 180000 }).catch(() => {});
   const t1 = await page.evaluate(() => window.__CS.G.sim.t);
   check('16× advances the clock ≥ 4 game hours', t1 - t0 >= 4 * 3600, ((t1 - t0) / 3600).toFixed(1) + ' h');
   await page.click('.spd[data-i="0"]');

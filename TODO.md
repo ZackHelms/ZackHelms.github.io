@@ -343,6 +343,18 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Playtest the zmh-flora plants** (shipped 2026-12-04, "improve foliage... then import
+  into colony sim"; `build 2026-12-05 00:43 UTC`). The trees are zmh-flora's oak, Scots pine and coconut palm (two of
+  each, scaled to each tree), the berry bushes red currants that lose their berries as they are
+  picked (full, half, bare), and meadow grass blades grow round the camera's target once it comes
+  within about 65 m; everything sways in a trade wind from the east-south-east. They grow in the
+  first 10 seconds or so (boxes until then). Look from the default camera, zoom down to a settler at
+  work in the oak wood, orbit a bush before and after it is picked, and watch the wood at dusk; on
+  the phone (the low preset), the frame rate in the wood. Calls to overrule: the grass coloured from
+  the terrain rather than the meadow's own green, no grass blades from the default 70 m camera, the
+  wind direction, desktop on the high preset. Known: a settler in the wood can be lost under the
+  crowns from above (no canopy fade). Context: `.claude/colony-sim.md` § The plants. The kit and its
+  library: zmhstudio `plugins/zmh-flora/`, `library/flora/`.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

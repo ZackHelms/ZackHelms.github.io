@@ -1,11 +1,12 @@
 // render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
 // like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; everything else is instanced boxes. Settlers are zmh-anim skinned meshes
+// settlers walk on; buildings, rocks, stumps and loads are instanced boxes. Trees, bushes and grass are
+// zmh-flora plants (src/flora-*.js, vendored; grown by src/flora-host.js). Settlers are zmh-anim skinned meshes
 // posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
-import { COVER, heightAt } from './island.js';
+import { CELL, COVER, heightAt } from './island.js';
 import { BUILDINGS } from './data.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY } from './sim.js';
@@ -14,6 +15,10 @@ import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.j
 import { TOOL_MATERIALS, toolMesh } from './handtools.js';
 import { workBoxes, workTools } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
+import { createFloraGL } from './flora-gl.js';
+import { grassPatch } from './flora-grass.js';
+import { GRASSES } from './flora-species.js';
+import { FLORA_JOBS, startFlora } from './flora-host.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -25,6 +30,19 @@ const SKY_FRAME = { east: [1, 0, 0], up: [0, 1, 0], north: [0, 0, -1] }; // the 
 const SUN_GAIN = 1.8;                                                     // sunlight on the scene, x the kit's sun colour
 const AMB_GAIN = 1.4;                                                     // sky ambient, x the kit's ambient
 const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a moonless night still shows the settlers (a watched sim)
+// Plants (zmh-flora; assumed, not decided): the trade wind at 15 deg S blows from the east-south-east,
+// so toward x- and a little north (z-); a breeze that rises and falls over minutes, never still.
+const WIND_DIR = [-0.924, -0.383];
+const windAt = (t) => 0.42 + 0.18 * Math.sin(t * 0.031) * Math.sin(t * 0.017 + 1);
+// Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
+// at 0.45 of the distance, and grass is thinner and nearer.
+// ?flora=high|medium|low picks one by hand (for checks and comparisons).
+const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
+const FLORA_Q = FLORA_PRESETS[typeof location === 'object' && new URLSearchParams(location.search).get('flora')] || (PHONE ? FLORA_PRESETS.low : FLORA_PRESETS.high);
+// Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
+// pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
+const GRASS_NEAR = 30, GRASS_FAR = 65;
 
 const VS_TERRAIN = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
@@ -41,6 +59,17 @@ vec3 light(vec3 W, vec3 N, vec3 alb){
   c += alb * vec3(1.0, 0.55, 0.22) * fi * max(dot(N, fl / max(fd, 0.01)), 0.0);
   float f = 1.0 - exp(-length(W - uEye) / uFogD);
   return mix(c, uFog, clamp(f, 0.0, 0.8));
+}`;
+// zmh-flora's lighting hook (src/flora-shaders.js): this scene's own light() (sun, moon, sky,
+// fire, fog) with the leaf terms the kit's default adds, occlusion inside a crown and sunlight
+// through a leaf seen against the sun, and the same gamma as every program here.
+const FLORA_LIGHT = `${LIGHT}
+vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
+  vec3 c = light(W, N, alb * mix(0.5, 1.0, m.z));
+  float back = max(dot(-N, uSun), 0.0) * m.y * (0.5 + 0.5 * pow(max(dot(-V, uSun), 0.0), 4.0));
+  float f = clamp(1.0 - exp(-length(W - uEye) / uFogD), 0.0, 0.8);
+  c += alb * m.z * uSunCol * back * 0.8 * (1.0 - f);
+  return pow(c, vec3(1.0 / 2.2));
 }`;
 const FS_TERRAIN = `#version 300 es
 precision highp float;
@@ -193,6 +222,27 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
 /* ------------------------------ the renderer ------------------------------ */
+// The plants, one set a page: they grow off the main thread (src/flora-host.js), and a new
+// island's renderer draws on the same canvas and context, so it takes the plants already grown
+// rather than growing them again beside the old ones.
+let FLORA = null;
+function floraFor(gl) {
+  if (FLORA && FLORA.ctx === gl) return FLORA;
+  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {} };
+  try { FL.gl = createFloraGL(gl, { light: FLORA_LIGHT }); } catch (e) { FL.failed.push('renderer: ' + (e.message || e)); return FL; }
+  // the blades take the terrain's own grass colour (darker at the root, paler at the tip), so the
+  // patch round the camera does not show as a disc on the flat cells; the shape is the meadow's
+  const G = GRASSES.meadow, g = COVER_COL[COVER.GRASS].map((v) => v * 255);
+  FL.gl.addGrass(grassPatch('meadow', { size: CELL, seed: 3 }), { base: g.map((v) => v * 0.78), tip: g.map((v, k) => Math.min(255, v * 1.22 + [18, 10, 0][k])), dry: [176, 160, 104] }, G.habit.segs);
+  const run = startFlora((job, r) => {
+    const id = FL.gl.addPlant({ ...r.lods, lod2Materials: { ...r.materials, card: r.card } }, r.materials, r.height);
+    (FL.plants[job.key] ??= [])[job.variant] = { id, height: r.height };
+    FL.ready++; FL.notify();
+  }, (job, msg) => FL.failed.push(job.key + ' ' + job.variant + ': ' + msg));
+  FL.mode = run.mode; FL.pending = run.pending;
+  return FL;
+}
+
 export function makeRenderer(canvas, isl) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
@@ -331,14 +381,43 @@ export function makeRenderer(canvas, isl) {
 
   /* static scenery: trees, rocks, bushes. Rebuilt when the world changes. */
   let staticSig = '';
+
+  /* plants: zmh-flora's trees, the currant bush and meadow grass (floraFor, below makeRenderer).
+     Each kind replaces its boxes as its plant arrives (buildStatic). */
+  const FL = floraFor(gl);
+  FL.notify = () => { staticSig = ''; }; FL.cellAt = null;
+  const VARIANTS = {};
+  for (const j of FLORA_JOBS) VARIANTS[j.key] = Math.max(VARIANTS[j.key] ?? 0, j.variant + 1);
+  // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,
+  // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
+  function grassCells(sim) {
+    const R = FLORA_Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
+    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length;
+    if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
+    FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
+    for (let cz = Math.max(0, Math.floor((fz - R) / C)); cz <= Math.min(H - 1, Math.floor((fz + R) / C)); cz++) {
+      for (let cx = Math.max(0, Math.floor((fx - R) / C)); cx <= Math.min(W - 1, Math.floor((fx + R) / C)); cx++) {
+        const i = cz * W + cx, x = (cx + 0.5) * C, z = (cz + 0.5) * C;
+        if (isl.cover[i] !== COVER.GRASS || isl.h[i] < 0.6 || Math.hypot(x - fx, z - fz) > R) continue;
+        if (sim.sites.some((st) => Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
+        const y = cornerY(cx, cz), edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isl.cover[Math.min(H - 1, Math.max(0, cz + dz)) * W + Math.min(W - 1, Math.max(0, cx + dx))] !== COVER.GRASS);
+        // shorter at the edge of the grass, so it thins out onto sand and rock instead of standing as a wall
+        FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: edge ? 0.5 : 1 });
+      }
+    }
+    FL.gl.setGrassCells(FL.cells);
+  }
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
     S.length = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
+    const inst = {};   // zmh-flora plant id -> its instances
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
       if (W2.felled[t.id]) { box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]); continue; }
+      const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
+      if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
         box(S, t.x, y, t.z, 0.28, t.h, 0.28, j, [0.42, 0.32, 0.2]);
         for (let k = 0; k < 4; k++) box(S, t.x + Math.cos(k * 1.57 + j) * 1.1, y + t.h - 0.2, t.z + Math.sin(k * 1.57 + j) * 1.1, 2.6, 0.18, 0.7, k * 1.57 + j, [0.25, 0.5, 0.16], -0.25);
@@ -358,11 +437,16 @@ export function makeRenderer(canvas, isl) {
     }
     for (const b of isl.bushes) {
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
+      // the bush in its state of picking: full (4-6 portions left), half (1-3), bare
+      const p = FL.plants.currant?.[n >= 4 ? 0 : n >= 1 ? 1 : 2];
+      if (p) { (inst[p.id] ??= []).push({ x: b.x, y: y - 0.05, z: b.z, yaw: (b.id * 2.399) % 6.2832, scale: 1, tint: (b.id * 0.618) % 1 }); continue; }
       box(S, b.x, y, b.z, 1.4, 0.9, 1.4, b.id, [0.16, 0.34, 0.12]);
       for (let k = 0; k < Math.min(6, n); k++) box(S, b.x + Math.cos(k * 2.1 + b.id) * 0.55, y + 0.5 + (k % 3) * 0.12, b.z + Math.sin(k * 2.1 + b.id) * 0.55, 0.16, 0.16, 0.16, 0, [0.7, 0.05, 0.12]);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
+    FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
+    if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
   }
   buildStatic(null);
 
@@ -448,7 +532,10 @@ export function makeRenderer(canvas, isl) {
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     vw = canvas.clientWidth; vh = canvas.clientHeight;
     gl.viewport(0, 0, cw, ch);
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks).length + ':' + Object.values(sim.world.bushes).reduce((a, b) => a + b, 0);
+    // what the static scene shows: every tree felled, every rock's size and every bush's picking (the
+    // whole of each: a sum or a length can stay the same while the scene changes, e.g. a bush first
+    // picked bare, which adds a 0)
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     // camera
     if (cam.fly) { const k = Math.min(1, cam.fly.k += 0.06); const e = k * k * (3 - 2 * k); for (const f of ['tx', 'ty', 'tz', 'dist']) cam[f] = cam.fly.from[f] + (cam.fly.to[f] - cam.fly.from[f]) * e; if (k >= 1) cam.fly = null; }
@@ -478,6 +565,20 @@ export function makeRenderer(canvas, isl) {
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(boxStatic.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, boxStatic.n);
+    // the plants: zmh-flora draws every level of detail and the grass in this pass, lit by setCommon
+    let flora = null;
+    if (FL.gl) {
+      const fadeIn = Math.max(0, Math.min(1, (GRASS_FAR - cam.dist) / (GRASS_FAR - GRASS_NEAR))), grass = fadeIn > 0.02;
+      if (grass) grassCells(sim);
+      FL.gl.draw({
+        VP, eye, wind: { t, dir: WIND_DIR, strength: windAt(t) }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
+        grassRadius: FLORA_Q.grassRadius, grassDensity: FLORA_Q.grassDensity * fadeIn, lodScale: FLORA_Q.lodScale, forceLod: opts.forceLod,
+        uniforms: (p, U) => setCommon(null, U, env, t, fire),
+      });
+      const st = FL.gl.stats;
+      flora = { ready: FL.ready, pending: FL.pending(), mode: FL.mode, failed: FL.failed.slice(), instances: st.instances.slice(), grassBlades: st.grassBlades, triangles: Math.round(st.triangles) };
+      gl.useProgram(P.box.p);
+    }
     dyn.length = 0; buildDynamic(sim, rigs, t);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
@@ -552,7 +653,7 @@ export function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -638,7 +739,7 @@ export function makeRenderer(canvas, isl) {
     return null;
   }
   return {
-    gl, cam, frame, project, pickGround,
+    gl, cam, frame, project, pickGround, flora: FL,
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },
     pan(dx, dy) {
       // drag the ground: the point under the cursor follows it

@@ -442,15 +442,18 @@ listed under § Calls made while building.
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
+| `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (1a4c070), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
+| `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
-| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
+| `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
 | `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 400 ticks a frame), interpolation, input, follow, autosave every game hour |
-| `build.mjs` | each module becomes its own `{ }` block; exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports |
+| `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports |
 | `tools/test-sim.mjs` | 80 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait) |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
+| `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
 
 ### Architecture notes
@@ -587,6 +590,71 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
 - `frame()` also returns `flames` (sprites drawn) and `emissiveBoxes` (box instances with the
   emissive flag) for the drive suite's three campfire rows.
 
+### The plants
+
+- **What** (CD, 2026-12-04: "improve foliage... then import into colony sim"; realistic, LOD to fit,
+  desktop first, phones a low preset): every standing tree is a zmh-flora plant (oak, Scots pine,
+  coconut palm, two grown variants each, a tree's own height by instance scale), every bush the
+  red currant in its state of picking (4-6 portions left, 1-3, none: three plants grown with the
+  kit's `makeShrub(..., { fruit })`, 1 / 0.5 / 0), and meadow grass blades round the camera's
+  target. Felled stumps, rocks, buildings and loads are still boxes.
+- **Grown off the main thread.** A plant takes about a second (oak 1.3 s, currant 0.4 s; all nine
+  about 10-12 s in headless Chromium). `build.mjs` wraps the 16 vendored modules in one function,
+  `FLORA_KIT`, run once where it stands and given `FLORA_KIT.names`; `startFlora` makes a Web Worker
+  from a Blob of `let <names>; (FLORA_KIT)(); floraBuild; floraTransfers` and posts every job. The
+  worker sends back typed arrays (mesh buffers and atlases transferred, the species' maps copied,
+  since it keeps them cached for the next plant). A blob worker works from `file://` in Chromium
+  (the drive suite runs that way). Where none can be made (src/ served as modules, where
+  `FLORA_KIT` does not exist) the jobs run on the main thread one per timer tick, stalling about a
+  second each. Until a kind's first plant arrives, its old boxes are drawn (`buildStatic`).
+- **One set a page.** A new island makes a new renderer on the same canvas, so `floraFor(gl)` keeps
+  the plants in a module-level `FLORA` keyed on the context: they are grown once and kept.
+- **Variants.** Tree `t` uses variant `t.id % 2` of its kind, or the first grown until its own
+  arrives (so a tree swaps at most once); yaw and tint from the tree's hash.
+- **Light.** `FLORA_LIGHT` gives the kit its `floraLight(W, N, V, alb, m)`: the scene's own
+  `light()` (sun, moon, sky, fire, fog) on the albedo darkened by crown occlusion (`m.z`), plus
+  sunlight through a leaf seen against the sun (`m.y`, faded by the same fog), gamma 2.2 like every
+  program here. The kit's camera uniform is `uFloraEye`, since `light()` declares `uEye`; the host's
+  uniforms are set by `setCommon` from the kit's `uniforms(prog, U)` hook.
+- **Grass.** One 2 m patch (the terrain's cell) drawn instanced per grass-cover cell within the
+  radius of the target, laid on its terrain quad's first triangle (corner plus slope), skipped on
+  cells within 3.2 m of a site, half height on cells next to other cover (so it thins onto sand
+  rather than standing as a wall). Blade colours come from the terrain's own grass colour, darker
+  at the root and paler at the tip: the meadow's KB colours made a dark disc on the flat cells.
+  Blades fade in as the camera comes down (none past 65 m, all by 30 m): at the default 70 m a
+  blade is under a pixel and cost about 2.7M triangles for nothing.
+- **Presets** (`FLORA_PRESETS`): desktop **high** (the kit's distances, grass radius 20 m), phones
+  (a coarse pointer on a screen under 900 px) **low** (levels hand over at 0.45 of the distance,
+  grass 12 m at 0.4 density); `?flora=high|medium|low` picks one by hand. Measured triangles
+  (headless, noon, 1200 x 760):
+
+  | View | high | medium | low |
+  |---|---|---|---|
+  | Default camera (70 m) | 0.40M | 0.36M | 0.02M |
+  | 40 m | 3.45M | 2.06M | 0.44M |
+  | Following a settler (9 m) | 1.67M | 0.96M | 0.17M |
+  | Eye level in the oak wood | 5.55M | 3.60M | 2.56M |
+
+- **Wind** (assumed, not decided): the trade wind from the east-south-east (`WIND_DIR`, toward x-
+  and a little z-), strength 0.24-0.60 rising and falling over minutes (`windAt`), on the frame's
+  real seconds like the campfire, so it does not race at 16x.
+- **Checks**: `frame()` returns `flora` (ready, pending, mode, failed, instances per level, grass
+  blades, triangles) and `staticBoxes`; `R.flora` is the set, `R.flora.inst` which plant each tree
+  and bush was drawn as. The drive suite's § 10 has five rows, each negative-tested.
+- **What the plants changed in older rows** (found by the first full run, 2026-12-04):
+  - *The static scene's signature* (`frame()`, `sig`) summed the bushes' portions, so a bush first
+    picked bare (an entry of 0 added, the sum unchanged) kept its full plant. It now carries the whole
+    of `felled`'s count, `rocks` and `bushes` (the rocks' JSON length had the same hole: 5 to 4 is
+    the same length).
+  - *§ 9's axe row* drew with the plants on: on some islands the camera, 2.2 m from the settler,
+    stood inside the next oak's crown and the axe changed no pixels. It now leaves the plants out of
+    its two frames, and waits for the swing to be raised (its clock runs on frames, so where it was
+    after 45 of them depended on how slow a frame was).
+  - *"16x advances the clock"*: a frame's step is capped at 0.1 s, so in software GL, where a frame
+    with the plants takes longer than that, the game day runs slow; the row waits up to 180 s.
+- **To update the plants**: change zmh-flora upstream, commit, `node games/colony-sim/tools/vendor-flora.mjs
+  <zmhstudio>`, rebuild. To add a kind: a row in `FLORA_JOBS` and a branch in `buildStatic`.
+
 ### Motion
 
 Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and the pose come from
@@ -719,6 +787,9 @@ above 50 for two days (washing and bedtime are the usual last lessons).
   a mood lift. The pond is about four hours away, so it is not a regular bath yet.
 - Buildings do not block walking. Their walls have door gaps drawn, but the nav grid ignores them.
 - The sky (plan colonysimc, 2026-11-26): 15°S 150°W, day 1 = 5 July 2027 (two days after a new moon, so full around day 14-16), local mean solar time, frame +x east / +y up / −z north (the island's own compass), no constellation lines, a night ambient floor so settlers stay readable on a moonless night (tuned SUN_GAIN 1.8, AMB_GAIN 1.4, NIGHT_FLOOR [0.035, 0.042, 0.075] in render.js, against screenshots of the old build), fog coloured from the disc-free sky radiance at the horizon.
+- The plants (2026-12-04): two variants per tree kind grown at 10 m (oak, pine) and 7.5 m (palm),
+  scaled to each tree; the bush in three states of picking; grass coloured from the terrain, not
+  the meadow's KB colours; desktop high and phones low; the trade-wind direction. See § The plants.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).
@@ -726,6 +797,10 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo.
 
 ## Known limits of the draft
+- Plants: a settler working in the oak wood can be lost under the crowns from the default camera
+  (real crowns are wider than the old boxes; no canopy fade yet). On the low preset a view at eye
+  level in the wood still draws a few oaks at full detail (2.6M triangles), heavy for a phone.
+  Until the worker has grown a kind (about 10 s for all), that kind is its old boxes.
 - Settlers walk through buildings and each other.
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt
   (CS-4).

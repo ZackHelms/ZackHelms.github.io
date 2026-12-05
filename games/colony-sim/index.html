@@ -71,7 +71,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media (max-width:820px){.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-04 19:36 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 00:43 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -102,7 +102,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, gust, windTree, windGrass, windMesh, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -7659,15 +7659,2774 @@ campfireParticlesShaders = function campfireParticlesShaders(params) {
 }
 
 }
+function FLORA_KIT() {
+/* ===== flora-rng.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// rng.mjs - seeded randomness for zmh-flora. Every generator takes a seed and draws from named
+// streams, so adding a draw to one part (leaves) never changes another (branches).
+
+// 32-bit string/number hash (FNV-1a over the text).
+hash32 = function hash32(...parts) {
+  let h = 0x811c9dc5;
+  const s = parts.join('|');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+
+// mulberry32: a small, well-mixed 32-bit generator.
+floraRng = function floraRng(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    range: (lo, hi) => lo + next() * (hi - lo),
+    jitter: (v, frac) => v * (1 + (next() * 2 - 1) * frac),
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    chance: (p) => next() < p,
+    // a sum of three uniforms: a cheap bell in [-1, 1]
+    bell: () => (next() + next() + next()) / 1.5 - 1,
+  };
+}
+
+// streams(seed)('leaves') -> an rng that depends only on the seed and the name.
+streams = function streams(seed) {
+  return (name) => floraRng(hash32(seed, name));
+}
+
+}
+/* ===== flora-vec.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// vec.mjs - the little 3-vector maths zmh-flora uses (plain arrays).
+add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+madd = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+len = (a) => Math.hypot(a[0], a[1], a[2]);
+norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// any unit vector perpendicular to unit a
+perp = function perp(a) {
+  const h = Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  return norm(cross(h, a));
+}
+// rotate v about unit axis k by angle (Rodrigues)
+rotate = function rotate(v, k, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang), kv = cross(k, v), d = dot(k, v) * (1 - c);
+  return [v[0] * c + kv[0] * s + k[0] * d, v[1] * c + kv[1] * s + k[1] * d, v[2] * c + kv[2] * s + k[2] * d];
+}
+// a direction at `fromVert` radians from +y, heading `az` radians (0 = +x, toward +z)
+dirFromAngles = (fromVert, az) => [Math.sin(fromVert) * Math.cos(az), Math.cos(fromVert), Math.sin(fromVert) * Math.sin(az)];
+DEG = Math.PI / 180;
+
+}
+/* ===== flora-species.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// species.mjs - every plant zmh-flora can grow, as data.
+//
+// Each entry has three parts:
+//   kb     - the generator-parameter table of its article in zmhstudio's botany knowledge base
+//            (templates/design/trees/species/*.md, templates/design/flora/**). Copied verbatim;
+//            tests/species.test.mjs parses the articles and fails if a value here differs. Change
+//            the article first (the tree-expert agent owns it), then this.
+//   habit  - what the tables do not say but a generator needs (crown shape function, how far the
+//            leader runs, droop by order, leaf spacing). Tuned by eye against the articles' prose
+//            and photographs: assumed, not sourced, unless a note says otherwise.
+//   maps   - which texture recipe (lib/textures.mjs) draws its leaves and bark.
+// Sizes are metres unless a key says cm or mm. Colours are display-encoded (sRGB) 0-255.
+
+FLORA_VERSION = 1;
+
+TREES = Object.freeze({
+  oak: {
+    name: 'oak', title: 'English oak', latin: 'Quercus robur', article: 'trees/species/english-oak.md',
+    kb: {
+      silhouette: 'spreading', heightToWidth: 1.2, trunkFraction: 0.15, counts: [1, 6, 4, 6], angles: [55, 50, 45],
+      lengthRatio: 0.65, droop: 0.0, twigDensity: 'medium', leafShape: 'lobed-oval', leafCm: 10,
+      leafRGB: [60, 96, 45], barkStyle: 'ridged', barkDark: [52, 46, 40], barkLight: [122, 112, 98],
+    },
+    underRGB: [130, 150, 125],
+    habit: {
+      height: 12, radiusPerHeight: 0.021, leaderTo: 0.4, shape: 'hemispherical', angleJitter: 20,
+      droopByOrder: [0, 0.14, 0.08, 0.1], wander: [0.06, 0.3, 0.34, 0.32], segs: [6, 8, 5, 3],
+      lowLimbDrop: 30, leafOrder: 3, leafWidth: 0.55, petioleCm: 0.6, phyllotaxis: 'spiral', tipFan: 5, leafUp: 0.25,
+      shoots: { len: [0.12, 0.3], angle: [35, 60], up: 0.35, fromOrders: 2 },
+      countScale: [1, 1.5, 2, 2], childStart: [0, 0, 0.35, 0.2], maxLeaves: 60000, lai: 2.4,
+    },
+  },
+  birch: {
+    name: 'birch', title: 'Silver birch', latin: 'Betula pendula', article: 'trees/species/silver-birch.md',
+    kb: {
+      silhouette: 'slender', heightToWidth: 2.5, trunkFraction: 0.35, counts: [1, 10, 4, 8], angles: [30, 45, 170],
+      lengthRatio: 0.6, droop: -0.6, twigDensity: 'medium', leafShape: 'pointed-oval', leafCm: 5,
+      leafRGB: [96, 138, 58], barkStyle: 'papery-banded', barkDark: [42, 40, 38], barkLight: [226, 223, 216],
+    },
+    underRGB: [150, 170, 120],
+    habit: {
+      height: 14, radiusPerHeight: 0.012, leaderTo: 0.97, shape: 'tend-flame', angleJitter: 12,
+      droopByOrder: [0, 0.05, -0.35, -1.1], wander: [0.03, 0.1, 0.16, 0.12], segs: [7, 5, 4, 5],
+      lowLimbDrop: 0, leafOrder: 3, leafWidth: 0.7, petioleCm: 2, phyllotaxis: 'spiral', tipFan: 3, leafUp: 0.0,
+      shoots: { len: [0.15, 0.4], angle: [25, 50], up: -0.5 },
+    },
+  },
+  willow: {
+    name: 'willow', title: 'Weeping willow', latin: 'Salix babylonica', article: 'trees/species/weeping-willow.md',
+    kb: {
+      silhouette: 'weeping', heightToWidth: 0.9, trunkFraction: 0.12, counts: [1, 5, 6, 12], angles: [35, 70, 180],
+      lengthRatio: 0.75, droop: -0.9, twigDensity: 'dense', leafShape: 'lanceolate', leafCm: 10,
+      leafRGB: [124, 165, 72], barkStyle: 'coarse', barkDark: [58, 52, 46], barkLight: [118, 108, 92],
+    },
+    underRGB: [168, 190, 165],
+    habit: {
+      height: 12, radiusPerHeight: 0.026, leaderTo: 0.42, shape: 'spherical', angleJitter: 12,
+      droopByOrder: [0, -0.45, -0.8, -1.6], wander: [0.05, 0.12, 0.12, 0.05], segs: [5, 7, 6, 9],
+      lowLimbDrop: 0, leafOrder: 3, leafWidth: 0.16, petioleCm: 0.5, phyllotaxis: 'spiral', tipFan: 3, leafUp: -0.2,
+      shoots: { len: [0.3, 0.7], angle: [15, 35], up: -0.9 },
+      weepLength: [1.6, 3.0], maxLeaves: 60000,
+    },
+  },
+  cypress: {
+    name: 'cypress', title: 'Italian cypress', latin: 'Cupressus sempervirens', article: 'trees/species/italian-cypress.md',
+    kb: {
+      silhouette: 'columnar', heightToWidth: 10, trunkFraction: 0.03, counts: [1, 50, 5, 6], angles: [15, 25, 30],
+      lengthRatio: 0.5, droop: 0.6, twigDensity: 'dense', leafShape: 'scale-spray', leafCm: 0.3,
+      leafRGB: [48, 72, 44], barkStyle: 'stringy', barkDark: [78, 70, 62], barkLight: [132, 122, 110],
+    },
+    underRGB: [60, 84, 52],
+    habit: {
+      height: 14, radiusPerHeight: 0.012, leaderTo: 0.98, shape: 'tapered-cylindrical', angleJitter: 8,
+      droopByOrder: [0, 0.35, 0.3, 0.3], wander: [0.02, 0.06, 0.1, 0.1], segs: [10, 3, 2, 2],
+      lowLimbDrop: 0, leafOrder: 2, sprayCm: 24, lai: 14, shoots: { len: [0.1, 0.22], angle: [20, 40], up: 0.6 }, leafWidth: 0.55, petioleCm: 0, phyllotaxis: 'spiral', tipFan: 2, leafUp: 0.4,
+    },
+  },
+  maple: {
+    name: 'maple', title: 'Japanese maple', latin: 'Acer palmatum', article: 'trees/species/japanese-maple.md',
+    kb: {
+      silhouette: 'layered', heightToWidth: 0.9, trunkFraction: 0.15, counts: [1, 6, 5, 10], angles: [45, 75, 80],
+      lengthRatio: 0.7, droop: -0.15, twigDensity: 'dense', leafShape: 'palmate-5', leafCm: 7,
+      leafRGB: [98, 140, 58], barkStyle: 'smooth', barkDark: [92, 86, 80], barkLight: [150, 140, 130],
+    },
+    underRGB: [140, 165, 110],
+    trunks: [1, 3],
+    habit: {
+      height: 6, radiusPerHeight: 0.02, leaderTo: 0.45, shape: 'hemispherical', angleJitter: 15,
+      droopByOrder: [0, -0.05, -0.12, -0.2], wander: [0.05, 0.14, 0.16, 0.18], segs: [5, 5, 4, 3],
+      lowLimbDrop: 0, leafOrder: 3, leafWidth: 1.0, petioleCm: 3, phyllotaxis: 'opposite', tipFan: 4, leafUp: 0.35,
+      shoots: { len: [0.1, 0.25], angle: [40, 70], up: 0.2, fromOrders: 2 },
+    },
+  },
+  pine: {
+    name: 'pine', title: 'Scots pine', latin: 'Pinus sylvestris', article: 'trees/species/scots-pine.md',
+    kb: {
+      silhouette: 'conifer-irregular', heightToWidth: 2.5, trunkFraction: 0.55, counts: [1, 6, 5, 8], angles: [70, 55, 40],
+      lengthRatio: 0.6, droop: 0.15, twigDensity: 'medium', leafShape: 'needle-tuft', leafCm: 5.5,
+      leafRGB: [98, 128, 108], barkStyle: 'plated-flaky', barkDark: [84, 68, 58], barkLight: [198, 116, 62],
+    },
+    underRGB: [90, 118, 100],
+    habit: {
+      height: 14, radiusPerHeight: 0.016, leaderTo: 0.92, shape: 'spherical', angleJitter: 18,
+      droopByOrder: [0, -0.15, 0.3, 0.35], wander: [0.05, 0.2, 0.26, 0.28], segs: [8, 6, 4, 3],
+      lowLimbDrop: 0, leafOrder: 3, tuftCm: 16, shoots: { len: [0.1, 0.25], angle: [30, 55], up: 0.5 }, leafWidth: 0.6, petioleCm: 0, phyllotaxis: 'spiral', tipFan: 2, leafUp: 0.45,
+      stubWhorls: 4, countScale: [1, 1.6, 1.6, 1.5], childStart: [0, 0, 0.3, 0.2], maxLeaves: 40000,
+    },
+  },
+  palm: {
+    name: 'palm', title: 'Coconut palm', latin: 'Cocos nucifera', article: 'trees/species/coconut-palm.md',
+    kb: {
+      silhouette: 'palm', heightToWidth: 2.0, trunkFraction: 0.85, counts: [1, 28, 0, 0], angles: [30],
+      lengthRatio: 0.35, droop: -0.7, twigDensity: 'sparse', leafShape: 'pinnate-frond', leafCm: 75,
+      leafRGB: [88, 130, 52], barkStyle: 'ringed', barkDark: [92, 84, 74], barkLight: [160, 150, 136],
+    },
+    palmKb: { frondCount: 28, frondLength: 5.0, leafletsPerSide: 100, leafletWidthCm: 3, leanDeg: 12, trunkCm: [28, 45] },
+    underRGB: [110, 146, 70],
+    habit: { height: 12, segs: [14] },
+  },
+});
+
+SHRUBS = Object.freeze({
+  currant: {
+    name: 'currant', title: 'Red currant', latin: 'Ribes rubrum', article: 'flora/shrubs/red-currant.md',
+    kb: {
+      height: 1.3, spread: 1.3, stemCount: 10, stemAngle: 25, droop: -0.2, leafShape: 'palmate-3', leafCm: 6,
+      leafRGB: [84, 128, 56], stemDark: [88, 76, 66], stemLight: [170, 150, 112], fruit: 'berry-strig',
+      fruitMm: 10, fruitsPerCluster: 7, clusterCm: 6, fruitRGB: [196, 20, 32],
+    },
+    underRGB: [140, 160, 120],
+    habit: { strigs: 6, segs: [6, 3], leafWidth: 1.0, petioleCm: 4, sideShoots: 5 },
+  },
+});
+
+GRASSES = Object.freeze({
+  meadow: {
+    name: 'meadow', title: 'Meadow grass', latin: 'Lolium / Festuca / Poa sward', article: 'flora/grasses/meadow-grass.md',
+    kb: {
+      heightCm: [15, 45], bladeWidthMm: 4, bladeLengthCm: 30, tillersPerM2: 8000, clumping: 'sward', leanDeg: 25,
+      baseRGB: [52, 84, 38], tipRGB: [132, 160, 70],
+    },
+    // blades drawn per m2 at full density: far fewer, wider blades than the real tillers (art call)
+    habit: { bladesPerM2: 600, drawnWidthMm: 9, segs: 4 },
+  },
+});
+
+TREE_NAMES = Object.freeze(Object.keys(TREES));
+SHRUB_NAMES = Object.freeze(Object.keys(SHRUBS));
+GRASS_NAMES = Object.freeze(Object.keys(GRASSES));
+
+}
+/* ===== flora-wind.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// wind.mjs - one wind model for trees, shrubs and grass, in JS and the same maths in GLSL.
+//
+// After Sousa, "Vegetation Procedural Animation and Shading in Crysis" (GPU Gems 3, ch. 16):
+//   main bending  the whole plant leans and rocks with height above its base, squared, and the
+//                 point is put back on the sphere round the base so the trunk does not stretch;
+//   detail        each limb sways on its own phase, scaled by flex (0 at the trunk, rising with
+//                 path length out along the limbs, so a joint moves with both its branches);
+//   flutter       each leaf rocks along its normal, scaled by flutter (0 at its stem: the stem
+//                 never leaves its twig).
+// Gusts travel across the world along the wind direction (a sum of sines of the plant's world
+// position, as Ghost of Tsushima's grass samples one shared wind field), so a forest ripples.
+//
+// W = { t (seconds), dir: [x, z] unit vector the wind blows toward, strength 0..1 }
+// Vertex attributes (lib/mesh.mjs): wind = [flex, phase, flutter, leafPhase].
+
+gust = function gust(x, z, W) {
+  const a = x * W.dir[0] + z * W.dir[1], b = -x * W.dir[1] + z * W.dir[0];
+  return 0.62 + 0.38 * Math.sin(a * 0.09 - W.t * 1.6) * (0.65 + 0.35 * Math.sin(b * 0.045 + W.t * 0.27));
+}
+
+// Displace a plant-local point. p, n: local position and normal; w: [flex, phase, flutter, leafPhase];
+// H: the plant's height; o: [x, z] its base in the world (for the gust field and its own rhythm).
+windTree = function windTree(p, n, w, H, o, W) {
+  const s = W.strength * gust(o[0], o[1], W);
+  const ph0 = (o[0] * 0.37 + o[1] * 0.71) % 6.2832;
+  // main bending: a lean that breathes with the gust plus a slow rock
+  const lean = H * (0.012 + 0.03 * s) * s * (0.85 + 0.15 * Math.sin(W.t * 0.9 + ph0));
+  const rock = H * 0.004 * (0.3 + s) * Math.sin(W.t * 1.3 + ph0);
+  const h = Math.max(0, p[1]) / H, bf = h * h;
+  let x = p[0] + (W.dir[0] * lean - W.dir[1] * rock * 0.5) * bf;
+  let z = p[2] + (W.dir[1] * lean + W.dir[0] * rock * 0.5) * bf;
+  let y = p[1];
+  const l0 = Math.hypot(p[0], p[1], p[2]), l1 = Math.hypot(x, y, z);
+  if (l1 > 1e-6) { const k = l0 / l1; x *= k; y *= k; z *= k; }
+  // detail bending: the limb's own sway, up-and-down bob and a sideways shiver
+  const A = w[0] * (0.05 + 0.1 * s) * Math.min(1, H / 12 + 0.25);
+  const sw = 0.5 + 0.5 * Math.sin(W.t * 1.9 + w[1]);
+  const bob = Math.sin(W.t * 2.7 + w[1] * 1.3);
+  const sh = Math.sin(W.t * 1.3 + w[1] * 0.7);
+  x += A * (W.dir[0] * sw * s - W.dir[1] * sh * 0.3);
+  z += A * (W.dir[1] * sw * s + W.dir[0] * sh * 0.3);
+  y += A * bob * 0.35;
+  // leaf flutter along the normal
+  const f = w[2] * (0.012 + 0.03 * s) * Math.sin(W.t * (8.0 + w[3]) + w[3] * 7.0);
+  return [x + n[0] * f, y + n[1] * f, z + n[2] * f];
+}
+
+// Grass: the extra bend (radians) a blade at world (x, z) gets, and the turn toward the wind.
+windGrass = function windGrass(x, z, phase, W) {
+  const s = W.strength * gust(x, z, W);
+  return { bend: s * 0.9 + (0.08 + 0.18 * s) * Math.sin(W.t * 2.3 + phase + (x * W.dir[0] + z * W.dir[1]) * 0.8), turn: s };
+}
+
+WIND_GLSL = /* glsl */ `
+// zmh-flora wind: the same maths as lib/wind.mjs. uWindDir (blows toward, unit xz), uWindT (s),
+// uWindS (strength 0..1).
+uniform vec2 uWindDir;
+uniform float uWindT, uWindS;
+float floraGust(vec2 o) {
+  float a = dot(o, uWindDir), b = -o.x * uWindDir.y + o.y * uWindDir.x;
+  return 0.62 + 0.38 * sin(a * 0.09 - uWindT * 1.6) * (0.65 + 0.35 * sin(b * 0.045 + uWindT * 0.27));
+}
+// p, n: plant-local; w: (flex, phase, flutter, leafPhase); H: plant height; o: base xz in the world
+vec3 floraWindTree(vec3 p, vec3 n, vec4 w, float H, vec2 o) {
+  float s = uWindS * floraGust(o);
+  float ph0 = mod(o.x * 0.37 + o.y * 0.71, 6.2832);
+  float lean = H * (0.012 + 0.03 * s) * s * (0.85 + 0.15 * sin(uWindT * 0.9 + ph0));
+  float rock = H * 0.004 * (0.3 + s) * sin(uWindT * 1.3 + ph0);
+  float h = max(0.0, p.y) / H, bf = h * h;
+  vec3 q = vec3(p.x + (uWindDir.x * lean - uWindDir.y * rock * 0.5) * bf, p.y,
+                p.z + (uWindDir.y * lean + uWindDir.x * rock * 0.5) * bf);
+  float l1 = length(q);
+  if (l1 > 1e-6) q *= length(p) / l1;
+  float A = w.x * (0.05 + 0.1 * s) * min(1.0, H / 12.0 + 0.25);
+  float sw = 0.5 + 0.5 * sin(uWindT * 1.9 + w.y);
+  float bob = sin(uWindT * 2.7 + w.y * 1.3);
+  float sh = sin(uWindT * 1.3 + w.y * 0.7);
+  q.x += A * (uWindDir.x * sw * s - uWindDir.y * sh * 0.3);
+  q.z += A * (uWindDir.y * sw * s + uWindDir.x * sh * 0.3);
+  q.y += A * bob * 0.35;
+  float f = w.z * (0.012 + 0.03 * s) * sin(uWindT * (8.0 + w.w) + w.w * 7.0);
+  return q + n * f;
+}
+// grass: x = extra bend (radians), y = turn toward the wind (0..1)
+vec2 floraWindGrass(vec2 o, float phase) {
+  float s = uWindS * floraGust(o);
+  return vec2(s * 0.9 + (0.08 + 0.18 * s) * sin(uWindT * 2.3 + phase + dot(o, uWindDir) * 0.8), s);
+}
+`;
+
+// A mesh displaced by the wind on the CPU (previews, tests, CPU hosts): a copy with new positions.
+// H: the plant's height; o: its base [x, z] in the world (the gust field's input).
+windMesh = function windMesh(mesh, W, H, o = [0, 0]) {
+  const pos = new Float32Array(mesh.pos.length), p = [0, 0, 0], n = [0, 0, 0], w = [0, 0, 0, 0];
+  for (let i = 0; i < mesh.pos.length / 3; i++) {
+    for (let k = 0; k < 3; k++) { p[k] = mesh.pos[i * 3 + k]; n[k] = mesh.nrm[i * 3 + k]; }
+    for (let k = 0; k < 4; k++) w[k] = mesh.wind[i * 4 + k];
+    const q = windTree(p, n, w, H, o, W);
+    pos[i * 3] = q[0]; pos[i * 3 + 1] = q[1]; pos[i * 3 + 2] = q[2];
+  }
+  return { ...mesh, pos };
+}
+
+}
+/* ===== flora-grass.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// grass.mjs - meadow grass as instanced blades: a square patch of blade records a host tiles over
+// its ground, the blade's shape as a function (JS, and the same in GLSL for a vertex shader), and a
+// CPU mesh builder for previews.
+//
+// A blade is a strip of constant curvature: it rises from its base and bends through angle B over
+// its length L, so x(t) = L (1 - cos Bt) / B along its bending direction e and y(t) = L sin(Bt) / B
+// up. Wind adds to B and turns e toward the wind, so a blade bends without stretching. Sizes from
+// the knowledge base (templates/design/flora/grasses/meadow-grass.md): sward height, blade width,
+// lean; renderers draw far fewer, wider blades than the real tillers (habit.bladesPerM2,
+// habit.drawnWidthMm, an art call).
+//
+//   const P = grassPatch('meadow', { size: 2, seed: 1 });
+//   P.blades: Float32Array, STRIDE floats a blade: x, z, height, width, facing, lean, tint, phase
+
+
+
+
+STRIDE = 8;
+
+grassPatch = function grassPatch(name = 'meadow', opts = {}) {
+  const G = GRASSES[name];
+  if (!G) throw new Error(`grassPatch: unknown grass '${name}'`);
+  const kb = G.kb, size = opts.size ?? 2, density = opts.density ?? G.habit.bladesPerM2, seed = opts.seed ?? 1;
+  const R = streams(seed)('grass');
+  const n = Math.round(size * size * density), out = new Float32Array(n * STRIDE);
+  const hs = opts.heightScale ?? 1, [h0, h1] = kb.heightCm;
+  // a jittered grid keeps blades apart; a low-frequency term makes taller and shorter swathes
+  const cells = Math.ceil(Math.sqrt(n)), cell = size / cells;
+  let k = 0;
+  for (let j = 0; j < cells && k < n; j++) for (let i = 0; i < cells && k < n; i++, k++) {
+    const x = (i + R.next()) * cell, z = (j + R.next()) * cell;
+    const sw = 0.5 + 0.5 * Math.sin((x / size) * 2 * Math.PI + seed) * Math.cos((z / size) * 2 * Math.PI * 2 + seed * 0.7);
+    const h = ((h0 + (h1 - h0) * (0.35 + 0.65 * sw) * R.range(0.6, 1.1)) / 100) * hs;
+    const o = k * STRIDE;
+    out[o] = x; out[o + 1] = z; out[o + 2] = h;
+    out[o + 3] = (G.habit.drawnWidthMm / 1000) * R.range(0.7, 1.25);
+    out[o + 4] = R.range(0, 2 * Math.PI);
+    out[o + 5] = (kb.leanDeg * Math.PI / 180) * R.range(0.4, 1.8);
+    out[o + 6] = R.chance(0.05) ? 1.5 + R.next() * 0.5 : R.next();   // tint: >= 1.5 is a dry blade
+    out[o + 7] = R.range(0, 2 * Math.PI);
+  }
+  // shuffle the blades so any prefix is an even thinning of the patch (a host draws fewer far away)
+  const tmp = new Float32Array(STRIDE);
+  for (let i = n - 1; i > 0; i--) {
+    const j = R.int(0, i);
+    tmp.set(out.subarray(i * STRIDE, i * STRIDE + STRIDE));
+    out.copyWithin(i * STRIDE, j * STRIDE, j * STRIDE + STRIDE);
+    out.set(tmp, j * STRIDE);
+  }
+  return { name, size, count: n, blades: out };
+}
+
+// The point and normal on a blade at (s across -1..1, t along 0..1), given wind bend and turn.
+// windDir: [x, z]. Returns { p, n } with p relative to the blade's base.
+bladePoint = function bladePoint(height, width, facing, lean, s, t, bend = 0, turn = 0, windDir = [1, 0]) {
+  let ex = Math.cos(facing), ez = Math.sin(facing);
+  ex += (windDir[0] - ex) * turn * 0.7; ez += (windDir[1] - ez) * turn * 0.7;
+  const el = Math.hypot(ex, ez) || 1; ex /= el; ez /= el;
+  const L = height * 1.15, B = Math.max(1e-3, lean * 1.8 + bend);
+  const along = (L * (1 - Math.cos(B * t))) / B, up = (L * Math.sin(B * t)) / B;
+  const w = width * 0.5 * (1 - Math.pow(t, 2.2)) * s;
+  const sx = -ez, sz = ex;                       // across the blade
+  const p = [ex * along + sx * w, up, ez * along + sz * w];
+  // normal: the blade's back (its direction is (e sin Bt, cos Bt), so the normal is
+  // (-e cos Bt, sin Bt)), creased along the midrib by tilting each half outward
+  const dy = Math.cos(B * t);
+  let nx = -ex * dy, ny = Math.sin(B * t), nz = -ez * dy;
+  const c = 0.35 * s;
+  nx += sx * c; nz += sz * c;
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  return { p, n: [nx / nl, ny / nl, nz / nl] };
+}
+
+// A CPU mesh of a patch at time W (for previews and tests): segs segments a blade.
+grassMesh = function grassMesh(patch, W = null, segs = 4, origin = [0, 0]) {
+  const n = patch.count, nv = n * (segs + 1) * 2;
+  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), tan = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), ao = new Float32Array(nv), wind = new Float32Array(nv * 4);
+  const idx = new Uint32Array(n * segs * 6);
+  let v = 0, ii = 0;
+  for (let b = 0; b < n; b++) {
+    const o = b * STRIDE, x = patch.blades[o], z = patch.blades[o + 1];
+    const g = W ? windGrass(x + origin[0], z + origin[1], patch.blades[o + 7], W) : { bend: 0, turn: 0 };
+    const base = v;
+    for (let k = 0; k <= segs; k++) {
+      const t = k / segs;
+      for (const s of [-1, 1]) {
+        const q = bladePoint(patch.blades[o + 2], patch.blades[o + 3], patch.blades[o + 4], patch.blades[o + 5], s, t, g.bend * t, g.turn, W ? W.dir : [1, 0]);
+        pos[v * 3] = x + q.p[0]; pos[v * 3 + 1] = q.p[1]; pos[v * 3 + 2] = z + q.p[2];
+        nrm.set(q.n, v * 3);
+        tan[v * 3] = -Math.sin(patch.blades[o + 4]); tan[v * 3 + 2] = Math.cos(patch.blades[o + 4]);
+        uv[v * 2] = s * 0.5 + 0.5; uv[v * 2 + 1] = t;
+        ao[v] = 0.45 + 0.55 * t;                     // the sward's own shade near the ground
+        wind[v * 4 + 2] = t; wind[v * 4 + 3] = patch.blades[o + 7];
+        v++;
+      }
+    }
+    for (let k = 0; k < segs; k++) {
+      const a = base + k * 2;
+      idx[ii++] = a; idx[ii++] = a + 1; idx[ii++] = a + 2; idx[ii++] = a + 1; idx[ii++] = a + 3; idx[ii++] = a + 2;
+    }
+  }
+  return { pos, nrm, tan, uv, ao, wind, idx, groups: [{ material: 'grass', start: 0, count: idx.length }], vertexCount: nv, triangleCount: idx.length / 3 };
+}
+
+// The same blade in GLSL, for an instanced vertex shader (aBlade0 = x, z, height, width;
+// aBlade1 = facing, lean, tint, phase; aST = s, t). Needs WIND_GLSL first.
+GRASS_GLSL = /* glsl */ `
+vec3 floraBladeNormal;
+vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
+  vec2 g = floraWindGrass(worldXZ, b1.w);
+  vec2 e = vec2(cos(b1.x), sin(b1.x));
+  e += (uWindDir - e) * g.y * 0.7; e = normalize(e);
+  float L = b0.z * 1.15, B = max(1e-3, b1.y * 1.8 + g.x * st.y);
+  float t = st.y;
+  float along = L * (1.0 - cos(B * t)) / B, up = L * sin(B * t) / B;
+  float w = b0.w * 0.5 * (1.0 - pow(t, 2.2)) * st.x;
+  vec2 sd = vec2(-e.y, e.x);
+  float dy = cos(B * t);
+  vec3 n = vec3(-e.x * dy, sin(B * t), -e.y * dy) + vec3(sd.x, 0.0, sd.y) * 0.35 * st.x;
+  floraBladeNormal = normalize(n);
+  return vec3(e.x * along + sd.x * w, up, e.y * along + sd.y * w);
+}
+`;
+
+}
+/* ===== flora-raster.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// raster.mjs - a small deterministic software rasteriser with a G-buffer, for zmh-flora's bakes
+// (twig cards, impostor atlases) and its library previews. No GPU, no dependencies.
+//
+//   const T = makeTarget(w, h);
+//   drawMesh(T, mesh, cam, MATERIALS);        // fills depth, albedo+alpha, normal, material, position
+//   drawDepth(S, mesh, sunCam, MATERIALS);    // depth only (shadow maps), alpha-tested
+//   const rgb = shadeTarget(T, light, { shadow: S, shadowCam: sunCam });
+//
+// A mesh is { pos, nrm, tan, uv, ao, idx, groups: [{ material, start, count }] } (typed arrays,
+// tangent-space normal maps along tan / cross(nrm, tan)). A material is
+// { albedo, normal?, mat?, alphaTest?, twoSided? }: textures are { w, h, data: Uint8Array RGBA,
+// wrap: 'repeat' | 'clamp' }, albedo display-encoded with alpha = coverage, normal in tangent
+// space (0..255 -> -1..1), mat = R roughness, G translucency, B occlusion, A unused.
+// cam = { viewProj: column-major 16 numbers, eye: [x, y, z] (omit for orthographic: then
+// `dir`, the view direction) }.
+
+GAMMA = 2.2;
+const toLin = new Float32Array(256);
+for (let i = 0; i < 256; i++) toLin[i] = Math.pow(i / 255, GAMMA);
+
+makeTarget = function makeTarget(w, h) {
+  const n = w * h;
+  return {
+    w, h, depth: new Float32Array(n).fill(Infinity), alb: new Float32Array(n * 4), nrm: new Float32Array(n * 3),
+    mat: new Float32Array(n * 4), pos: new Float32Array(n * 3), id: new Int32Array(n).fill(-1),
+  };
+}
+
+// Bilinear sample into out[0..3] (0..1, raw bytes / 255).
+sample = function sample(tex, u, v, out) {
+  const w = tex.w, h = tex.h, d = tex.data;
+  let x = u * w - 0.5, y = v * h - 0.5;
+  const rep = tex.wrap === 'repeat';
+  let x0 = Math.floor(x), y0 = Math.floor(y);
+  const fx = x - x0, fy = y - y0;
+  let x1 = x0 + 1, y1 = y0 + 1;
+  if (rep) {
+    x0 = ((x0 % w) + w) % w; x1 = ((x1 % w) + w) % w; y0 = ((y0 % h) + h) % h; y1 = ((y1 % h) + h) % h;
+  } else {
+    x0 = x0 < 0 ? 0 : x0 >= w ? w - 1 : x0; x1 = x1 < 0 ? 0 : x1 >= w ? w - 1 : x1;
+    y0 = y0 < 0 ? 0 : y0 >= h ? h - 1 : y0; y1 = y1 < 0 ? 0 : y1 >= h ? h - 1 : y1;
+  }
+  const i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4, i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4;
+  const a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, e = fx * fy;
+  for (let k = 0; k < 4; k++) out[k] = (d[i00 + k] * a + d[i10 + k] * b + d[i01 + k] * c + d[i11 + k] * e) / 255;
+  return out;
+}
+
+const S4 = new Float64Array(4), N4 = new Float64Array(4), M4 = new Float64Array(4);
+
+function project(m, x, y, z, out, o) {
+  out[o] = m[0] * x + m[4] * y + m[8] * z + m[12];
+  out[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+  out[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+  out[o + 3] = m[3] * x + m[7] * y + m[11] * z + m[15];
+}
+
+// The shared triangle walker. mode 'g' writes the G-buffer, 'd' depth only.
+function raster(T, mesh, cam, materials, mode, idTag = 0) {
+  const { pos, nrm, tan, uv, ao, idx } = mesh;
+  const W = T.w, H = T.h, m = cam.viewProj;
+  const nv = pos.length / 3;
+  const clip = new Float64Array(nv * 4);
+  for (let i = 0; i < nv; i++) project(m, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], clip, i * 4);
+  const sx = new Float64Array(nv), sy = new Float64Array(nv), sz = new Float64Array(nv), iw = new Float64Array(nv);
+  for (let i = 0; i < nv; i++) {
+    const w = clip[i * 4 + 3], q = 1 / w;
+    iw[i] = q; sx[i] = (clip[i * 4] * q * 0.5 + 0.5) * W; sy[i] = (0.5 - clip[i * 4 + 1] * q * 0.5) * H; sz[i] = clip[i * 4 + 2] * q;
+  }
+  const eye = cam.eye;
+  for (const g of mesh.groups) {
+    const M = materials[g.material];
+    if (!M) throw new Error(`raster: no material '${g.material}'`);
+    const at = M.alphaTest ?? 0.5;
+    for (let t = g.start; t < g.start + g.count; t += 3) {
+      const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+      if (clip[a * 4 + 3] <= 1e-4 || clip[b * 4 + 3] <= 1e-4 || clip[c * 4 + 3] <= 1e-4) continue;
+      const ax = sx[a], ay = sy[a], bx = sx[b], by = sy[b], cx = sx[c], cy = sy[c];
+      const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      if (Math.abs(area) < 1e-12) continue;
+      if (!M.twoSided && area > 0) continue;   // y is flipped: counter-clockwise front faces have area < 0
+      let x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(W - 1, Math.ceil(Math.max(ax, bx, cx)));
+      let y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(H - 1, Math.ceil(Math.max(ay, by, cy)));
+      if (x0 > x1 || y0 > y1) continue;
+      const inv = 1 / area;
+      const wa = iw[a], wb = iw[b], wc = iw[c];
+      for (let py = y0; py <= y1; py++) {
+        const yc = py + 0.5;
+        for (let px = x0; px <= x1; px++) {
+          const xc = px + 0.5;
+          const l0 = ((bx - xc) * (cy - yc) - (by - yc) * (cx - xc)) * inv;
+          const l1 = ((cx - xc) * (ay - yc) - (cy - yc) * (ax - xc)) * inv;
+          const l2 = 1 - l0 - l1;
+          if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+          const z = l0 * sz[a] + l1 * sz[b] + l2 * sz[c];
+          if (z < -1 || z > 1) continue;
+          const pi = py * W + px;
+          if (z >= T.depth[pi]) continue;
+          // perspective-correct weights
+          const q0 = l0 * wa, q1 = l1 * wb, q2 = l2 * wc, qs = 1 / (q0 + q1 + q2);
+          const u0 = q0 * qs, u1 = q1 * qs, u2 = q2 * qs;
+          const tu = u0 * uv[a * 2] + u1 * uv[b * 2] + u2 * uv[c * 2];
+          const tv = u0 * uv[a * 2 + 1] + u1 * uv[b * 2 + 1] + u2 * uv[c * 2 + 1];
+          let alpha = 1;
+          if (M.albedo) { sample(M.albedo, tu, tv, S4); alpha = S4[3]; if (alpha < at) continue; }
+          T.depth[pi] = z;
+          if (mode === 'd') continue;
+          T.id[pi] = idTag;
+          // world position
+          const wx = u0 * pos[a * 3] + u1 * pos[b * 3] + u2 * pos[c * 3];
+          const wy = u0 * pos[a * 3 + 1] + u1 * pos[b * 3 + 1] + u2 * pos[c * 3 + 1];
+          const wz = u0 * pos[a * 3 + 2] + u1 * pos[b * 3 + 2] + u2 * pos[c * 3 + 2];
+          T.pos[pi * 3] = wx; T.pos[pi * 3 + 1] = wy; T.pos[pi * 3 + 2] = wz;
+          // normal frame
+          let nx = u0 * nrm[a * 3] + u1 * nrm[b * 3] + u2 * nrm[c * 3];
+          let ny = u0 * nrm[a * 3 + 1] + u1 * nrm[b * 3 + 1] + u2 * nrm[c * 3 + 1];
+          let nz = u0 * nrm[a * 3 + 2] + u1 * nrm[b * 3 + 2] + u2 * nrm[c * 3 + 2];
+          let nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+          // two-sided: face the viewer
+          const vx = eye ? eye[0] - wx : -cam.dir[0], vy = eye ? eye[1] - wy : -cam.dir[1], vz = eye ? eye[2] - wz : -cam.dir[2];
+          let flip = 1;
+          if (M.twoSided && nx * vx + ny * vy + nz * vz < 0) { nx = -nx; ny = -ny; nz = -nz; flip = -1; }
+          if (M.normal && tan) {
+            let tx = u0 * tan[a * 3] + u1 * tan[b * 3] + u2 * tan[c * 3];
+            let ty = u0 * tan[a * 3 + 1] + u1 * tan[b * 3 + 1] + u2 * tan[c * 3 + 1];
+            let tz = u0 * tan[a * 3 + 2] + u1 * tan[b * 3 + 2] + u2 * tan[c * 3 + 2];
+            const td = tx * nx + ty * ny + tz * nz; tx -= nx * td; ty -= ny * td; tz -= nz * td;
+            const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+            const bx2 = (ny * tz - nz * ty) * flip, by2 = (nz * tx - nx * tz) * flip, bz2 = (nx * ty - ny * tx) * flip;
+            sample(M.normal, tu, tv, N4);
+            const mx = N4[0] * 2 - 1, my = N4[1] * 2 - 1, mz = N4[2] * 2 - 1;
+            nx = tx * mx + bx2 * my + nx * mz; ny = ty * mx + by2 * my + ny * mz; nz = tz * mx + bz2 * my + nz * mz;
+            nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+          }
+          T.nrm[pi * 3] = nx; T.nrm[pi * 3 + 1] = ny; T.nrm[pi * 3 + 2] = nz;
+          const tint = M.tint || null;
+          const back = flip < 0 && M.backTint ? M.backTint : null;
+          for (let k = 0; k < 3; k++) {
+            let v = M.albedo ? toLin[Math.round(S4[k] * 255)] : M.color[k];
+            if (tint) v *= tint[k];
+            if (back) v *= back[k];
+            T.alb[pi * 4 + k] = v;
+          }
+          T.alb[pi * 4 + 3] = 1;
+          let occ = ao ? u0 * ao[a] + u1 * ao[b] + u2 * ao[c] : 1;
+          if (M.mat) { sample(M.mat, tu, tv, M4); T.mat[pi * 4] = M4[0]; T.mat[pi * 4 + 1] = M4[1]; occ *= M4[2]; }
+          else { T.mat[pi * 4] = M.roughness ?? 0.8; T.mat[pi * 4 + 1] = M.translucency ?? 0; }
+          T.mat[pi * 4 + 2] = occ; T.mat[pi * 4 + 3] = M.kind ?? 0;
+        }
+      }
+    }
+  }
+}
+
+drawMesh = (T, mesh, cam, materials, idTag = 0) => raster(T, mesh, cam, materials, 'g', idTag);
+drawDepth = (T, mesh, cam, materials) => raster(T, mesh, cam, materials, 'd');
+
+// Light the G-buffer. light = { sun: unit vector toward the sun, sunColor, sky, ground (ambient
+// colours, linear), exposure }. Returns display-encoded RGB bytes. opts.background(x, y) -> linear rgb.
+shadeTarget = function shadeTarget(T, light, opts = {}) {
+  const { w, h } = T, out = new Uint8Array(w * h * 3);
+  const L = light.sun, sc = light.sunColor, sky = light.sky, gr = light.ground, ex = light.exposure ?? 1;
+  const S = opts.shadow, Sm = opts.shadowCam?.viewProj;
+  const eye = opts.eye;
+  const c = [0, 0, 0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (T.depth[i] === Infinity) {
+      const bg = opts.background ? opts.background(x, y) : [0.5, 0.6, 0.7];
+      c[0] = bg[0]; c[1] = bg[1]; c[2] = bg[2];
+    } else {
+      const nx = T.nrm[i * 3], ny = T.nrm[i * 3 + 1], nz = T.nrm[i * 3 + 2];
+      const px = T.pos[i * 3], py = T.pos[i * 3 + 1], pz = T.pos[i * 3 + 2];
+      const rough = T.mat[i * 4], trans = T.mat[i * 4 + 1], occ = T.mat[i * 4 + 2];
+      let vis = 1;
+      if (S) {
+        // shadow-map lookup, 2x2 PCF, a small normal-offset bias
+        const ox = px + nx * 0.03, oy = py + ny * 0.03, oz = pz + nz * 0.03;
+        const cx = Sm[0] * ox + Sm[4] * oy + Sm[8] * oz + Sm[12], cy = Sm[1] * ox + Sm[5] * oy + Sm[9] * oz + Sm[13];
+        const cz = Sm[2] * ox + Sm[6] * oy + Sm[10] * oz + Sm[14], cw = Sm[3] * ox + Sm[7] * oy + Sm[11] * oz + Sm[15];
+        const u = (cx / cw * 0.5 + 0.5) * S.w, v = (0.5 - cy / cw * 0.5) * S.h, zz = cz / cw;
+        let lit = 0;
+        for (let k = 0; k < 4; k++) {
+          const sx = Math.floor(u - 0.5 + (k & 1)), sy = Math.floor(v - 0.5 + (k >> 1));
+          if (sx < 0 || sy < 0 || sx >= S.w || sy >= S.h) { lit++; continue; }
+          if (zz <= S.depth[sy * S.w + sx] + 0.004) lit++;
+        }
+        vis = lit / 4;
+      }
+      const ndl = nx * L[0] + ny * L[1] + nz * L[2];
+      const hemi = ny * 0.5 + 0.5;
+      let vx = 0, vy = 0, vz = 1;
+      if (eye) { vx = eye[0] - px; vy = eye[1] - py; vz = eye[2] - pz; const l = Math.hypot(vx, vy, vz) || 1; vx /= l; vy /= l; vz /= l; }
+      // Blinn-Phong highlight from roughness
+      let hx = L[0] + vx, hy = L[1] + vy, hz = L[2] + vz; const hl = Math.hypot(hx, hy, hz) || 1;
+      const ndh = Math.max(0, (nx * hx + ny * hy + nz * hz) / hl);
+      const shin = 2 / Math.max(0.02, rough * rough * rough * rough) - 2;
+      const spec = ndl > 0 ? Math.pow(ndh, shin) * (shin + 8) / 25 * 0.04 * vis : 0;
+      // translucency: sun through the leaf toward the viewer
+      const back = trans > 0 ? Math.max(0, -ndl) * trans * vis * (0.6 + 0.4 * Math.max(0, -(vx * L[0] + vy * L[1] + vz * L[2]))) : 0;
+      for (let k = 0; k < 3; k++) {
+        const al = T.alb[i * 4 + k];
+        const amb = (gr[k] + (sky[k] - gr[k]) * hemi) * occ;
+        c[k] = al * (amb + sc[k] * Math.max(0, ndl) * vis) + al * al * 1.6 * sc[k] * back + sc[k] * spec;
+      }
+    }
+    for (let k = 0; k < 3; k++) {
+      const v = 1 - Math.exp(-c[k] * ex);   // a soft shoulder
+      out[i * 3 + k] = Math.round(Math.pow(Math.min(1, Math.max(0, v)), 1 / GAMMA) * 255);
+    }
+  }
+  return out;
+}
+
+// Box-filter an RGB byte image down by an integer factor.
+downsample = function downsample(rgb, w, h, f) {
+  const W = w / f, H = h / f, out = new Uint8Array(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) {
+    let s = 0;
+    for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) s += rgb[((y * f + j) * w + x * f + i) * 3 + k];
+    out[(y * W + x) * 3 + k] = Math.round(s / (f * f));
+  }
+  return out;
+}
+
+// Camera helpers (column-major).
+perspective = function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+ortho = function ortho(l, r, b, t, n, f) {
+  return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
+}
+lookAt = function lookAt(eye, target, up = [0, 1, 0]) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+  l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+    -(xx * eye[0] + xy * eye[1] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1];
+}
+mul = function mul(a, b) {
+  const o = new Array(16).fill(0);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+  return o;
+}
+
+}
+/* ===== flora-tree.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// tree.mjs - grow a broadleaf or conifer as a skeleton: branches (polylines with radii) and
+// leaves anchored on them. Data first, meshes second (lib/mesh.mjs), as Tree Simulator does.
+//
+//   const t = growTree('oak', { height: 12, seed: 1 });
+//   t.branches[i] = { id, parent, order, limb, phase, attachT, length, nodes: [{ p, r, flex }] }
+//   t.leaves[i]   = { branch, p, axis, side, normal, len, width, flex, phase, tint, kind }
+//
+// The recipe (Weber and Penn 1995's shape ratios driven by the knowledge-base tables):
+// - one trunk (a maple 1-3) runs to `leaderTo` of the height: near the top for excurrent trees
+//   (birch, cypress, pine), about half way for decurrent ones (oak, maple, willow) whose crown
+//   is a fan of scaffold limbs;
+// - order-1 limbs leave the trunk between the bare bole (trunkFraction) and its end, at the
+//   table's angle from vertical, a golden angle apart, their length set by the silhouette's
+//   shape function of height in the crown;
+// - each higher order leaves its parent at the table's angle from vertical, alternating sides,
+//   shorter by the length ratio; droop by order bends them down (weeping) or up as they grow;
+// - the crown's width is solved to the table's height-to-width ratio, then the skeleton is
+//   scaled to the asked height; leaves are added last, at real size, on the final skeleton.
+// Every leaf's stem point lies on its branch's surface; `flex` (0 at the trunk, rising with path
+// length out along the limbs) is continuous across every joint, so wind keeps leaves attached.
+
+
+
+
+// Position, radius, flex and unit direction a fraction t (0..1) along branch b.
+alongBranch = function alongBranch(b, t) {
+  const n = b.nodes.length - 1, x = clamp(t, 0, 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  const a = b.nodes[i], c = b.nodes[i + 1];
+  return {
+    p: [a.p[0] + (c.p[0] - a.p[0]) * f, a.p[1] + (c.p[1] - a.p[1]) * f, a.p[2] + (c.p[2] - a.p[2]) * f],
+    r: a.r + (c.r - a.r) * f, flex: a.flex + (c.flex - a.flex) * f, d: norm(sub(c.p, a.p)),
+  };
+}
+
+SHAPES = Object.freeze({
+  conical: (r) => 0.2 + 0.8 * r,
+  spherical: (r) => 0.2 + 0.8 * Math.sin(Math.PI * r),
+  hemispherical: (r) => 0.2 + 0.8 * Math.sin((Math.PI * r) / 2),
+  cylindrical: () => 1,
+  'tapered-cylindrical': (r) => 0.5 + 0.5 * r,
+  flame: (r) => (r <= 0.7 ? r / 0.7 : (1 - r) / 0.3),
+  'inverse-conical': (r) => 1 - 0.8 * r,
+  'tend-flame': (r) => (r <= 0.7 ? 0.5 + (0.5 * r) / 0.7 : 0.5 + (0.5 * (1 - r)) / 0.3),
+});
+
+const DENSITY = { sparse: 0.95, medium: 0.62, dense: 0.42 };   // leaf spacing in leaf lengths
+const MIN_TWIG_R = 0.004;
+
+// The branch skeleton for size scalars wScale (limb length) at nominal height H.
+function growSkeleton(S, H, wScale, seed) {
+  const R = streams(seed)('skeleton');
+  const kb = S.kb, hb = S.habit;
+  const crownR = H / kb.heightToWidth / 2;
+  const branches = [];
+  const maxOrder = kb.counts.length - 1;
+
+  function addBranch(start, dir, length, r0, rTip, order, parent, attachT, phase, limb, flex0) {
+    const id = branches.length;
+    const nseg = hb.segs[Math.min(order, hb.segs.length - 1)];
+    const wander = hb.wander[Math.min(order, hb.wander.length - 1)];
+    const droop = hb.droopByOrder[Math.min(order, hb.droopByOrder.length - 1)];
+    const nodes = [{ p: start.slice(), r: r0, flex: flex0 }];
+    let p = start.slice(), d = norm(dir), dist = 0;
+    const segLen = length / nseg;
+    for (let s = 1; s <= nseg; s++) {
+      const t = s / nseg;
+      // wander: a small random turn about an axis perpendicular to d
+      const ax = rotate(perp(d), d, R.range(0, 2 * Math.PI));
+      d = norm(rotate(d, ax, R.bell() * wander));
+      // droop / lift: rotate toward -y or +y in the vertical plane through d
+      if (droop !== 0 && order > 0) {
+        const side = cross(d, [0, 1, 0]);
+        if (len(side) > 1e-4) {
+          const k = norm(side), ang = droop * (Math.PI / 2) * (1 / nseg) * (droop < 0 ? 0.6 + 1.2 * t : 1);
+          const nd = norm(rotate(d, k, ang));
+          // never past straight down / straight up
+          d = nd[1] < -0.995 ? [nd[0], -0.995, nd[2]] : nd;
+        } else if (droop < 0) d = norm([d[0] + R.range(-0.2, 0.2), d[1], d[2] + R.range(-0.2, 0.2)]);
+      }
+      p = madd(p, d, segLen); dist += segLen;
+      const r = r0 + (rTip - r0) * t;
+      nodes.push({ p: p.slice(), r, flex: flex0 + dist / crownR });
+    }
+    const b = { id, parent, order, limb: order === 1 ? id : limb, phase, attachT, length, nodes };
+    branches.push(b);
+    return b;
+  }
+
+  const along = alongBranch;
+
+  function children(b) {
+    const order = b.order + 1;
+    if (order > maxOrder) return;
+    const n = Math.round(kb.counts[order] * (hb.countScale?.[order] ?? 1));
+    const elev = kb.angles[Math.min(order - 1, kb.angles.length - 1)];
+    const isWeep = hb.weepLength && order === maxOrder;
+    let heading = Math.atan2(b.nodes[b.nodes.length - 1].p[2] - b.nodes[0].p[2], b.nodes[b.nodes.length - 1].p[0] - b.nodes[0].p[0]);
+    if (!Number.isFinite(heading)) heading = R.range(0, 2 * Math.PI);
+    for (let k = 0; k < n; k++) {
+      const t0 = hb.childStart?.[order] ?? 0.18, t = t0 + (0.98 - t0) * ((k + R.range(0.2, 0.8)) / n);
+      const a = along(b, t);
+      const side = k % 2 ? 1 : -1;
+      const az = heading + side * R.range(35, 105) * DEG;
+      const fromV = clamp(elev + R.bell() * hb.angleJitter, 3, 172) * DEG;
+      const dir = dirFromAngles(fromV, az);
+      let L = b.length * kb.lengthRatio * (1 - 0.45 * t) * R.range(0.8, 1.2);
+      if (isWeep) L = R.range(hb.weepLength[0], hb.weepLength[1]) * (H / 12);
+      const rr = clamp(a.r * Math.sqrt(L / b.length) * 0.85, MIN_TWIG_R, a.r * 0.72);
+      const start = madd(a.p, dir, a.r * 0.5);   // root sits inside the parent's surface
+      const c = addBranch(start, dir, L, rr, Math.max(MIN_TWIG_R * 0.75, rr * 0.3), order, b.id, t,
+        b.phase + R.range(-0.4, 0.4), b.limb, a.flex);
+      children(c);
+    }
+  }
+
+  // trunks
+  const nTrunk = S.trunks ? R.int(S.trunks[0], S.trunks[1]) : 1;
+  const rBase = hb.radiusPerHeight * H / Math.sqrt(nTrunk);
+  for (let tk = 0; tk < nTrunk; tk++) {
+    const lean = (nTrunk > 1 ? R.range(10, 22) : R.range(1, 4)) * DEG, laz = R.range(0, 2 * Math.PI) + tk * 2.1;
+    const tipR = rBase * (hb.leaderTo > 0.8 ? 0.12 : 0.55);
+    const trunk = addBranch([0, 0, 0], dirFromAngles(lean, laz), H * hb.leaderTo, rBase, tipR, 0, -1, 0, 0, -1, 0);
+    // order-1 limbs along the trunk, a golden angle apart
+    const n1 = Math.round(kb.counts[1] * (hb.countScale?.[1] ?? 1) / nTrunk);
+    const yBase = H * kb.trunkFraction, tb = clamp(kb.trunkFraction / hb.leaderTo, 0, 0.96);
+    const fork = hb.leaderTo < 0.7 ? Math.min(3, Math.max(2, Math.round(n1 / 3))) : 0;   // decurrent: the trunk forks
+    for (let i = 0; i < n1; i++) {
+      const inFork = i >= n1 - fork;
+      const u = inFork ? 1 - (n1 - 1 - i) * 0.04 : (i + R.range(0.15, 0.85)) / (n1 - fork);
+      const t = inFork ? clamp(u, 0, 1) : tb + (0.9 - tb) * u;
+      const a = along(trunk, t);
+      const ratio = clamp((H - a.p[1]) / (H - yBase), 0, 1);
+      let fromV = clamp(kb.angles[0] + R.bell() * hb.angleJitter * 0.6 + hb.lowLimbDrop * Math.max(0, ratio - 0.6) / 0.4, 3, 110) * DEG;
+      if (inFork) fromV *= 0.6;
+      const az = laz + i * 137.508 * DEG + R.range(-15, 15) * DEG;
+      const L = wScale * crownR * SHAPES[hb.shape](ratio) * R.range(0.85, 1.15) / Math.max(0.35, Math.sin(fromV)) * (inFork ? 1.05 : 1);
+      const rr = clamp(a.r * 0.62 * Math.sqrt(L / (H * 0.5)), MIN_TWIG_R, a.r * 0.8);
+      const limb = addBranch(madd(a.p, dirFromAngles(fromV, az), a.r * 0.5), dirFromAngles(fromV, az), L, rr,
+        Math.max(MIN_TWIG_R, rr * 0.25), 1, trunk.id, t, R.range(0, 2 * Math.PI), -1, a.flex);
+      children(limb);
+    }
+  }
+  return { branches, along, crownR };
+}
+
+// Leafy shoots: short, thin, real-size branches along the twigs, enough to carry the leaves the
+// crown needs. They are what a real crown's last one or two years of growth are.
+function addShoots(S, sk, seed, count) {
+  const hb = S.habit, sh = hb.shoots, R = streams(seed)('shoots');
+  const maxOrder = S.kb.counts.length - 1;
+  const twigs = sk.branches.filter((b) => b.order >= Math.max(1, maxOrder - (sh.fromOrders ?? 1) + 1) && !b.shoot);
+  const total = twigs.reduce((s, b) => s + b.length, 0);
+  if (!sh || !twigs.length || count <= 0) return;
+  for (const b of twigs) {
+    const n = Math.round((count * b.length) / total + R.range(-0.5, 0.5));
+    for (let k = 0; k < n; k++) {
+      const t = 0.15 + 0.85 * ((k + R.range(0.1, 0.9)) / Math.max(1, n));
+      const a = alongBranch(b, t);
+      const radial = rotate(perp(a.d), a.d, k * 2.4 + R.range(-0.4, 0.4));
+      const ang = R.range(sh.angle[0], sh.angle[1]) * DEG;
+      let d = norm(add(scale(a.d, Math.cos(ang)), scale(radial, Math.sin(ang))));
+      d = norm(add(d, [0, sh.up, 0]));
+      const L = R.range(sh.len[0], sh.len[1]);
+      const nodes = [{ p: a.p, r: Math.min(a.r * 0.8, 0.004), flex: a.flex }];
+      let p = a.p, dist = 0;
+      for (let s2 = 1; s2 <= 3; s2++) {
+        if (sh.up < 0) d = norm(add(d, [0, sh.up * 0.6, 0]));
+        p = madd(p, d, L / 3); dist += L / 3;
+        nodes.push({ p, r: 0.0025, flex: a.flex + dist / Math.max(1, sk.crownR) });
+      }
+      sk.branches.push({ id: sk.branches.length, parent: b.id, order: maxOrder + 1, limb: b.limb, phase: b.phase, attachT: t, length: L, nodes, shoot: true });
+    }
+  }
+}
+
+// The crown's shell: an ellipsoid round the leafy branches; its area times a leaf-area index is
+// the leaf area the crown should carry (assumed indices: sparse 1.0, medium 1.8, dense 2.6).
+const LAI = { sparse: 1.0, medium: 1.8, dense: 2.6 };
+function shellArea(branches, minOrder) {
+  const P = [];
+  for (const b of branches) if (b.order >= minOrder) for (const q of b.nodes) P.push(q.p);
+  if (!P.length) return 0;
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of P) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+  const a = (hi[0] - lo[0]) / 2, b = (hi[1] - lo[1]) / 2, c = (hi[2] - lo[2]) / 2, q = 1.6075;
+  return 4 * Math.PI * Math.pow((Math.pow(a * b, q) + Math.pow(a * c, q) + Math.pow(b * c, q)) / 3, 1 / q);
+}
+
+// Leaves (or needle tufts / scale sprays) on the final skeleton, at real size.
+placeLeaves = function placeLeaves(S, sk, seed, maxLeaves) {
+  const kb = S.kb, hb = S.habit;
+  const maxOrder = kb.counts.length - 1;
+  const card = kb.leafShape === 'needle-tuft' ? 'tuft' : kb.leafShape === 'scale-spray' ? 'spray' : 'leaf';
+  const L0 = card === 'tuft' ? hb.tuftCm / 100 : card === 'spray' ? hb.sprayCm / 100 : kb.leafCm / 100;
+  const W0 = L0 * (hb.leafWidth || 0.5);
+  const leafArea = L0 * W0 * (card === 'leaf' ? 0.62 : 0.45);
+  const target = Math.min(maxLeaves, Math.round((shellArea(sk.branches, hb.leafOrder) * (hb.lai ?? LAI[kb.twigDensity])) / leafArea));
+  const leafy = (b) => b.order > 0 && (b.order >= hb.leafOrder || (b.order === hb.leafOrder - 1 && b.order >= 1));
+  // shoots enough that the leafy length plus the tip fans hold the target at no closer than minSpacing:
+  // capacity = length / minSpacing + tips * tipFan, and each shoot adds its length and one tip
+  const minSpacing = L0 * (card === 'leaf' ? 0.32 : 0.4);
+  const leafyLen = () => sk.branches.reduce((s, b) => s + (leafy(b) ? b.length * (b.order >= hb.leafOrder ? 0.95 : 0.4) : 0), 0);
+  const tips = () => sk.branches.filter((b) => b.shoot || b.order === maxOrder).length;
+  if (hb.shoots) {
+    const Lbar = (hb.shoots.len[0] + hb.shoots.len[1]) / 2;
+    const x = (target - leafyLen() / minSpacing - tips() * hb.tipFan) / (Lbar / minSpacing + hb.tipFan);
+    if (x > 0) addShoots(S, sk, seed, Math.round(x));
+  }
+  const fans = tips() * hb.tipFan;
+  let spacing = Math.max(minSpacing, leafyLen() / Math.max(1, target - fans));
+  // crown centre, for "outward"
+  let cx = 0, cy = 0, cz = 0, n = 0;
+  for (const b of sk.branches) if (leafy(b)) for (const q of b.nodes) { cx += q.p[0]; cy += q.p[1]; cz += q.p[2]; n++; }
+  const centre = n ? [cx / n, cy / n, cz / n] : [0, 1, 0];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const R = streams(seed)('leaves');
+    const leaves = [];
+    let idx = 0;
+    const put = (b, a, axis, outward) => {
+      const lenL = L0 * R.range(0.8, 1.2);
+      // blades face the light: their normal leans to up and outward, then is made perpendicular to the axis
+      let nn = norm(add([0, 1.2, 0], scale(outward, 0.8)));
+      nn = sub(nn, scale(axis, dot(nn, axis)));
+      if (len(nn) < 1e-3) nn = perp(axis);
+      nn = norm(rotate(norm(nn), axis, R.bell() * 0.5));
+      const side = norm(cross(axis, nn));
+      const anchor = madd(a.p, norm(sub(axis, scale(a.d, dot(axis, a.d)))), a.r * 0.9);
+      leaves.push({
+        branch: b.id, t: a.t, p: anchor, axis, side, normal: nn, len: lenL,
+        width: lenL * (hb.leafWidth || 0.5) * R.range(0.85, 1.15), petiole: (hb.petioleCm || 0) / 100,
+        flex: a.flex, phase: R.range(0, 2 * Math.PI), tint: R.next(), kind: card,
+      });
+    };
+    for (const b of sk.branches) {
+      if (!leafy(b)) continue;
+      const from = b.order >= hb.leafOrder ? 0.05 : 0.6;
+      const count = Math.max(1, Math.round((b.length * (1 - from)) / spacing));
+      for (let i = 0; i < count; i++) {
+        const t = from + (1 - from) * ((i + 0.5) / count);
+        const a = alongBranch(b, t); a.t = t;
+        const outward = norm(sub(a.p, centre));
+        if (card !== 'leaf') {
+          // a tuft or spray lies along the shoot, angled forward and out
+          const axis = norm(add(add(a.d, scale(outward, 0.45)), [0, hb.leafUp, 0]));
+          put(b, a, axis, outward);
+          continue;
+        }
+        const pairs = hb.phyllotaxis === 'opposite' ? 2 : 1;
+        for (let k = 0; k < pairs; k++) {
+          const az = hb.phyllotaxis === 'opposite' ? (i * Math.PI) / 2 + k * Math.PI : idx * 137.508 * DEG;
+          idx++;
+          const radial = rotate(perp(a.d), a.d, az + R.range(-0.25, 0.25));
+          const axis = norm(add(add(add(scale(radial, 1), scale(a.d, 0.55)), [0, hb.leafUp, 0]), scale(outward, 0.25)));
+          put(b, a, axis, outward);
+        }
+      }
+      // a fan at the tip of terminal shoots
+      if (b.shoot || b.order === maxOrder) {
+        const a = alongBranch(b, 1); a.t = 1;
+        const outward = norm(sub(a.p, centre));
+        for (let k = 0; k < hb.tipFan; k++) {
+          const radial = rotate(perp(a.d), a.d, (k / hb.tipFan) * 2 * Math.PI + R.range(-0.3, 0.3));
+          const axis = norm(add(add(scale(a.d, 1.0), scale(radial, 0.75)), [0, hb.leafUp + 0.15, 0]));
+          put(b, a, axis, outward);
+        }
+      }
+    }
+    if (leaves.length <= target * 1.05 || attempt === 7) {
+      if (leaves.length > maxLeaves * 1.25) throw new Error(`placeLeaves: ${leaves.length} leaves, over maxLeaves ${maxLeaves}`);
+      return leaves;
+    }
+    spacing *= Math.max(1.01, (leaves.length - fans) / Math.max(1, target - fans));
+  }
+}
+
+measure = function measure(branches, leaves = []) {
+  let top = 0, w = 0;
+  const pts = [];
+  for (const b of branches) for (const q of b.nodes) pts.push(q.p);
+  for (const l of leaves) pts.push(madd(l.p, l.axis, l.len));
+  for (const p of pts) { top = Math.max(top, p[1]); w = Math.max(w, Math.hypot(p[0], p[2])); }
+  // crown width: the mean of the x and z spans between the 1.5th and 98.5th percentiles (a
+  // lopsided crown is as wide as it looks from the side, not twice its longest limb)
+  const span = (k) => { const v = pts.map((p) => p[k]).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.985)] - v[Math.floor(v.length * 0.015)] : 0; };
+  const w97 = (span(0) + span(2)) / 2;
+  return { height: top, width: w97, maxRadius: w };
+}
+
+// Positions only: radii stay as grown (set from the asked height), flex is a ratio and keeps.
+function scaleSkeleton(branches, s) {
+  for (const b of branches) { b.length *= s; for (const q of b.nodes) q.p = scale(q.p, s); }
+}
+
+growTree = function growTree(name, opts = {}) {
+  const S = TREES[name];
+  if (!S) throw new Error(`growTree: unknown species '${name}'`);
+  if (name === 'palm') throw new Error("growTree: use growPalm (lib/palm.mjs) for 'palm'");
+  const H = opts.height ?? S.habit.height, seed = opts.seed ?? 1;
+  const maxLeaves = opts.maxLeaves ?? S.habit.maxLeaves ?? 40000;
+  // solve the limb scale so the crown has the table's height-to-width ratio
+  let wScale = 1, sk = null, m = null;
+  for (let it = 0; it < 6; it++) {
+    sk = growSkeleton(S, H, wScale, seed);
+    m = measure(sk.branches);
+    const want = m.height / S.kb.heightToWidth;
+    if (Math.abs(m.width / want - 1) < 0.03) break;
+    wScale *= Math.pow(want / Math.max(m.width, 1e-3), 0.85);
+  }
+  // then scale the whole skeleton (radii too) to the asked height
+  scaleSkeleton(sk.branches, H / m.height);
+  sk.crownR *= H / m.height;
+  const leaves = placeLeaves(S, sk, seed, maxLeaves);
+  const mm = measure(sk.branches, leaves);
+  return {
+    species: name, seed, height: H, branches: sk.branches, leaves, berries: [],
+    info: { height: mm.height, width: mm.width, branchCount: sk.branches.length, leafCount: leaves.length, wScale },
+  };
+}
+
+}
+/* ===== flora-palm.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// palm.mjs - grow a coconut palm: one curved, ringed stem and a terminal crown of pinnate fronds
+// (Corner's model: a single axis that never branches). Same skeleton shape as lib/tree.mjs, so
+// lib/mesh.mjs draws it: the stem is order 0, each frond's rachis an order-1 branch, each leaflet
+// a leaf card, the nuts berries.
+//
+// From the knowledge base (templates/design/trees/species/coconut-palm.md): frond count, frond
+// length, leaflets per side, leaflet length and width, trunk lean and diameters; young fronds
+// stand at 30 degrees from vertical, mature ones at 70, the oldest hang at 140, and leaflets hang
+// from the rachis in a shallow V.
+
+
+
+
+
+growPalm = function growPalm(opts = {}) {
+  const S = TREES.palm, P = S.palmKb, H = opts.height ?? S.habit.height, seed = opts.seed ?? 1;
+  const R = streams(seed)('palm'), RL = streams(seed)('leaflets');
+  const k = H / 15;                                   // the table's sizes are for a ~15 m palm
+  const branches = [], leaves = [], berries = [];
+  // the stem: leans at the base, then curves back toward vertical near the crown
+  const lean = (P.leanDeg + R.bell() * 4) * DEG, az = R.range(0, 2 * Math.PI);
+  const nseg = S.habit.segs[0], rTop = (P.trunkCm[0] / 200) * 0.85, rBh = P.trunkCm[0] / 200, rBase = P.trunkCm[1] / 200;
+  const nodes = [];
+  let p = [0, 0, 0];
+  const stemLen = H * 0.97;
+  for (let i = 0; i <= nseg; i++) {
+    const t = i / nseg;
+    const r = t < 0.08 ? rBase + (rBh - rBase) * (t / 0.08) : rBh + (rTop - rBh) * ((t - 0.08) / 0.92);
+    nodes.push({ p: p.slice(), r, flex: 0 });
+    const ang = lean * (1.1 - 0.9 * t * t);
+    p = madd(p, dirFromAngles(ang, az), stemLen / nseg);
+  }
+  branches.push({ id: 0, parent: -1, order: 0, limb: -1, phase: 0, attachT: 0, length: stemLen, nodes });
+  const top = nodes[nseg].p, up = norm(scale(add(nodes[nseg].p, scale(nodes[nseg - 1].p, -1)), 1));
+  // fronds, a golden angle apart, oldest at the bottom of the crown
+  const nF = P.frondCount, crownR = P.frondLength * k;
+  for (let f = 0; f < nF; f++) {
+    const age = f / (nF - 1);                          // 0 youngest .. 1 oldest
+    const fromV = (age < 0.5 ? 30 + (70 - 30) * (age / 0.5) : 70 + (140 - 70) * ((age - 0.5) / 0.5)) * DEG;
+    const fa = az + f * 137.508 * DEG;
+    let d = dirFromAngles(fromV * 0.85, fa);
+    const L = P.frondLength * k * R.range(0.88, 1.08) * (age < 0.1 ? 0.7 + age * 3 : 1);
+    const base = madd(top, [0, -1, 0], age * 0.45 * k);
+    const fn = [{ p: base, r: 0.035 * k, flex: 0 }];
+    let q = base;
+    const n = 10, phase = R.range(0, 2 * Math.PI);
+    for (let s = 1; s <= n; s++) {
+      const t = s / n;
+      // the rachis bends down more along its length, and more on old fronds
+      const side = cross(d, [0, 1, 0]);
+      if (Math.hypot(...side) > 1e-4) d = norm(rotate(d, norm(side), -(0.05 + 0.22 * age + 0.1) * (0.4 + t)));
+      q = madd(q, d, L / n);
+      fn.push({ p: q, r: 0.035 * k * (1 - 0.8 * t), flex: (L * t) / crownR });
+    }
+    const fid = branches.length;
+    branches.push({ id: fid, parent: 0, order: 1, limb: fid, phase, attachT: 1, length: L, nodes: fn });
+    // leaflets along the rachis past the bare petiole (30%)
+    const nPer = Math.round(P.leafletsPerSide * (opts.leafletScale ?? 0.6));
+    for (let i = 0; i < nPer; i++) {
+      const t = 0.3 + 0.68 * ((i + 0.5) / nPer);
+      const x = t * n, j = Math.min(n - 1, Math.floor(x)), u = x - j;
+      const a = fn[j], b = fn[j + 1];
+      const at = madd(a.p, add(b.p, scale(a.p, -1)), u), dd = norm(add(b.p, scale(a.p, -1)));
+      const sideV = norm(cross(dd, [0, 1, 0]));
+      const ll = (S.kb.leafCm / 100) * k * 1.25 * Math.pow(Math.sin(Math.PI * (0.08 + 0.92 * ((t - 0.3) / 0.68))), 0.55) * RL.range(0.85, 1.1);
+      for (const sgn of [-1, 1]) {
+        // out to the side, forward toward the tip, folded down into a V, drooping with age
+        let ax = norm(add(add(scale(sideV, sgn), scale(dd, 0.75)), [0, -0.35 - 0.3 * age - RL.range(0, 0.25), 0]));
+        ax = norm(rotate(ax, dd, sgn * RL.range(0.25, 0.5)));
+        let nn = norm(cross(ax, dd)); if (nn[1] < 0) nn = scale(nn, -1);
+        const side = norm(cross(ax, nn));
+        leaves.push({
+          branch: fid, t, p: at, axis: ax, side, normal: nn, len: ll, width: (P.leafletWidthCm / 100) * k * 1.6,
+          petiole: 0, flex: a.flex + (b.flex - a.flex) * u, phase: RL.range(0, 2 * Math.PI), tint: RL.next(), kind: 'leaflet',
+        });
+      }
+    }
+  }
+  // a cluster of nuts under the crown
+  if (opts.nuts !== false) {
+    for (let i = 0; i < 9; i++) {
+      const a = az + i * 2.4, r = 0.22 * k + R.range(0, 0.1);
+      berries.push({ p: [top[0] + Math.cos(a) * r, top[1] - 0.35 * k - R.range(0, 0.25) * k, top[2] + Math.sin(a) * r], r: 0.11 * k, branch: 0, strig: 0, flex: 0, phase: 0 });
+    }
+  }
+  const m = measure(branches, leaves);
+  return { species: 'palm', seed, height: H, branches, leaves, berries, info: { height: m.height, width: m.width, branchCount: branches.length, leafCount: leaves.length } };
+}
+
+}
+/* ===== flora-shrub.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// shrub.mjs - grow a multi-stemmed shrub (red currant): a fan of stems from a crown at ground
+// level, side shoots (spurs) along them, leaves, and hanging strigs of berries. Same skeleton shape
+// as lib/tree.mjs; the stems are order 1 (on a short order-0 crown), spurs order 2, strig stalks
+// order 3. Berries are returned as a list so a host can hide the eaten ones: strig by strig, the
+// last berry of each first (shrub.berries is in that order: makeShrub's fruit option keeps the first share).
+//
+// From the knowledge base (templates/design/flora/shrubs/red-currant.md): height, spread, stem
+// count and angle, droop, leaf shape and size, stem colours, fruit size, berries a strig, strig
+// length, fruit colour.
+
+
+
+
+
+growShrub = function growShrub(name = 'currant', opts = {}) {
+  const S = SHRUBS[name];
+  if (!S) throw new Error(`growShrub: unknown shrub '${name}'`);
+  const kb = S.kb, hb = S.habit, seed = opts.seed ?? 1, H = opts.height ?? kb.height;
+  const R = streams(seed)('shrub');
+  const k = H / kb.height, crownR = (kb.spread * k) / 2;
+  const branches = [{ id: 0, parent: -1, order: 0, limb: -1, phase: 0, attachT: 0, length: 0.02, nodes: [{ p: [0, -0.02, 0], r: 0.03, flex: 0 }, { p: [0, 0.0, 0], r: 0.03, flex: 0 }] }];
+  const grow = (start, dir, L, r0, r1, order, parent, nseg, droop, wander, flex0, phase, limb) => {
+    const nodes = [{ p: start, r: r0, flex: flex0 }];
+    let p = start, d = norm(dir), dist = 0;
+    for (let s = 1; s <= nseg; s++) {
+      const t = s / nseg;
+      d = norm(rotate(d, rotate(perp(d), d, R.range(0, 6.28)), R.bell() * wander));
+      const side = cross(d, [0, 1, 0]);
+      if (Math.hypot(...side) > 1e-4) d = norm(rotate(d, norm(side), droop * (Math.PI / 2) / nseg * (0.5 + t)));
+      p = madd(p, d, L / nseg); dist += L / nseg;
+      nodes.push({ p, r: r0 + (r1 - r0) * t, flex: flex0 + dist / crownR });
+    }
+    const id = branches.length;
+    branches.push({ id, parent, order, limb: limb < 0 ? id : limb, phase, attachT: 0, length: L, nodes });
+    return branches[id];
+  };
+  const stems = [];
+  for (let i = 0; i < kb.stemCount; i++) {
+    const az = i * 137.508 * DEG + R.range(-0.3, 0.3), off = R.range(0.02, 0.1) * k;
+    const outer = (i % 3) / 2;                       // some stems upright, some splay
+    const fromV = (kb.stemAngle * (0.5 + 0.9 * outer) + R.bell() * 6) * DEG;
+    const L = (H / Math.cos(fromV * 0.7)) * R.range(0.75, 1.08);
+    const st = grow([Math.cos(az) * off, 0, Math.sin(az) * off], dirFromAngles(fromV, az), L, 0.012 * k, 0.004, 1, 0, hb.segs[0], kb.droop * (0.6 + outer), 0.12, 0, R.range(0, 6.28), -1);
+    stems.push(st);
+    for (let j = 0; j < hb.sideShoots; j++) {
+      const t = 0.3 + 0.62 * ((j + R.range(0.2, 0.8)) / hb.sideShoots);
+      const a = alongBranch(st, t);
+      const sd = rotate(perp(a.d), a.d, j * 2.6 + R.range(-0.4, 0.4));
+      const d = norm(add(scale(a.d, 0.55), scale(sd, 0.85)));
+      grow(madd(a.p, d, a.r * 0.4), d, L * R.range(0.18, 0.32), Math.max(0.0035, a.r * 0.5), 0.0025, 2, st.id, hb.segs[1], -0.2, 0.15, a.flex, st.phase + R.range(-0.3, 0.3), st.id);
+    }
+  }
+  // strigs: short stalks hanging from spurs on the older wood under the leaves
+  const berries = [];
+  const nStrig = opts.strigs ?? hb.strigs;
+  for (let i = 0; i < nStrig; i++) {
+    const st = stems[(i * 3 + 1) % stems.length], t = R.range(0.35, 0.7), a = alongBranch(st, t);
+    const out = norm([a.p[0], 0, a.p[2]]);
+    const dir = norm(add(scale(out, 0.5), [0, -1, 0]));
+    const L = (kb.clusterCm / 100) * R.range(0.85, 1.15);
+    const sg = grow(madd(a.p, out, a.r), dir, L, 0.0012, 0.0009, 3, st.id, 3, -0.3, 0.05, a.flex, st.phase, st.limb);
+    const n = kb.fruitsPerCluster;
+    for (let b = 0; b < n; b++) {
+      const q = alongBranch(sg, 0.15 + 0.85 * (b / Math.max(1, n - 1)));
+      const sd = rotate(perp(q.d), q.d, b * 2.4);
+      const r = (kb.fruitMm / 2000) * R.range(0.85, 1.12) * (1 - 0.25 * (b / n));
+      berries.push({ p: madd(madd(q.p, sd, r * 1.15), [0, -1, 0], r * 0.4), r, branch: sg.id, strig: i, index: b, flex: q.flex, phase: R.range(0, 6.28) });
+    }
+  }
+  // leaves: the tree placer, given a shrub-shaped species record
+  const SL = {
+    name, kb: { counts: [1, kb.stemCount, hb.sideShoots, 1], leafShape: kb.leafShape, leafCm: kb.leafCm, twigDensity: 'medium' },
+    habit: { leafOrder: 1, leafWidth: hb.leafWidth, petioleCm: hb.petioleCm, phyllotaxis: 'spiral', tipFan: 3, leafUp: 0.35, lai: 2.2 },
+  };
+  const leafy = branches.filter((b) => b.order < 3);
+  const leaves = placeLeaves(SL, { branches: leafy, crownR }, seed, opts.maxLeaves ?? 4000);
+  berries.sort((a, b) => a.index - b.index || a.strig - b.strig);   // hide the last of each strig first
+  const m = measure(branches, leaves);
+  return { species: name, seed, height: H, branches, leaves, berries, info: { height: m.height, width: m.width, branchCount: branches.length, leafCount: leaves.length, berryCount: berries.length } };
+}
+
+}
+/* ===== flora-mesh.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// mesh.mjs - turn a skeleton (lib/tree.mjs, lib/palm.mjs, lib/shrub.mjs) into a mesh.
+//
+// Mesh = { pos, nrm, tan, uv (Float32Array), ao (Float32Array, 1 = open sky, lower inside the
+// crown), wind (Float32Array, 4 a vertex: branch flex, branch phase, flutter, leaf phase),
+// idx (Uint32Array), groups: [{ material, start, count }] } - one draw per group.
+// Materials are named, not stored: 'bark' (main wood), 'bark2' (upper or young wood), 'leaf'
+// (leaves, needle tufts, sprays, leaflets), 'berry'. lib/flora.mjs pairs them with maps.
+//
+// Wind attributes (lib/wind.mjs reads them): flex is 0 on the trunk and grows with path length out
+// along the limbs (the same value at a joint on both branches); phase is the order-1 limb's; flutter
+// is 0 at a leaf's stem and 1 at its tip, so stems never leave their twig.
+
+
+MeshBuilder = class MeshBuilder {
+  constructor() { this.g = new Map(); }
+  group(material) {
+    if (!this.g.has(material)) this.g.set(material, { pos: [], nrm: [], tan: [], uv: [], ao: [], wind: [], idx: [] });
+    return this.g.get(material);
+  }
+  vert(G, p, n, t, u, v, ao, w) {
+    G.pos.push(p[0], p[1], p[2]); G.nrm.push(n[0], n[1], n[2]); G.tan.push(t[0], t[1], t[2]);
+    G.uv.push(u, v); G.ao.push(ao); G.wind.push(w[0], w[1], w[2], w[3]);
+    return G.pos.length / 3 - 1;
+  }
+  build(order = ['bark', 'bark2', 'leaf', 'berry']) {
+    const names = [...this.g.keys()].sort((a, b) => (order.indexOf(a) + 99 * (order.indexOf(a) < 0)) - (order.indexOf(b) + 99 * (order.indexOf(b) < 0)));
+    let nv = 0, ni = 0;
+    for (const k of names) { nv += this.g.get(k).pos.length / 3; ni += this.g.get(k).idx.length; }
+    const M = {
+      pos: new Float32Array(nv * 3), nrm: new Float32Array(nv * 3), tan: new Float32Array(nv * 3), uv: new Float32Array(nv * 2),
+      ao: new Float32Array(nv), wind: new Float32Array(nv * 4), idx: new Uint32Array(ni), groups: [],
+    };
+    let ov = 0, oi = 0;
+    for (const k of names) {
+      const G = this.g.get(k), n = G.pos.length / 3;
+      M.pos.set(G.pos, ov * 3); M.nrm.set(G.nrm, ov * 3); M.tan.set(G.tan, ov * 3); M.uv.set(G.uv, ov * 2);
+      M.ao.set(G.ao, ov); M.wind.set(G.wind, ov * 4);
+      for (let i = 0; i < G.idx.length; i++) M.idx[oi + i] = G.idx[i] + ov;
+      M.groups.push({ material: k, start: oi, count: G.idx.length });
+      ov += n; oi += G.idx.length;
+    }
+    M.vertexCount = nv; M.triangleCount = ni / 3;
+    return M;
+  }
+}
+
+// Crown occlusion: an ellipsoid fitted to the leaves; 1 outside it, darker toward its core.
+crownOcclusion = function crownOcclusion(leaves) {
+  if (!leaves.length) return () => 1;
+  let cx = 0, cy = 0, cz = 0;
+  for (const l of leaves) { cx += l.p[0]; cy += l.p[1]; cz += l.p[2]; }
+  cx /= leaves.length; cy /= leaves.length; cz /= leaves.length;
+  let a = 0, c = 0;
+  for (const l of leaves) { a = Math.max(a, Math.hypot(l.p[0] - cx, l.p[2] - cz)); c = Math.max(c, Math.abs(l.p[1] - cy)); }
+  a = Math.max(a, 0.05); c = Math.max(c, 0.05);
+  return (p) => {
+    const e = Math.hypot((p[0] - cx) / a, (p[1] - cy) / c, (p[2] - cz) / a);
+    const t = Math.min(1, Math.max(0, (e - 0.15) / 0.85));
+    return 0.32 + 0.68 * t * t * (3 - 2 * t);
+  };
+}
+
+// Sides around a tube of radius r.
+sidesFor = function sidesFor(r, minSides = 3) { return Math.max(minSides, Math.min(14, Math.round(4 + r * 40))); }
+
+// A tube along nodes [{p, r, flex}], parallel-transported frames, bark u around (repeats by
+// girth) and v along (metres / vScale). opts: { material(i) -> name, sides, phase, ao(p), uTile, vTile, flare }
+addTube = function addTube(B, nodes, opts) {
+  const n = nodes.length;
+  if (n < 2) return;
+  const sides = opts.sides ?? sidesFor(nodes[0].r);
+  const uTile = opts.uTile ?? 0.6, vTile = opts.vTile ?? 1.2;
+  const uRep = Math.max(1, Math.round((2 * Math.PI * nodes[0].r) / uTile));
+  // frames
+  const D = [];
+  for (let i = 0; i < n; i++) {
+    const a = nodes[Math.max(0, i - 1)].p, b = nodes[Math.min(n - 1, i + 1)].p;
+    D.push(norm(sub(b, a)));
+  }
+  let U = perp(D[0]);
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    if (i > 0) { U = sub(U, scale(D[i], dot(U, D[i]))); U = len(U) > 1e-5 ? norm(U) : perp(D[i]); }
+    frames.push([U, cross(D[i], U)]);
+  }
+  let vAcc = 0;
+  let prevRing = null, prevMat = null;
+  for (let i = 0; i < n; i++) {
+    if (i > 0) vAcc += len(sub(nodes[i].p, nodes[i - 1].p)) / vTile;
+    const mat = opts.material ? opts.material(Math.max(0, i - 1)) : 'bark';
+    const G = B.group(mat);
+    const [Ui, Vi] = frames[i], q = nodes[i];
+    const r = q.r * (opts.flare && i === 0 ? 1.35 : 1);
+    const ao = opts.ao ? opts.ao(q.p) : 1;
+    const ring = [];
+    for (let s = 0; s <= sides; s++) {
+      const ang = (s / sides) * 2 * Math.PI, c = Math.cos(ang), sn = Math.sin(ang);
+      const nn = [Ui[0] * c + Vi[0] * sn, Ui[1] * c + Vi[1] * sn, Ui[2] * c + Vi[2] * sn];
+      const tt = [-Ui[0] * sn + Vi[0] * c, -Ui[1] * sn + Vi[1] * c, -Ui[2] * sn + Vi[2] * c];
+      const p = [q.p[0] + nn[0] * r, q.p[1] + nn[1] * r, q.p[2] + nn[2] * r];
+      ring.push(B.vert(G, p, nn, tt, (s / sides) * uRep, vAcc, ao, [q.flex, opts.phase ?? 0, 0, 0]));
+    }
+    // a material change starts a fresh strip: duplicate the previous ring into this group
+    if (prevRing && prevMat !== mat) {
+      const P = B.group(prevMat), dup = [];
+      for (let s = 0; s <= sides; s++) {
+        const k = prevRing[s];
+        dup.push(B.vert(G, [P.pos[k * 3], P.pos[k * 3 + 1], P.pos[k * 3 + 2]], [P.nrm[k * 3], P.nrm[k * 3 + 1], P.nrm[k * 3 + 2]],
+          [P.tan[k * 3], P.tan[k * 3 + 1], P.tan[k * 3 + 2]], P.uv[k * 2], P.uv[k * 2 + 1], P.ao[k], [P.wind[k * 4], P.wind[k * 4 + 1], 0, 0]));
+      }
+      prevRing = dup;
+    }
+    if (prevRing) {
+      for (let s = 0; s < sides; s++) {
+        const a = prevRing[s], b = prevRing[s + 1], c = ring[s], d = ring[s + 1];
+        G.idx.push(a, b, c, b, d, c);
+      }
+    }
+    prevRing = ring; prevMat = mat;
+  }
+  // close the tip with a small cone point
+  const last = nodes[n - 1], G = B.group(prevMat), dl = D[n - 1];
+  const tip = [last.p[0] + dl[0] * last.r, last.p[1] + dl[1] * last.r, last.p[2] + dl[2] * last.r];
+  const ti = B.vert(G, tip, dl, frames[n - 1][0], 0.5 * uRep, vAcc + last.r / vTile, opts.ao ? opts.ao(tip) : 1, [last.flex, opts.phase ?? 0, 0, 0]);
+  for (let s = 0; s < sides; s++) G.idx.push(prevRing[s], prevRing[s + 1], ti);
+}
+
+// One folded blade card: 3 x 2 vertices (left edge, midrib, right edge at stem and tip), creased
+// along the midrib and curled at the tip. leaf = { p (stem point), axis, side, normal, len, width,
+// petiole, flex, phase }, phase0 = its limb's phase.
+addLeafCard = function addLeafCard(B, leaf, phase0, ao, material = 'leaf', fold = 0.22) {
+  const G = B.group(material);
+  const L = leaf.len + (leaf.petiole || 0), hw = leaf.width / 2;
+  const { axis: A, side: S, normal: N } = leaf;
+  const curl = (leaf.tint - 0.5) * 0.25 * L;
+  const ids = [];
+  for (let row = 0; row < 2; row++) {
+    const t = row;
+    for (let col = -1; col <= 1; col++) {
+      const lift = (1 - col * col) * fold * hw * (row === 1 ? 0.6 : 1) * (leaf.petiole ? (row ? 1 : 0) : 1) + curl * t * t;
+      const p = [
+        leaf.p[0] + A[0] * L * t + S[0] * hw * col + N[0] * lift,
+        leaf.p[1] + A[1] * L * t + S[1] * hw * col + N[1] * lift,
+        leaf.p[2] + A[2] * L * t + S[2] * hw * col + N[2] * lift,
+      ];
+      const nn = norm([N[0] - S[0] * col * fold * 1.4, N[1] - S[1] * col * fold * 1.4, N[2] - S[2] * col * fold * 1.4]);
+      ids.push(B.vert(G, p, nn, S, col * 0.5 + 0.5, t, ao(p), [leaf.flex, phase0, t, leaf.phase]));
+    }
+  }
+  // rows: 0..2 at the stem, 3..5 at the tip; counter-clockwise seen from +normal
+  G.idx.push(ids[0], ids[1], ids[3], ids[1], ids[4], ids[3], ids[1], ids[2], ids[4], ids[2], ids[5], ids[4]);
+}
+
+// A low-poly sphere (an icosahedron split once: 42 vertices, 80 triangles).
+addSphere = function addSphere(B, c, r, material, ao, wind) {
+  const G = B.group(material);
+  const t = (1 + Math.sqrt(5)) / 2;
+  let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(norm);
+  let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  const mid = new Map();
+  const m = (a, b) => { const k = a < b ? a * 100 + b : b * 100 + a; if (!mid.has(k)) { V.push(norm(scale([V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2]], 0.5))); mid.set(k, V.length - 1); } return mid.get(k); };
+  const F2 = [];
+  for (const [a, b, c2] of F) { const ab = m(a, b), bc = m(b, c2), ca = m(c2, a); F2.push([a, ab, ca], [b, bc, ab], [c2, ca, bc], [ab, bc, ca]); }
+  F = F2;
+  const base = [];
+  for (const v of V) {
+    const p = [c[0] + v[0] * r, c[1] + v[1] * r, c[2] + v[2] * r];
+    base.push(B.vert(G, p, v, perp(v), Math.atan2(v[2], v[0]) / (2 * Math.PI) + 0.5, v[1] * 0.5 + 0.5, ao(p), wind));
+  }
+  for (const [a, b, c2] of F) G.idx.push(base[a], base[b], base[c2]);
+}
+
+// The full-detail mesh (LOD0) of a grown tree: every branch a tube, every leaf a folded card.
+// opts.barkMaterial(branch, segIndex) -> 'bark' | 'bark2'
+treeMesh = function treeMesh(tree, opts = {}) {
+  const B = new MeshBuilder();
+  const ao = crownOcclusion(tree.leaves);
+  const phaseOf = (b) => (b.order === 0 ? 0 : tree.branches[b.limb]?.phase ?? b.phase);
+  for (const b of tree.branches) {
+    if (opts.minRadius && b.nodes[0].r < opts.minRadius) continue;
+    if (opts.maxOrder != null && b.order > opts.maxOrder) continue;
+    addTube(B, b.nodes, {
+      phase: phaseOf(b), ao, flare: b.order === 0 && b.parent < 0 && opts.flare !== false,
+      sides: opts.sides ? opts.sides(b) : sidesFor(b.nodes[0].r, b.order >= 3 ? 3 : 4),
+      material: opts.barkMaterial ? (i) => opts.barkMaterial(b, i) : () => 'bark',
+    });
+  }
+  if (opts.leaves !== false) for (const l of tree.leaves) addLeafCard(B, l, phaseOf(tree.branches[l.branch]), ao, 'leaf', opts.fold ?? 0.22);
+  for (const berry of tree.berries || []) addSphere(B, berry.p, berry.r, 'berry', ao, [berry.flex, phaseOf(tree.branches[berry.branch]), 0.4, berry.phase]);
+  return B.build();
+}
+
+}
+/* ===== flora-textures.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// textures.mjs - texture maps for leaves, needles, fronds, grass and bark, drawn in plain JS
+// (no canvas), deterministic from a seed. Each recipe returns three maps of one size:
+//   albedo  RGBA bytes, display-encoded colour, alpha = coverage (alpha-test at 0.5);
+//   normal  RGBA bytes, tangent-space normal (x along +u, y along +v, z out), from a height field
+//           by central differences, so the bumps light correctly;
+//   mat     RGBA bytes: R roughness, G translucency (how much sun passes through), B occlusion.
+// Texture { w, h, data, wrap }. Leaf conventions: v = 0 is the stem end (the anchor on the twig),
+// v = 1 the tip; u = 0.5 the midrib. Bark: u around the branch, v along it; both wrap.
+
+
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const tex = (w, h, wrap) => ({ w, h, wrap, data: new Uint8Array(w * h * 4) });
+
+// Periodic value noise: a lattice of `px` x `py` cells, so tiles wrap when px, py divide the size.
+function lattice(seed, px, py) {
+  const R = floraRng(seed), g = new Float32Array(px * py);
+  for (let i = 0; i < g.length; i++) g[i] = R.next();
+  return (x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const X0 = ((x0 % px) + px) % px, X1 = (X0 + 1) % px, Y0 = ((y0 % py) + py) % py, Y1 = (Y0 + 1) % py;
+    const a = g[Y0 * px + X0], b = g[Y0 * px + X1], c = g[Y1 * px + X0], d = g[Y1 * px + X1];
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+}
+// fbm over u, v in [0, 1): octave k has (bx << k) x (by << k) cells, so it tiles.
+makeFbm = function makeFbm(seed, bx, by, octaves = 4) {
+  const L = [];
+  for (let k = 0; k < octaves; k++) L.push(lattice(hash32(seed, k), bx << k, by << k));
+  return (u, v) => {
+    let s = 0, a = 0.5, n = 0;
+    for (let k = 0; k < octaves; k++) { s += L[k](u * (bx << k), v * (by << k)) * a; n += a; a *= 0.5; }
+    return s / n;
+  };
+}
+
+// Height field (Float32 w*h) to a tangent-space normal map.
+heightToNormal = function heightToNormal(hf, w, h, strength, wrap) {
+  const t = tex(w, h, wrap ? 'repeat' : 'clamp');
+  const at = (x, y) => {
+    if (wrap) { x = ((x % w) + w) % w; y = ((y % h) + h) % h; } else { x = clamp(x, 0, w - 1); y = clamp(y, 0, h - 1); }
+    return hf[y * w + x];
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+    const il = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    t.data[i] = Math.round((-dx * il * 0.5 + 0.5) * 255);
+    t.data[i + 1] = Math.round((-dy * il * 0.5 + 0.5) * 255);
+    t.data[i + 2] = Math.round((il * 0.5 + 0.5) * 255);
+    t.data[i + 3] = 255;
+  }
+  return t;
+}
+
+// Half-width of a blade (fraction of the card's half-width) a fraction t (stem 0 .. tip 1) along it.
+function bladeWidth(shape, t, k) {
+  t = clamp(t, 0, 1);
+  switch (shape) {
+    case 'lobed-oval': {                       // oak: obovate, 4-5 deep rounded lobes a side, ear-like base
+      const env = Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.04)), 0.7) * (0.75 + 0.35 * t);
+      const lobes = 0.5 + 0.5 * Math.cos(t * Math.PI * 9.0 + k * 0.4);
+      return env * (0.58 + 0.42 * Math.pow(lobes, 0.6)) * (t < 0.08 ? 0.7 + t * 3 : 1);
+    }
+    case 'pointed-oval': {                     // birch: triangular-diamond, widest low, long tip, doubly toothed
+      const env = t < 0.32 ? Math.sin((t / 0.32) * Math.PI / 2) : Math.pow(1 - (t - 0.32) / 0.68, 1.15);
+      const teeth = 1 - 0.06 * Math.abs(Math.sin(t * 60)) - 0.04 * Math.abs(Math.sin(t * 22));
+      return env * teeth;
+    }
+    case 'lanceolate': {                       // willow: long, narrow, finely toothed
+      return Math.pow(Math.sin(Math.PI * t), 0.55) * (1 - 0.05 * Math.abs(Math.sin(t * 90)));
+    }
+    case 'leaflet':                             // palm leaflet: linear, drawn to a point
+      return Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.6 + 0.4)), 0.4) * (t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.9 : 1);
+    case 'grass':
+      return (1 - Math.pow(t, 2.2)) * (t < 0.03 ? 0.85 : 1);
+    default:
+      return Math.sin(Math.PI * t);
+  }
+}
+
+// A palmate radius (fraction of card half-size) at angle th (0 = straight out from the stem).
+function palmateR(th, lobes, depth, round) {
+  const half = (lobes - 1) / 2, spread = round ? 1.45 : 1.3;
+  const x = th / spread * half;                // lobe centres at integers
+  const f = x - Math.round(x);
+  if (Math.abs(x) > half + 0.5) return 0;
+  const lobe = Math.cos(f * Math.PI);          // 1 at a lobe centre, 0 at a sinus
+  const tip = round ? Math.pow(lobe, 0.5) : Math.pow(lobe, 1.8);
+  const len = 1 - 0.18 * Math.abs(Math.round(x)) / Math.max(1, half);
+  return (1 - depth + depth * tip) * len;
+}
+
+function finish(albedo, hf, mat, w, h, strength, wrap) {
+  const normal = heightToNormal(hf, w, h, strength, wrap);
+  if (!wrap) dilate(albedo, [albedo, normal, mat]);
+  return { albedo, normal, mat };
+}
+
+// Give every uncovered texel (alpha < 50%) the colour of its nearest covered one, in each of the
+// textures. A GPU's mipmaps average texels without looking at alpha, so black there turns a
+// minified leaf's edge - and at a distance the whole leaf - dark.
+dilate = function dilate(cover, texs) {
+  const w = cover.w, h = cover.h, n = w * h, near = new Int32Array(n).fill(-1), q = new Int32Array(n);
+  let a = 0, b = 0;
+  for (let i = 0; i < n; i++) if (cover.data[i * 4 + 3] >= 128) { near[i] = i; q[b++] = i; }
+  if (!b) return;
+  while (a < b) {
+    const i = q[a++], x = i % w, y = (i / w) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) {
+      if (j >= 0 && near[j] < 0) { near[j] = near[i]; q[b++] = j; }
+    }
+  }
+  for (const t of texs) for (let i = 0; i < n; i++) {
+    const f = near[i];
+    if (f !== i) for (let k = 0; k < 3; k++) t.data[i * 4 + k] = t.data[f * 4 + k];
+  }
+}
+
+// Leaf, needle tuft, scale spray, palm leaflet or grass blade maps.
+// o = { color: [r,g,b], under?: [r,g,b], size?: px, seed?, petiole?: fraction of length that is stalk,
+//       roughness?, translucency? }
+leafMaps = function leafMaps(shape, o) {
+  const seed = o.seed ?? 1;
+  if (shape === 'needle-tuft') return needleMaps(o);
+  if (shape === 'scale-spray') return sprayMaps(o);
+  const long = shape === 'leaflet' || shape === 'grass' || shape === 'lanceolate';
+  const w = shape === 'grass' ? 32 : shape === 'leaflet' ? 32 : long ? 64 : (o.size ?? 128);
+  const h = shape === 'grass' ? 256 : shape === 'leaflet' ? 256 : long ? 256 : (o.size ?? 128);
+  const A = tex(w, h, 'clamp'), M = tex(w, h, 'clamp'), hf = new Float32Array(w * h);
+  const N = makeFbm(seed, 4, 4, 4), N2 = makeFbm(seed + 7, 16, 16, 2);
+  const pet = o.petiole ?? 0;                     // stalk fraction of the card length
+  const col = o.color, rough = o.roughness ?? 0.55, trans = o.translucency ?? 0.55;
+  const palm = shape === 'palmate-5' || shape === 'palmate-3';
+  const lobes = shape === 'palmate-5' ? 7 : 5, depth = shape === 'palmate-5' ? 0.82 : 0.35;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, u = (x + 0.5) / w, v = (y + 0.5) / h;
+    const xs = u * 2 - 1;                        // -1..1 across
+    let cover = 0, xn = 0, vein = 0, along = 0, rr = 0;
+    if (v < pet) {                                 // the petiole: a thin stalk on the midrib
+      const sw = 0.035 * (w >= 64 ? 1 : 2.2);
+      cover = clamp((sw - Math.abs(xs)) * w * 0.5 + 0.5, 0, 1);
+      xn = xs / sw; vein = 1; along = 0;
+    } else if (palm) {
+      // lobes radiate from the petiole's end
+      const cy = pet, dx = xs, dy = (v - cy) / (1 - cy) * 2 - (shape === 'palmate-3' ? 0.1 : 0.0);
+      const py2 = (v - cy) / (1 - cy);
+      const r = Math.hypot(dx, py2 * 1.0), th = Math.atan2(dx, Math.max(1e-4, py2));
+      const R0 = palmateR(th, lobes, depth, shape === 'palmate-3') * 0.98;
+      const teeth = 1 - 0.035 * Math.abs(Math.sin(th * 46 + r * 30));
+      const Rt = R0 * teeth;
+      cover = clamp((Rt - r) * w * 0.5 + 0.5, 0, 1) * (Math.abs(th) < 1.62 ? 1 : 0);
+      const half = (lobes - 1) / 2, spread = shape === 'palmate-3' ? 1.45 : 1.3, xl = th / spread * half;
+      xn = (xl - Math.round(xl)) * 2;            // across the nearest lobe
+      vein = Math.exp(-Math.pow(xn / 0.09, 2)) * (1 - r / Math.max(Rt, 1e-3) * 0.6);
+      along = r; rr = r; void dy;
+    } else {
+      const t = (v - pet) / (1 - pet);
+      const hw = bladeWidth(shape, t, 0) * 0.96;
+      cover = clamp((hw - Math.abs(xs)) * w * 0.5 + 0.5, 0, 1);
+      xn = hw > 0.01 ? xs / hw : 0; along = t;
+      vein = Math.exp(-Math.pow(xn / (shape === 'grass' ? 0.12 : 0.06), 2));
+      // lateral veins: slant from the midrib toward the tip
+      if (shape !== 'grass' && shape !== 'leaflet') {
+        const lat = Math.abs(Math.sin((t * (shape === 'lanceolate' ? 26 : 11) - Math.abs(xn) * 0.55) * Math.PI));
+        vein = Math.max(vein, Math.pow(1 - lat, 14) * (1 - Math.abs(xn)) * 0.7);
+      } else {
+        const rib = Math.abs(Math.sin(xn * Math.PI * (shape === 'grass' ? 3 : 4)));
+        vein = Math.max(vein, Math.pow(1 - rib, 10) * 0.45);
+      }
+    }
+    const o4 = i * 4;
+    if (cover <= 0) { A.data[o4 + 3] = 0; M.data[o4] = Math.round(rough * 255); M.data[o4 + 1] = 0; M.data[o4 + 2] = 255; hf[i] = 0; continue; }
+    const n = N(u, v) - 0.5, n2 = N2(u, v) - 0.5;
+    const edge = Math.abs(xn);
+    // colour: midrib and veins paler, edges and tips a touch yellower, mottling
+    let r = col[0], g = col[1], b = col[2];
+    const vk = vein * 0.32, ek = sstep(0.7, 1.0, edge) * 0.08 + (shape === 'grass' ? along * 0.0 : 0);
+    r = r * (1 + n * 0.22 + n2 * 0.08) + (255 - r) * vk * 0.35 + 40 * ek;
+    g = g * (1 + n * 0.18 + n2 * 0.08) + (255 - g) * vk * 0.3 + 30 * ek;
+    b = b * (1 + n * 0.2 + n2 * 0.06) + (255 - b) * vk * 0.12;
+    if (shape === 'grass' && o.tip) {           // base-to-tip gradient
+      const k = sstep(0.0, 1.0, along);
+      r = r + (o.tip[0] - col[0]) * k; g = g + (o.tip[1] - col[1]) * k; b = b + (o.tip[2] - col[2]) * k;
+    }
+    A.data[o4] = clamp(Math.round(r), 0, 255); A.data[o4 + 1] = clamp(Math.round(g), 0, 255);
+    A.data[o4 + 2] = clamp(Math.round(b), 0, 255); A.data[o4 + 3] = Math.round(cover * 255);
+    // height: a dome across the blade, grooves on the veins, fine blister bumps
+    let hh = Math.pow(Math.max(0, 1 - edge * edge), 0.8) * (palm ? 0.35 : 0.6);
+    hh -= vein * (palm ? 0.3 : 0.4);
+    hh += n2 * 0.12;
+    if (palm) hh += (1 - rr) * 0.1;
+    hf[i] = hh;
+    M.data[o4] = Math.round(clamp(rough + n * 0.15 - vein * 0.1, 0.05, 1) * 255);
+    M.data[o4 + 1] = Math.round(clamp(trans * (1 - vein * 0.5) * (0.85 + n * 0.3), 0, 1) * 255);
+    M.data[o4 + 2] = Math.round(clamp(1 - (1 - along) * 0.12, 0, 1) * 255);
+    M.data[o4 + 3] = 255;
+  }
+  return finish(A, hf, M, w, h, shape === 'grass' || shape === 'leaflet' ? 3 : 6, false);
+}
+
+// Coverage of a round-capped segment of half-width rw at pixel (x, y), anti-aliased over 1 px.
+function segCover(x, y, ax, ay, bx, by, rw) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1) : 0;
+  const ex = ax + dx * t - x, ey = ay + dy * t - y;
+  const d = Math.sqrt(ex * ex + ey * ey);
+  return { c: clamp(rw - d + 0.5, 0, 1), d, t };
+}
+
+// Strokes into maps: each stroke { ax, ay, bx, by, rw (px), col: [r,g,b], ridge }.
+function strokesToMaps(w, h, strokes, o) {
+  const A = tex(w, h, 'clamp'), M = tex(w, h, 'clamp'), hf = new Float32Array(w * h);
+  const N = makeFbm((o.seed ?? 1) + 3, 8, 8, 3);
+  for (const s of strokes) {
+    const x0 = Math.max(0, Math.floor(Math.min(s.ax, s.bx) - s.rw - 1)), x1 = Math.min(w - 1, Math.ceil(Math.max(s.ax, s.bx) + s.rw + 1));
+    const y0 = Math.max(0, Math.floor(Math.min(s.ay, s.by) - s.rw - 1)), y1 = Math.min(h - 1, Math.ceil(Math.max(s.ay, s.by) + s.rw + 1));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const q = segCover(x + 0.5, y + 0.5, s.ax, s.ay, s.bx, s.by, s.rw);
+      if (q.c <= 0) continue;
+      const i = y * w + x, o4 = i * 4;
+      const ridge = Math.sqrt(Math.max(0, 1 - (q.d / Math.max(0.5, s.rw)) ** 2)) * (s.ridge ?? 0.5);
+      if (ridge + 0.001 < hf[i] && A.data[o4 + 3] > 200) continue;   // keep the one on top
+      const n = N((x + 0.5) / w, (y + 0.5) / h) - 0.5, shade = 1 + n * 0.2 - (1 - q.t) * 0.12;
+      for (let k = 0; k < 3; k++) {
+        const v = clamp(Math.round(s.col[k] * shade), 0, 255);
+        A.data[o4 + k] = A.data[o4 + 3] ? Math.round(A.data[o4 + k] * (1 - q.c) + v * q.c) : v;
+      }
+      A.data[o4 + 3] = Math.max(A.data[o4 + 3], Math.round(q.c * 255));
+      hf[i] = Math.max(hf[i], ridge);
+      M.data[o4] = Math.round((o.roughness ?? 0.6) * 255); M.data[o4 + 1] = Math.round((o.translucency ?? 0.3) * 255);
+      M.data[o4 + 2] = 255; M.data[o4 + 3] = 255;
+    }
+  }
+  return finish(A, hf, M, w, h, 2.5, false);
+}
+
+// Scots pine tuft: a shoot down the card with paired needles leaving it forward and out.
+function needleMaps(o) {
+  const w = 96, h = 192, R = floraRng(o.seed ?? 1), strokes = [];
+  const col = o.color, light = col.map((c) => Math.min(255, c * 1.18)), dark = col.map((c) => c * 0.8);
+  const cx = w / 2;
+  strokes.push({ ax: cx, ay: 0, bx: cx + R.range(-2, 2), by: h * 0.86, rw: 2.2, col: [120, 92, 60], ridge: 0.6 });
+  for (let i = 0; i < 64; i++) {
+    const t = 0.06 + 0.86 * (i / 64) + R.range(-0.01, 0.01), y = t * h * 0.86;
+    const side = i % 2 ? 1 : -1, ang = R.range(22, 48) * Math.PI / 180;
+    const L = h * R.range(0.3, 0.4) * (0.75 + 0.25 * Math.sin(Math.PI * t));
+    for (let p = 0; p < 2; p++) {                // needles come in pairs
+      const a = ang + p * R.range(0.05, 0.16);
+      const bx = cx + side * Math.sin(a) * L * (w / h) * 2.1, by = y + Math.cos(a) * L;
+      strokes.push({ ax: cx, ay: y, bx: clamp(bx, 2, w - 2), by: Math.min(h - 2, by), rw: 1.05, col: R.chance(0.35) ? light : R.chance(0.3) ? dark : col, ridge: 0.5 });
+    }
+  }
+  // tip brush
+  for (let k = 0; k < 14; k++) {
+    const a = R.range(-0.5, 0.5);
+    strokes.push({ ax: cx, ay: h * 0.84, bx: cx + Math.sin(a) * w * 0.42, by: Math.min(h - 2, h * 0.84 + Math.cos(a) * h * 0.15), rw: 1.05, col: light, ridge: 0.5 });
+  }
+  return strokesToMaps(w, h, strokes, { ...o, translucency: 0.25 });
+}
+
+// Italian cypress spray: a flattened, finely branched frond of beaded scale-leaves.
+function sprayMaps(o) {
+  const w = 128, h = 128, R = floraRng(o.seed ?? 1), strokes = [];
+  const col = o.color, light = col.map((c) => Math.min(255, c * 1.25));
+  const branchlet = (x0, y0, ang, L, rw, depth) => {
+    const n = Math.max(3, Math.round(L / 4));
+    let x = x0, y = y0;
+    for (let k = 0; k < n; k++) {
+      const t = k / n, nx = x + Math.sin(ang) * L / n, ny = y + Math.cos(ang) * L / n;
+      strokes.push({ ax: x, ay: y, bx: nx, by: ny, rw: rw * (1 - t * 0.45), col: k % 2 ? col : light, ridge: 0.6 });
+      if (depth > 0 && k % 2 === 1 && t < 0.8) branchlet(nx, ny, ang + (k % 4 === 1 ? 1 : -1) * R.range(0.5, 0.9), L * (0.45 - t * 0.3), rw * 0.75, depth - 1);
+      x = nx; y = ny;
+    }
+  };
+  branchlet(w / 2, 0, 0, h * 0.95, 4.2, 2);
+  return strokesToMaps(w, h, strokes, { ...o, translucency: 0.2 });
+}
+
+// Bark: u around, v along; tiles both ways. style is the knowledge base's bark keyword.
+barkMaps = function barkMaps(style, o) {
+  const w = o.w ?? 256, h = o.h ?? 512, seed = o.seed ?? 1;
+  const A = tex(w, h, 'repeat'), M = tex(w, h, 'repeat'), hf = new Float32Array(w * h);
+  const F = makeFbm(seed, 4, 8, 5), G = makeFbm(seed + 11, 8, 32, 3), P = makeFbm(seed + 23, 6, 10, 4), Q = makeFbm(seed + 31, 3, 24, 4);
+  const dark = o.dark, light = o.light;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = (x + 0.5) / w, v = (y + 0.5) / h, i = y * w + x;
+    const f = F(u, v), g = G(u, v);
+    let hgt = 0.5, mix = 0.5, rough = 0.85;
+    switch (style) {
+      case 'ridged': case 'coarse': case 'stringy': {
+        const freq = style === 'ridged' ? 7 : style === 'coarse' ? 9 : 16;
+        const warp = style === 'stringy' ? (Q(u, v) - 0.5) * 1.2 + v * 0.8 : (f - 0.5) * 3.2;
+        let r = 0.5 + 0.5 * Math.sin((u * freq + warp) * 2 * Math.PI);
+        r = Math.pow(r, style === 'ridged' ? 0.7 : 1.0);
+        const cross = style === 'stringy' ? 0 : sstep(0.6, 0.8, P(u, v)) * 0.6;   // interlacing breaks
+        hgt = r * (1 - cross) + (g - 0.5) * 0.25;
+        mix = sstep(0.15, 0.85, hgt);
+        break;
+      }
+      case 'papery-banded': {                    // birch: white sheets, black lenticel dashes, dark blotches
+        const lent = sstep(0.62, 0.72, G(u * 0.5, v * 3)) * sstep(0.35, 0.6, F(u * 2, v));
+        const blot = sstep(0.66, 0.8, P(u, v));
+        const peel = sstep(0.55, 0.6, Q(u, v)) * 0.25;
+        hgt = 0.55 - lent * 0.35 - blot * 0.2 + peel + (g - 0.5) * 0.08;
+        mix = clamp(0.92 - lent * 0.95 - blot * 0.85 + (f - 0.5) * 0.15, 0, 1);
+        rough = 0.6;
+        break;
+      }
+      case 'plated-flaky': {                     // pine: plates parted by dark fissures
+        const cell = P(u, v * 0.7);
+        const plate = sstep(0.42, 0.5, cell) * sstep(0.35, 0.45, F(u * 1.3, v));
+        hgt = 0.2 + plate * 0.6 + (g - 0.5) * 0.2;
+        mix = plate * (0.55 + (f - 0.5) * 0.6);
+        break;
+      }
+      case 'smooth': {
+        hgt = 0.5 + (f - 0.5) * 0.2 + Math.sin((u * 24 + f * 2) * 2 * Math.PI) * 0.02;
+        mix = 0.45 + (g - 0.5) * 0.6 + (f - 0.5) * 0.4;
+        rough = 0.55;
+        break;
+      }
+      case 'ringed': {                            // palm: leaf-scar rings across a fibrous stem
+        const ring = Math.pow(0.5 + 0.5 * Math.cos((v * 40 + (f - 0.5) * 0.8) * 2 * Math.PI), 6);
+        const fib = 0.5 + 0.5 * Math.sin((u * 60 + (g - 0.5) * 2) * 2 * Math.PI);
+        hgt = 0.6 - ring * 0.45 + fib * 0.08 + (f - 0.5) * 0.15;
+        mix = clamp(0.7 - ring * 0.7 + (f - 0.5) * 0.4, 0, 1);
+        break;
+      }
+      default: { hgt = f; mix = f; }
+    }
+    const spk = (G(u * 2, v * 2) - 0.5) * 0.1;
+    for (let k = 0; k < 3; k++) A.data[i * 4 + k] = clamp(Math.round((dark[k] + (light[k] - dark[k]) * mix) * (1 + spk)), 0, 255);
+    A.data[i * 4 + 3] = 255;
+    hf[i] = hgt;
+    M.data[i * 4] = Math.round(clamp(rough + (0.5 - hgt) * 0.1, 0, 1) * 255);
+    M.data[i * 4 + 1] = 0;
+    M.data[i * 4 + 2] = Math.round(clamp(0.55 + hgt * 0.45, 0, 1) * 255);
+    M.data[i * 4 + 3] = 255;
+  }
+  return finish(A, hf, M, w, h, style === 'smooth' ? 1.5 : style === 'papery-banded' ? 3 : 7, true);
+}
+
+}
+/* ===== flora-bake.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// bake.mjs - render meshes into texture atlases with the software rasteriser: the clump sprites
+// LOD2's cards wear, and the impostor atlas LOD3 is drawn from. Deterministic; no GPU.
+//
+// A baked cell is an orthographic view of some geometry. Each texel keeps its coverage (alpha), its
+// colour, its normal (in a frame the caller picks: the tree's own for an impostor, the card's for a
+// clump), its roughness, translucency and occlusion. Cells are packed into three RGBA textures:
+//   albedo  rgb display-encoded colour, a coverage
+//   normal  xyz the frame's normal (0..255 -> -1..1), a occlusion
+//   mat     r roughness, g translucency, b occlusion, a 255
+// Transparent texels take the colour of their nearest covered neighbour (dilation), so mipmaps and
+// bilinear filtering never pull in black.
+
+
+
+// One view. items: [{ mesh, materials }]; view: { center, dir (view direction, toward the scene),
+// up, extent (half-size of the square in metres) }; frame: { t, b, n } unit vectors the normal is
+// expressed in (default: world). Returns { size, alb (linear rgb + coverage), nrm, mat } floats.
+bakeView = function bakeView(items, view, size, frame = null, ss = 3) {
+  const S = size * ss, T = makeTarget(S, S);
+  const d = norm(view.dir), E = view.extent;
+  const eye = sub(view.center, scale(d, E * 4));
+  const cam = { viewProj: mul(ortho(-E, E, -E, E, 0.01, E * 8), lookAt(eye, view.center, view.up ?? [0, 1, 0])), dir: d };
+  items.forEach((it, k) => drawMesh(T, it.mesh, cam, it.materials, k));
+  const n = size * size, alb = new Float32Array(n * 4), nrm = new Float32Array(n * 4), mat = new Float32Array(n * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let cov = 0, r = 0, g = 0, b = 0, nx = 0, ny = 0, nz = 0, ro = 0, tr = 0, oc = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) {
+      const p = (y * ss + j) * S + x * ss + i;
+      if (T.id[p] < 0) continue;
+      cov++;
+      r += T.alb[p * 4]; g += T.alb[p * 4 + 1]; b += T.alb[p * 4 + 2];
+      nx += T.nrm[p * 3]; ny += T.nrm[p * 3 + 1]; nz += T.nrm[p * 3 + 2];
+      ro += T.mat[p * 4]; tr += T.mat[p * 4 + 1]; oc += T.mat[p * 4 + 2];
+    }
+    const o = (y * size + x) * 4;
+    if (!cov) continue;
+    alb[o] = r / cov; alb[o + 1] = g / cov; alb[o + 2] = b / cov; alb[o + 3] = cov / (ss * ss);
+    if (frame) { const w = [nx, ny, nz]; nx = dotv(w, frame.t); ny = dotv(w, frame.b); nz = dotv(w, frame.n); }
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nrm[o] = nx / l; nrm[o + 1] = ny / l; nrm[o + 2] = nz / l; nrm[o + 3] = oc / cov;
+    mat[o] = ro / cov; mat[o + 1] = tr / cov; mat[o + 2] = oc / cov; mat[o + 3] = 1;
+  }
+  return { size, alb, nrm, mat };
+}
+const dotv = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// Pack baked cells into a cols x rows atlas of three textures (see the header).
+packAtlas = function packAtlas(cells, cols) {
+  const size = cells[0].size, rows = Math.ceil(cells.length / cols), w = size * cols, h = size * rows;
+  const A = new Uint8Array(w * h * 4), N = new Uint8Array(w * h * 4), M = new Uint8Array(w * h * 4);
+  const enc = (v) => Math.round(Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2) * 255);
+  const u8 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255);
+  cells.forEach((c, k) => {
+    const ox = (k % cols) * size, oy = Math.floor(k / cols) * size;
+    const filled = dilate(c);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const s = (y * size + x) * 4, d = ((oy + y) * w + ox + x) * 4, f = filled[y * size + x];
+      A[d] = enc(c.alb[f * 4]); A[d + 1] = enc(c.alb[f * 4 + 1]); A[d + 2] = enc(c.alb[f * 4 + 2]); A[d + 3] = u8(c.alb[s + 3]);
+      N[d] = u8(c.nrm[f * 4] * 0.5 + 0.5); N[d + 1] = u8(c.nrm[f * 4 + 1] * 0.5 + 0.5); N[d + 2] = u8(c.nrm[f * 4 + 2] * 0.5 + 0.5); N[d + 3] = u8(c.nrm[f * 4 + 3]);
+      M[d] = u8(c.mat[f * 4]); M[d + 1] = u8(c.mat[f * 4 + 1]); M[d + 2] = u8(c.mat[f * 4 + 2]); M[d + 3] = 255;
+    }
+  });
+  const tex = (data) => ({ w, h, data, wrap: 'clamp' });
+  return { cols, rows, cell: size, albedo: tex(A), normal: tex(N), mat: tex(M) };
+}
+
+// For every texel, the index of the nearest covered texel (itself when covered); a breadth-first
+// flood out from the covered texels. A cell with nothing in it maps to itself.
+function dilate(c) {
+  const n = c.size * c.size, near = new Int32Array(n).fill(-1), q = new Int32Array(n);
+  let h = 0, t = 0;
+  for (let i = 0; i < n; i++) if (c.alb[i * 4 + 3] > 0) { near[i] = i; q[t++] = i; }
+  while (h < t) {
+    const i = q[h++], x = i % c.size, y = (i / c.size) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + dx, Y = y + dy;
+      if (X < 0 || Y < 0 || X >= c.size || Y >= c.size) continue;
+      const j = Y * c.size + X;
+      if (near[j] < 0) { near[j] = near[i]; q[t++] = j; }
+    }
+  }
+  for (let i = 0; i < n; i++) if (near[i] < 0) near[i] = i;
+  return near;
+}
+
+// The impostor's views: azimuths around the plant times elevations above the horizon. The view
+// direction of cell k (toward the plant) and its up vector. A host picks the cell whose direction
+// best matches its camera's (in the plant's own frame, after the instance's yaw) - impostorCell().
+impostorViews = function impostorViews(azimuths = 8, elevations = [8, 38, 68]) {
+  const views = [];
+  for (const el of elevations) for (let a = 0; a < azimuths; a++) {
+    const az = (a / azimuths) * 2 * Math.PI, e = (el * Math.PI) / 180;
+    // the camera sits at (cos az cos e, sin e, sin az cos e) from the plant and looks back at it
+    const from = [Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)];
+    const dir = scale(from, -1);
+    const right = norm(cross(dir, [0, 1, 0])), up = cross(right, dir);
+    views.push({ az, el: e, dir, up });
+  }
+  return { azimuths, elevations, views };
+}
+
+// The cells (and blend weights) for a camera at direction `from` (unit, plant to camera, in the
+// plant's frame): the two azimuths either side at the nearest elevation.
+impostorCell = function impostorCell(layout, from) {
+  const { azimuths, elevations } = layout;
+  const el = (Math.asin(Math.max(-1, Math.min(1, from[1]))) * 180) / Math.PI;
+  let ei = 0;
+  for (let i = 1; i < elevations.length; i++) if (Math.abs(elevations[i] - el) < Math.abs(elevations[ei] - el)) ei = i;
+  let az = Math.atan2(from[2], from[0]); if (az < 0) az += 2 * Math.PI;
+  const f = (az / (2 * Math.PI)) * azimuths, a0 = Math.floor(f) % azimuths, a1 = (a0 + 1) % azimuths;
+  return { cells: [ei * azimuths + a0, ei * azimuths + a1], weight: f - Math.floor(f) };
+}
+
+// Bake an impostor atlas of a plant mesh (LOD1 or LOD0): one cell per view, the normal kept in the
+// plant's own frame. Returns { atlas, layout, center, extent } - the quad is 2 extent square,
+// centred on center (plant-local), facing the camera.
+bakeImpostor = function bakeImpostor(mesh, materials, opts = {}) {
+  const layout = impostorViews(opts.azimuths, opts.elevations);
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < mesh.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], mesh.pos[i + k]); hi[k] = Math.max(hi[k], mesh.pos[i + k]); }
+  const center = scale(add(lo, hi), 0.5);
+  let extent = 0;
+  for (let i = 0; i < mesh.pos.length; i += 3) extent = Math.max(extent, Math.hypot(mesh.pos[i] - center[0], mesh.pos[i + 1] - center[1], mesh.pos[i + 2] - center[2]));
+  extent *= 1.01;
+  const cells = layout.views.map((v) => bakeView([{ mesh, materials }], { center, dir: v.dir, up: v.up, extent }, opts.cell ?? 128, null, opts.ss ?? 2));
+  return { atlas: packAtlas(cells, layout.azimuths), layout, center, extent };
+}
+
+}
+/* ===== flora-lod.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// lod.mjs - a plant's level-of-detail ladder, from one grown skeleton.
+//
+//   LOD0  every branch a tube, every leaf a card (lib/mesh.mjs treeMesh)            near
+//   LOD1  the twigs dropped, tubes thinner in sides, one leaf kept in `keep` and   mid
+//         grown by sqrt(keep) so the crown keeps its leaf area and its outline
+//   LOD2  trunk and limbs, and the leaves gathered into clusters, each a pair of  far
+//         crossed cards wearing a clump sprite baked from real clusters of leaves
+//   LOD3  an impostor: one camera-facing quad, its picture from an atlas of views   very far
+//         (lib/bake.mjs bakeImpostor)
+// The hand-off between levels is a dither crossfade in the host's shader (lib/shaders.mjs); the
+// distances are the host's call (lodFor() gives defaults by the plant's height).
+
+
+
+
+
+// LOD1: thin twigs and shoots gone, fewer sides, a share of the leaves kept and enlarged.
+lod1Mesh = function lod1Mesh(tree, opts = {}) {
+  const keep = opts.keep ?? 6, g = Math.sqrt(keep);
+  const leaves = [];
+  tree.leaves.forEach((l, i) => {
+    if (hash32(tree.seed ?? 1, i, 'lod1') % keep !== 0) return;
+    leaves.push({ ...l, len: l.len * g, width: l.width * g, petiole: (l.petiole || 0) * g });
+  });
+  return treeMesh({ ...tree, leaves }, {
+    barkMaterial: opts.barkMaterial, minRadius: opts.minRadius ?? 0.012, fold: 0.12,
+    sides: (b) => (b.order === 0 ? 6 : b.order === 1 ? 4 : 3),
+  });
+}
+
+// k-means on the leaves' stem points (deterministic seeding along the list).
+clusterLeaves = function clusterLeaves(leaves, k, iters = 8) {
+  k = Math.max(1, Math.min(k, leaves.length));
+  const C = [];
+  for (let i = 0; i < k; i++) C.push(leaves[Math.floor(((i + 0.5) / k) * leaves.length)].p.slice());
+  const of = new Int32Array(leaves.length);
+  for (let it = 0; it < iters; it++) {
+    const S = C.map(() => [0, 0, 0, 0]);
+    leaves.forEach((l, i) => {
+      let best = 0, bd = Infinity;
+      for (let c = 0; c < k; c++) { const d = (l.p[0] - C[c][0]) ** 2 + (l.p[1] - C[c][1]) ** 2 + (l.p[2] - C[c][2]) ** 2; if (d < bd) { bd = d; best = c; } }
+      of[i] = best; S[best][0] += l.p[0]; S[best][1] += l.p[1]; S[best][2] += l.p[2]; S[best][3]++;
+    });
+    S.forEach((s, c) => { if (s[3]) C[c] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+  }
+  const groups = C.map((c) => ({ c, members: [] }));
+  leaves.forEach((l, i) => groups[of[i]].members.push(l));
+  for (const g of groups) {
+    let r2 = 0, fx = 0, fz = 0;
+    for (const l of g.members) {
+      r2 += (l.p[0] - g.c[0]) ** 2 + (l.p[1] - g.c[1]) ** 2 + (l.p[2] - g.c[2]) ** 2;
+      fx += l.flex; fz += l.phase;
+    }
+    const n = Math.max(1, g.members.length);
+    g.r = Math.sqrt(r2 / n); g.flex = fx / n;
+  }
+  return groups.filter((g) => g.members.length);
+}
+
+// A card frame for a cluster: its normal points out of the crown (and a little up).
+function cardFrame(g, crownC) {
+  const n = norm(add(sub(g.c, crownC), [0, 0.35 * Math.max(0.2, g.r), 0]));
+  let t = cross([0, 1, 0], n);
+  t = Math.hypot(...t) < 1e-3 ? [1, 0, 0] : norm(t);
+  return { t, b: cross(n, t), n };
+}
+
+// LOD2 mesh and its clump atlas. opts: { clusters, variants, cell, barkMaterial }.
+lod2 = function lod2(tree, materials, opts = {}) {
+  const leaves = tree.leaves;
+  const k = opts.clusters ?? Math.max(24, Math.min(320, Math.round(leaves.length / 120)));
+  const groups = clusterLeaves(leaves, k);
+  let crownC = [0, 0, 0];
+  for (const l of leaves) crownC = add(crownC, l.p);
+  crownC = scale(crownC, 1 / Math.max(1, leaves.length));
+  // the clump sprites: render a few typical clusters' own leaves, seen down their card normal
+  const V = opts.variants ?? 4, sorted = [...groups].sort((a, b) => a.members.length - b.members.length);
+  const picks = [];
+  for (let v = 0; v < V; v++) picks.push(sorted[Math.floor(((v + 0.5) / V) * 0.6 * sorted.length + 0.3 * sorted.length)]);
+  const leafOnly = { leaf: materials.leaf };
+  const cells = picks.map((g) => {
+    const B = new MeshBuilder(), ao = crownOcclusion(leaves);
+    for (const l of g.members) addLeafCard(B, l, 0, ao, 'leaf', 0.22);
+    const mesh = B.build(), F = cardFrame(g, crownC);
+    const ext = g.r * 1.6 + 0.05;
+    return bakeView([{ mesh, materials: leafOnly }], { center: g.c, dir: scale(F.n, -1), up: F.b, extent: ext }, opts.cell ?? 96, F, 2);
+  });
+  const atlas = packAtlas(cells, V);
+  // the mesh: trunk and limbs, then two crossed cards a cluster
+  const B = new MeshBuilder(), ao = crownOcclusion(leaves);
+  const phaseOf = (b) => (b.order === 0 ? 0 : tree.branches[b.limb]?.phase ?? b.phase);
+  for (const b of tree.branches) {
+    if (b.order > (opts.maxOrder ?? 2) || b.nodes[0].r < (opts.minRadius ?? 0.03)) continue;
+    addTube(B, b.nodes, { phase: phaseOf(b), ao, flare: b.order === 0 && b.parent < 0, sides: b.order === 0 ? 6 : 4,
+      material: opts.barkMaterial ? (i) => opts.barkMaterial(b, i) : () => 'bark' });
+  }
+  const G = B.group('card');
+  groups.forEach((g, gi) => {
+    const F = cardFrame(g, crownC), half = g.r * 1.6 + 0.05, v = gi % V;
+    const u0 = v / V, u1 = (v + 1) / V;
+    const ph = phaseOf(tree.branches[g.members[0].branch]);
+    // card 1 faces out; card 2 stands across it, turned about the card's own up axis
+    const n2 = norm(cross(F.b, F.n)), frames = [[F.t, F.b, F.n], [scale(F.n, -1), F.b, n2]];
+    for (const [T, Bv, N] of frames) {
+      const ids = [];
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const p = add(g.c, add(scale(T, su * half), scale(Bv, sv * half)));
+        // the sprite was baked looking down -n with up = b: texel x runs along t, y down along -b
+        ids.push(B.vert(G, p, N, T, su > 0 ? u1 : u0, sv > 0 ? 0 : 1, ao(p), [g.flex, ph, 0.15, gi * 0.37]));
+      }
+      G.idx.push(ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]);
+    }
+  });
+  const mesh = B.build(['bark', 'bark2', 'card', 'berry']);
+  return {
+    mesh, clusters: groups.length,
+    materials: { ...materials, card: { albedo: atlas.albedo, normal: atlas.normal, mat: atlas.mat, twoSided: true, alphaTest: 0.45, kind: 2, backTint: materials.leaf.backTint } },
+    atlas,
+  };
+}
+
+// Default switch distances (metres from the camera) by plant height: LOD0 below near, LOD1 below
+// mid, LOD2 below far, LOD3 beyond. Desktop-first; a host's low preset scales them down.
+lodFor = function lodFor(height, preset = 'high') {
+  const k = preset === 'low' ? 0.45 : preset === 'medium' ? 0.7 : 1;
+  return { near: height * 2.5 * k, mid: height * 6 * k, far: height * 14 * k, fade: height * 0.4 };
+}
+
+// The whole ladder for a grown plant (lib/flora.mjs makeTree / makeShrub output).
+makeLods = function makeLods(plant, opts = {}) {
+  opts = { ...opts, barkMaterial: opts.barkMaterial ?? plant.barkMaterial };
+  const lod1 = lod1Mesh(plant, { barkMaterial: opts.barkMaterial, keep: opts.keep });
+  const l2 = lod2(plant, plant.materials, { barkMaterial: opts.barkMaterial, clusters: opts.clusters });
+  const imp = bakeImpostor(lod1, plant.materials, { cell: opts.impostorCell ?? 128 });
+  return {
+    lod0: plant.lod0, lod1, lod2: l2.mesh, lod2Materials: l2.materials, clumpAtlas: l2.atlas,
+    impostor: imp, distances: lodFor(plant.info.height, opts.preset),
+    triangles: [plant.lod0.triangleCount, lod1.triangleCount, l2.mesh.triangleCount, 2],
+  };
+}
+
+}
+/* ===== flora-shaders.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// shaders.mjs - reference GLSL ES 3.00 for drawing zmh-flora plants on a WebGL2 host: the plant
+// meshes (LOD0-LOD2, bark and leaves and cards), the impostor (LOD3), and grass. lib/gl.mjs builds
+// programs from these; a host with its own renderer can lift them.
+//
+// Lighting is the host's: every fragment shader ends in
+//   vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 albedo, vec4 m)   // m = rough, translucency, ao, kind
+// and returns display-encoded colour. The flora shaders' own uniforms are prefixed uFlora where a
+// host's lighting chunk might declare the same name (the camera is uFloraEye). FLORA_LIGHT_DEFAULT is a sun + sky + translucency model on
+// the uniforms uSun, uSunCol, uAmbSky, uAmbGround (linear colours); pass your own to match a scene.
+//
+// LOD crossfade: an instance in a hand-off band is drawn at both levels, each discarding a
+// complementary half of a screen-space dither (floraDither), so levels swap without a pop and
+// without blending. Alpha-tested foliage keeps its coverage when minified (floraCoverage): the
+// alpha is sharpened by the mip level, so distant crowns do not go thin.
+
+
+
+FLORA_LIGHT_DEFAULT = /* glsl */ `
+uniform vec3 uSun, uSunCol, uAmbSky, uAmbGround;
+vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m) {
+  float d = max(dot(N, uSun), 0.0);
+  vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5) * m.z;
+  // leaves let light through: lit from behind, the far face glows in the leaf's own colour
+  float back = max(dot(-N, uSun), 0.0) * m.y * (0.5 + 0.5 * pow(max(dot(-V, uSun), 0.0), 4.0));
+  vec3 H = normalize(uSun + V);
+  float spec = pow(max(dot(N, H), 0.0), mix(64.0, 4.0, m.x)) * (1.0 - m.x) * 0.25 * d;
+  vec3 c = alb * (amb + uSunCol * (d * mix(1.0, 0.6 + 0.4 * m.z, 0.5) + back * 0.8)) + uSunCol * spec;
+  c = c / (1.0 + c * 0.15);
+  return pow(c, vec3(1.0 / 2.2));
+}`;
+
+const COMMON = /* glsl */ `
+float floraDither(vec2 fc) {        // 4x4 Bayer, 0..1
+  ivec2 p = ivec2(fc) & 3;
+  int i = p.x + p.y * 4;
+  int b[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+  return (float(b[i]) + 0.5) / 16.0;
+}
+// fade > 0: keep the first fade of the dither; fade < 0: keep the rest. |fade| = 1 keeps all.
+bool floraFadeOut(float fade, vec2 fc) {
+  float d = floraDither(fc);
+  return fade >= 0.0 ? d > fade : d <= 1.0 + fade;
+}
+float floraCoverage(float a, vec2 uv, vec2 texSize, float cutoff) {
+  vec2 dx = dFdx(uv * texSize), dy = dFdy(uv * texSize);
+  float mip = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+  return (a - cutoff) / max(fwidth(a), 1e-4) * 0.5 + 0.5 + mip * 0.12;
+}
+vec3 floraLin(vec3 c) { return pow(c, vec3(2.2)); }
+`;
+
+// Plant meshes. Per vertex: aPos, aN, aT, aUV, aAO, aWind (lib/mesh.mjs). Per instance: iP = x, y,
+// z, yaw; iS = scale, fade (see COMMON), tint (0..1), unused.
+PLANT_VS = /* glsl */ `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aT;
+layout(location=3) in vec2 aUV; layout(location=4) in float aAO; layout(location=5) in vec4 aWind;
+layout(location=6) in vec4 iP; layout(location=7) in vec4 iS;
+uniform mat4 uVP; uniform float uH;
+out vec3 vW, vN, vT; out vec2 vUV; out float vAO, vFade, vTint;
+${WIND_GLSL}
+void main() {
+  float c = cos(iP.w), s = sin(iP.w);
+  mat3 R = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
+  vec3 n = R * aN;
+  vec3 p = floraWindTree(R * aPos * iS.x, n, aWind, uH * iS.x, iP.xz);
+  vW = iP.xyz + p; vN = n; vT = R * aT; vUV = aUV; vAO = aAO; vFade = iS.y; vTint = iS.z;
+  gl_Position = uVP * vec4(vW, 1.0);
+}`;
+
+plantFS = (light = FLORA_LIGHT_DEFAULT) => /* glsl */ `#version 300 es
+precision highp float;
+in vec3 vW, vN, vT; in vec2 vUV; in float vAO, vFade, vTint;
+uniform sampler2D uAlb, uNrm, uMat; uniform vec2 uTexSize;
+uniform float uCutoff, uKind; uniform vec3 uBackTint, uFloraEye;
+out vec4 o;
+${COMMON}
+${light}
+void main() {
+  if (floraFadeOut(vFade, gl_FragCoord.xy)) discard;
+  vec4 a = texture(uAlb, vUV);
+  if (uCutoff > 0.0 && floraCoverage(a.a, vUV, uTexSize, uCutoff) < 0.5) discard;
+  vec3 N = normalize(vN), T = normalize(vT - N * dot(vT, N));
+  vec3 V = normalize(uFloraEye - vW);
+  vec3 alb = floraLin(a.rgb);
+  float side = 1.0;
+  if (!gl_FrontFacing) { N = -N; side = -1.0; alb *= uBackTint; }
+  vec3 B = cross(N, T) * side;
+  vec3 m = texture(uNrm, vUV).xyz * 2.0 - 1.0;
+  N = normalize(T * m.x + B * m.y + N * m.z);
+  vec4 mt = texture(uMat, vUV);
+  alb *= mix(0.88, 1.12, vTint);
+  o = vec4(floraLight(vW, N, V, alb, vec4(mt.r, mt.g, mt.b * vAO, uKind)), 1.0);
+}`;
+
+// The impostor: a camera-facing quad per instance (aQ = corner -1..1), its picture blended from
+// the two atlas cells either side of the camera's azimuth at the nearest baked elevation.
+// uLayout = azimuths, elevation count, cols, rows; uElev = the elevations in radians (up to 4);
+// uImp = centre (plant-local, xyz) and extent.
+IMPOSTOR_VS = /* glsl */ `#version 300 es
+layout(location=0) in vec2 aQ;
+layout(location=6) in vec4 iP; layout(location=7) in vec4 iS;
+uniform mat4 uVP; uniform vec3 uFloraEye; uniform vec4 uLayout, uImp, uElev; uniform float uH;
+out vec2 vUV0, vUV1; out float vW1, vFade, vTint, vYaw; out vec3 vW;
+${WIND_GLSL}
+vec2 cellUV(float cell, vec2 q) {
+  float col = mod(cell, uLayout.z), row = floor(cell / uLayout.z);
+  return (vec2(col, row) + vec2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)) / uLayout.zw;
+}
+void main() {
+  vec3 C = iP.xyz + uImp.xyz * iS.x;
+  float c = cos(iP.w), s = sin(iP.w);
+  vec3 toCam = normalize(uFloraEye - C);
+  // the camera's direction in the plant's own frame (undo the yaw)
+  vec3 f = vec3(c * toCam.x - s * toCam.z, toCam.y, s * toCam.x + c * toCam.z);
+  float el = asin(clamp(f.y, -1.0, 1.0)), ei = 0.0, best = 1e9;
+  for (int i = 0; i < 4; i++) { if (float(i) >= uLayout.y) break; float d = abs(uElev[i] - el); if (d < best) { best = d; ei = float(i); } }
+  float az = atan(f.z, f.x); if (az < 0.0) az += 6.2831853;
+  float fa = az / 6.2831853 * uLayout.x, a0 = floor(fa);
+  vW1 = fa - a0;
+  float c0 = ei * uLayout.x + mod(a0, uLayout.x), c1 = ei * uLayout.x + mod(a0 + 1.0, uLayout.x);
+  vUV0 = cellUV(c0, aQ); vUV1 = cellUV(c1, aQ);
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam)), up = cross(toCam, right);
+  float E = uImp.w * iS.x;
+  vec3 p = C + (right * aQ.x + up * aQ.y) * E;
+  // main bending only: the quad's top leans with the wind as the mesh's crown would
+  vec3 local = p - iP.xyz;
+  p = iP.xyz + floraWindTree(local, vec3(0.0), vec4(0.0), uH * iS.x, iP.xz);
+  vW = p; vFade = iS.y; vTint = iS.z; vYaw = iP.w;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+
+impostorFS = (light = FLORA_LIGHT_DEFAULT) => /* glsl */ `#version 300 es
+precision highp float;
+in vec2 vUV0, vUV1; in float vW1, vFade, vTint, vYaw; in vec3 vW;
+uniform sampler2D uAlb, uNrm, uMat; uniform vec2 uTexSize; uniform vec3 uFloraEye;
+out vec4 o;
+${COMMON}
+${light}
+void main() {
+  if (floraFadeOut(vFade, gl_FragCoord.xy)) discard;
+  // the two views either side of the camera, blended by angle (texels the other view does not
+  // cover fall back to the one that does, so the crown never thins between views)
+  vec4 a0 = texture(uAlb, vUV0), a1 = texture(uAlb, vUV1);
+  float w = vW1;
+  if (a0.a < 0.05) w = 1.0; else if (a1.a < 0.05) w = 0.0;
+  vec4 a = mix(a0, a1, w);
+  if (floraCoverage(a.a, vUV0, uTexSize, 0.5) < 0.5) discard;
+  vec4 nn = mix(texture(uNrm, vUV0), texture(uNrm, vUV1), w), mt = mix(texture(uMat, vUV0), texture(uMat, vUV1), w);
+  vec3 n = normalize(nn.xyz * 2.0 - 1.0);
+  float c = cos(vYaw), s = sin(vYaw);
+  vec3 N = normalize(vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z));
+  vec3 alb = floraLin(a.rgb) * mix(0.88, 1.12, vTint);
+  o = vec4(floraLight(vW, N, normalize(uFloraEye - vW), alb, vec4(mt.r, mt.g, mt.b, 2.0)), 1.0);
+}`;
+
+// Grass: one static mesh holds a whole patch (lib/grass.mjs); per vertex aB0 = x, z, height,
+// width; aB1 = facing, lean, tint, phase; aST = across, along. Per instance (a patch on the
+// ground): iG = x0, y0, z0, scale; iSl = dy/dx, dy/dz, unused, unused (the ground's slope, so
+// blades follow it).
+GRASS_VS = /* glsl */ `#version 300 es
+layout(location=0) in vec4 aB0; layout(location=1) in vec4 aB1; layout(location=2) in vec2 aST;
+layout(location=6) in vec4 iG; layout(location=7) in vec4 iSl;
+uniform mat4 uVP; uniform vec3 uFocus; uniform float uRadius;
+out vec3 vW, vN; out float vT, vTint, vAO;
+${WIND_GLSL}
+${GRASS_GLSL}
+void main() {
+  vec2 xz = iG.xz + aB0.xy;
+  float y0 = iG.y + iSl.x * aB0.x + iSl.y * aB0.y;
+  // blades shrink away to nothing at the edge of the grass radius
+  float r = length(xz - uFocus.xz) / uRadius, k = 1.0 - smoothstep(0.75, 1.0, r);
+  vec4 b0 = vec4(aB0.xy, aB0.z * iG.w * k, aB0.w * (0.6 + 0.4 * k));
+  vec3 p = floraBlade(b0, aB1, aST, xz);
+  vW = vec3(xz.x + p.x, y0 + p.y, xz.y + p.z);
+  vN = floraBladeNormal; vT = aST.y; vTint = aB1.z; vAO = 0.45 + 0.55 * aST.y;
+  gl_Position = uVP * vec4(vW, 1.0);
+}`;
+
+grassFS = (light = FLORA_LIGHT_DEFAULT) => /* glsl */ `#version 300 es
+precision highp float;
+in vec3 vW, vN; in float vT, vTint, vAO;
+uniform vec3 uBase, uTip, uDry, uFloraEye;
+out vec4 o;
+${light}
+void main() {
+  vec3 N = normalize(vN); vec3 V = normalize(uFloraEye - vW);
+  if (dot(N, V) < 0.0) N = -N;
+  vec3 c = mix(uBase, uTip, smoothstep(0.0, 1.0, vT * (0.8 + 0.4 * fract(vTint * 7.0))));
+  if (vTint >= 1.5) c = mix(c, uDry, 0.7);
+  else c *= mix(0.85, 1.15, vTint);
+  o = vec4(floraLight(vW, N, V, c, vec4(0.6, 0.55, vAO, 3.0)), 1.0);
+}`;
+
+}
+/* ===== flora-flora.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// flora.mjs - the front door: species name in, skeleton + meshes + maps + materials out.
+//
+//   import { makeTree } from './flora-flora.js';
+//   const t = makeTree('oak', { height: 10, seed: 3 });
+//   t.lod0                 // full mesh (lib/mesh.mjs format)
+//   t.materials            // { bark, bark2, leaf, berry? } -> { albedo, normal, mat, twoSided, ... }
+//
+// Maps are cached per species and seed, so a forest of one species shares them.
+
+
+
+
+
+
+
+
+const mapCache = new Map();
+const lin = (c) => c.map((v) => Math.pow(v / 255, 2.2));
+
+// Which wood material a stretch of branch gets.
+barkMaterialFor = function barkMaterialFor(S, tree) {
+  const H = tree.height;
+  if (S.name === 'palm') return (b) => (b.order === 0 ? 'bark' : 'bark2');
+  if (S.name === 'pine') return (b, i) => (b.order === 0 && b.nodes[i].p[1] < H * S.kb.trunkFraction * 0.9 ? 'bark' : 'bark2');
+  if (S.name === 'birch') return (b, i) => (b.order === 0 && b.nodes[i].p[1] < H * 0.1 ? 'bark' : 'bark2');
+  return (b, i) => (b.nodes[i].r > 0.045 ? 'bark' : 'bark2');
+}
+
+speciesMaps = function speciesMaps(name, seed = 1) {
+  const key = `${name}:${seed}`;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const S = TREES[name], kb = S.kb;
+  const shape = kb.leafShape === 'pinnate-frond' ? 'leaflet' : kb.leafShape;
+  const leaf = leafMaps(shape, {
+    color: kb.leafRGB, seed, petiole: shape === 'leaflet' || shape === 'needle-tuft' || shape === 'scale-spray' ? 0 : Math.min(0.4, (S.habit.petioleCm || 0) / ((S.habit.petioleCm || 0) + kb.leafCm)),
+    roughness: name === 'birch' ? 0.42 : name === 'palm' ? 0.4 : 0.58, translucency: shape === 'needle-tuft' || shape === 'scale-spray' ? 0.25 : 0.6,
+  });
+  let bark, bark2;
+  if (name === 'pine') {
+    bark = barkMaps('plated-flaky', { dark: kb.barkDark, light: [140, 104, 80], seed });
+    bark2 = barkMaps('smooth', { dark: [150, 84, 46], light: kb.barkLight, seed: seed + 1 });
+  } else if (name === 'palm') {
+    bark = barkMaps('ringed', { dark: kb.barkDark, light: kb.barkLight, seed });
+    bark2 = barkMaps('smooth', { dark: [112, 120, 58], light: [176, 170, 96], seed: seed + 1 });
+  } else if (name === 'birch') {
+    bark = barkMaps('ridged', { dark: kb.barkDark, light: [120, 116, 108], seed });
+    bark2 = barkMaps('papery-banded', { dark: kb.barkDark, light: kb.barkLight, seed: seed + 1 });
+  } else {
+    bark = barkMaps(kb.barkStyle, { dark: kb.barkDark, light: kb.barkLight, seed });
+    bark2 = barkMaps('smooth', { dark: kb.barkDark, light: kb.barkLight.map((c, k) => (c + kb.barkDark[k]) / 2 + 12), seed: seed + 1 });
+  }
+  const under = lin(S.underRGB || kb.leafRGB), top = lin(kb.leafRGB);
+  const m = {
+    bark: { ...bark, kind: 1 },
+    bark2: { ...bark2, kind: 1 },
+    leaf: { ...leaf, twoSided: true, alphaTest: 0.5, kind: 2, backTint: under.map((u, k) => Math.min(2, u / Math.max(1e-3, top[k]))) },
+  };
+  if (name === 'palm') m.berry = { color: lin([96, 92, 40]), roughness: 0.5, kind: 1 };
+  mapCache.set(key, m);
+  return m;
+}
+
+shrubMaps = function shrubMaps(name, seed = 1) {
+  const key = `shrub:${name}:${seed}`;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const S = SHRUBS[name], kb = S.kb;
+  const leaf = leafMaps(kb.leafShape, { color: kb.leafRGB, seed, petiole: S.habit.petioleCm / (S.habit.petioleCm + kb.leafCm), roughness: 0.6, translucency: 0.55 });
+  const under = lin(S.underRGB), top = lin(kb.leafRGB);
+  const m = {
+    bark: { ...barkMaps('smooth', { dark: kb.stemDark, light: kb.stemLight, seed, w: 128, h: 256 }), kind: 1 },
+    leaf: { ...leaf, twoSided: true, alphaTest: 0.5, kind: 2, backTint: under.map((u, k) => Math.min(2, u / Math.max(1e-3, top[k]))) },
+    berry: { color: lin(kb.fruitRGB), roughness: 0.18, translucency: 0.8, kind: 4 },
+  };
+  mapCache.set(key, m);
+  return m;
+}
+
+grassMaps = function grassMaps(name = 'meadow', seed = 1) {
+  const key = `grass:${name}:${seed}`;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const kb = GRASSES[name].kb;
+  const blade = leafMaps('grass', { color: kb.baseRGB, tip: kb.tipRGB, seed, roughness: 0.55, translucency: 0.6 });
+  const m = { grass: { ...blade, twoSided: true, alphaTest: 0.35, kind: 2, backTint: [1.05, 1.05, 0.9] } };
+  mapCache.set(key, m);
+  return m;
+}
+
+// A grass patch with its CPU mesh at wind state W (null = still).
+makeGrass = function makeGrass(name = 'meadow', opts = {}) {
+  const patch = grassPatch(name, opts);
+  return { patch, lod0: grassMesh(patch, opts.wind ?? null, GRASSES[name].habit.segs, opts.origin), materials: grassMaps(name, opts.mapSeed ?? 1) };
+}
+
+// opts.fruit: the share of the berries still on the bush, 0..1 (default 1). The last berry of each
+// strig goes first, as picking takes them, so a host can show a bush being stripped.
+makeShrub = function makeShrub(name = 'currant', opts = {}) {
+  const grown = growShrub(name, opts);
+  const keep = Math.round(grown.berries.length * Math.max(0, Math.min(1, opts.fruit ?? 1)));
+  const sh = keep === grown.berries.length ? grown : { ...grown, berries: grown.berries.slice(0, keep), info: { ...grown.info, berryCount: keep } };
+  const barkMaterial = () => 'bark';
+  return { ...sh, lod0: treeMesh(sh, { flare: false, barkMaterial, sides: (b) => (b.order >= 2 ? 3 : 5) }), barkMaterial, materials: shrubMaps(name, opts.mapSeed ?? 1) };
+}
+
+makeTree = function makeTree(name, opts = {}) {
+  const S = TREES[name];
+  const tree = name === 'palm' ? growPalm(opts) : growTree(name, opts);
+  const barkMaterial = barkMaterialFor(S, tree);
+  const lod0 = treeMesh(tree, { barkMaterial });
+  return { ...tree, lod0, barkMaterial, materials: speciesMaps(name, opts.mapSeed ?? 1) };
+}
+
+}
+/* ===== flora-gl.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 1a4c070 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// gl.mjs - a small WebGL2 renderer for zmh-flora plants and grass, for hosts that draw their own
+// world in WebGL2 and want the plants dropped in (Colony Sim is the first).
+//
+//   const flora = createFloraGL(gl, { light });              // light: GLSL, see lib/shaders.mjs
+//   const oak = flora.addPlant(makeLods(makeTree('oak')), plant.materials, plant.info.height);
+//   flora.setInstances(oak, [{ x, y, z, yaw, scale, tint }, ...]);
+//   flora.addGrass(grassPatch('meadow'), { base, tip, dry });  // colours: display-encoded 0..255
+//   flora.setGrassCells([{ x, y, z, sx, sz, scale }, ...]);    // a patch's corner on the ground + slope
+//   // each frame, inside the host's pass (depth test on, its framebuffer bound):
+//   flora.draw({ VP, eye, wind: { t, dir, strength }, focus, grassRadius, uniforms(prog) {...} });
+//   (also: lightValues { uSun: [..], ... }, lodScale, forceLod 0..3, grassDensity 0..1)
+//
+// draw() picks a level for every instance by its distance (lib/lod.mjs distances, times the
+// instance's scale), culls instances outside the view, hands off between levels by dithered
+// crossfade, and draws each level of each plant as one instanced call per material.
+// uniforms(prog) is called after each program is bound, for the host's lighting uniforms (with
+// the default light: uSun, uSunCol, uAmbSky, uAmbGround; or pass opts.lightValues).
+
+
+
+const KIND = { bark: 1, bark2: 1, leaf: 2, card: 2, berry: 4 };
+
+createFloraGL = function createFloraGL(gl, opts = {}) {
+  const light = opts.light ?? FLORA_LIGHT_DEFAULT;
+  const prog = (vs, fs) => {
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('zmh-flora shader: ' + gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('zmh-flora link: ' + gl.getProgramInfoLog(p));
+    const U = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); }
+    return { p, U };
+  };
+  const P = { plant: prog(PLANT_VS, plantFS(light)), imp: prog(IMPOSTOR_VS, impostorFS(light)), grass: prog(GRASS_VS, grassFS(light)) };
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+
+  function texture(t, repeat) {
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, t.w, t.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, t.data);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const w = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return { tx, size: [t.w, t.h] };
+  }
+  const solid = (rgba) => ({ w: 1, h: 1, data: new Uint8Array(rgba), wrap: 'clamp' });
+  const enc = (v) => Math.round(Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2) * 255);
+  function material(name, M) {
+    const albedo = M.albedo ?? solid([...M.color.map(enc), 255]);
+    const normal = M.normal ?? solid([128, 128, 255, 255]);
+    const mat = M.mat ?? solid([Math.round((M.roughness ?? 0.8) * 255), Math.round((M.translucency ?? 0) * 255), 255, 255]);
+    const repeat = albedo.wrap === 'repeat';
+    return {
+      name, alb: texture(albedo, repeat), nrm: texture(normal, repeat), mat: texture(mat, repeat),
+      cutoff: M.alphaTest ?? (M.albedo && albedo.wrap !== 'repeat' ? 0.5 : 0), twoSided: !!M.twoSided,
+      kind: KIND[name] ?? M.kind ?? 1, backTint: M.backTint ?? [1, 1, 1],
+    };
+  }
+
+  function instanceAttribs(ib) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+    for (const [loc, off] of [[6, 0], [7, 16]]) {
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 32, off); gl.vertexAttribDivisor(loc, 1);
+    }
+  }
+  function meshVAO(m, ib) {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const attr = (data, loc, size) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    attr(m.pos, 0, 3); attr(m.nrm, 1, 3); attr(m.tan, 2, 3); attr(m.uv, 3, 2); attr(m.ao, 4, 1); attr(m.wind, 5, 4);
+    instanceAttribs(ib);
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, groups: m.groups };
+  }
+  const quad = (() => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW); return b; })();
+
+  const plants = [];
+  // lods: lib/lod.mjs makeLods() output; materials: the plant's (bark, bark2, leaf, berry)
+  function addPlant(lods, materials, height) {
+    const mats = {};
+    for (const [k, M] of Object.entries({ ...materials, ...lods.lod2Materials })) mats[k] = material(k, M);
+    const ibs = [0, 1, 2, 3].map(() => gl.createBuffer());
+    const meshes = [lods.lod0, lods.lod1, lods.lod2].map((m, i) => meshVAO(m, ibs[i]));
+    const iv = gl.createVertexArray(); gl.bindVertexArray(iv);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    instanceAttribs(ibs[3]); gl.bindVertexArray(null);
+    const I = lods.impostor;
+    const imp = { vao: iv, alb: texture(I.atlas.albedo), nrm: texture(I.atlas.normal), mat: texture(I.atlas.mat), layout: I.layout, center: I.center, extent: I.extent };
+    const p = { meshes, imp, mats, ibs, height, dist: lods.distances, radius: Math.max(I.extent + Math.hypot(...I.center), height), inst: [], buf: [[], [], [], []], counts: [0, 0, 0, 0], tris: lods.triangles };
+    plants.push(p);
+    return plants.length - 1;
+  }
+  function setInstances(id, list) { plants[id].inst = list.map((o) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw ?? 0, scale: o.scale ?? 1, tint: o.tint ?? 0.5 })); }
+
+  // grass
+  let grass = null, cells = [];
+  function addGrass(patch, colors, segs = 4) {
+    const n = patch.count, vb = new Float32Array(n * (segs + 1) * 2 * 10), idx = new Uint32Array(n * segs * 6);
+    let v = 0, ii = 0;
+    for (let b = 0; b < n; b++) {
+      const o = b * STRIDE, base = v;
+      for (let k = 0; k <= segs; k++) for (const s of [-1, 1]) {
+        const q = v * 10;
+        for (let j = 0; j < 8; j++) vb[q + j] = patch.blades[o + j];
+        vb[q + 8] = s; vb[q + 9] = k / segs; v++;
+      }
+      for (let k = 0; k < segs; k++) { const a = base + k * 2; idx.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], ii); ii += 6; }
+    }
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, vb, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 40, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 16);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 40, 32);
+    const ib = gl.createBuffer(); instanceAttribs(ib);
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    const lin = (c) => c.map((x) => Math.pow(x / 255, 2.2));
+    grass = { vao, ib, size: patch.size, perBlade: segs * 6, blades: n, base: lin(colors.base), tip: lin(colors.tip), dry: lin(colors.dry ?? [170, 160, 100]) };
+  }
+  function setGrassCells(list) { cells = list; }
+
+  // frustum planes of VP (column-major), each [a, b, c, d] with a x + b y + c z + d >= 0 inside
+  function planes(m) {
+    const r = (i) => [m[i], m[4 + i], m[8 + i], m[12 + i]], R0 = r(0), R1 = r(1), R2 = r(2), R3 = r(3);
+    return [[1, R0], [-1, R0], [1, R1], [-1, R1], [1, R2], [-1, R2]].map(([s, R]) => {
+      const p = R3.map((v, k) => v + s * R[k]), l = Math.hypot(p[0], p[1], p[2]);
+      return p.map((v) => v / l);
+    });
+  }
+  const inside = (F, x, y, z, r) => F.every((p) => p[0] * x + p[1] * y + p[2] * z + p[3] >= -r);
+
+  const stats = { instances: [0, 0, 0, 0], triangles: 0, grassCells: 0, grassBlades: 0 };
+  function setCommon(pr, f) {
+    const U = pr.U;
+    gl.uniformMatrix4fv(U.uVP, false, f.VP);
+    if (U.uFloraEye) gl.uniform3fv(U.uFloraEye, f.eye);
+    const W = f.wind ?? { t: 0, dir: [1, 0], strength: 0 };
+    if (U.uWindDir) gl.uniform2fv(U.uWindDir, W.dir);
+    if (U.uWindT) gl.uniform1f(U.uWindT, W.t);
+    if (U.uWindS) gl.uniform1f(U.uWindS, W.strength);
+    if (f.lightValues) for (const [k, v] of Object.entries(f.lightValues)) if (U[k]) gl.uniform3fv(U[k], v);
+    if (f.uniforms) f.uniforms(pr.p, pr.U);
+  }
+  function bindTex(pr, m) {
+    const U = pr.U;
+    [[m.alb, 'uAlb'], [m.nrm, 'uNrm'], [m.mat, 'uMat']].forEach(([t, nm], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t.tx); gl.uniform1i(U[nm], i); });
+    if (U.uTexSize) gl.uniform2fv(U.uTexSize, m.alb.size);
+  }
+
+  function draw(f) {
+    const F = planes(f.VP), [ex, ey, ez] = f.eye, scale = f.lodScale ?? 1;
+    stats.instances = [0, 0, 0, 0]; stats.triangles = 0;
+    for (const p of plants) {
+      for (const b of p.buf) b.length = 0;
+      const D = p.dist;
+      for (const o of p.inst) {
+        const cy = o.y + p.height * o.scale * 0.5;
+        if (!inside(F, o.x, cy, o.z, p.radius * o.scale)) continue;
+        const d = Math.hypot(o.x - ex, cy - ey, o.z - ez) / (o.scale * scale);
+        const bounds = [D.near, D.mid, D.far], half = D.fade / 2;
+        let lod = 3, fade = 1, band = -1;
+        for (let i = 0; i < 3; i++) {
+          if (d < bounds[i] - half) { lod = i; break; }
+          if (d < bounds[i] + half) { lod = i; band = i; fade = (d - (bounds[i] - half)) / D.fade; break; }
+        }
+        const push = (l, fd) => p.buf[l].push(o.x, o.y, o.z, o.yaw, o.scale, fd, o.tint, 0);
+        if (f.forceLod != null) push(f.forceLod, 1);
+        else if (band >= 0) { push(band, Math.max(1e-3, 1 - fade)); push(band + 1, -Math.max(1e-3, fade)); }
+        else push(lod, 1);
+      }
+      for (let l = 0; l < 4; l++) {
+        p.counts[l] = p.buf[l].length / 8;
+        if (!p.counts[l]) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.ibs[l]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p.buf[l]), gl.DYNAMIC_DRAW);
+        stats.instances[l] += p.counts[l]; stats.triangles += p.counts[l] * p.tris[l];
+      }
+    }
+    // meshes
+    const pr = P.plant;
+    gl.useProgram(pr.p); setCommon(pr, f);
+    for (const p of plants) {
+      gl.uniform1f(pr.U.uH, p.height);
+      for (let l = 0; l < 3; l++) {
+        if (!p.counts[l]) continue;
+        const M = p.meshes[l];
+        gl.bindVertexArray(M.vao);
+        for (const g of M.groups) {
+          const m = p.mats[g.material]; if (!m) continue;
+          bindTex(pr, m);
+          gl.uniform1f(pr.U.uCutoff, m.cutoff); gl.uniform1f(pr.U.uKind, m.kind); gl.uniform3fv(pr.U.uBackTint, m.backTint);
+          if (m.twoSided) gl.disable(gl.CULL_FACE); else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+          gl.drawElementsInstanced(gl.TRIANGLES, g.count, gl.UNSIGNED_INT, g.start * 4, p.counts[l]);
+        }
+      }
+    }
+    gl.disable(gl.CULL_FACE);
+    // impostors
+    const pi = P.imp;
+    gl.useProgram(pi.p); setCommon(pi, f);
+    for (const p of plants) {
+      if (!p.counts[3]) continue;
+      const I = p.imp, L = I.layout;
+      bindTex(pi, I);
+      gl.uniform4f(pi.U.uLayout, L.azimuths, L.elevations.length, L.azimuths, L.elevations.length);
+      const el = [0, 0, 0, 0]; L.elevations.slice(0, 4).forEach((e, i) => { el[i] = (e * Math.PI) / 180; });
+      gl.uniform4fv(pi.U.uElev, el);
+      gl.uniform4f(pi.U.uImp, I.center[0], I.center[1], I.center[2], I.extent);
+      gl.uniform1f(pi.U.uH, p.height);
+      gl.bindVertexArray(I.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, p.counts[3]);
+    }
+    // grass: the patches within grassRadius of the focus, in three bands of thinning
+    stats.grassCells = 0; stats.grassBlades = 0;
+    if (grass && cells.length && f.focus) {
+      const R = f.grassRadius ?? 24, bands = [[], [], []], [fx, , fz] = f.focus, hs = grass.size / 2;
+      for (const c of cells) {
+        const cx = c.x + hs, cz = c.z + hs, d = Math.hypot(cx - fx, cz - fz);
+        if (d > R + hs * 1.5) continue;
+        if (!inside(F, cx, c.y, cz, hs * 1.6 + 0.6)) continue;
+        const b = d < R * 0.35 ? 0 : d < R * 0.65 ? 1 : 2;
+        bands[b].push(c.x, c.y, c.z, c.scale ?? 1, c.sx ?? 0, c.sz ?? 0, 0, 0);
+      }
+      const pg = P.grass;
+      gl.useProgram(pg.p); setCommon(pg, f);
+      gl.uniform3fv(pg.U.uFocus, f.focus); gl.uniform1f(pg.U.uRadius, R);
+      gl.uniform3fv(pg.U.uBase, grass.base); gl.uniform3fv(pg.U.uTip, grass.tip); gl.uniform3fv(pg.U.uDry, grass.dry);
+      gl.bindVertexArray(grass.vao);
+      bands.forEach((b, i) => {
+        const n = b.length / 8; if (!n) return;
+        const blades = Math.round(grass.blades * [1, 0.5, 0.25][i] * (f.grassDensity ?? 1));
+        gl.bindBuffer(gl.ARRAY_BUFFER, grass.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b), gl.DYNAMIC_DRAW);
+        gl.drawElementsInstanced(gl.TRIANGLES, blades * grass.perBlade, gl.UNSIGNED_INT, 0, n);
+        stats.grassCells += n; stats.grassBlades += n * blades; stats.triangles += n * blades * grass.perBlade / 3;
+      });
+    }
+    gl.bindVertexArray(null);
+  }
+
+  return { addPlant, setInstances, addGrass, setGrassCells, draw, stats, programs: P };
+}
+
+}
+}
+FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, gust, windTree, windGrass, windMesh, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL";
+FLORA_KIT();
+/* ===== flora-host.js ===== */
+{
+// flora-host.js - Colony Sim's plants, from zmhstudio's zmh-flora kit (src/flora-*.js, vendored):
+// which plants the island grows (FLORA_JOBS), how one is grown (floraBuild), and growing them off
+// the main thread (startFlora). Each plant takes about a second to grow, so they are grown in a Web
+// Worker built from the bundle's own flora code (build.mjs wraps those modules in FLORA_KIT for
+// exactly this) and handed back as plain arrays. Where no worker can be made (src/ served as
+// modules, or a browser that refuses a blob worker) they grow on the main thread one per timer
+// tick instead, which stalls the page for about a second each. render.js draws its old boxes for a
+// kind until its first plant arrives.
+
+
+
+// The island's kinds (island.js: oak and pine 7-13 m, palm 6-9 m) at the middle of their range;
+// render.js scales each instance to its own height. Two of each tree so a forest is not one tree
+// repeated; the bush in three states of picking (Colony's bushes hold 6 portions of berries).
+// Order is what arrives first: the camp's oaks and bushes before the far pines.
+FLORA_JOBS = [
+  { key: 'oak', variant: 0, species: 'oak', kind: 'tree', opts: { seed: 1, height: 10 } },
+  { key: 'currant', variant: 0, species: 'currant', kind: 'shrub', opts: { seed: 1, fruit: 1 } },
+  { key: 'currant', variant: 1, species: 'currant', kind: 'shrub', opts: { seed: 1, fruit: 0.5 } },
+  { key: 'currant', variant: 2, species: 'currant', kind: 'shrub', opts: { seed: 1, fruit: 0 } },
+  { key: 'pine', variant: 0, species: 'pine', kind: 'tree', opts: { seed: 1, height: 10 } },
+  { key: 'palm', variant: 0, species: 'palm', kind: 'tree', opts: { seed: 1, height: 7.5 } },
+  { key: 'oak', variant: 1, species: 'oak', kind: 'tree', opts: { seed: 2, height: 10 } },
+  { key: 'pine', variant: 1, species: 'pine', kind: 'tree', opts: { seed: 2, height: 10 } },
+  { key: 'palm', variant: 1, species: 'palm', kind: 'tree', opts: { seed: 2, height: 7.5 } },
+].map((j, i) => ({ ...j, id: i }));
+
+// One plant, grown and taken down its level-of-detail ladder. The result is plain data (typed
+// arrays and numbers) so it can cross from a worker. The materials are the species' shared maps;
+// lod2's own card material is sent apart from them so the maps cross once.
+floraBuild = function floraBuild(job) {
+  const plant = job.kind === 'shrub' ? makeShrub(job.species, job.opts) : makeTree(job.species, job.opts);
+  const L = makeLods(plant, {});
+  return {
+    id: job.id, height: plant.info.height, materials: plant.materials, card: L.lod2Materials.card,
+    lods: { lod0: L.lod0, lod1: L.lod1, lod2: L.lod2, impostor: L.impostor, distances: L.distances, triangles: L.triangles },
+  };
+}
+
+// The buffers a result can give away rather than copy (each once: a buffer listed twice throws).
+// Not the materials': the worker keeps those cached for the next plant of the species.
+floraTransfers = function floraTransfers(r) {
+  const out = new Set();
+  for (const m of [r.lods.lod0, r.lods.lod1, r.lods.lod2]) for (const k of ['pos', 'nrm', 'tan', 'uv', 'ao', 'wind', 'idx']) out.add(m[k].buffer);
+  for (const t of [r.lods.impostor.atlas.albedo, r.lods.impostor.atlas.normal, r.lods.impostor.atlas.mat, r.card.albedo, r.card.normal, r.card.mat]) out.add(t.data.buffer);
+  return [...out];
+}
+
+// Grow every job, calling onPlant(job, result) as each arrives, onError(job, message) if one fails.
+// Returns { mode: 'worker' | 'main', pending() }.
+startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
+  let left = jobs.length;
+  const done = (job, r) => { left--; if (r.error) onError(job, r.error); else onPlant(job, r); };
+  const kit = typeof FLORA_KIT === 'function' ? FLORA_KIT : null;
+  if (kit && typeof Worker === 'function' && typeof Blob === 'function') {
+    try {
+      const src = `'use strict';\nlet ${kit.names};\n(${kit.toString()})();\nconst floraBuild = ${floraBuild.toString()};\nconst floraTransfers = ${floraTransfers.toString()};\n` +
+        'onmessage = (e) => { let r; try { r = floraBuild(e.data); } catch (err) { postMessage({ id: e.data.id, error: String((err && err.stack) || err) }); return; } postMessage(r, floraTransfers(r)); };\n';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      let broken = false;
+      w.onmessage = (e) => done(jobs[e.data.id], e.data);
+      w.onerror = (e) => {   // the worker could not run at all: grow what is left here instead
+        e.preventDefault?.();
+        if (broken) return; broken = true; w.terminate();
+        mainThread(jobs.slice(jobs.length - left));
+      };
+      for (const j of jobs) w.postMessage(j);
+      return { mode: 'worker', pending: () => left };
+    } catch { /* fall through to the main thread */ }
+  }
+  mainThread(jobs);
+  return { mode: 'main', pending: () => left };
+  function mainThread(list) {
+    let i = 0;
+    const next = () => {
+      if (i >= list.length) return;
+      const job = list[i++];
+      let r; try { r = floraBuild(job); } catch (err) { r = { id: job.id, error: String((err && err.stack) || err) }; }
+      done(job, r);
+      setTimeout(next, 30);
+    };
+    setTimeout(next, 30);
+  }
+}
+
+}
 /* ===== render.js ===== */
 {
 // render.js — hand-written WebGL2, deliberately blocky for this draft (CD: "rudimentary,
 // like Minecraft for now"). Terrain is flat-shaded 2 m cells over the same heightfield the
-// settlers walk on; everything else is instanced boxes. Settlers are zmh-anim skinned meshes
+// settlers walk on; buildings, rocks, stumps and loads are instanced boxes. Trees, bushes and grass are
+// zmh-flora plants (src/flora-*.js, vendored; grown by src/flora-host.js). Settlers are zmh-anim skinned meshes
 // posed on the GPU (bodies.js, anim-skin-gpu.js), drawn as instanced capsules over their rigs
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
+
+
+
+
 
 
 
@@ -7688,6 +10447,19 @@ const SKY_FRAME = { east: [1, 0, 0], up: [0, 1, 0], north: [0, 0, -1] }; // the 
 const SUN_GAIN = 1.8;                                                     // sunlight on the scene, x the kit's sun colour
 const AMB_GAIN = 1.4;                                                     // sky ambient, x the kit's ambient
 const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a moonless night still shows the settlers (a watched sim)
+// Plants (zmh-flora; assumed, not decided): the trade wind at 15 deg S blows from the east-south-east,
+// so toward x- and a little north (z-); a breeze that rises and falls over minutes, never still.
+const WIND_DIR = [-0.924, -0.383];
+const windAt = (t) => 0.42 + 0.18 * Math.sin(t * 0.031) * Math.sin(t * 0.017 + 1);
+// Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
+// at 0.45 of the distance, and grass is thinner and nearer.
+// ?flora=high|medium|low picks one by hand (for checks and comparisons).
+const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
+const FLORA_Q = FLORA_PRESETS[typeof location === 'object' && new URLSearchParams(location.search).get('flora')] || (PHONE ? FLORA_PRESETS.low : FLORA_PRESETS.high);
+// Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
+// pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
+const GRASS_NEAR = 30, GRASS_FAR = 65;
 
 const VS_TERRAIN = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
@@ -7704,6 +10476,17 @@ vec3 light(vec3 W, vec3 N, vec3 alb){
   c += alb * vec3(1.0, 0.55, 0.22) * fi * max(dot(N, fl / max(fd, 0.01)), 0.0);
   float f = 1.0 - exp(-length(W - uEye) / uFogD);
   return mix(c, uFog, clamp(f, 0.0, 0.8));
+}`;
+// zmh-flora's lighting hook (src/flora-shaders.js): this scene's own light() (sun, moon, sky,
+// fire, fog) with the leaf terms the kit's default adds, occlusion inside a crown and sunlight
+// through a leaf seen against the sun, and the same gamma as every program here.
+const FLORA_LIGHT = `${LIGHT}
+vec3 floraLight(vec3 W, vec3 N, vec3 V, vec3 alb, vec4 m){
+  vec3 c = light(W, N, alb * mix(0.5, 1.0, m.z));
+  float back = max(dot(-N, uSun), 0.0) * m.y * (0.5 + 0.5 * pow(max(dot(-V, uSun), 0.0), 4.0));
+  float f = clamp(1.0 - exp(-length(W - uEye) / uFogD), 0.0, 0.8);
+  c += alb * m.z * uSunCol * back * 0.8 * (1.0 - f);
+  return pow(c, vec3(1.0 / 2.2));
 }`;
 const FS_TERRAIN = `#version 300 es
 precision highp float;
@@ -7856,6 +10639,27 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
 /* ------------------------------ the renderer ------------------------------ */
+// The plants, one set a page: they grow off the main thread (src/flora-host.js), and a new
+// island's renderer draws on the same canvas and context, so it takes the plants already grown
+// rather than growing them again beside the old ones.
+let FLORA = null;
+function floraFor(gl) {
+  if (FLORA && FLORA.ctx === gl) return FLORA;
+  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {} };
+  try { FL.gl = createFloraGL(gl, { light: FLORA_LIGHT }); } catch (e) { FL.failed.push('renderer: ' + (e.message || e)); return FL; }
+  // the blades take the terrain's own grass colour (darker at the root, paler at the tip), so the
+  // patch round the camera does not show as a disc on the flat cells; the shape is the meadow's
+  const G = GRASSES.meadow, g = COVER_COL[COVER.GRASS].map((v) => v * 255);
+  FL.gl.addGrass(grassPatch('meadow', { size: CELL, seed: 3 }), { base: g.map((v) => v * 0.78), tip: g.map((v, k) => Math.min(255, v * 1.22 + [18, 10, 0][k])), dry: [176, 160, 104] }, G.habit.segs);
+  const run = startFlora((job, r) => {
+    const id = FL.gl.addPlant({ ...r.lods, lod2Materials: { ...r.materials, card: r.card } }, r.materials, r.height);
+    (FL.plants[job.key] ??= [])[job.variant] = { id, height: r.height };
+    FL.ready++; FL.notify();
+  }, (job, msg) => FL.failed.push(job.key + ' ' + job.variant + ': ' + msg));
+  FL.mode = run.mode; FL.pending = run.pending;
+  return FL;
+}
+
 makeRenderer = function makeRenderer(canvas, isl) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
@@ -7994,14 +10798,43 @@ makeRenderer = function makeRenderer(canvas, isl) {
 
   /* static scenery: trees, rocks, bushes. Rebuilt when the world changes. */
   let staticSig = '';
+
+  /* plants: zmh-flora's trees, the currant bush and meadow grass (floraFor, below makeRenderer).
+     Each kind replaces its boxes as its plant arrives (buildStatic). */
+  const FL = floraFor(gl);
+  FL.notify = () => { staticSig = ''; }; FL.cellAt = null;
+  const VARIANTS = {};
+  for (const j of FLORA_JOBS) VARIANTS[j.key] = Math.max(VARIANTS[j.key] ?? 0, j.variant + 1);
+  // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,
+  // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
+  function grassCells(sim) {
+    const R = FLORA_Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
+    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length;
+    if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
+    FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
+    for (let cz = Math.max(0, Math.floor((fz - R) / C)); cz <= Math.min(H - 1, Math.floor((fz + R) / C)); cz++) {
+      for (let cx = Math.max(0, Math.floor((fx - R) / C)); cx <= Math.min(W - 1, Math.floor((fx + R) / C)); cx++) {
+        const i = cz * W + cx, x = (cx + 0.5) * C, z = (cz + 0.5) * C;
+        if (isl.cover[i] !== COVER.GRASS || isl.h[i] < 0.6 || Math.hypot(x - fx, z - fz) > R) continue;
+        if (sim.sites.some((st) => Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
+        const y = cornerY(cx, cz), edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isl.cover[Math.min(H - 1, Math.max(0, cz + dz)) * W + Math.min(W - 1, Math.max(0, cx + dx))] !== COVER.GRASS);
+        // shorter at the edge of the grass, so it thins out onto sand and rock instead of standing as a wall
+        FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: edge ? 0.5 : 1 });
+      }
+    }
+    FL.gl.setGrassCells(FL.cells);
+  }
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
     S.length = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
+    const inst = {};   // zmh-flora plant id -> its instances
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
       if (W2.felled[t.id]) { box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]); continue; }
+      const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
+      if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
         box(S, t.x, y, t.z, 0.28, t.h, 0.28, j, [0.42, 0.32, 0.2]);
         for (let k = 0; k < 4; k++) box(S, t.x + Math.cos(k * 1.57 + j) * 1.1, y + t.h - 0.2, t.z + Math.sin(k * 1.57 + j) * 1.1, 2.6, 0.18, 0.7, k * 1.57 + j, [0.25, 0.5, 0.16], -0.25);
@@ -8021,11 +10854,16 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     for (const b of isl.bushes) {
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
+      // the bush in its state of picking: full (4-6 portions left), half (1-3), bare
+      const p = FL.plants.currant?.[n >= 4 ? 0 : n >= 1 ? 1 : 2];
+      if (p) { (inst[p.id] ??= []).push({ x: b.x, y: y - 0.05, z: b.z, yaw: (b.id * 2.399) % 6.2832, scale: 1, tint: (b.id * 0.618) % 1 }); continue; }
       box(S, b.x, y, b.z, 1.4, 0.9, 1.4, b.id, [0.16, 0.34, 0.12]);
       for (let k = 0; k < Math.min(6, n); k++) box(S, b.x + Math.cos(k * 2.1 + b.id) * 0.55, y + 0.5 + (k % 3) * 0.12, b.z + Math.sin(k * 2.1 + b.id) * 0.55, 0.16, 0.16, 0.16, 0, [0.7, 0.05, 0.12]);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
+    FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
+    if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
   }
   buildStatic(null);
 
@@ -8111,7 +10949,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     vw = canvas.clientWidth; vh = canvas.clientHeight;
     gl.viewport(0, 0, cw, ch);
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks).length + ':' + Object.values(sim.world.bushes).reduce((a, b) => a + b, 0);
+    // what the static scene shows: every tree felled, every rock's size and every bush's picking (the
+    // whole of each: a sum or a length can stay the same while the scene changes, e.g. a bush first
+    // picked bare, which adds a 0)
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     // camera
     if (cam.fly) { const k = Math.min(1, cam.fly.k += 0.06); const e = k * k * (3 - 2 * k); for (const f of ['tx', 'ty', 'tz', 'dist']) cam[f] = cam.fly.from[f] + (cam.fly.to[f] - cam.fly.from[f]) * e; if (k >= 1) cam.fly = null; }
@@ -8141,6 +10982,20 @@ makeRenderer = function makeRenderer(canvas, isl) {
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(boxStatic.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, boxStatic.n);
+    // the plants: zmh-flora draws every level of detail and the grass in this pass, lit by setCommon
+    let flora = null;
+    if (FL.gl) {
+      const fadeIn = Math.max(0, Math.min(1, (GRASS_FAR - cam.dist) / (GRASS_FAR - GRASS_NEAR))), grass = fadeIn > 0.02;
+      if (grass) grassCells(sim);
+      FL.gl.draw({
+        VP, eye, wind: { t, dir: WIND_DIR, strength: windAt(t) }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
+        grassRadius: FLORA_Q.grassRadius, grassDensity: FLORA_Q.grassDensity * fadeIn, lodScale: FLORA_Q.lodScale, forceLod: opts.forceLod,
+        uniforms: (p, U) => setCommon(null, U, env, t, fire),
+      });
+      const st = FL.gl.stats;
+      flora = { ready: FL.ready, pending: FL.pending(), mode: FL.mode, failed: FL.failed.slice(), instances: st.instances.slice(), grassBlades: st.grassBlades, triangles: Math.round(st.triangles) };
+      gl.useProgram(P.box.p);
+    }
     dyn.length = 0; buildDynamic(sim, rigs, t);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
@@ -8215,7 +11070,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -8301,7 +11156,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     return null;
   }
   return {
-    gl, cam, frame, project, pickGround,
+    gl, cam, frame, project, pickGround, flora: FL,
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },
     pan(dx, dy) {
       // drag the ground: the point under the cursor follows it

@@ -1112,9 +1112,10 @@ beds, tool bench, drying rack) from a goals board the leader delegates from. The
 their mistakes: each lesson is a written type whose number (when to stop work, when to go to
 bed, when to wash) moves with experience, and a settler who has learned one refuses an order
 that repeats the mistake, in a speech bubble. A settler's plan can be reordered or ordered
-"Do now". Phase 1 ends when the camp could take a fifth settler. Hand-written WebGL2, blocky on
-purpose for now; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
-(capsules until each skin is built). `index.html` is
+"Do now". Phase 1 ends when the camp could take a fifth settler. Hand-written WebGL2, the land and
+buildings blocky on purpose for now; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
+(capsules until each skin is built); trees, berry bushes and grass are zmh-flora plants with levels of
+detail and wind, grown in a Web Worker in the first seconds (boxes until then). `index.html` is
 **generated** by `build.mjs`; the simulation is DOM-free and seeded, so
 `tools/run.mjs` plays dozens of colonies headless to tune it. Suites:
 `games/colony-sim/tools/test-sim.mjs` and `.claude/tests/drive-colony-sim.cjs`. Detailed

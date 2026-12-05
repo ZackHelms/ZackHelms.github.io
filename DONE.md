@@ -1,5 +1,15 @@
 # DONE — done log
 
+- 2026-12-04 [colony-sim] **Plants from zmh-flora** (CD: "improve foliage... starting with zmhstudio
+  plugin and library review (then import into colony sim)"). zmhstudio's new zmh-flora kit (`1a4c070`)
+  is vendored as `src/flora-*.js` by `tools/vendor-flora.mjs`; `build.mjs` keeps those modules in one
+  function, `FLORA_KIT`, whose source is also the Web Worker that grows the plants
+  (`src/flora-host.js`: oak, pine and palm twice each, the currant full, half-picked and bare; all
+  nine in about 10-12 s, old boxes until then). Every standing tree and bush is a plant with four
+  levels of detail and dithered hand-overs, lit by the scene's own `light()` plus leaf translucency;
+  meadow grass round the camera's target fades in below 65 m, coloured from the terrain, thinned at
+  the edge of the cover, clear of sites; a trade wind sways it all. Desktop high, phones low,
+  `?flora=` to pick. Drive suite § 10 (five rows). Context: `.claude/colony-sim.md` § The plants.
 - 2026-11-28 [colony-sim] **Settler motion on the zmh-anim kit** (the CD installed zmhstudio's
   zmh-anim plugin "so that you can use it to update the settler movement animations"; live at
   `build 2026-11-28 18:44 UTC`). The kit's IK and pose builder are vendored byte for byte as
