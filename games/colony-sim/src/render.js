@@ -39,7 +39,15 @@ const windAt = (t) => 0.42 + 0.18 * Math.sin(t * 0.031) * Math.sin(t * 0.017 + 1
 // ?flora=high|medium|low picks one by hand (for checks and comparisons).
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
 const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
-const FLORA_Q = FLORA_PRESETS[typeof location === 'object' && new URLSearchParams(location.search).get('flora')] || (PHONE ? FLORA_PRESETS.low : FLORA_PRESETS.high);
+// The graphics level: ?flora= in the URL wins, then the player's choice in Settings (kept in the
+// browser), else Auto, which is low on a phone and high elsewhere.
+const GFX_KEY = 'colonySim.graphics';
+const GFX_URL = typeof location === 'object' ? new URLSearchParams(location.search).get('flora') : null;
+const gfxAuto = () => (PHONE ? 'low' : 'high');
+let GFX_CHOICE = 'auto';
+try { const v = localStorage.getItem(GFX_KEY); if (v === 'auto' || FLORA_PRESETS[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
+const gfxLevel = () => (FLORA_PRESETS[GFX_URL] ? GFX_URL : GFX_CHOICE === 'auto' ? gfxAuto() : GFX_CHOICE);
+let FLORA_Q = FLORA_PRESETS[gfxLevel()];
 // Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
@@ -740,6 +748,13 @@ export function makeRenderer(canvas, isl) {
   }
   return {
     gl, cam, frame, project, pickGround, flora: FL,
+    // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
+    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), auto: gfxAuto(), url: FLORA_PRESETS[GFX_URL] ? GFX_URL : null }),
+    setGraphics(choice) {
+      if (choice !== 'auto' && !FLORA_PRESETS[choice]) return;
+      GFX_CHOICE = choice; FLORA_Q = FLORA_PRESETS[gfxLevel()]; FL.cellAt = null;   // the grass round the camera is laid again
+      try { localStorage.setItem(GFX_KEY, choice); } catch (e) { /* no storage */ }
+    },
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },
     pan(dx, dy) {
       // drag the ground: the point under the cursor follows it

@@ -68,10 +68,12 @@ ol,ul{margin:0;padding:0;list-style:none}
 #overlay-card button{margin:10px 8px 0 0}
 .btn{background:var(--gold);color:#1a1508;border:0;border-radius:6px;font:inherit;font-size:14px;padding:6px 14px;cursor:pointer}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--border)}
-@media (max-width:820px){.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
+#perf{position:fixed;top:calc(46px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;pointer-events:none;white-space:pre;font:12px/1.35 'Share Tech Mono',monospace;color:#ff3cff;text-shadow:0 0 3px #000,0 0 2px #000;text-align:center}
+#perf[hidden]{display:none}
+@media (max-width:820px){#perf{top:calc(80px + env(safe-area-inset-top))}.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 00:43 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 01:49 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -10456,7 +10458,15 @@ const windAt = (t) => 0.42 + 0.18 * Math.sin(t * 0.031) * Math.sin(t * 0.017 + 1
 // ?flora=high|medium|low picks one by hand (for checks and comparisons).
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
 const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
-const FLORA_Q = FLORA_PRESETS[typeof location === 'object' && new URLSearchParams(location.search).get('flora')] || (PHONE ? FLORA_PRESETS.low : FLORA_PRESETS.high);
+// The graphics level: ?flora= in the URL wins, then the player's choice in Settings (kept in the
+// browser), else Auto, which is low on a phone and high elsewhere.
+const GFX_KEY = 'colonySim.graphics';
+const GFX_URL = typeof location === 'object' ? new URLSearchParams(location.search).get('flora') : null;
+const gfxAuto = () => (PHONE ? 'low' : 'high');
+let GFX_CHOICE = 'auto';
+try { const v = localStorage.getItem(GFX_KEY); if (v === 'auto' || FLORA_PRESETS[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
+const gfxLevel = () => (FLORA_PRESETS[GFX_URL] ? GFX_URL : GFX_CHOICE === 'auto' ? gfxAuto() : GFX_CHOICE);
+let FLORA_Q = FLORA_PRESETS[gfxLevel()];
 // Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
@@ -11157,6 +11167,13 @@ makeRenderer = function makeRenderer(canvas, isl) {
   }
   return {
     gl, cam, frame, project, pickGround, flora: FL,
+    // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
+    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), auto: gfxAuto(), url: FLORA_PRESETS[GFX_URL] ? GFX_URL : null }),
+    setGraphics(choice) {
+      if (choice !== 'auto' && !FLORA_PRESETS[choice]) return;
+      GFX_CHOICE = choice; FLORA_Q = FLORA_PRESETS[gfxLevel()]; FL.cellAt = null;   // the grass round the camera is laid again
+      try { localStorage.setItem(GFX_KEY, choice); } catch (e) { /* no storage */ }
+    },
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },
     pan(dx, dy) {
       // drag the ground: the point under the cursor follows it
@@ -11382,17 +11399,27 @@ makeUI = function makeUI(api) {
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, mood or cleanliness for two days.</p>
-<h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky. Star data: XHIP (Anderson &amp; Francis 2012) via d3-celestial, (c) 2015 Olaf Frohn, BSD-3-Clause; constellation lines after the IAU figures, modified by O. Frohn; planet elements: JPL (Standish), Table 1. <a href="LICENSE-d3-celestial.txt" target="_blank" rel="noopener">Licence</a>.</p>
-<p class="role">First draft. Graphics are deliberately blocky for now.</p>
+<h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky from the XHIP star catalogue, the IAU constellation figures and JPL's planet elements.</p>
+<p class="role">First draft. The land and the buildings are deliberately blocky for now.</p>
 <button class="btn" id="ov-ok">Back to the island</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
   }
   function showSettings() {
+    const g = api.graphics();
     overlay(`<h1>Settings</h1>
 <p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day}</p>
 <p><label>New island with seed <input id="seed-in" type="number" value="${Math.floor(Math.random() * 99999)}" style="width:110px;background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px"></label></p>
-<button class="btn" id="ov-new">Start a new island</button><button class="btn alt" id="ov-ok">Back</button>`);
+<button class="btn" id="ov-new">Start a new island</button>
+<h3>Graphics</h3>
+<p><label>Level <select id="gfx-sel" style="background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px">
+${['auto', 'high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v === 'auto' ? `Auto (${g.auto} on this device)` : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
+</select></label></p>
+<p class="role">How much detail the trees and bushes keep with distance, and how far and thick the grass grows round the camera.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
+<p><label><input type="checkbox" id="perf-chk"${api.perf() ? ' checked' : ''}> Show performance (frame rate, frame time, triangles drawn)</label></p>
+<button class="btn alt" id="ov-ok">Back</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
+    $('#gfx-sel').addEventListener('change', (e) => api.setGraphics(e.target.value));
+    $('#perf-chk').addEventListener('change', (e) => api.setPerf(e.target.checked));
     $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); hideOverlay(); api.newGame(v); });
   }
   function showPhase1(sim) {
@@ -11472,7 +11499,30 @@ const api = {
   input(rec) { const out = applyInput(G.sim, rec); ui.parts = {}; return out; },
   overlayOpen(v) { G.overlay = v; },
   newGame(seed) { localStorage.removeItem(SAVE); boot(createSim(seed)); ui.refreshAll(); save(); },
+  graphics: () => (G.R ? G.R.graphics() : { choice: 'auto', level: 'none', auto: 'none', url: null }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
+  perf: () => PERF.on, setPerf(v) { PERF.on = !!v; try { localStorage.setItem('colonySim.perf', PERF.on ? '1' : '0'); } catch (e) { /* no storage */ } perfEl.hidden = !PERF.on; },
 };
+
+/* ------------------------- performance readout ------------------------- */
+// Settings > Show performance: frames a second and frame time over the last half second, and what
+// the last frame drew. In magenta (the CD's call), over the scene, never in the way of a tap.
+const PERF = { on: false, n: 0, t: 0, worst: 0, fps: 0, ms: 0, max: 0 };
+try { PERF.on = localStorage.getItem('colonySim.perf') === '1'; } catch (e) { /* no storage */ }
+const perfEl = document.createElement('div');
+perfEl.id = 'perf'; perfEl.hidden = !PERF.on;
+document.body.appendChild(perfEl);
+function perfTick(rawDt, out) {
+  if (!PERF.on) return;
+  PERF.n++; PERF.t += rawDt; PERF.worst = Math.max(PERF.worst, rawDt);
+  if (PERF.t < 0.5) return;
+  PERF.fps = PERF.n / PERF.t; PERF.ms = PERF.t / PERF.n * 1000; PERF.max = PERF.worst * 1000;
+  PERF.n = 0; PERF.t = 0; PERF.worst = 0;
+  const f = out.flora || {}, L = f.instances || [0, 0, 0, 0], M = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'k' : String(Math.round(v)));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  perfEl.textContent = `${PERF.fps.toFixed(0)} fps · ${PERF.ms.toFixed(1)} ms (worst ${PERF.max.toFixed(0)})\n` +
+    `plants ${M(f.triangles || 0)} tris · LOD ${L.join('/')} · grass ${M(f.grassBlades || 0)}\n` +
+    `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x`;
+}
 let ui = null;
 
 /* ------------------------------ input ------------------------------ */
@@ -11525,7 +11575,8 @@ let last = null, uiT = 0, chopT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!G.sim || !G.R) return;
-  const dt = last == null ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  const rawDt = last == null ? 0 : Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.1, rawDt); last = now;
   const sim = G.sim;
   // keyboard camera
   const kp = 300 * dt;
@@ -11563,6 +11614,7 @@ function frame(now) {
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
   const shore = Math.max(0, 1 - (sd * 2) / 120) * Math.max(0, 1 - c.dist / 400);
   audio.tick(out.night > 0.5, shore, dt);
+  perfTick(rawDt, out);
   chopT += dt;
   if (chopT > 0.7 && mult > 0) { chopT = 0; for (const s of sim.settlers) if ((s.act === 'chop' || s.act === 'mine' || s.act === 'build') && Math.hypot(s.x - c.tx, s.z - c.tz) < 40 && c.dist < 80) audio.thunk(0.25 * (1 - c.dist / 80)); }
   // the panels

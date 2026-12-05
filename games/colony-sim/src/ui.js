@@ -160,17 +160,27 @@ export function makeUI(api) {
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, mood or cleanliness for two days.</p>
-<h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky. Star data: XHIP (Anderson &amp; Francis 2012) via d3-celestial, (c) 2015 Olaf Frohn, BSD-3-Clause; constellation lines after the IAU figures, modified by O. Frohn; planet elements: JPL (Standish), Table 1. <a href="LICENSE-d3-celestial.txt" target="_blank" rel="noopener">Licence</a>.</p>
-<p class="role">First draft. Graphics are deliberately blocky for now.</p>
+<h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky from the XHIP star catalogue, the IAU constellation figures and JPL's planet elements.</p>
+<p class="role">First draft. The land and the buildings are deliberately blocky for now.</p>
 <button class="btn" id="ov-ok">Back to the island</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
   }
   function showSettings() {
+    const g = api.graphics();
     overlay(`<h1>Settings</h1>
 <p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day}</p>
 <p><label>New island with seed <input id="seed-in" type="number" value="${Math.floor(Math.random() * 99999)}" style="width:110px;background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px"></label></p>
-<button class="btn" id="ov-new">Start a new island</button><button class="btn alt" id="ov-ok">Back</button>`);
+<button class="btn" id="ov-new">Start a new island</button>
+<h3>Graphics</h3>
+<p><label>Level <select id="gfx-sel" style="background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px">
+${['auto', 'high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v === 'auto' ? `Auto (${g.auto} on this device)` : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
+</select></label></p>
+<p class="role">How much detail the trees and bushes keep with distance, and how far and thick the grass grows round the camera.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
+<p><label><input type="checkbox" id="perf-chk"${api.perf() ? ' checked' : ''}> Show performance (frame rate, frame time, triangles drawn)</label></p>
+<button class="btn alt" id="ov-ok">Back</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
+    $('#gfx-sel').addEventListener('change', (e) => api.setGraphics(e.target.value));
+    $('#perf-chk').addEventListener('change', (e) => api.setPerf(e.target.checked));
     $('#ov-new').addEventListener('click', () => { const v = Math.max(1, Math.floor(+$('#seed-in').value) || 1); hideOverlay(); api.newGame(v); });
   }
   function showPhase1(sim) {

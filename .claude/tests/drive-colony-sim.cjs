@@ -16,8 +16,8 @@
  * the kit is right-handed; day 1 06:30's sun is east, north of east, and a hot disc sits where the kit
  * says (none on the anti-sun side); the sky does not change when only the camera slides; stars show
  * on a dark night; the moon waxes new (day 1) to full (day 15); the sea reaches the sky with no black
- * band from high up; the ⓘ panel credits the star data
- * and its licence file ships. The campfire (zmh-vfx's particle fire): a built one draws 144 sprites (120
+ * band from high up; the ⓘ panel names the sky's sources with no copyright line, the page keeping
+ * the data's notice and its licence file. The campfire (zmh-vfx's particle fire): a built one draws 144 sprites (120
  * flames + 24 embers) and no box flames, glows at night over the hearth (built vs unbuilt), and an unbuilt
  * one draws nothing. The bodies (zmh-anim skinned meshes on the GPU): all four built within a minute,
  * then four skinned and no capsules, each standing where its rig is (against the capsule figure). Hand tools
@@ -25,7 +25,8 @@
  * in use, and drawing it changes the pixels round its head. Plants (zmh-flora): all nine grow in a worker with
  * none failing; then every standing tree and bush is a plant (only rocks and stumps left as boxes); the
  * default view uses 2+ levels of detail and a far one impostors only; a bush is drawn in its state of
- * picking; grass blades close in only, on grass cover and clear of sites.
+ * picking; grass blades close in only, on grass cover and clear of sites. Settings: the Graphics level
+ * (Auto/High/Medium/Low, kept) changes the grass drawn, and Show performance puts up a magenta readout.
  * Prints DRIVE: GREEN / RED.
  */
 'use strict';
@@ -169,17 +170,21 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   });
   check('the sea reaches the sky (no near-black pixels from high up in daylight)', !band.err && band.noon === 0 && band['17:30'] === 0, JSON.stringify(band), true);
 
-  // 6. the credit for the star data is on the info page and the licence it links to ships beside index.html
+  // 6. the star data's BSD-3 notice travels with the data, not on the play screen (CD, 2026-12-05: the
+  // ⓘ panel's "(c) 2015 Olaf Frohn" read as a claim on the whole game). The panel names the sources
+  // and carries no copyright line; the page keeps the notice beside the data and the licence ships
+  // beside index.html.
   const credit = await page.evaluate(() => {
     document.getElementById('info-btn').click();
-    const card = document.getElementById('overlay-card'), a = card.querySelector('a[href*="LICENSE-d3-celestial"]'), r = { text: card.textContent, href: a && a.getAttribute('href') };
+    const card = document.getElementById('overlay-card'), r = { text: card.textContent, link: !!card.querySelector('a[href*="LICENSE-d3-celestial"]') };
     const ok = document.getElementById('ov-ok'); if (ok) ok.click();
     return r;
   });
-  const licFile = credit.href && path.join(path.dirname(PAGE), credit.href);
-  check('the ⓘ panel credits the star data and its licence ships',
-    credit.text.includes('XHIP (Anderson & Francis 2012) via d3-celestial') && !!licFile && fs.existsSync(licFile) && /BSD|Redistribution/i.test(fs.readFileSync(licFile, 'utf8')),
-    JSON.stringify({ href: credit.href, exists: !!licFile && fs.existsSync(licFile) }));
+  const html = fs.readFileSync(PAGE, 'utf8'), licFile = path.join(path.dirname(PAGE), 'LICENSE-d3-celestial.txt');
+  const notice = { panelSources: /XHIP/.test(credit.text), panelCopyright: /\(c\)|©|Frohn|BSD/i.test(credit.text), panelLink: credit.link,
+    pageNotice: html.includes('(c) 2015 Olaf Frohn, BSD-3-Clause'), licence: fs.existsSync(licFile) && /Redistribution/.test(fs.readFileSync(licFile, 'utf8')) };
+  check('the ⓘ panel names the sky\'s sources with no copyright line; the data\'s notice stays in the page and its licence ships',
+    notice.panelSources && !notice.panelCopyright && !notice.panelLink && notice.pageNotice && notice.licence, JSON.stringify(notice));
 
   // 7. the campfire's flame is zmh-vfx's particle fire (campfire.particles.embers): 120 flame sprites + 24
   // embers drawn per built fire, a warm glow over the hearth at night, and nothing before it is built.
@@ -367,6 +372,36 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     plants.blades > 10000 && plants.cells > 50 && plants.onSite === 0 && plants.notGrass === 0 && plants.farGrass === 0,
     JSON.stringify({ blades: plants.blades, cells: plants.cells, onSite: plants.onSite, notGrass: plants.notGrass, farGrass: plants.farGrass, sites: plants.sites }), true);
 
+  // 11. Settings: the graphics level (Auto = low on a phone, high elsewhere; kept in the browser) and the
+  // performance readout (magenta, over the scene, never in the way of a tap)
+  const gfx = await page.evaluate(async () => {
+    const G = window.__CS.G, R = G.R, k = R.cam, sim = G.sim, isl = sim.isl;
+    const raf = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    document.getElementById('gear-btn').click();
+    const sel = document.getElementById('gfx-sel'), chk = document.getElementById('perf-chk');
+    if (!sel || !chk) return { err: 'no graphics select or performance box in Settings' };
+    const opts = [...sel.options].map((o) => o.value), was = sel.value, cam0 = { ...k, fly: null };
+    let gx = isl.camp.x, gz = isl.camp.z;
+    for (let i = 0; i < isl.cover.length; i++) { const x = (i % isl.W + 0.5) * 2, z = (Math.floor(i / isl.W) + 0.5) * 2; if (isl.cover[i] === 3 && Math.hypot(x - isl.camp.x, z - isl.camp.z) > 20 && Math.hypot(x - isl.camp.x, z - isl.camp.z) < 60) { gx = x; gz = z; break; } }
+    const blades = (v) => { sel.value = v; sel.dispatchEvent(new Event('change')); Object.assign(k, { fly: null, tx: gx, tz: gz, dist: 12, pitch: 0.4 });
+      return { level: R.graphics().level, saved: localStorage.getItem('colonySim.graphics'), blades: R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }).flora.grassBlades }; };
+    const hi = blades('high'), lo = blades('low'), au = blades('auto');
+    chk.checked = true; chk.dispatchEvent(new Event('change'));
+    document.getElementById('ov-ok').click();
+    await raf(45);
+    const el = document.getElementById('perf'), cs = el && getComputedStyle(el);
+    const perf = el && { shown: !el.hidden && cs.display !== 'none', text: el.textContent, color: cs.color, events: cs.pointerEvents, saved: localStorage.getItem('colonySim.perf') };
+    const off = (() => { const c = document.getElementById('gear-btn'); c.click(); const b = document.getElementById('perf-chk'); b.checked = false; b.dispatchEvent(new Event('change')); document.getElementById('ov-ok').click(); return el.hidden; })();
+    R.setGraphics(was); Object.assign(k, cam0);   // as it was: later rows time frames (a close-up of grass is slow in software GL)
+    return { opts, hi, lo, au, auto: R.graphics().auto, perf, off };
+  });
+  check('Settings > Graphics offers Auto, High, Medium and Low; High grows more grass than Low, Auto is the device\'s own, and the choice is kept',
+    !gfx.err && gfx.opts.join() === 'auto,high,medium,low' && gfx.hi.level === 'high' && gfx.lo.level === 'low' && gfx.hi.blades > 2 * gfx.lo.blades && gfx.lo.blades > 0 && gfx.au.level === gfx.auto && gfx.hi.saved === 'high' && gfx.au.saved === 'auto',
+    JSON.stringify(gfx.err || { opts: gfx.opts, hi: gfx.hi, lo: gfx.lo, au: gfx.au }), true);
+  check('Settings > Show performance puts a magenta readout of fps, frame time and triangles over the scene, out of the way of taps, and takes it off again',
+    !gfx.err && gfx.perf && gfx.perf.shown && /\d+ fps · [\d.]+ ms/.test(gfx.perf.text) && /tris/.test(gfx.perf.text) && gfx.perf.color === 'rgb(255, 60, 255)' && gfx.perf.events === 'none' && gfx.perf.saved === '1' && gfx.off,
+    JSON.stringify(gfx.err || gfx.perf), true);
+
   // follow each settler
   const follow = [];
   for (const id of [0, 1, 2, 3]) {
@@ -424,11 +459,14 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
 
   // 16x advances the clock (a frame's step is capped at 0.1 s, so in software GL, where a frame of the
   // plants can take longer than that, the game day runs slower than on a phone: hence the long wait)
+  // looked at from 400 m up (impostors only, no grass), so the row times the speed button, not the frame
+  const cam16 = await page.evaluate(() => { const G = window.__CS.G, k = G.R.cam, was = { ...k, fly: null, following: G.following }; G.following = false; Object.assign(k, { fly: null, dist: 400, pitch: 0.7 }); return was; });
   const t0 = await page.evaluate(() => window.__CS.G.sim.t);
   await page.click('.spd[data-i="5"]');
   await page.waitForFunction((t0) => window.__CS.G.sim.t - t0 >= 4 * 3600, t0, { timeout: 180000 }).catch(() => {});
   const t1 = await page.evaluate(() => window.__CS.G.sim.t);
   check('16× advances the clock ≥ 4 game hours', t1 - t0 >= 4 * 3600, ((t1 - t0) / 3600).toFixed(1) + ' h');
+  await page.evaluate((w) => { const G = window.__CS.G; G.following = w.following; delete w.following; Object.assign(G.R.cam, w); }, cam16);
   await page.click('.spd[data-i="0"]');
   check('the clock label shows the day', /Day \d+ · \d\d:\d\d/.test(await page.textContent('#clock')));
 

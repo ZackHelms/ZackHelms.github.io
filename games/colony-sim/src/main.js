@@ -52,7 +52,30 @@ const api = {
   input(rec) { const out = applyInput(G.sim, rec); ui.parts = {}; return out; },
   overlayOpen(v) { G.overlay = v; },
   newGame(seed) { localStorage.removeItem(SAVE); boot(createSim(seed)); ui.refreshAll(); save(); },
+  graphics: () => (G.R ? G.R.graphics() : { choice: 'auto', level: 'none', auto: 'none', url: null }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
+  perf: () => PERF.on, setPerf(v) { PERF.on = !!v; try { localStorage.setItem('colonySim.perf', PERF.on ? '1' : '0'); } catch (e) { /* no storage */ } perfEl.hidden = !PERF.on; },
 };
+
+/* ------------------------- performance readout ------------------------- */
+// Settings > Show performance: frames a second and frame time over the last half second, and what
+// the last frame drew. In magenta (the CD's call), over the scene, never in the way of a tap.
+const PERF = { on: false, n: 0, t: 0, worst: 0, fps: 0, ms: 0, max: 0 };
+try { PERF.on = localStorage.getItem('colonySim.perf') === '1'; } catch (e) { /* no storage */ }
+const perfEl = document.createElement('div');
+perfEl.id = 'perf'; perfEl.hidden = !PERF.on;
+document.body.appendChild(perfEl);
+function perfTick(rawDt, out) {
+  if (!PERF.on) return;
+  PERF.n++; PERF.t += rawDt; PERF.worst = Math.max(PERF.worst, rawDt);
+  if (PERF.t < 0.5) return;
+  PERF.fps = PERF.n / PERF.t; PERF.ms = PERF.t / PERF.n * 1000; PERF.max = PERF.worst * 1000;
+  PERF.n = 0; PERF.t = 0; PERF.worst = 0;
+  const f = out.flora || {}, L = f.instances || [0, 0, 0, 0], M = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'k' : String(Math.round(v)));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  perfEl.textContent = `${PERF.fps.toFixed(0)} fps · ${PERF.ms.toFixed(1)} ms (worst ${PERF.max.toFixed(0)})\n` +
+    `plants ${M(f.triangles || 0)} tris · LOD ${L.join('/')} · grass ${M(f.grassBlades || 0)}\n` +
+    `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x`;
+}
 let ui = null;
 
 /* ------------------------------ input ------------------------------ */
@@ -105,7 +128,8 @@ let last = null, uiT = 0, chopT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!G.sim || !G.R) return;
-  const dt = last == null ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  const rawDt = last == null ? 0 : Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.1, rawDt); last = now;
   const sim = G.sim;
   // keyboard camera
   const kp = 300 * dt;
@@ -143,6 +167,7 @@ function frame(now) {
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
   const shore = Math.max(0, 1 - (sd * 2) / 120) * Math.max(0, 1 - c.dist / 400);
   audio.tick(out.night > 0.5, shore, dt);
+  perfTick(rawDt, out);
   chopT += dt;
   if (chopT > 0.7 && mult > 0) { chopT = 0; for (const s of sim.settlers) if ((s.act === 'chop' || s.act === 'mine' || s.act === 'build') && Math.hypot(s.x - c.tx, s.z - c.tz) < 40 && c.dist < 80) audio.thunk(0.25 * (1 - c.dist / 80)); }
   // the panels

@@ -1,5 +1,13 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Settings: Graphics level and Show performance; the star-data credit off
+  the info panel** (CD: "Give me option in settings dialog to change graphics level ... i want to try
+  high on mobile", "display performance metrics like fps on screen in magenta", and the "(c) Olaf
+  Frohn" line "looks like it is claiming this colony sim is under that copyright"). Auto / High /
+  Medium / Low, kept in the browser; a magenta readout of fps, frame time, triangles, levels of
+  detail and grass; the panel names the sky's sources with no copyright line while the data's
+  notice stays in the page and `LICENSE-d3-celestial.txt` beside it. Drive suite § 6 and § 11
+  (negative-tested); `build 2026-12-05 01:49 UTC`.
 - 2026-12-04 [colony-sim] **Plants from zmh-flora** (CD: "improve foliage... starting with zmhstudio
   plugin and library review (then import into colony sim)"). zmhstudio's new zmh-flora kit (`1a4c070`)
   is vendored as `src/flora-*.js` by `tools/vendor-flora.mjs`; `build.mjs` keeps those modules in one

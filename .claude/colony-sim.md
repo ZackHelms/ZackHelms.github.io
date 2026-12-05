@@ -491,7 +491,7 @@ listed under § Calls made while building.
 
 ### The sky
 
-- `src/sky.js` is zmh-sky's drop-in, generated: `node <zmhstudio>/plugins/zmh-sky/cli/zmh-sky.mjs emit --format esm --mag 5 --parts stars,planets,glsl,webgl --out games/colony-sim/src/sky.js` (or the newest plugin cache's `cli/zmh-sky.mjs`), then `node games/colony-sim/build.mjs`. Never `--keep-comments`; after regenerating, check it has exactly four `export const`, no `import` and no `</script`. `LICENSE-d3-celestial.txt` ships beside the page (stored LF) and the ⓘ panel's Sky section carries the attribution.
+- `src/sky.js` is zmh-sky's drop-in, generated: `node <zmhstudio>/plugins/zmh-sky/cli/zmh-sky.mjs emit --format esm --mag 5 --parts stars,planets,glsl,webgl --out games/colony-sim/src/sky.js` (or the newest plugin cache's `cli/zmh-sky.mjs`), then `node games/colony-sim/build.mjs`. Never `--keep-comments`; after regenerating, check it has exactly four `export const`, no `import` and no `</script`. `LICENSE-d3-celestial.txt` ships beside the page (stored LF) and the data's notice stays in the page (sky.js's header and `SKY_DATA`'s). **The ⓘ panel names the sources with no copyright line** (CD, 2026-12-05: "(c) 2015 Olaf Frohn" there read as a claim on the whole game; drive suite § 6 checks the panel has none and the page and the licence file still carry it).
 - `render.js` is the only place a date exists (`SKY_START`, `SKY_OBSERVER`, `SKY_FRAME`). The sim, the saves and `test-sim.mjs` never see it: `frame()` turns `sim.t` into a day index and an hour and asks `ZMH_SKY.gameClockToJd` for the instant.
 - `frame()` calls `sky.update(jdUT)` first, so this frame's sun and moon light the opaque pass, then draws: clear to black, terrain, boxes and settlers, then `sky.draw`, then the water, then the discs. The sky goes **before** the water because the water writes no depth: drawn after it, the sky would paint over open sea.
 - The sky pass is scissored to the rows where sky can show (`skyRows()`): SwiftShader shades a full-screen pass in full even where depth rejects it, and unscissored it nearly doubled the frame (210 to 400 ms) and starved the 16x clock. `sky.draw` is still called every frame, so the kit's handedness check runs even when no sky is in view.
@@ -625,7 +625,13 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   blade is under a pixel and cost about 2.7M triangles for nothing.
 - **Presets** (`FLORA_PRESETS`): desktop **high** (the kit's distances, grass radius 20 m), phones
   (a coarse pointer on a screen under 900 px) **low** (levels hand over at 0.45 of the distance,
-  grass 12 m at 0.4 density); `?flora=high|medium|low` picks one by hand. Measured triangles
+  grass 12 m at 0.4 density). **Settings > Graphics** (CD, 2026-12-05: "i want to try high on mobile") picks Auto (that
+  device rule), High, Medium or Low, kept in the browser (`colonySim.graphics`) and applied at once
+  (`R.setGraphics()`; the grass round the camera is laid again); `?flora=high|medium|low` in the
+  address still wins while it is there. **Settings > Show performance** puts a magenta readout
+  (`#perf`, the CD's colour) under the top bar: fps and frame time over half a second (and the worst
+  frame), the plants' triangles, instances per level and grass blades, the level and canvas size;
+  kept as `colonySim.perf`, `pointer-events: none`. Drive suite § 11. Measured triangles
   (headless, noon, 1200 x 760):
 
   | View | high | medium | low |
