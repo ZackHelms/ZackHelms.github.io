@@ -30,3 +30,13 @@ The kit's structure frame (z forward, door at -z, x = up x forward) maps onto a 
 with `X = (fwd.z, 0, -fwd.x)`, which is `-right` in Colony Sim's layout. A right-handed mapping
 keeps the kit's winding, so back-face culling still works; mapping kit x to `+right` would have
 mirrored every building and turned it inside out.
+
+## Software GL found the cost
+
+5. **The suite's 16x row timed out on a click** (62 s against 5.6 s), with no check failing. It
+   reproduced alone, so it was not contention. Timing frames with a 1 px `readPixels` after each
+   (software GL, 1400x860): the ground shader was the cost (5.4 s a frame at 400 m against 0.42 s
+   shipped), its anisotropic filtering about half of it; cutting the layer loop to two layers saved
+   little. A far band that takes each layer's mean colour (zmh-materials `bindGround({ far, eye })`)
+   brought 400 m back to 0.42 s. A software renderer exaggerates texture cost, but it points at the
+   same pixels a phone pays for.

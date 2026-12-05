@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 1bddc15 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -24,8 +24,9 @@
 // follows the slope. Anti-tiling (uGroundDetail 1): each layer is read twice, at its tile and at a
 // rotated 2.7x tile, mixed by a noise at ~4 m, and the albedo is mottled at 20 m and drier or
 // lusher at 40 m; with uGroundDetail 0
-// (phones), once. Every read uses textureGrad, because the reads sit in branches (a layer with no
-// weight here is skipped), where implicit derivatives are undefined.
+// (phones), once. Only the two strongest layers at a pixel are read (2-4 reads of each map), so a
+// rare third layer, the weakest, is dropped. Every read uses textureGrad, because the reads sit in
+// branches, where implicit derivatives are undefined.
 //
 // The mat map here packs R roughness, G height (0..1 over the layer's own range), B occlusion.
 
@@ -82,10 +83,12 @@ export function groundTextures(gl, G) {
     if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     return t;
   };
-  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile };
+  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile, mean: G.mean.flat() };
 }
 
 // Bind groundTextures() to units u0..u0+2 and set the ground uniforms on the bound program.
+// o: { unit, wet, blend, detail, far, eye }. far (m, default 0 = off): beyond it a pixel takes each
+// layer's mean colour and reads no texture (faded in from 0.6 far); eye: the camera, needed with far.
 export function bindGround(gl, U, T, o = {}) {
   const u0 = o.unit ?? 0;
   [[T.alb, 'uGroundAlb'], [T.nrm, 'uGroundNrm'], [T.mat, 'uGroundMat']].forEach(([t, nm], i) => {
@@ -95,13 +98,17 @@ export function bindGround(gl, U, T, o = {}) {
   if (U.uGroundWet) gl.uniform1f(U.uGroundWet, o.wet ?? 0.8);
   if (U.uGroundBlend) gl.uniform1f(U.uGroundBlend, o.blend ?? 0.25);
   if (U.uGroundDetail) gl.uniform1f(U.uGroundDetail, o.detail ?? 1);
+  if (U.uGroundFar) gl.uniform1f(U.uGroundFar, o.far ?? 0);
+  if (U.uGroundMean && T.mean) gl.uniform3fv(U.uGroundMean, T.mean);
+  if (U.uGroundEye && o.eye) gl.uniform3fv(U.uGroundEye, o.eye);
 }
 
 // The splat shader (GLSL ES 3.00). Albedo arrays are sRGB textures, so reads come back linear.
 export const GROUND_GLSL = /* glsl */ `
 uniform mediump sampler2DArray uGroundAlb, uGroundNrm, uGroundMat;
 uniform float uGroundTile[6];
-uniform float uGroundWet, uGroundBlend, uGroundDetail;
+uniform float uGroundWet, uGroundBlend, uGroundDetail, uGroundFar;
+uniform vec3 uGroundMean[6], uGroundEye;
 float groundHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float groundNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -114,38 +121,52 @@ void groundRead(float L, vec2 uv, vec2 dx, vec2 dy, out vec3 a, out vec3 n, out 
   n = textureGrad(uGroundNrm, p, dx, dy).xyz * 2.0 - 1.0;
   m = textureGrad(uGroundMat, p, dx, dy);
 }
+// one layer, read once at its tile and (uGroundDetail 1) again at a rotated 2.7x tile mixed by noise
+void groundLayer(float L, vec2 xz, vec2 dX, vec2 dY, float mixB, out vec3 a, out vec3 n, out vec4 m) {
+  float s = 1.0 / uGroundTile[int(L)];
+  groundRead(L, xz * s, dX * s, dY * s, a, n, m);
+  if (mixB > 0.001) {
+    const mat2 ROT = mat2(0.80, 0.60, -0.60, 0.80);
+    vec3 a2, n2; vec4 m2;
+    groundRead(L, ROT * xz * (s / 2.7) + vec2(0.37, 0.71), ROT * dX * (s / 2.7), ROT * dY * (s / 2.7), a2, n2, m2);
+    n2.xy = n2.xy * ROT;                                  // back from the rotated frame
+    a = mix(a, a2, mixB); n = normalize(mix(n, n2, mixB)); m = mix(m, m2, mixB);
+  }
+}
 void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out float rough, out float ao) {
   float wet = W.y < 0.0 ? 1.0 : 1.0 - smoothstep(uGroundWet * 0.35, uGroundWet, W.y);
   float w[6];
   w[0] = splat.x * (1.0 - wet); w[1] = splat.x * wet; w[2] = splat.y; w[3] = splat.z; w[4] = splat.w;
   w[5] = max(0.0, 1.0 - splat.x - splat.y - splat.z - splat.w);
-  vec2 xz = vec2(W.x, -W.z), dX = dFdx(xz), dY = dFdy(xz);
+  // only the two strongest layers are read (a third is rare and the weakest; this keeps the cost to
+  // 2-4 reads of each map a pixel wherever the ground is)
+  vec3 nt; vec4 mm;
+  float b0 = -1.0, b1 = -1.0, i0 = 0.0, i1 = 0.0;
+  for (int i = 0; i < 6; i++) {
+    if (w[i] > b0) { b1 = b0; i1 = i0; b0 = w[i]; i0 = float(i); }
+    else if (w[i] > b1) { b1 = w[i]; i1 = float(i); }
+  }
+  float sum = b0 + max(b1, 0.0); b0 /= sum; b1 = max(b1, 0.0) / sum;
+  // far away a texel is smaller than a pixel: each layer's mean colour, read nothing (uGroundFar > 0)
+  float far = uGroundFar > 0.0 ? smoothstep(uGroundFar * 0.6, uGroundFar, length(W - uGroundEye)) : 0.0;
+  vec3 farAlb = uGroundMean[int(i0)] * b0 + uGroundMean[int(i1)] * b1;
+  vec2 xz = vec2(W.x, -W.z), dX = dFdx(xz), dY = dFdy(xz);     // derivatives outside any branch
   float mixB = uGroundDetail * smoothstep(0.25, 0.75, groundNoise(W.xz * 0.23));
-  const mat2 ROT = mat2(0.80, 0.60, -0.60, 0.80);
-  vec3 A[6], Nt[6]; vec4 M[6]; float h[6]; float top = -1.0;
-  for (int i = 0; i < 6; i++) {
-    A[i] = vec3(0.0); Nt[i] = vec3(0.0, 0.0, 1.0); M[i] = vec4(0.8, 0.0, 1.0, 1.0); h[i] = -1.0;
-    if (w[i] < 0.01) continue;
-    float s = 1.0 / uGroundTile[i];
-    vec3 a, n; vec4 m;
-    groundRead(float(i), xz * s, dX * s, dY * s, a, n, m);
-    if (mixB > 0.001) {
-      vec2 uv2 = ROT * xz * (s / 2.7) + vec2(0.37, 0.71);
-      vec3 a2, n2; vec4 m2;
-      groundRead(float(i), uv2, ROT * dX * (s / 2.7), ROT * dY * (s / 2.7), a2, n2, m2);
-      n2.xy = n2.xy * mat2(0.80, 0.60, -0.60, 0.80);       // back from the rotated frame
-      a = mix(a, a2, mixB); n = normalize(mix(n, n2, mixB)); m = mix(m, m2, mixB);
-    }
-    A[i] = a; Nt[i] = n; M[i] = m;
-    h[i] = m.g + w[i] * 1.5;
-    top = max(top, h[i]);
+  if (far > 0.999) { alb = farAlb; nt = vec3(0.0, 0.0, 1.0); mm = vec4(0.85, 0.5, 0.9, 1.0); }
+  else {
+  vec3 a0, n0; vec4 m0;
+  groundLayer(i0, xz, dX, dY, mixB, a0, n0, m0);
+  alb = a0; nt = n0; mm = m0;
+  if (b1 > 0.01) {
+    vec3 a1, n1; vec4 m1;
+    groundLayer(i1, xz, dX, dY, mixB, a1, n1, m1);
+    // height blending: where both overlap, the one standing higher shows, over a band uGroundBlend wide
+    float h0 = m0.g + b0 * 1.5, h1 = m1.g + b1 * 1.5, top = max(h0, h1);
+    float k0 = max(h0 - top + uGroundBlend, 0.0), k1 = max(h1 - top + uGroundBlend, 0.0), t = k1 / (k0 + k1);
+    alb = mix(a0, a1, t); nt = mix(n0, n1, t); mm = mix(m0, m1, t);
   }
-  float sw = 0.0; alb = vec3(0.0); vec3 nt = vec3(0.0); vec4 mm = vec4(0.0);
-  for (int i = 0; i < 6; i++) {
-    float b = max(h[i] - top + uGroundBlend, 0.0);
-    alb += A[i] * b; nt += Nt[i] * b; mm += M[i] * b; sw += b;
+  alb = mix(alb, farAlb, far); nt = normalize(mix(nt, vec3(0.0, 0.0, 1.0), far)); mm = mix(mm, vec4(0.85, 0.5, 0.9, 1.0), far);
   }
-  alb /= sw; nt /= sw; mm /= sw;
   // macro variation the tiles cannot carry: brightness at ~20 m, and a dry/lush shift at ~40 m
   float mac = groundNoise(W.xz * 0.05), dry = smoothstep(0.35, 0.8, groundNoise(W.xz * 0.025 + 17.0));
   alb *= 0.88 + 0.24 * mac;

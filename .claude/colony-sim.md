@@ -443,7 +443,7 @@ listed under § Calls made while building.
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (0e566e3), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (1bddc15), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (31f9b44), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -692,7 +692,9 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   turf toward soil. `FS_TERRAIN` calls the kit's `groundShade` (height blending, wet sand below
   0.8 m, anti-tiling) and this scene's `light()`. The six layers are drawn once a page
   (`matsFor`, 256 px a layer, 128 on phones; ~0.35 s measured headless) and bound with `bindGround`;
-  phones skip the anti-tiling second read (`detail: 0`).
+  phones skip the anti-tiling second read (`detail: 0`). Only the two strongest layers at a pixel
+  are read, and beyond `GROUND_FAR` (160 m, faded in from 96 m) the ground is each layer's mean
+  colour under the kit's mottling, with no texture read.
 - **Rocks and stumps.** Each quarry rock is one of six basalt boulders (1.2 m long at scale 1),
   scaled so its long side is 1.6 x the rock's size, as the old box's was, shrinking as it is
   quarried; each felled tree leaves one of three stumps scaled by the tree's height. Phones get
@@ -721,6 +723,12 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   infinite. render.js now strips `[0]` like the kits do, so an array uniform is `U.uSkinBones`,
   `U.uRing`, never `U['uSkinBones[0]']` (the two old lookups broke the bodies and the horizon ring
   until the suite caught them). Trace: `.claude/notes/20261205-materials-kit-in-colony-sim.md`.
+- **Why the far ground reads no texture.** In software GL (the suite's Chromium) the first build's
+  frame at 400 m cost 5.4 s against the shipped build's 0.42 s, so the 16x row's click timed out
+  (62 s against 5.6 s). Measured: the mesh pass cost almost nothing, the ground's anisotropic
+  filtering about half, the layer loop little; the far band brought 400 m back to 0.42 s. Near views
+  are still slower in software GL (70 m: 2.5 s against 1.6 s; 12 m: 4.8 s against 0.8 s), which is a
+  real GPU's texture work done on the CPU; not measured on a phone.
 - **Cost.** At day 4 with the camp half built: ~180 meshes, ~300 draw calls, ~0.4 M triangles for
   the kit pass (the 208-238 boulders are most of the triangles). Not measured on a phone.
 - **To update the materials**: change zmh-materials upstream, commit, `node

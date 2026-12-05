@@ -287,6 +287,10 @@ function floraFor(gl) {
 // zmh-materials: the renderer and the ground's texture array, one set a page like the plants (a new
 // island draws on the same context). The mesh materials are drawn the first time a mesh names them;
 // the ground's six layers are drawn here, smaller on a phone (measured: ~0.4 s at 256 px, desktop).
+// beyond this the ground is each layer's mean colour with the kit's 20 m and 40 m mottling, no texture
+// read: a pixel there is ~0.2 m, so the maps' centimetre detail is gone anyway, and the far ground
+// is most of the screen in a far view (measured in software GL at 400 m: 4.9 s a frame to 0.42 s)
+const GROUND_FAR = 160;
 let MATS = null;
 function matsFor(gl) {
   if (MATS && MATS.ctx === gl) return MATS;
@@ -666,7 +670,7 @@ export function makeRenderer(canvas, isl) {
     // terrain
     gl.disable(gl.CULL_FACE);
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
-    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1 });
+    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1, far: GROUND_FAR, eye });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
