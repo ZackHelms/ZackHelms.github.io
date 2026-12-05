@@ -666,9 +666,18 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
     its two frames, and waits for the swing to be raised (its clock runs on frames, so where it was
     after 45 of them depended on how slow a frame was).
   - *"16x advances the clock"*: a frame's step is capped at 0.1 s, so in software GL, where a frame
-    with the plants takes longer than that, the game day runs slow; the row waits up to 180 s.
+    with the plants takes longer than that, the game day runs slow; the row waits up to 180 s. And
+    since the second run it views from 400 m and puts the camera back: § 11 had left it on a grass
+    close-up, which is the slowest frame there is.
+  - *§ 10b's wind row* first judged an hour; the full run's island had an hour with a median of
+    0.31 (7 seeds in 400 do) while the slice's had 0.09. It judges a day (every seed 0.12-0.17).
 - **To update the plants**: change zmh-flora upstream, commit, `node games/colony-sim/tools/vendor-flora.mjs
   <zmhstudio>`, rebuild. To add a kind: a row in `FLORA_JOBS` and a branch in `buildStatic`.
+- **Plant code that is not about this island goes into the kit** (CD, 2026-12-05: "ensure this gets
+  baked back into the ZMHSTUDIO flora plug-in", of the wandering wind first written in render.js).
+  Write it in zmh-flora, test it there, re-vendor; render.js keeps only what is Colony Sim's own
+  (here `TRADE_WIND` and the island's seed). Assumed: the same holds for the other vendored kits
+  (anim, sky, vfx, hand tools).
 
 ### Motion
 
