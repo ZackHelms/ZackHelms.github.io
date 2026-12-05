@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -69,9 +69,10 @@ export function groundMaps(opts = {}) {
   return { w: n, h: n, layers: L, names: GROUND_LAYERS.slice(), albedo, normal, mat, tile, mean };
 }
 
-// Upload groundMaps() output as three TEXTURE_2D_ARRAYs; returns { alb, nrm, mat, tile }.
-export function groundTextures(gl, G) {
-  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+// Upload groundMaps() output as three TEXTURE_2D_ARRAYs; returns { alb, nrm, mat, tile, mean }.
+// o.aniso: anisotropic filtering, 1 (off) to 16, default 4; groundAniso() changes it later.
+export function groundTextures(gl, G, o = {}) {
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), level = o.aniso ?? 4;
   const make = (data, srgb) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
@@ -80,10 +81,18 @@ export function groundTextures(gl, G) {
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level);
     return t;
   };
-  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile, mean: G.mean.flat() };
+  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile, mean: G.mean.flat(), aniso: level };
+}
+
+// Change groundTextures()' anisotropic filtering (1 = off). A slow GPU pays for it at grazing angles.
+export function groundAniso(gl, T, level) {
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  T.aniso = level;
+  if (!aniso) return;
+  for (const t of [T.alb, T.nrm, T.mat]) { gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level); }
 }
 
 // Bind groundTextures() to units u0..u0+2 and set the ground uniforms on the bound program.

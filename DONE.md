@@ -1,5 +1,15 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Graphics levels own every quality choice; Low made light** (CD: "No loose
+  stones on "low" graphics setting. Don't automatically do anything different based on device auto
+  detection ... Update "low" graphics setting to improve performance which on my phone i can get as
+  low as 13 fps"). One table, `GFX` in `render.js`: canvas pixel cap, plant LOD distances, a nearest
+  LOD, grass, ground map size, detail read, textured distance, filtering, boulder detail and loose
+  stones, all applied live; Auto and the phone check are gone (Medium by default, assumed). Low: 1x
+  pixels, no full-leaf trees (new zmh-flora `minLod`), LOD at 0.35 of the distance, grass 10 m at
+  0.3, 128 px ground with no second read and 60 m of texture, no anisotropic filtering (new
+  zmh-materials `aniso`), lighter boulders, no loose stones. About 8x cheaper than the shipped Low in
+  software GL at a phone viewport; not measured on a phone. Drive suite rows (negative-tested).
 - 2026-12-05 [colony-sim] **Ground, rocks, lumber and buildings from zmh-materials** (CD: "improve
   appearance of materials like lumber, rocks (various sizes), sandy beaches, and buildings ... add to
   library, then update colony sim"). New zmhstudio kit `zmh-materials` (e4706bd, basalt and bark lifted

@@ -1,12 +1,12 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
 // gl.mjs - a small WebGL2 renderer for zmh-materials meshes, for hosts that draw their own world in
 // WebGL2 and want real logs, boards, stones and buildings dropped in (Colony Sim is the first).
 //
-//   const M = createMaterialsGL(gl, { light, px: 128 });     // light: GLSL, see lib/shaders.mjs
+//   const M = createMaterialsGL(gl, { light, px: 128, aniso: 4 });  // light: GLSL (lib/shaders.mjs); aniso 1 = off, M.setAniso(n) later
 //   const log = M.addMesh(logMesh({ length: 2 }));            // any lib/mesh.mjs mesh; returns an id
 //   M.setInstances(log, [{ x, y, z, yaw, tilt, scale, tint: [r, g, b] }, ...]);
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
@@ -31,7 +31,8 @@ export function createMaterialsGL(gl, opts = {}) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('zmh-materials link: ' + gl.getProgramInfoLog(p));
   const U = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < nu; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); }
-  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = [];
+  let anisoLevel = opts.aniso ?? 4;   // anisotropic filtering, 1 (off) to 16; setAniso() changes it
 
   function texture(t, srgb) {
     const tx = gl.createTexture();
@@ -42,7 +43,8 @@ export function createMaterialsGL(gl, opts = {}) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     const w = t.wrap === 'clamp' ? gl.CLAMP_TO_EDGE : gl.REPEAT;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, anisoLevel);
+    texs.push(tx);
     return tx;
   }
   const mats = new Map();
@@ -118,5 +120,9 @@ export function createMaterialsGL(gl, opts = {}) {
     gl.bindVertexArray(null);
   }
 
-  return { addMesh, setInstances, draw, stats, program: { p, U }, materials: mats };
+  function setAniso(level) {
+    anisoLevel = level;
+    if (aniso) for (const tx of texs) { gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level); }
+  }
+  return { addMesh, setInstances, draw, setAniso, stats, program: { p, U }, materials: mats };
 }

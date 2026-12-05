@@ -73,7 +73,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media (max-width:820px){#perf{top:calc(80px + env(safe-area-inset-top))}.side.left{display:none}.side.right{width:calc(100% - 16px);top:auto;height:45%}#topbar{right:8px;left:96px;top:calc(44px + env(safe-area-inset-top))}#speeds .spd:nth-child(n+5){display:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 07:24 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 14:55 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -104,7 +104,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, nearestPassable, findPath, pathTime, NAV_CELL, WALK, hhmm, TUNE, FOUNDERS, TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, makeTask, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, carryCap, completeSite, discover, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -7665,7 +7665,7 @@ function FLORA_KIT() {
 /* ===== flora-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7710,7 +7710,7 @@ streams = function streams(seed) {
 /* ===== flora-vec.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7744,7 +7744,7 @@ DEG = Math.PI / 180;
 /* ===== flora-species.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -7902,7 +7902,7 @@ GRASS_NAMES = Object.freeze(Object.keys(GRASSES));
 /* ===== flora-wind.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8078,7 +8078,7 @@ windMesh = function windMesh(mesh, W, H, o = [0, 0]) {
 /* ===== flora-grass.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8210,7 +8210,7 @@ vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
 /* ===== flora-raster.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8468,7 +8468,7 @@ mul = function mul(a, b) {
 /* ===== flora-tree.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8795,7 +8795,7 @@ growTree = function growTree(name, opts = {}) {
 /* ===== flora-palm.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8892,7 +8892,7 @@ growPalm = function growPalm(opts = {}) {
 /* ===== flora-shrub.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8981,7 +8981,7 @@ growShrub = function growShrub(name = 'currant', opts = {}) {
 /* ===== flora-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9182,7 +9182,7 @@ treeMesh = function treeMesh(tree, opts = {}) {
 /* ===== flora-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9533,7 +9533,7 @@ barkMaps = function barkMaps(style, o) {
 /* ===== flora-bake.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9669,7 +9669,7 @@ bakeImpostor = function bakeImpostor(mesh, materials, opts = {}) {
 /* ===== flora-lod.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9818,7 +9818,7 @@ makeLods = function makeLods(plant, opts = {}) {
 /* ===== flora-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10019,7 +10019,7 @@ void main() {
 /* ===== flora-flora.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10138,7 +10138,7 @@ makeTree = function makeTree(name, opts = {}) {
 /* ===== flora-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10152,7 +10152,8 @@ makeTree = function makeTree(name, opts = {}) {
 //   flora.setGrassCells([{ x, y, z, sx, sz, scale }, ...]);    // a patch's corner on the ground + slope
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
 //   flora.draw({ VP, eye, wind: { t, dir, strength }, focus, grassRadius, uniforms(prog) {...} });
-//   (also: lightValues { uSun: [..], ... }, lodScale, forceLod 0..3, grassDensity 0..1)
+//   (also: lightValues { uSun: [..], ... }, lodScale, forceLod 0..3, minLod 0..3, grassDensity 0..1)
+//   minLod: the nearest level any plant draws (1 = never the full-leaf mesh, for slow devices)
 //
 // draw() picks a level for every instance by its distance (lib/lod.mjs distances, times the
 // instance's scale), culls instances outside the view, hands off between levels by dithered
@@ -10163,6 +10164,21 @@ makeTree = function makeTree(name, opts = {}) {
 
 
 const KIND = { bark: 1, bark2: 1, leaf: 2, card: 2, berry: 4 };
+
+// The level for a plant d metres out (already divided by its scale and lodScale), D its distances
+// { near, mid, far, fade }: lod 0..3, and band >= 0 inside a crossfade from band to band + 1, fade
+// 0..1 across it. Nothing nearer than minLod: inside it the plant draws minLod outright, and the
+// handover from minLod to the next level still crossfades.
+pickLod = function pickLod(d, D, minLod = 0) {
+  const bounds = [D.near, D.mid, D.far], half = D.fade / 2;
+  let lod = 3, fade = 1, band = -1;
+  for (let i = 0; i < 3; i++) {
+    if (d < bounds[i] - half) { lod = i; break; }
+    if (d < bounds[i] + half) { lod = i; band = i; fade = (d - (bounds[i] - half)) / D.fade; break; }
+  }
+  if (lod < minLod) { lod = minLod; band = -1; fade = 1; }
+  return { lod, band, fade };
+}
 
 createFloraGL = function createFloraGL(gl, opts = {}) {
   const light = opts.light ?? FLORA_LIGHT_DEFAULT;
@@ -10307,12 +10323,7 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
         const cy = o.y + p.height * o.scale * 0.5;
         if (!inside(F, o.x, cy, o.z, p.radius * o.scale)) continue;
         const d = Math.hypot(o.x - ex, cy - ey, o.z - ez) / (o.scale * scale);
-        const bounds = [D.near, D.mid, D.far], half = D.fade / 2;
-        let lod = 3, fade = 1, band = -1;
-        for (let i = 0; i < 3; i++) {
-          if (d < bounds[i] - half) { lod = i; break; }
-          if (d < bounds[i] + half) { lod = i; band = i; fade = (d - (bounds[i] - half)) / D.fade; break; }
-        }
+        const { lod, band, fade } = pickLod(d, D, f.minLod ?? 0);
         const push = (l, fd) => p.buf[l].push(o.x, o.y, o.z, o.yaw, o.scale, fd, o.tint, 0);
         if (f.forceLod != null) push(f.forceLod, 1);
         else if (band >= 0) { push(band, Math.max(1e-3, 1 - fade)); push(band + 1, -Math.max(1e-3, fade)); }
@@ -10391,7 +10402,7 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
 
 }
 }
-FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, createFloraGL";
+FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL";
 FLORA_KIT();
 /* ===== flora-host.js ===== */
 {
@@ -10483,11 +10494,11 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
 
 }
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -10527,7 +10538,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -10613,7 +10624,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -10979,7 +10990,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11127,7 +11138,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11287,7 +11298,7 @@ stumpMesh = function stumpMesh(o = {}) {
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11444,7 +11455,7 @@ rockMesh = function rockMesh(o = {}) {
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11506,7 +11517,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11766,7 +11777,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -11835,9 +11846,10 @@ groundMaps = function groundMaps(opts = {}) {
   return { w: n, h: n, layers: L, names: GROUND_LAYERS.slice(), albedo, normal, mat, tile, mean };
 }
 
-// Upload groundMaps() output as three TEXTURE_2D_ARRAYs; returns { alb, nrm, mat, tile }.
-groundTextures = function groundTextures(gl, G) {
-  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+// Upload groundMaps() output as three TEXTURE_2D_ARRAYs; returns { alb, nrm, mat, tile, mean }.
+// o.aniso: anisotropic filtering, 1 (off) to 16, default 4; groundAniso() changes it later.
+groundTextures = function groundTextures(gl, G, o = {}) {
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), level = o.aniso ?? 4;
   const make = (data, srgb) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
@@ -11846,10 +11858,18 @@ groundTextures = function groundTextures(gl, G) {
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level);
     return t;
   };
-  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile, mean: G.mean.flat() };
+  return { alb: make(G.albedo, true), nrm: make(G.normal, false), mat: make(G.mat, false), tile: G.tile, mean: G.mean.flat(), aniso: level };
+}
+
+// Change groundTextures()' anisotropic filtering (1 = off). A slow GPU pays for it at grazing angles.
+groundAniso = function groundAniso(gl, T, level) {
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  T.aniso = level;
+  if (!aniso) return;
+  for (const t of [T.alb, T.nrm, T.mat]) { gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level); }
 }
 
 // Bind groundTextures() to units u0..u0+2 and set the ground uniforms on the bound program.
@@ -11946,7 +11966,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -12013,14 +12033,14 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 31f9b44 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
 // gl.mjs - a small WebGL2 renderer for zmh-materials meshes, for hosts that draw their own world in
 // WebGL2 and want real logs, boards, stones and buildings dropped in (Colony Sim is the first).
 //
-//   const M = createMaterialsGL(gl, { light, px: 128 });     // light: GLSL, see lib/shaders.mjs
+//   const M = createMaterialsGL(gl, { light, px: 128, aniso: 4 });  // light: GLSL (lib/shaders.mjs); aniso 1 = off, M.setAniso(n) later
 //   const log = M.addMesh(logMesh({ length: 2 }));            // any lib/mesh.mjs mesh; returns an id
 //   M.setInstances(log, [{ x, y, z, yaw, tilt, scale, tint: [r, g, b] }, ...]);
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
@@ -12044,7 +12064,8 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('zmh-materials link: ' + gl.getProgramInfoLog(p));
   const U = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < nu; i++) { const u = gl.getActiveUniform(p, i); U[u.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, u.name); }
-  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = [];
+  let anisoLevel = opts.aniso ?? 4;   // anisotropic filtering, 1 (off) to 16; setAniso() changes it
 
   function texture(t, srgb) {
     const tx = gl.createTexture();
@@ -12055,7 +12076,8 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     const w = t.wrap === 'clamp' ? gl.CLAMP_TO_EDGE : gl.REPEAT;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, anisoLevel);
+    texs.push(tx);
     return tx;
   }
   const mats = new Map();
@@ -12131,13 +12153,17 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
     gl.bindVertexArray(null);
   }
 
-  return { addMesh, setInstances, draw, stats, program: { p, U }, materials: mats };
+  function setAniso(level) {
+    anisoLevel = level;
+    if (aniso) for (const tx of texs) { gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, level); }
+  }
+  return { addMesh, setInstances, draw, setAniso, stats, program: { p, U }, materials: mats };
 }
 
 }
-return { createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, bindGround, GROUND_GLSL };
+return { createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL };
 })();
-createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL;
+createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL;
 /* ===== render.js ===== */
 {
 // render.js — hand-written WebGL2. Terrain is the heightfield the settlers walk on, smooth-shaded
@@ -12188,20 +12214,32 @@ const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a m
 // up to 35 deg either way by the island's seed, and wanders up to 45 deg either way over minutes.
 // The generator is zmh-flora's makeWind (it began here); this is the island's prevailing direction.
 const TRADE_WIND = [-0.924, -0.383];                                      // toward x- and a little z-
-// Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
-// at 0.45 of the distance, and grass is thinner and nearer.
-// ?flora=high|medium|low picks one by hand (for checks and comparisons).
-const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
-const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
-// The graphics level: ?flora= in the URL wins, then the player's choice in Settings (kept in the
-// browser), else Auto, which is low on a phone and high elsewhere.
-const GFX_KEY = 'colonySim.graphics';
+// The graphics levels. Everything the renderer does differently for a slower device is a field
+// here, and nothing reads the device itself (the CD, 2026-12-05: "Don't automatically do anything
+// different based on device auto detection, bake these things into the graphics setting levels").
+//   dpr          canvas pixels per CSS pixel, at most (and never above the screen's own)
+//   lodScale     plants' level-of-detail distances times this: lower hands over nearer the camera
+//   minLod       the nearest level a plant draws: 1 = never the full-leaf mesh (1 leaf in 6 kept)
+//   grassRadius  metres of grass blades round the camera's target; grassDensity their share
+//   groundPx     the ground maps' size; groundDetail its fine detail layer (0 = off)
+//   groundFar    metres beyond which the ground is each layer's mean colour, no texture read
+//   aniso        anisotropic filtering on the ground and material maps (1 = off)
+//   rockDetail   a boulder mesh's subdivision (null = the kit's own)
+//   scatterR     metres round the camera's target with loose stones on rock and beach (0 = none)
+// Every field applies live when the level changes. ?flora=high|medium|low picks one by hand (checks).
+const GFX = {
+  high: { dpr: 2, lodScale: 1, minLod: 0, grassRadius: 20, grassDensity: 1, groundPx: 256, groundDetail: 1, groundFar: 160, aniso: 4, rockDetail: null, scatterR: 140 },
+  medium: { dpr: 1.5, lodScale: 0.7, minLod: 0, grassRadius: 16, grassDensity: 0.7, groundPx: 256, groundDetail: 1, groundFar: 120, aniso: 2, rockDetail: null, scatterR: 80 },
+  low: { dpr: 1, lodScale: 0.35, minLod: 1, grassRadius: 10, grassDensity: 0.3, groundPx: 128, groundDetail: 0, groundFar: 60, aniso: 1, rockDetail: 2, scatterR: 0 },
+};
+// The level: ?flora= in the URL wins, then the player's choice in Settings (kept in the browser),
+// else medium. A choice of 'auto' kept by an older build reads as medium.
+const GFX_KEY = 'colonySim.graphics', GFX_DEFAULT = 'medium';
 const GFX_URL = typeof location === 'object' ? new URLSearchParams(location.search).get('flora') : null;
-const gfxAuto = () => (PHONE ? 'low' : 'high');
-let GFX_CHOICE = 'auto';
-try { const v = localStorage.getItem(GFX_KEY); if (v === 'auto' || FLORA_PRESETS[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
-const gfxLevel = () => (FLORA_PRESETS[GFX_URL] ? GFX_URL : GFX_CHOICE === 'auto' ? gfxAuto() : GFX_CHOICE);
-let FLORA_Q = FLORA_PRESETS[gfxLevel()];
+let GFX_CHOICE = GFX_DEFAULT;
+try { const v = localStorage.getItem(GFX_KEY); if (GFX[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
+const gfxLevel = () => (GFX[GFX_URL] ? GFX_URL : GFX_CHOICE);
+let Q = GFX[gfxLevel()];
 // Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
@@ -12428,20 +12466,32 @@ function floraFor(gl) {
 
 // zmh-materials: the renderer and the ground's texture array, one set a page like the plants (a new
 // island draws on the same context). The mesh materials are drawn the first time a mesh names them;
-// the ground's six layers are drawn here, smaller on a phone (measured: ~0.4 s at 256 px, desktop).
-// beyond this the ground is each layer's mean colour with the kit's 20 m and 40 m mottling, no texture
-// read: a pixel there is ~0.2 m, so the maps' centimetre detail is gone anyway, and the far ground
-// is most of the screen in a far view (measured in software GL at 400 m: 4.9 s a frame to 0.42 s)
-const GROUND_FAR = 160;
+// the ground's six layers are drawn here at the level's groundPx (measured: ~0.4 s at 256 px, desktop).
+// Beyond the level's groundFar the ground is each layer's mean colour with the kit's 20 m and 40 m
+// mottling, no texture read: a pixel there is ~0.2 m at 160 m, so the maps' centimetre detail is gone
+// anyway, and the far ground is most of the screen in a far view (measured in software GL at 400 m:
+// 4.9 s a frame to 0.42 s).
 let MATS = null;
 function matsFor(gl) {
   if (MATS && MATS.ctx === gl) return MATS;
-  const t0 = performance.now(), px = gfxLevel() === 'low' ? 128 : 256;
-  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), failed: [], px, ms: 0 };
-  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128 }); M.ground = groundTextures(gl, groundMaps({ px })); }
+  const t0 = performance.now(), px = Q.groundPx;
+  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), tris: new Map(), failed: [], px, ms: 0 };
+  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128, aniso: Q.aniso }); M.ground = groundTextures(gl, groundMaps({ px }), { aniso: Q.aniso }); }
   catch (e) { M.failed.push(String(e.message || e)); }
   M.ms = Math.round(performance.now() - t0);
   return M;
+}
+// a level change: the ground maps made again at the new size (the old ones freed), filtering set
+function matsLevel(gl, M) {
+  if (!M.gl) return;
+  M.gl.setAniso(Q.aniso);
+  if (M.ground && M.px !== Q.groundPx) {
+    const t0 = performance.now();
+    for (const t of [M.ground.alb, M.ground.nrm, M.ground.mat]) gl.deleteTexture(t);
+    try { M.ground = groundTextures(gl, groundMaps({ px: Q.groundPx }), { aniso: Q.aniso }); M.px = Q.groundPx; }
+    catch (e) { M.ground = null; M.failed.push(String(e.message || e)); }
+    M.ms = Math.round(performance.now() - t0);
+  } else if (M.ground) groundAniso(gl, M.ground, Q.aniso);
 }
 
 makeRenderer = function makeRenderer(canvas, isl) {
@@ -12462,7 +12512,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
-  let skyDpr = Math.min(2, window.devicePixelRatio || 1);
+  let skyDpr = Math.min(Q.dpr, window.devicePixelRatio || 1);
   const sky = ZMH_SKY_WEBGL.createSky(gl, { data: SKY_DATA, observer: SKY_OBSERVER, frame: SKY_FRAME, dpr: skyDpr });
 
   /* terrain: one quad per 2 m cell over the heightfield, its corners shared (the same height,
@@ -12604,7 +12654,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,
   // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
   function grassCells(sim) {
-    const R = FLORA_Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
+    const R = Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
     const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length;
     if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
     FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
@@ -12622,9 +12672,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
   }
   /* zmh-materials: meshes by key (made once a page), instances gathered per pass */
   const MT = matsFor(gl);
-  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { id = MT.gl.addMesh(make()); MT.meshes.set(key, id); } return id; };
+  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { const m = make(); id = MT.gl.addMesh(m); MT.meshes.set(key, id); MT.tris.set(id, m.idx.length / 3); } return id; };
   const ROCK_V = 6, STUMP_V = 3, LOG_V = 3, STONE_V = 4, PEBBLE_V = 4;
-  const rockId = (v) => matId('rock' + v, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(gfxLevel() === 'low' ? { detail: 2 } : {}) }));
+  // a boulder at the level's subdivision: one mesh per detail, made the first time a level asks
+  const rockId = (v) => matId('rock' + v + ':' + Q.rockDetail, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(Q.rockDetail != null ? { detail: Q.rockDetail } : {}) }));
   const stumpId = (v) => matId('stump' + v, () => stumpMesh({ radius: 0.2, height: 0.45, seed: v + 1 }));
   const logId = (v) => matId('log' + v, () => logMesh({ length: 2, radius: 0.11, ends: 'chopped', seed: v + 11 }));
   const stoneId = (v) => matId('stone' + v, () => rockMesh({ kind: 'cobble', size: 0.32, stone: 'basalt', seed: v + 21, detail: 2 }));
@@ -12633,8 +12684,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() };   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
   const matCount = { rocks: 0, stumps: 0, scatter: 0, parts: 0, loose: 0 };
-  // loose stones on rocky ground and the beach: chosen once, drawn within SCATTER_R of the camera's target
-  const SCATTER_R = 140, scatter = [];
+  // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
+  // camera's target (none at all on a level with scatterR 0)
+  const scatter = [];
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
     const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx], r = ((cx * 73856093) ^ (cz * 19349663)) >>> 0, u = (r % 1000) / 1000, v = ((r >>> 10) % 1000) / 1000;
     if (k === COVER.ROCKY && u < 0.22) scatter.push({ x: (cx + v) * C, z: (cz + u * 4.5) * C, v: r % 2, scale: 0.8 + v * 1.6 });
@@ -12643,9 +12695,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
   for (const o of scatter) { o.y = heightAt(isl, o.x, o.z); o.yaw = (o.x * 1.7 + o.z) % 6.2832; }
   let scatterAt = null;
   function scatterNear() {
-    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10) return;
-    scatterAt = [cam.tx, cam.tz]; MI.scat.clear(); matCount.scatter = 0;
-    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < SCATTER_R) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
+    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10 && scatterAt[2] === Q.scatterR) return;
+    scatterAt = [cam.tx, cam.tz, Q.scatterR]; MI.scat.clear(); matCount.scatter = 0;
+    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < Q.scatterR) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
     for (let v = 0; v < PEBBLE_V; v++) { const id = pebbleId(v); if (id != null) MT.gl.setInstances(id, []); }
     for (const [id, l] of MI.scat) MT.gl.setInstances(id, l);
   }
@@ -12694,8 +12746,8 @@ makeRenderer = function makeRenderer(canvas, isl) {
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
     if (MT.gl) {
-      for (let v = 0; v < ROCK_V; v++) MT.gl.setInstances(rockId(v), MI.stat.get(rockId(v)) || []);
-      for (let v = 0; v < STUMP_V; v++) MT.gl.setInstances(stumpId(v), MI.stat.get(stumpId(v)) || []);
+      // every rock and stump mesh made so far, a boulder of another level's detail emptied
+      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d/.test(key)) MT.gl.setInstances(id, MI.stat.get(id) || []);
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
@@ -12778,7 +12830,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
 
   const dyn = [], caps = [], discs = [], fireBuf = [];
   function frame(sim, rigs, capsOf, t, opts = {}) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(Q.dpr, window.devicePixelRatio || 1);
     if (dpr !== skyDpr) { skyDpr = dpr; sky.setConfig({ dpr }); }
     const cw = Math.floor(canvas.clientWidth * dpr), ch = Math.floor(canvas.clientHeight * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
@@ -12812,7 +12864,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // terrain
     gl.disable(gl.CULL_FACE);
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
-    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1, far: GROUND_FAR, eye });
+    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: Q.groundDetail, far: Q.groundFar, eye });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
@@ -12826,7 +12878,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       wind = windOf(t);
       FL.gl.draw({
         VP, eye, wind: { t, ...wind }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
-        grassRadius: FLORA_Q.grassRadius, grassDensity: FLORA_Q.grassDensity * fadeIn, lodScale: FLORA_Q.lodScale, forceLod: opts.forceLod,
+        grassRadius: Q.grassRadius, grassDensity: Q.grassDensity * fadeIn, lodScale: Q.lodScale, minLod: Q.minLod, forceLod: opts.forceLod,
         uniforms: (p, U) => setCommon(null, U, env, t, fire),
       });
       const st = FL.gl.stats;
@@ -12842,11 +12894,12 @@ makeRenderer = function makeRenderer(canvas, isl) {
     let mat = null;
     if (MT.gl) {
       const t0 = performance.now();
-      if (gfxLevel() !== 'low') scatterNear(); else if (matCount.scatter) { scatterAt = null; for (let v = 0; v < PEBBLE_V; v++) MT.gl.setInstances(pebbleId(v), []); matCount.scatter = 0; }
+      scatterNear();
       for (const id of looseIds()) MT.gl.setInstances(id, MI.dyn.get(id) || []);
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
-      mat = { rocks: matCount.rocks, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
+      mat = { rocks: matCount.rocks, rockTris, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -13061,10 +13114,14 @@ makeRenderer = function makeRenderer(canvas, isl) {
   return {
     gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
-    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), auto: gfxAuto(), url: FLORA_PRESETS[GFX_URL] ? GFX_URL : null }),
+    // the graphics level (Settings): choice is the player's, level is what is drawn (?flora= wins), dpr
+    // the canvas pixels per CSS pixel this frame
+    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), url: GFX[GFX_URL] ? GFX_URL : null, preset: { ...Q }, dpr: skyDpr }),
     setGraphics(choice) {
-      if (choice !== 'auto' && !FLORA_PRESETS[choice]) return;
-      GFX_CHOICE = choice; FLORA_Q = FLORA_PRESETS[gfxLevel()]; FL.cellAt = null;   // the grass round the camera is laid again
+      if (!GFX[choice]) return;
+      GFX_CHOICE = choice; Q = GFX[gfxLevel()];
+      FL.cellAt = null; staticSig = ''; scatterAt = null;   // the grass, the rocks and the stones laid again
+      matsLevel(gl, MT);
       try { localStorage.setItem(GFX_KEY, choice); } catch (e) { /* no storage */ }
     },
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },
@@ -13305,9 +13362,9 @@ makeUI = function makeUI(api) {
 <button class="btn" id="ov-new">Start a new island</button>
 <h3>Graphics</h3>
 <p><label>Level <select id="gfx-sel" style="background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px">
-${['auto', 'high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v === 'auto' ? `Auto (${g.auto} on this device)` : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
+${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
 </select></label></p>
-<p class="role">How much detail the trees and bushes keep with distance, and how far and thick the grass grows round the camera.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
+<p class="role">High draws everything; Medium a little less; Low is for a slow phone: fewer pixels, fewer leaves on near trees and less detail sooner with distance, thin grass close in, a plainer ground and no loose stones.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
 <p><label><input type="checkbox" id="perf-chk"${api.perf() ? ' checked' : ''}> Show performance (frame rate, frame time, triangles drawn)</label></p>
 <button class="btn alt" id="ov-ok">Back</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
@@ -13392,7 +13449,7 @@ const api = {
   input(rec) { const out = applyInput(G.sim, rec); ui.parts = {}; return out; },
   overlayOpen(v) { G.overlay = v; },
   newGame(seed) { localStorage.removeItem(SAVE); boot(createSim(seed)); ui.refreshAll(); save(); },
-  graphics: () => (G.R ? G.R.graphics() : { choice: 'auto', level: 'none', auto: 'none', url: null }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
+  graphics: () => (G.R ? G.R.graphics() : { choice: 'medium', level: 'none', url: null, preset: null, dpr: 1 }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
   perf: () => PERF.on, setPerf(v) { PERF.on = !!v; try { localStorage.setItem('colonySim.perf', PERF.on ? '1' : '0'); } catch (e) { /* no storage */ } perfEl.hidden = !PERF.on; },
 };
 
@@ -13413,7 +13470,7 @@ function perfTick(rawDt, out) {
   PERF.fps = PERF.n / PERF.t; PERF.ms = PERF.t / PERF.n * 1000; PERF.max = PERF.worst * 1000;
   PERF.n = 0; PERF.t = 0; PERF.worst = 0;
   const f = out.flora || {}, L = f.instances || [0, 0, 0, 0], M = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'k' : String(Math.round(v)));
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = G.R.graphics().dpr;
   perfEl.textContent = `${PERF.fps.toFixed(0)} fps · ${PERF.ms.toFixed(1)} ms (worst ${PERF.max.toFixed(0)})\n` +
     `plants ${M(f.triangles || 0)} tris · LOD ${L.join('/')} · grass ${M(f.grassBlades || 0)}\n` +
     `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x` +

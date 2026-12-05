@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit e4706bd (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -13,7 +13,8 @@
 //   flora.setGrassCells([{ x, y, z, sx, sz, scale }, ...]);    // a patch's corner on the ground + slope
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
 //   flora.draw({ VP, eye, wind: { t, dir, strength }, focus, grassRadius, uniforms(prog) {...} });
-//   (also: lightValues { uSun: [..], ... }, lodScale, forceLod 0..3, grassDensity 0..1)
+//   (also: lightValues { uSun: [..], ... }, lodScale, forceLod 0..3, minLod 0..3, grassDensity 0..1)
+//   minLod: the nearest level any plant draws (1 = never the full-leaf mesh, for slow devices)
 //
 // draw() picks a level for every instance by its distance (lib/lod.mjs distances, times the
 // instance's scale), culls instances outside the view, hands off between levels by dithered
@@ -25,6 +26,21 @@ import { GRASS_VS, IMPOSTOR_VS, PLANT_VS, grassFS, impostorFS, plantFS, FLORA_LI
 import { STRIDE } from './flora-grass.js';
 
 const KIND = { bark: 1, bark2: 1, leaf: 2, card: 2, berry: 4 };
+
+// The level for a plant d metres out (already divided by its scale and lodScale), D its distances
+// { near, mid, far, fade }: lod 0..3, and band >= 0 inside a crossfade from band to band + 1, fade
+// 0..1 across it. Nothing nearer than minLod: inside it the plant draws minLod outright, and the
+// handover from minLod to the next level still crossfades.
+export function pickLod(d, D, minLod = 0) {
+  const bounds = [D.near, D.mid, D.far], half = D.fade / 2;
+  let lod = 3, fade = 1, band = -1;
+  for (let i = 0; i < 3; i++) {
+    if (d < bounds[i] - half) { lod = i; break; }
+    if (d < bounds[i] + half) { lod = i; band = i; fade = (d - (bounds[i] - half)) / D.fade; break; }
+  }
+  if (lod < minLod) { lod = minLod; band = -1; fade = 1; }
+  return { lod, band, fade };
+}
 
 export function createFloraGL(gl, opts = {}) {
   const light = opts.light ?? FLORA_LIGHT_DEFAULT;
@@ -169,12 +185,7 @@ export function createFloraGL(gl, opts = {}) {
         const cy = o.y + p.height * o.scale * 0.5;
         if (!inside(F, o.x, cy, o.z, p.radius * o.scale)) continue;
         const d = Math.hypot(o.x - ex, cy - ey, o.z - ez) / (o.scale * scale);
-        const bounds = [D.near, D.mid, D.far], half = D.fade / 2;
-        let lod = 3, fade = 1, band = -1;
-        for (let i = 0; i < 3; i++) {
-          if (d < bounds[i] - half) { lod = i; break; }
-          if (d < bounds[i] + half) { lod = i; band = i; fade = (d - (bounds[i] - half)) / D.fade; break; }
-        }
+        const { lod, band, fade } = pickLod(d, D, f.minLod ?? 0);
         const push = (l, fd) => p.buf[l].push(o.x, o.y, o.z, o.yaw, o.scale, fd, o.tint, 0);
         if (f.forceLod != null) push(f.forceLod, 1);
         else if (band >= 0) { push(band, Math.max(1e-3, 1 - fade)); push(band + 1, -Math.max(1e-3, fade)); }

@@ -25,7 +25,7 @@ import { createMaterialsGL } from './mat-gl.js';
 import { rockMesh } from './mat-rocks.js';
 import { logMesh, stumpMesh } from './mat-lumber.js';
 import { structureParts, partMesh, partKey } from './mat-structures.js';
-import { groundMaps, groundTextures, bindGround, GROUND_GLSL } from './mat-ground.js';
+import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -46,20 +46,32 @@ const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a m
 // up to 35 deg either way by the island's seed, and wanders up to 45 deg either way over minutes.
 // The generator is zmh-flora's makeWind (it began here); this is the island's prevailing direction.
 const TRADE_WIND = [-0.924, -0.383];                                      // toward x- and a little z-
-// Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
-// at 0.45 of the distance, and grass is thinner and nearer.
-// ?flora=high|medium|low picks one by hand (for checks and comparisons).
-const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
-const FLORA_PRESETS = { high: { lodScale: 1, grassRadius: 20, grassDensity: 1 }, medium: { lodScale: 0.7, grassRadius: 18, grassDensity: 0.8 }, low: { lodScale: 0.45, grassRadius: 12, grassDensity: 0.4 } };
-// The graphics level: ?flora= in the URL wins, then the player's choice in Settings (kept in the
-// browser), else Auto, which is low on a phone and high elsewhere.
-const GFX_KEY = 'colonySim.graphics';
+// The graphics levels. Everything the renderer does differently for a slower device is a field
+// here, and nothing reads the device itself (the CD, 2026-12-05: "Don't automatically do anything
+// different based on device auto detection, bake these things into the graphics setting levels").
+//   dpr          canvas pixels per CSS pixel, at most (and never above the screen's own)
+//   lodScale     plants' level-of-detail distances times this: lower hands over nearer the camera
+//   minLod       the nearest level a plant draws: 1 = never the full-leaf mesh (1 leaf in 6 kept)
+//   grassRadius  metres of grass blades round the camera's target; grassDensity their share
+//   groundPx     the ground maps' size; groundDetail its fine detail layer (0 = off)
+//   groundFar    metres beyond which the ground is each layer's mean colour, no texture read
+//   aniso        anisotropic filtering on the ground and material maps (1 = off)
+//   rockDetail   a boulder mesh's subdivision (null = the kit's own)
+//   scatterR     metres round the camera's target with loose stones on rock and beach (0 = none)
+// Every field applies live when the level changes. ?flora=high|medium|low picks one by hand (checks).
+const GFX = {
+  high: { dpr: 2, lodScale: 1, minLod: 0, grassRadius: 20, grassDensity: 1, groundPx: 256, groundDetail: 1, groundFar: 160, aniso: 4, rockDetail: null, scatterR: 140 },
+  medium: { dpr: 1.5, lodScale: 0.7, minLod: 0, grassRadius: 16, grassDensity: 0.7, groundPx: 256, groundDetail: 1, groundFar: 120, aniso: 2, rockDetail: null, scatterR: 80 },
+  low: { dpr: 1, lodScale: 0.35, minLod: 1, grassRadius: 10, grassDensity: 0.3, groundPx: 128, groundDetail: 0, groundFar: 60, aniso: 1, rockDetail: 2, scatterR: 0 },
+};
+// The level: ?flora= in the URL wins, then the player's choice in Settings (kept in the browser),
+// else medium. A choice of 'auto' kept by an older build reads as medium.
+const GFX_KEY = 'colonySim.graphics', GFX_DEFAULT = 'medium';
 const GFX_URL = typeof location === 'object' ? new URLSearchParams(location.search).get('flora') : null;
-const gfxAuto = () => (PHONE ? 'low' : 'high');
-let GFX_CHOICE = 'auto';
-try { const v = localStorage.getItem(GFX_KEY); if (v === 'auto' || FLORA_PRESETS[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
-const gfxLevel = () => (FLORA_PRESETS[GFX_URL] ? GFX_URL : GFX_CHOICE === 'auto' ? gfxAuto() : GFX_CHOICE);
-let FLORA_Q = FLORA_PRESETS[gfxLevel()];
+let GFX_CHOICE = GFX_DEFAULT;
+try { const v = localStorage.getItem(GFX_KEY); if (GFX[v]) GFX_CHOICE = v; } catch (e) { /* no storage */ }
+const gfxLevel = () => (GFX[GFX_URL] ? GFX_URL : GFX_CHOICE);
+let Q = GFX[gfxLevel()];
 // Blades fade in as the camera comes down: none from GRASS_FAR metres out (there a blade is under a
 // pixel wide and the flat cell colour already reads as grass), all of them by GRASS_NEAR.
 const GRASS_NEAR = 30, GRASS_FAR = 65;
@@ -286,20 +298,32 @@ function floraFor(gl) {
 
 // zmh-materials: the renderer and the ground's texture array, one set a page like the plants (a new
 // island draws on the same context). The mesh materials are drawn the first time a mesh names them;
-// the ground's six layers are drawn here, smaller on a phone (measured: ~0.4 s at 256 px, desktop).
-// beyond this the ground is each layer's mean colour with the kit's 20 m and 40 m mottling, no texture
-// read: a pixel there is ~0.2 m, so the maps' centimetre detail is gone anyway, and the far ground
-// is most of the screen in a far view (measured in software GL at 400 m: 4.9 s a frame to 0.42 s)
-const GROUND_FAR = 160;
+// the ground's six layers are drawn here at the level's groundPx (measured: ~0.4 s at 256 px, desktop).
+// Beyond the level's groundFar the ground is each layer's mean colour with the kit's 20 m and 40 m
+// mottling, no texture read: a pixel there is ~0.2 m at 160 m, so the maps' centimetre detail is gone
+// anyway, and the far ground is most of the screen in a far view (measured in software GL at 400 m:
+// 4.9 s a frame to 0.42 s).
 let MATS = null;
 function matsFor(gl) {
   if (MATS && MATS.ctx === gl) return MATS;
-  const t0 = performance.now(), px = gfxLevel() === 'low' ? 128 : 256;
-  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), failed: [], px, ms: 0 };
-  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128 }); M.ground = groundTextures(gl, groundMaps({ px })); }
+  const t0 = performance.now(), px = Q.groundPx;
+  const M = MATS = { ctx: gl, gl: null, ground: null, meshes: new Map(), tris: new Map(), failed: [], px, ms: 0 };
+  try { M.gl = createMaterialsGL(gl, { light: MAT_LIGHT, px: 128, aniso: Q.aniso }); M.ground = groundTextures(gl, groundMaps({ px }), { aniso: Q.aniso }); }
   catch (e) { M.failed.push(String(e.message || e)); }
   M.ms = Math.round(performance.now() - t0);
   return M;
+}
+// a level change: the ground maps made again at the new size (the old ones freed), filtering set
+function matsLevel(gl, M) {
+  if (!M.gl) return;
+  M.gl.setAniso(Q.aniso);
+  if (M.ground && M.px !== Q.groundPx) {
+    const t0 = performance.now();
+    for (const t of [M.ground.alb, M.ground.nrm, M.ground.mat]) gl.deleteTexture(t);
+    try { M.ground = groundTextures(gl, groundMaps({ px: Q.groundPx }), { aniso: Q.aniso }); M.px = Q.groundPx; }
+    catch (e) { M.ground = null; M.failed.push(String(e.message || e)); }
+    M.ms = Math.round(performance.now() - t0);
+  } else if (M.ground) groundAniso(gl, M.ground, Q.aniso);
 }
 
 export function makeRenderer(canvas, isl) {
@@ -320,7 +344,7 @@ export function makeRenderer(canvas, isl) {
   const P = { terrain: prog(VS_TERRAIN, FS_TERRAIN), box: prog(VS_BOX, FS_BOX), cap: prog(VS_CAP, FS_CAP), skin: prog(VS_SKIN, FS_CAP), tool: prog(VS_TOOL, FS_CAP), water: prog(VS_WATER, FS_WATER), disc: prog(VS_DISC, FS_DISC), far: prog(VS_FAR, FS_FAR), fire: prog(CAMPFIRE_PARTICLES_SHADERS.vertex, CAMPFIRE_PARTICLES_SHADERS.fragment) };
   const farVAO = gl.createVertexArray();   // the far sea's triangle comes from gl_VertexID alone
   // The sky: zmh-sky's pass, created once. A bad config (a mirrored frame) throws here.
-  let skyDpr = Math.min(2, window.devicePixelRatio || 1);
+  let skyDpr = Math.min(Q.dpr, window.devicePixelRatio || 1);
   const sky = ZMH_SKY_WEBGL.createSky(gl, { data: SKY_DATA, observer: SKY_OBSERVER, frame: SKY_FRAME, dpr: skyDpr });
 
   /* terrain: one quad per 2 m cell over the heightfield, its corners shared (the same height,
@@ -462,7 +486,7 @@ export function makeRenderer(canvas, isl) {
   // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,
   // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
   function grassCells(sim) {
-    const R = FLORA_Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
+    const R = Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
     const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length;
     if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
     FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
@@ -480,9 +504,10 @@ export function makeRenderer(canvas, isl) {
   }
   /* zmh-materials: meshes by key (made once a page), instances gathered per pass */
   const MT = matsFor(gl);
-  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { id = MT.gl.addMesh(make()); MT.meshes.set(key, id); } return id; };
+  const matId = (key, make) => { let id = MT.meshes.get(key); if (id == null && MT.gl) { const m = make(); id = MT.gl.addMesh(m); MT.meshes.set(key, id); MT.tris.set(id, m.idx.length / 3); } return id; };
   const ROCK_V = 6, STUMP_V = 3, LOG_V = 3, STONE_V = 4, PEBBLE_V = 4;
-  const rockId = (v) => matId('rock' + v, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(gfxLevel() === 'low' ? { detail: 2 } : {}) }));
+  // a boulder at the level's subdivision: one mesh per detail, made the first time a level asks
+  const rockId = (v) => matId('rock' + v + ':' + Q.rockDetail, () => rockMesh({ kind: 'boulder', size: 1, stone: 'basalt', seed: v + 1, ...(Q.rockDetail != null ? { detail: Q.rockDetail } : {}) }));
   const stumpId = (v) => matId('stump' + v, () => stumpMesh({ radius: 0.2, height: 0.45, seed: v + 1 }));
   const logId = (v) => matId('log' + v, () => logMesh({ length: 2, radius: 0.11, ends: 'chopped', seed: v + 11 }));
   const stoneId = (v) => matId('stone' + v, () => rockMesh({ kind: 'cobble', size: 0.32, stone: 'basalt', seed: v + 21, detail: 2 }));
@@ -491,8 +516,9 @@ export function makeRenderer(canvas, isl) {
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() };   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
   const matCount = { rocks: 0, stumps: 0, scatter: 0, parts: 0, loose: 0 };
-  // loose stones on rocky ground and the beach: chosen once, drawn within SCATTER_R of the camera's target
-  const SCATTER_R = 140, scatter = [];
+  // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
+  // camera's target (none at all on a level with scatterR 0)
+  const scatter = [];
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
     const k = isl.cover[cz * W + cx], h = isl.h[cz * W + cx], r = ((cx * 73856093) ^ (cz * 19349663)) >>> 0, u = (r % 1000) / 1000, v = ((r >>> 10) % 1000) / 1000;
     if (k === COVER.ROCKY && u < 0.22) scatter.push({ x: (cx + v) * C, z: (cz + u * 4.5) * C, v: r % 2, scale: 0.8 + v * 1.6 });
@@ -501,9 +527,9 @@ export function makeRenderer(canvas, isl) {
   for (const o of scatter) { o.y = heightAt(isl, o.x, o.z); o.yaw = (o.x * 1.7 + o.z) % 6.2832; }
   let scatterAt = null;
   function scatterNear() {
-    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10) return;
-    scatterAt = [cam.tx, cam.tz]; MI.scat.clear(); matCount.scatter = 0;
-    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < SCATTER_R) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
+    if (scatterAt && Math.hypot(cam.tx - scatterAt[0], cam.tz - scatterAt[1]) < 10 && scatterAt[2] === Q.scatterR) return;
+    scatterAt = [cam.tx, cam.tz, Q.scatterR]; MI.scat.clear(); matCount.scatter = 0;
+    for (const o of scatter) if (Math.hypot(o.x - cam.tx, o.z - cam.tz) < Q.scatterR) { push(MI.scat, pebbleId(o.v), o); matCount.scatter++; }
     for (let v = 0; v < PEBBLE_V; v++) { const id = pebbleId(v); if (id != null) MT.gl.setInstances(id, []); }
     for (const [id, l] of MI.scat) MT.gl.setInstances(id, l);
   }
@@ -552,8 +578,8 @@ export function makeRenderer(canvas, isl) {
     gl.bindBuffer(gl.ARRAY_BUFFER, boxStatic.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
     boxStatic.n = S.length / 11;
     if (MT.gl) {
-      for (let v = 0; v < ROCK_V; v++) MT.gl.setInstances(rockId(v), MI.stat.get(rockId(v)) || []);
-      for (let v = 0; v < STUMP_V; v++) MT.gl.setInstances(stumpId(v), MI.stat.get(stumpId(v)) || []);
+      // every rock and stump mesh made so far, a boulder of another level's detail emptied
+      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d/.test(key)) MT.gl.setInstances(id, MI.stat.get(id) || []);
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
@@ -636,7 +662,7 @@ export function makeRenderer(canvas, isl) {
 
   const dyn = [], caps = [], discs = [], fireBuf = [];
   function frame(sim, rigs, capsOf, t, opts = {}) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(Q.dpr, window.devicePixelRatio || 1);
     if (dpr !== skyDpr) { skyDpr = dpr; sky.setConfig({ dpr }); }
     const cw = Math.floor(canvas.clientWidth * dpr), ch = Math.floor(canvas.clientHeight * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
@@ -670,7 +696,7 @@ export function makeRenderer(canvas, isl) {
     // terrain
     gl.disable(gl.CULL_FACE);
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
-    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: gfxLevel() === 'low' ? 0 : 1, far: GROUND_FAR, eye });
+    if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: Q.groundDetail, far: Q.groundFar, eye });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
@@ -684,7 +710,7 @@ export function makeRenderer(canvas, isl) {
       wind = windOf(t);
       FL.gl.draw({
         VP, eye, wind: { t, ...wind }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
-        grassRadius: FLORA_Q.grassRadius, grassDensity: FLORA_Q.grassDensity * fadeIn, lodScale: FLORA_Q.lodScale, forceLod: opts.forceLod,
+        grassRadius: Q.grassRadius, grassDensity: Q.grassDensity * fadeIn, lodScale: Q.lodScale, minLod: Q.minLod, forceLod: opts.forceLod,
         uniforms: (p, U) => setCommon(null, U, env, t, fire),
       });
       const st = FL.gl.stats;
@@ -700,11 +726,12 @@ export function makeRenderer(canvas, isl) {
     let mat = null;
     if (MT.gl) {
       const t0 = performance.now();
-      if (gfxLevel() !== 'low') scatterNear(); else if (matCount.scatter) { scatterAt = null; for (let v = 0; v < PEBBLE_V; v++) MT.gl.setInstances(pebbleId(v), []); matCount.scatter = 0; }
+      scatterNear();
       for (const id of looseIds()) MT.gl.setInstances(id, MI.dyn.get(id) || []);
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
-      mat = { rocks: matCount.rocks, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
+      mat = { rocks: matCount.rocks, rockTris, stumps: matCount.stumps, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -919,10 +946,14 @@ export function makeRenderer(canvas, isl) {
   return {
     gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
-    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), auto: gfxAuto(), url: FLORA_PRESETS[GFX_URL] ? GFX_URL : null }),
+    // the graphics level (Settings): choice is the player's, level is what is drawn (?flora= wins), dpr
+    // the canvas pixels per CSS pixel this frame
+    graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), url: GFX[GFX_URL] ? GFX_URL : null, preset: { ...Q }, dpr: skyDpr }),
     setGraphics(choice) {
-      if (choice !== 'auto' && !FLORA_PRESETS[choice]) return;
-      GFX_CHOICE = choice; FLORA_Q = FLORA_PRESETS[gfxLevel()]; FL.cellAt = null;   // the grass round the camera is laid again
+      if (!GFX[choice]) return;
+      GFX_CHOICE = choice; Q = GFX[gfxLevel()];
+      FL.cellAt = null; staticSig = ''; scatterAt = null;   // the grass, the rocks and the stones laid again
+      matsLevel(gl, MT);
       try { localStorage.setItem(GFX_KEY, choice); } catch (e) { /* no storage */ }
     },
     orbit(dx, dy) { cam.yaw += dx * 0.006; cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch + dy * 0.005)); },

@@ -343,6 +343,13 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Try Low on the phone** (shipped 2026-12-05, Needs Zack; "on my phone i can get as low
+  as 13 fps"). Settings > Graphics is now High / Medium / Low only, nothing read from the device, a
+  new player on Medium (assumed). Low: 1x pixels, no full-leaf trees near the camera, plants simpler
+  sooner, thin near grass, plainer ground, no loose stones; about 8x cheaper than the old Low in
+  software GL, not measured on a phone. Turn on Settings > Show performance and report the fps. To
+  overrule: Medium as the default, Low's 1x canvas (soft on a 3x screen; 1.5 is the next step), and
+  every number in `.claude/colony-sim.md` § Graphics levels.
 - [colony-sim] **Review the materials** (shipped 2026-12-05, Needs Zack; "improve appearance of
   materials like lumber, rocks (various sizes), sandy beaches, and buildings ... I will review it all
   in the morning"). zmhstudio's new zmh-materials kit (library: `library/materials/README.md` in

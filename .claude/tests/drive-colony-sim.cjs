@@ -405,8 +405,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   check('the wind wanders: mostly light (median under 0.25), spells over 0.45, its direction swinging 30+ degrees over a day, and the frame hands it to the plants',
     wind.median < 0.25 && wind.max > 0.45 && wind.min >= 0 && wind.swing >= 30 && wind.unit && wind.handed, JSON.stringify(wind), true);
 
-  // 11. Settings: the graphics level (Auto = low on a phone, high elsewhere; kept in the browser) and the
-  // performance readout (magenta, over the scene, never in the way of a tap)
+  // 11. Settings: the graphics level (High, Medium or Low, nothing read from the device; kept in the
+  // browser) and the performance readout (magenta, over the scene, never in the way of a tap)
   const gfx = await page.evaluate(async () => {
     const G = window.__CS.G, R = G.R, k = R.cam, sim = G.sim, isl = sim.isl;
     const raf = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
@@ -418,19 +418,33 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     for (let i = 0; i < isl.cover.length; i++) { const x = (i % isl.W + 0.5) * 2, z = (Math.floor(i / isl.W) + 0.5) * 2; if (isl.cover[i] === 3 && Math.hypot(x - isl.camp.x, z - isl.camp.z) > 20 && Math.hypot(x - isl.camp.x, z - isl.camp.z) < 60) { gx = x; gz = z; break; } }
     const blades = (v) => { sel.value = v; sel.dispatchEvent(new Event('change')); Object.assign(k, { fly: null, tx: gx, tz: gz, dist: 12, pitch: 0.4 });
       return { level: R.graphics().level, saved: localStorage.getItem('colonySim.graphics'), blades: R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }).flora.grassBlades }; };
-    const hi = blades('high'), lo = blades('low'), au = blades('auto');
+    const hi = blades('high'), lo = blades('low');
+    // what each level draws beside a tree (within 6 m: the full-leaf mesh on High) on a stony stretch
+    const tree = isl.trees.find((t) => G.R.flora.inst && Object.values(G.R.flora.inst).some((l) => l.some((o) => o.x === t.x && o.z === t.z)) && !sim.world.felled[t.id]) || isl.trees[0];
+    const look = (v) => { R.setGraphics(v); Object.assign(k, { fly: null, tx: tree.x, tz: tree.z, ty: 0, dist: 5, pitch: 0.3 });
+      R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] });
+      const o = R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] });
+      const g = R.graphics(); return { lod: o.flora.instances.slice(), scatter: o.mat.scatter, rocksTris: o.mat.rockTris, dpr: g.dpr, preset: g.preset }; };
+    const lvHi = look('high'), lvLo = look('low'), lvHi2 = look('high');
+    R.setGraphics(was); Object.assign(k, cam0);   // as it was: a close-up of a full-leaf tree is slow in software GL
     chk.checked = true; chk.dispatchEvent(new Event('change'));
     document.getElementById('ov-ok').click();
     await raf(45);
     const el = document.getElementById('perf'), cs = el && getComputedStyle(el);
     const perf = el && { shown: !el.hidden && cs.display !== 'none', text: el.textContent, color: cs.color, events: cs.pointerEvents, saved: localStorage.getItem('colonySim.perf') };
     const off = (() => { const c = document.getElementById('gear-btn'); c.click(); const b = document.getElementById('perf-chk'); b.checked = false; b.dispatchEvent(new Event('change')); document.getElementById('ov-ok').click(); return el.hidden; })();
-    R.setGraphics(was); Object.assign(k, cam0);   // as it was: later rows time frames (a close-up of grass is slow in software GL)
-    return { opts, hi, lo, au, auto: R.graphics().auto, perf, off };
+    // nothing in the page's own code reads the device (the vendored kits included)
+    const src = [...document.scripts].map((x) => x.textContent).join('\n');
+    const sniff = (src.match(/matchMedia|userAgent|screen\.width|pointer: coarse|hardwareConcurrency|deviceMemory/g) || []);
+    return { opts, hi, lo, lvHi, lvLo, lvHi2, sniff, perf, off };
   });
-  check('Settings > Graphics offers Auto, High, Medium and Low; High grows more grass than Low, Auto is the device\'s own, and the choice is kept',
-    !gfx.err && gfx.opts.join() === 'auto,high,medium,low' && gfx.hi.level === 'high' && gfx.lo.level === 'low' && gfx.hi.blades > 2 * gfx.lo.blades && gfx.lo.blades > 0 && gfx.au.level === gfx.auto && gfx.hi.saved === 'high' && gfx.au.saved === 'auto',
-    JSON.stringify(gfx.err || { opts: gfx.opts, hi: gfx.hi, lo: gfx.lo, au: gfx.au }), true);
+  check('Settings > Graphics offers High, Medium and Low and nothing read from the device; High grows more grass than Low, and the choice is kept',
+    !gfx.err && gfx.opts.join() === 'high,medium,low' && gfx.hi.level === 'high' && gfx.lo.level === 'low' && gfx.hi.blades > 2 * gfx.lo.blades && gfx.lo.blades > 0 && gfx.lo.saved === 'low' && gfx.sniff.length === 0,
+    JSON.stringify(gfx.err || { opts: gfx.opts, hi: gfx.hi, lo: gfx.lo, sniff: gfx.sniff }), true);
+  check('Low draws no loose stones, never a near tree\'s full-leaf mesh, one canvas pixel per CSS pixel and lighter boulders; High has all of them back, live',
+    !gfx.err && gfx.lvLo.scatter === 0 && gfx.lvLo.lod[0] === 0 && gfx.lvLo.lod[1] > 0 && gfx.lvLo.dpr === 1 && gfx.lvLo.rocksTris > 0 && gfx.lvLo.rocksTris < gfx.lvHi.rocksTris
+      && gfx.lvHi.scatter > 0 && gfx.lvHi.lod[0] > 0 && gfx.lvHi2.scatter === gfx.lvHi.scatter && gfx.lvHi2.lod[0] === gfx.lvHi.lod[0] && gfx.lvHi2.rocksTris === gfx.lvHi.rocksTris,
+    JSON.stringify(gfx.err || { hi: gfx.lvHi, lo: gfx.lvLo, hi2: gfx.lvHi2 }), true);
   check('Settings > Show performance puts a magenta readout of fps, frame time and triangles over the scene, out of the way of taps, and takes it off again',
     !gfx.err && gfx.perf && gfx.perf.shown && /\d+ fps · [\d.]+ ms/.test(gfx.perf.text) && /tris/.test(gfx.perf.text) && gfx.perf.color === 'rgb(255, 60, 255)' && gfx.perf.events === 'none' && gfx.perf.saved === '1' && gfx.off,
     JSON.stringify(gfx.err || gfx.perf), true);

@@ -442,8 +442,8 @@ listed under § Calls made while building.
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
-| `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (0e566e3), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (31f9b44), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
+| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (9eaa9e1), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -625,12 +625,10 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   at the root and paler at the tip: the meadow's KB colours made a dark disc on the flat cells.
   Blades fade in as the camera comes down (none past 65 m, all by 30 m): at the default 70 m a
   blade is under a pixel and cost about 2.7M triangles for nothing.
-- **Presets** (`FLORA_PRESETS`): desktop **high** (the kit's distances, grass radius 20 m), phones
-  (a coarse pointer on a screen under 900 px) **low** (levels hand over at 0.45 of the distance,
-  grass 12 m at 0.4 density). **Settings > Graphics** (CD, 2026-12-05: "i want to try high on mobile") picks Auto (that
-  device rule), High, Medium or Low, kept in the browser (`colonySim.graphics`) and applied at once
-  (`R.setGraphics()`; the grass round the camera is laid again); `?flora=high|medium|low` in the
-  address still wins while it is there. **Settings > Show performance** puts a magenta readout
+- **Levels**: the plants' distances, `minLod`, grass radius and density are fields of the graphics
+  level (§ Graphics levels). **Settings > Graphics** (CD, 2026-12-05: "i want to try high on mobile")
+  picks High, Medium or Low, kept in the browser (`colonySim.graphics`) and applied at once
+  (`R.setGraphics()`); `?flora=high|medium|low` in the address still wins while it is there. **Settings > Show performance** puts a magenta readout
   (`#perf`, the CD's colour) under the top bar: fps and frame time over half a second (and the worst
   frame), the plants' triangles, instances per level and grass blades, the level and canvas size;
   kept as `colonySim.perf`, `pointer-events: none`. Drive suite § 11. Measured triangles
@@ -691,16 +689,16 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   (`TERRAIN_SPLAT`), steep corners turning to basalt and the ground within 14 m of the camp worn from
   turf toward soil. `FS_TERRAIN` calls the kit's `groundShade` (height blending, wet sand below
   0.8 m, anti-tiling) and this scene's `light()`. The six layers are drawn once a page
-  (`matsFor`, 256 px a layer, 128 on phones; ~0.35 s measured headless) and bound with `bindGround`;
-  phones skip the anti-tiling second read (`detail: 0`). Only the two strongest layers at a pixel
-  are read, and beyond `GROUND_FAR` (160 m, faded in from 96 m) the ground is each layer's mean
-  colour under the kit's mottling, with no texture read.
+  (`matsFor`, the level's `groundPx`; ~0.35 s at 256 px measured headless) and bound with
+  `bindGround` (the level's `groundDetail`: 0 skips the anti-tiling second read). Only the two
+  strongest layers at a pixel are read, and beyond the level's `groundFar` (160 m on High) the ground
+  is each layer's mean colour under the kit's mottling, with no texture read.
 - **Rocks and stumps.** Each quarry rock is one of six basalt boulders (1.2 m long at scale 1),
   scaled so its long side is 1.6 x the rock's size, as the old box's was, shrinking as it is
-  quarried; each felled tree leaves one of three stumps scaled by the tree's height. Phones get
-  the boulders at `detail: 2`. Loose cobbles and pebbles lie on rocky ground and the beach within
-  140 m of the camera's target (chosen once per island, re-laid when the target moves 10 m; not on
-  the low preset).
+  quarried; each felled tree leaves one of three stumps scaled by the tree's height. The boulders'
+  subdivision is the level's `rockDetail` (2 on Low; one mesh per detail, keyed `rock<v>:<detail>`).
+  Loose cobbles and pebbles lie on rocky ground and the beach within the level's `scatterR` of the
+  camera's target (chosen once per island, re-laid when the target moves 10 m; none on Low).
 - **Buildings by progress.** `STRUCT` maps each site to a kit structure (campfire: fire pit,
   lean-to, storage: platform, food store: granary, latrine: privy, huts: cabins, bed, tool bench:
   bench, drying rack: rack) at Colony Sim's sizes, seed 1 for all, so the two huts are the same
@@ -733,6 +731,35 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   the kit pass (the 208-238 boulders are most of the triangles). Not measured on a phone.
 - **To update the materials**: change zmh-materials upstream, commit, `node
   games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>`, rebuild.
+
+### Graphics levels (2026-12-05)
+
+The CD, on a phone at as low as 13 fps on Low: "No loose stones on "low" graphics setting. Don't
+automatically do anything different based on device auto detection, bake these things into the
+graphics setting levels." So every difference is a field of `GFX` in `render.js`, nothing reads the
+device (the drive suite greps the page for `matchMedia`, `userAgent`, `screen.width` and the like),
+and Auto is gone: a new player starts on **Medium** (assumed, not decided), and an `auto` kept by an
+older build reads as Medium. Every field applies live (`R.setGraphics()` re-lays the grass, the
+rocks and the stones, remakes the ground maps at a new size and sets filtering on the maps).
+
+| Field | High | Medium | Low | What it buys |
+|---|---|---|---|---|
+| `dpr` (cap) | 2 | 1.5 | 1 | pixels: a phone at 3x drew 2x before; 1x is a quarter of the fragments |
+| `lodScale` | 1 | 0.7 | 0.35 | plants hand to cheaper levels nearer |
+| `minLod` | 0 | 0 | 1 | Low never draws the full-leaf mesh: 1 leaf in 6 (oak 319k to 52k triangles) |
+| `grassRadius` / `grassDensity` | 20 / 1 | 16 / 0.7 | 10 / 0.3 | blades |
+| `groundPx` / `groundDetail` | 256 / 1 | 256 / 1 | 128 / 0 | ground maps and their second read |
+| `groundFar` | 160 | 120 | 60 | metres of textured ground |
+| `aniso` | 4 | 2 | 1 | texture filtering at grazing angles |
+| `rockDetail` | kit | kit | 2 | boulder triangles (398k to 100k on the suite's island) |
+| `scatterR` | 140 | 80 | 0 | loose stones; none on Low |
+
+`minLod` and `aniso` are kit options added for this (zmh-flora `draw({ minLod })` / `pickLod()`,
+zmh-materials `{ aniso }`, `setAniso()`, `groundAniso()`, 9eaa9e1). Measured in software GL at a
+412x915 phone viewport (deviceScaleFactor 2.625), best of three frames: Low 154 ms at 70 m, 274 ms
+at 12 m, 181 ms at 400 m, against the shipped Low's 1285 / 2126 / 562 ms (about 8x); Medium 1169 /
+1824 / 341, High 2709 / 4092 / 552. Software GL is not a phone: the ratio, mostly the quarter of the
+pixels, is the evidence; the phone's own frame rate is not measured. Drive suite § 11.
 
 ### Motion
 
@@ -868,10 +895,12 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - The sky (plan colonysimc, 2026-11-26): 15°S 150°W, day 1 = 5 July 2027 (two days after a new moon, so full around day 14-16), local mean solar time, frame +x east / +y up / −z north (the island's own compass), no constellation lines, a night ambient floor so settlers stay readable on a moonless night (tuned SUN_GAIN 1.8, AMB_GAIN 1.4, NIGHT_FLOOR [0.035, 0.042, 0.075] in render.js, against screenshots of the old build), fog coloured from the disc-free sky radiance at the horizon.
 - The plants (2026-12-04): two variants per tree kind grown at 10 m (oak, pine) and 7.5 m (palm),
   scaled to each tree; the bush in three states of picking; grass coloured from the terrain, not
-  the meadow's KB colours; desktop high and phones low; the wind's base direction (`TRADE_WIND`) and range (the kit's `makeWind` defaults). See § The plants.
+  the meadow's KB colours; the wind's base direction (`TRADE_WIND`) and range (the kit's `makeWind` defaults). See § The plants.
+- Graphics levels (2026-12-05): every number in § Graphics levels' table, and Medium as the
+  default, are assumed; that nothing reads the device and Low has no loose stones are the CD's.
 - The materials (2026-12-05): see § The materials; all assumed. Basalt as the island's stone,
   coral sand, palm thatch; both huts the same cabin (seed 1); the camp's ground worn to soil within
-  14 m; loose stones only near the camera and not on phones; logs and stones in the stockpile on the
+  14 m; loose stones only near the camera; logs and stones in the stockpile on the
   storage deck once built.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
@@ -880,11 +909,12 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Motion (plan colonysime, 2026-11-28): the gait plays in time-lapse up to 4x tempo (feet planted at 1x-4x, a sliding cycle at 8x-16x, frozen when paused); walk or run is chosen from the settler's pace at 1x, never from the on-screen speed; work poses keep real-time tempo.
 
 ## Known limits of the draft
-- Materials: the far meadow reads as flat, bright turf (the turf map's mean); the camp is ~300 draw
-  calls, untested on a phone; both huts are the same cabin; buildings still do not block walking.
+- Graphics: Low's frame rate on the CD's phone is not measured here (software GL only); Low's 1x
+  canvas is soft on a 3x screen; the camp is still ~300 draw calls on every level.
+- Materials: the far meadow reads as flat, bright turf (the turf map's mean); both huts are the same cabin; buildings still do not block walking.
 - Plants: a settler working in the oak wood can be lost under the crowns from the default camera
-  (real crowns are wider than the old boxes; no canopy fade yet). On the low preset a view at eye
-  level in the wood still draws a few oaks at full detail (2.6M triangles), heavy for a phone.
+  (real crowns are wider than the old boxes; no canopy fade yet). Low never draws the full-leaf
+  mesh (`minLod` 1); High and Medium in the wood at eye level still draw oaks at full detail.
   Until the worker has grown a kind (about 10 s for all), that kind is its old boxes.
 - Settlers walk through buildings and each other.
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt

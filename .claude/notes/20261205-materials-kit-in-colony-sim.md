@@ -40,3 +40,23 @@ mirrored every building and turned it inside out.
    little. A far band that takes each layer's mean colour (zmh-materials `bindGround({ far, eye })`)
    brought 400 m back to 0.42 s. A software renderer exaggerates texture cost, but it points at the
    same pixels a phone pays for.
+
+## Graphics levels (same day, later)
+
+The CD: no loose stones on Low, nothing chosen by device detection, and Low faster (13 fps on their
+phone). Design and table: `.claude/colony-sim.md` section Graphics levels.
+
+6. **The quality knobs were scattered.** `gfxLevel() === 'low'` checks in four places, two of them
+   read only when a resource was first made (ground map size, boulder detail), so a level change
+   did not fully apply. Now one table (`GFX`), every field applied live in `setGraphics()`; a mesh
+   whose shape depends on the level is keyed by that field (`rock<v>:<detail>`) and buildStatic
+   empties every mesh of the family, not only the current level's ids.
+7. **A negative test stayed green: the stat was too broad.** "Low has lighter boulders" compared the
+   materials pass's whole triangle count, which also drops with Low's missing loose stones, so
+   breaking the boulder rebuild still passed. Count the thing the row names (`mat.rockTris`).
+8. **Never rebuild `index.html` while the drive suite runs.** Its reload row loaded a deliberately
+   broken build mid-run and the suite crashed on a row that had nothing to do with it. Run negative
+   tests against a scratch harness or after the suite ends.
+9. **Pixels are the phone's cost.** At a 412x915 viewport in software GL, Low with a 1x canvas and
+   the cuts above is about 8x cheaper than the old Low (which drew 2x); most of it is the quarter
+   of the pixels. Software GL is not a phone: the CD's own fps on Low is the real measure.

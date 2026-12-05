@@ -52,7 +52,7 @@ const api = {
   input(rec) { const out = applyInput(G.sim, rec); ui.parts = {}; return out; },
   overlayOpen(v) { G.overlay = v; },
   newGame(seed) { localStorage.removeItem(SAVE); boot(createSim(seed)); ui.refreshAll(); save(); },
-  graphics: () => (G.R ? G.R.graphics() : { choice: 'auto', level: 'none', auto: 'none', url: null }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
+  graphics: () => (G.R ? G.R.graphics() : { choice: 'medium', level: 'none', url: null, preset: null, dpr: 1 }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
   perf: () => PERF.on, setPerf(v) { PERF.on = !!v; try { localStorage.setItem('colonySim.perf', PERF.on ? '1' : '0'); } catch (e) { /* no storage */ } perfEl.hidden = !PERF.on; },
 };
 
@@ -73,7 +73,7 @@ function perfTick(rawDt, out) {
   PERF.fps = PERF.n / PERF.t; PERF.ms = PERF.t / PERF.n * 1000; PERF.max = PERF.worst * 1000;
   PERF.n = 0; PERF.t = 0; PERF.worst = 0;
   const f = out.flora || {}, L = f.instances || [0, 0, 0, 0], M = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'k' : String(Math.round(v)));
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = G.R.graphics().dpr;
   perfEl.textContent = `${PERF.fps.toFixed(0)} fps · ${PERF.ms.toFixed(1)} ms (worst ${PERF.max.toFixed(0)})\n` +
     `plants ${M(f.triangles || 0)} tris · LOD ${L.join('/')} · grass ${M(f.grassBlades || 0)}\n` +
     `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x` +

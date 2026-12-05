@@ -173,9 +173,9 @@ export function makeUI(api) {
 <button class="btn" id="ov-new">Start a new island</button>
 <h3>Graphics</h3>
 <p><label>Level <select id="gfx-sel" style="background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px">
-${['auto', 'high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v === 'auto' ? `Auto (${g.auto} on this device)` : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
+${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}
 </select></label></p>
-<p class="role">How much detail the trees and bushes keep with distance, and how far and thick the grass grows round the camera.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
+<p class="role">High draws everything; Medium a little less; Low is for a slow phone: fewer pixels, fewer leaves on near trees and less detail sooner with distance, thin grass close in, a plainer ground and no loose stones.${g.url ? ` The link's <b>?flora=${g.url}</b> is in force until it is taken off the address.` : ''}</p>
 <p><label><input type="checkbox" id="perf-chk"${api.perf() ? ' checked' : ''}> Show performance (frame rate, frame time, triangles drawn)</label></p>
 <button class="btn alt" id="ov-ok">Back</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
