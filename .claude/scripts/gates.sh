@@ -93,7 +93,9 @@ run() {  # run <label> <cmd...>; echo its final line, surface its failures
   printf '%s\n' "$out" | tail -1 | sed "s|^|$label |"
   if [ $ok -ne 0 ]; then
     rc=1
-    printf '%s\n' "$out" | grep -E '^(FAIL|RED|NO-|PROBLEM|.*Error)' | head -12
+    # leading space allowed: the drive suites print their rows indented ("  FAIL ..."), and an
+    # anchored ^FAIL swallowed every one of them, so a red gate never named its row (2026-12-05)
+    printf '%s\n' "$out" | grep -E '^[[:space:]]*(FAIL|RED|NO-|PROBLEM|.*Error)' | head -12
   fi
 }
 

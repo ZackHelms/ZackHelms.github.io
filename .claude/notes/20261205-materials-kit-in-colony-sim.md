@@ -60,3 +60,31 @@ phone). Design and table: `.claude/colony-sim.md` section Graphics levels.
 9. **Pixels are the phone's cost.** At a 412x915 viewport in software GL, Low with a 1x canvas and
    the cuts above is about 8x cheaper than the old Low (which drew 2x); most of it is the quarter
    of the pixels. Software GL is not a phone: the CD's own fps on Low is the real measure.
+
+## Speeds, start over, and a new island (same day, later)
+
+The CD: speeds 10x/100x/1000x that reach everything, a confirm before starting over, and "some of
+the structures from the previous game were left over". Design: `.claude/colony-sim.md`
+Architecture notes (Game speed, Start over asks first, A new island empties the kit's meshes).
+
+10. **A page-wide cache outlives the renderer that filled it.** The plants and the materials are
+    one set a page (`floraFor`, `matsFor`) so a new island does not grow or draw them again, but a
+    mesh in that set keeps its instances until someone sets them. `buildParts` empties only the
+    meshes in its own `MI.parts` (empty in a new renderer) and returns early when the signature is
+    unchanged (a new island's `''` is the initial value), so nothing ever cleared the old camp.
+    Measured, not seen: `mat.instances` 567 against 291 drawn by the new island. Rule: whatever
+    survives a world reset is reset by whoever makes the new world, all of it, and a row compares
+    the kit's total against what the new world itself drew.
+11. **1000x hit the tick cap before anything else.** 1000x is 4,800 ticks a real second, 480 in a
+    frame at the 0.1 s step cap, over the old 400 a frame; the clock would have run at about 830x
+    and no row would have said so. The rate row now compares one frame's ticks with
+    `dt x 48 x 1000 / TICK` from the rAF timestamps. A tick costs about 6 us in node, so the cap
+    is about a hidden tab, not cost.
+12. **Two test traps in one row.** Settings redraws its seed box with a fresh random seed every
+    time it opens, so a row that types a seed, goes to "Start over?", comes back with Keep and
+    starts again must type it again. And a `page.click()` on a button a break has removed waits
+    30 s and crashes the suite rather than failing its row: dispatch such clicks in
+    `page.evaluate` (games/CLAUDE.md, A check that can skip).
+13. **`gates.sh` hid which row was red.** Its failure filter wanted `FAIL` at the start of a line;
+    the drive suites indent theirs, so a red gate printed only `DRIVE: RED (53 passed, 1 failed)`
+    and the suite had to be run again alone (10 minutes). The filter now allows leading space.
