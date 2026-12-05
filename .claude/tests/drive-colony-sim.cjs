@@ -25,7 +25,8 @@
  * in use, and drawing it changes the pixels round its head. Plants (zmh-flora): all nine grow in a worker with
  * none failing; then every standing tree and bush is a plant (only rocks and stumps left as boxes); the
  * default view uses 2+ levels of detail and a far one impostors only; a bush is drawn in its state of
- * picking; grass blades close in only, on grass cover and clear of sites. Settings: the Graphics level
+ * picking; grass blades close in only, on grass cover and clear of sites. The wind wanders, mostly light with
+ * spells of breeze, its direction swinging round, and the frame hands it to the plants. Settings: the Graphics level
  * (Auto/High/Medium/Low, kept) changes the grass drawn, and Show performance puts up a magenta readout.
  * Prints DRIVE: GREEN / RED.
  */
@@ -371,6 +372,21 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   check('grass blades close in (on grass cover only, none within 3.2 m of a site), none at the default 70 m camera',
     plants.blades > 10000 && plants.cells > 50 && plants.onSite === 0 && plants.notGrass === 0 && plants.farGrass === 0,
     JSON.stringify({ blades: plants.blades, cells: plants.cells, onSite: plants.onSite, notGrass: plants.notGrass, farGrass: plants.farGrass, sites: plants.sites }), true);
+
+  // 10b. the wind wanders (CD, 2026-12-05): over an hour of real seconds its speed is mostly light with
+  // spells of a fresh breeze, and where it blows from swings round; and the frame hands it to the plants
+  const wind = await page.evaluate(() => {
+    const R = window.__CS.G.R, xs = [];
+    for (let t = 0; t <= 3600; t += 5) xs.push(R.windAt(t));
+    const s = xs.map((w) => w.strength).sort((a, b) => a - b), ang = xs.map((w) => Math.atan2(w.dir[1], w.dir[0]));
+    const a0 = ang[0], rel = ang.map((a) => Math.atan2(Math.sin(a - a0), Math.cos(a - a0)) * 180 / Math.PI);
+    const G = window.__CS.G, out = R.frame(G.sim, G.rigs, () => [], 1234.5, { colors: G.colors, selected: null, skins: [] });
+    const w = R.windAt(1234.5);
+    return { median: +s[s.length >> 1].toFixed(3), max: +s[s.length - 1].toFixed(3), min: +s[0].toFixed(3), swing: Math.round(Math.max(...rel) - Math.min(...rel)),
+      unit: xs.every((x) => Math.abs(Math.hypot(...x.dir) - 1) < 1e-9), handed: !!out.wind && out.wind.strength === w.strength && out.wind.dir[0] === w.dir[0] };
+  });
+  check('the wind wanders: mostly light (median under 0.25), spells over 0.45, its direction swinging 30+ degrees in an hour, and the frame hands it to the plants',
+    wind.median < 0.25 && wind.max > 0.45 && wind.min >= 0 && wind.swing >= 30 && wind.unit && wind.handed, JSON.stringify(wind), true);
 
   // 11. Settings: the graphics level (Auto = low on a phone, high elsewhere; kept in the browser) and the
   // performance readout (magenta, over the scene, never in the way of a tap)

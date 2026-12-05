@@ -30,10 +30,27 @@ const SKY_FRAME = { east: [1, 0, 0], up: [0, 1, 0], north: [0, 0, -1] }; // the 
 const SUN_GAIN = 1.8;                                                     // sunlight on the scene, x the kit's sun colour
 const AMB_GAIN = 1.4;                                                     // sky ambient, x the kit's ambient
 const NIGHT_FLOOR = [0.035, 0.042, 0.075];                                // a moonless night still shows the settlers (a watched sim)
-// Plants (zmh-flora; assumed, not decided): the trade wind at 15 deg S blows from the east-south-east,
-// so toward x- and a little north (z-); a breeze that rises and falls over minutes, never still.
-const WIND_DIR = [-0.924, -0.383];
-const windAt = (t) => 0.42 + 0.18 * Math.sin(t * 0.031) * Math.sin(t * 0.017 + 1);
+// The wind (CD, 2026-12-05: "a random windspeed and wind direction ... so that observing the trees
+// and leaves gives a slight indication of which direction the wind is blowing"). Its speed and its
+// direction wander at random, on the frame's real seconds like the campfire, so it does not race at
+// 16x. Mostly light (the plants then only sway, a tenth of a gale's; zmh-flora's CALM), with spells
+// of a fresh breeze in which crowns lean, limbs push and leaves trail downwind. Where it blows from
+// starts in the trade wind's quarter at 15 deg S, the east-south-east (assumed, not decided), turned
+// up to 35 deg either way by the island's seed, and wanders up to 45 deg either way over minutes.
+function windNoise(x, k) {   // smooth value noise in -1..1, its own sequence for each k
+  const h = (i) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  return h(i) + (h(i + 1) - h(i)) * u;
+}
+function makeWind(seed) {
+  const r = (seed * 0.6180339887) % 1, base = Math.atan2(-0.383, -0.924) + (r - 0.5) * 1.22, k = seed % 997;
+  return (t) => {
+    const a = base + 0.8 * windNoise(t / 300, k + 1);
+    const L = 0.5 + 0.5 * windNoise(t / 140, k + 2);                       // the spell: calm .. fresh
+    const g = Math.max(0, windNoise(t / 9, k + 3));                        // a gust within it
+    return { dir: [Math.cos(a), Math.sin(a)], strength: Math.min(1, 0.03 + 0.72 * L * L * L + 0.18 * g * L) };
+  };
+}
 // Phones (a coarse pointer on a small screen) get the kit's low preset: levels of detail hand over
 // at 0.45 of the distance, and grass is thinner and nearer.
 // ?flora=high|medium|low picks one by hand (for checks and comparisons).
@@ -394,6 +411,7 @@ export function makeRenderer(canvas, isl) {
      Each kind replaces its boxes as its plant arrives (buildStatic). */
   const FL = floraFor(gl);
   FL.notify = () => { staticSig = ''; }; FL.cellAt = null;
+  const windOf = makeWind(isl.seed);
   const VARIANTS = {};
   for (const j of FLORA_JOBS) VARIANTS[j.key] = Math.max(VARIANTS[j.key] ?? 0, j.variant + 1);
   // the grass cells round the camera's target: 2 m terrain cells of grass cover above the beach,
@@ -574,12 +592,13 @@ export function makeRenderer(canvas, isl) {
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(boxStatic.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, boxStatic.n);
     // the plants: zmh-flora draws every level of detail and the grass in this pass, lit by setCommon
-    let flora = null;
+    let flora = null, wind = null;
     if (FL.gl) {
       const fadeIn = Math.max(0, Math.min(1, (GRASS_FAR - cam.dist) / (GRASS_FAR - GRASS_NEAR))), grass = fadeIn > 0.02;
       if (grass) grassCells(sim);
+      wind = windOf(t);
       FL.gl.draw({
-        VP, eye, wind: { t, dir: WIND_DIR, strength: windAt(t) }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
+        VP, eye, wind: { t, ...wind }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
         grassRadius: FLORA_Q.grassRadius, grassDensity: FLORA_Q.grassDensity * fadeIn, lodScale: FLORA_Q.lodScale, forceLod: opts.forceLod,
         uniforms: (p, U) => setCommon(null, U, env, t, fire),
       });
@@ -661,7 +680,7 @@ export function makeRenderer(canvas, isl) {
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, staticBoxes: boxStatic.n };
+    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -747,7 +766,7 @@ export function makeRenderer(canvas, isl) {
     return null;
   }
   return {
-    gl, cam, frame, project, pickGround, flora: FL,
+    gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
     graphics: () => ({ choice: GFX_CHOICE, level: gfxLevel(), auto: gfxAuto(), url: FLORA_PRESETS[GFX_URL] ? GFX_URL : null }),
     setGraphics(choice) {

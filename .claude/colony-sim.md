@@ -442,7 +442,7 @@ listed under § Calls made while building.
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
-| `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (1a4c070), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
+| `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (fcf5589), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh, sea/pond/river/falls, instanced boxes (scenery, buildings by stage, piles, loads), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -641,12 +641,20 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   | Following a settler (9 m) | 1.67M | 0.96M | 0.17M |
   | Eye level in the oak wood | 5.55M | 3.60M | 2.56M |
 
-- **Wind** (assumed, not decided): the trade wind from the east-south-east (`WIND_DIR`, toward x-
-  and a little z-), strength 0.24-0.60 rising and falling over minutes (`windAt`), on the frame's
-  real seconds like the campfire, so it does not race at 16x.
+- **Wind** (CD, 2026-12-05: trees swayed "in near a lockstep"; "reduce the sway to about 10% ... as a
+  baseline", "a random windspeed and wind direction" that trees and leaves give "a slight indication"
+  of). Two halves. In the kit, every plant sways on its own clock (`plantRand` of its base: rate,
+  phase, amplitude), never below `CALM` = 0.1 of a gale's sway, while the lean, downwind push and leaf
+  trail are zero in a calm and grow with strength. Here, `makeWind(seed)` in render.js (assumed, not
+  decided): value noise on the frame's real seconds (so it does not race at 16x), the direction a
+  trade wind from about east-south-east turned up to 35 degrees by the island's seed and wandering up
+  to 45 more over tens of minutes, the strength 0.03 + 0.72 L^3 + 0.18 g L (L a lull/breeze level over
+  minutes, g gusts over seconds): mostly light (median about 0.09), spells up to about 0.8.
+  `R.windAt(t)` exposes it, `frame()` returns `wind`, and Show performance prints it ("wind 0.42
+  from ESE").
 - **Checks**: `frame()` returns `flora` (ready, pending, mode, failed, instances per level, grass
   blades, triangles) and `staticBoxes`; `R.flora` is the set, `R.flora.inst` which plant each tree
-  and bush was drawn as. The drive suite's § 10 has five rows, each negative-tested.
+  and bush was drawn as. The drive suite's § 10 has five rows and § 10b the wind's, each negative-tested.
 - **What the plants changed in older rows** (found by the first full run, 2026-12-04):
   - *The static scene's signature* (`frame()`, `sig`) summed the bushes' portions, so a bush first
     picked bare (an entry of 0 added, the sum unchanged) kept its full plant. It now carries the whole
@@ -795,7 +803,7 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - The sky (plan colonysimc, 2026-11-26): 15°S 150°W, day 1 = 5 July 2027 (two days after a new moon, so full around day 14-16), local mean solar time, frame +x east / +y up / −z north (the island's own compass), no constellation lines, a night ambient floor so settlers stay readable on a moonless night (tuned SUN_GAIN 1.8, AMB_GAIN 1.4, NIGHT_FLOOR [0.035, 0.042, 0.075] in render.js, against screenshots of the old build), fog coloured from the disc-free sky radiance at the horizon.
 - The plants (2026-12-04): two variants per tree kind grown at 10 m (oak, pine) and 7.5 m (palm),
   scaled to each tree; the bush in three states of picking; grass coloured from the terrain, not
-  the meadow's KB colours; desktop high and phones low; the trade-wind direction. See § The plants.
+  the meadow's KB colours; desktop high and phones low; the wind's base direction and range (`makeWind`). See § The plants.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).

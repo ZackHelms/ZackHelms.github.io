@@ -64,6 +64,8 @@ try { PERF.on = localStorage.getItem('colonySim.perf') === '1'; } catch (e) { /*
 const perfEl = document.createElement('div');
 perfEl.id = 'perf'; perfEl.hidden = !PERF.on;
 document.body.appendChild(perfEl);
+// where the wind blows FROM, on the island's compass: x is east and z south (the sky's frame)
+const compass = (x, z) => ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(((Math.atan2(x, -z) * 180 / Math.PI + 360) % 360) / 22.5) % 16];
 function perfTick(rawDt, out) {
   if (!PERF.on) return;
   PERF.n++; PERF.t += rawDt; PERF.worst = Math.max(PERF.worst, rawDt);
@@ -74,7 +76,8 @@ function perfTick(rawDt, out) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   perfEl.textContent = `${PERF.fps.toFixed(0)} fps · ${PERF.ms.toFixed(1)} ms (worst ${PERF.max.toFixed(0)})\n` +
     `plants ${M(f.triangles || 0)} tris · LOD ${L.join('/')} · grass ${M(f.grassBlades || 0)}\n` +
-    `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x`;
+    `graphics ${G.R.graphics().level} · ${canvas.width}x${canvas.height} @${dpr}x` +
+    (out.wind ? `\nwind ${out.wind.strength.toFixed(2)} from ${compass(-out.wind.dir[0], -out.wind.dir[1])}` : '');
 }
 let ui = null;
 

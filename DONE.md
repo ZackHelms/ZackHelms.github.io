@@ -1,5 +1,13 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Trees sway on their own clocks in a wind that wanders** (CD: the sway
+  "in near a lockstep for many trees"; "reduce the sway to about 10%", "randomize it", "a random
+  windspeed and wind direction" the trees show). Cause: zmh-flora baked its sway phases into each
+  mesh, so every copy of a plant shared them. zmh-flora `fcf5589` gives each plant its own rate,
+  phase and amplitude, a calm floor of 0.1 of a gale's sway, and a downwind lean and leaf trail that
+  grow with the wind; Colony Sim's `makeWind` makes the island's wind wander in strength and
+  direction, shown in the performance readout. zmhstudio tests and drive suite § 10b
+  (negative-tested); `build 2026-12-05 03:01 UTC`.
 - 2026-12-05 [colony-sim] **Settings: Graphics level and Show performance; the star-data credit off
   the info panel** (CD: "Give me option in settings dialog to change graphics level ... i want to try
   high on mobile", "display performance metrics like fps on screen in magenta", and the "(c) Olaf
