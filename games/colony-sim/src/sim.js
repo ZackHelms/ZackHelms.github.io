@@ -56,7 +56,7 @@ export function createSim(seed, opts = {}) {
     v: 1, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: { wood: 0, stone: 0 }, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, rocks: {}, bushes: {}, reserved: {} },
+    world: { felled: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
     phase1: null, okSince: null, nextId: 1, speedHint: 1,
   };
@@ -197,14 +197,31 @@ function moveAlong(sim, s, step, dt) {
   let left = sp * dt, moved = 0;
   while (left > 1e-6 && step.pi < step.path.length) {
     const q = step.path[step.pi], dx = q.x - s.x, dz = q.z - s.z, d = Math.hypot(dx, dz);
+    const x0 = s.x, z0 = s.z;
     if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; step.pi++; }
     else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
+    tread(sim, x0, z0, s.x, s.z);
     if (d > 1e-4) s.yaw = Math.atan2(dz, dx);
   }
   s.speed = moved / dt;
   s.act = step.run ? 'run' : 'walk';
   if (step.pi >= step.path.length) { s.speed = 0; return 'done'; }
   return 'go';
+}
+
+// Trodden ground: every metre walked wears the 2 m cell it crosses (sampled each half metre), so
+// paths, the camp's yard and the ways to work wear down where the settlers actually go. Kept in the
+// save as world.wear { cell index: 0..1 }, thousandths; the grass takes it back slowly (worldHourly).
+function tread(sim, x0, z0, x1, z1) {
+  const isl = sim.isl, C = isl.CELL, L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L * 2)), per = TUNE.wearPerM * L / n;
+  if (L < 1e-6) return;
+  const wear = sim.world.wear;
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n, cx = Math.floor((x0 + (x1 - x0) * f) / C), cz = Math.floor((z0 + (z1 - z0) * f) / C);
+    if (cx < 0 || cz < 0 || cx >= isl.W || cz >= isl.H) continue;
+    const k = cz * isl.W + cx;
+    wear[k] = Math.min(1, Math.round(((wear[k] || 0) + per) * 1e4) / 1e4);
+  }
 }
 
 /* ------------------------------ steps ------------------------------ */
@@ -501,6 +518,9 @@ function worldHourly(sim) {
   if (lost > 0.5) event(sim, null, 'spoil', lost.toFixed(1) + ' meals worth of food spoiled.');
   // bushes regrow
   for (const k in sim.world.bushes) if (k[0] === 'r' && sim.world.bushes[k] <= sim.t) { const id = +k.slice(1); delete sim.world.bushes[k]; sim.world.bushes[id] = sim.isl.bushes[id].berries; }
+  // the grass takes back trodden ground a little each hour; a cell under 2% is grass again
+  const keep = Math.pow(1 - TUNE.wearRegrowDay, 1 / 24), wear = sim.world.wear;
+  for (const k in wear) { const v = Math.round(wear[k] * keep * 1e4) / 1e4; if (v < 0.02) delete wear[k]; else wear[k] = v; }
   // traps catch
   for (const tr of sim.traps) if (!tr.catch && sim.R.food.next() < TUNE.trapCatchPerDay / 24 * trapRichness(sim, tr)) tr.catch = 1;
 }
@@ -618,6 +638,7 @@ export function restore(snap) {
   for (const k in snap) if (k !== 'R') sim[k] = snap[k];
   for (const k in snap.R) sim.R[k].load(snap.R[k]);
   for (const s of sim.settlers) s.look = FOUNDERS[s.id] ? FOUNDERS[s.id].look : s.look;
+  sim.world.wear ??= {};   // a save from before trodden ground: none yet
   return sim;
 }
 export function simHash(sim) { return hashState(snapshot(sim)); }

@@ -343,6 +343,12 @@ and every call made for them: `.claude/colony-sim.md`.
   overrule: the board-on-trestles and log-seat props, the bench lowered to 0.82 m, the fisher striking
   at a water line 12 cm below the feet whatever the shore's height. Context: `.claude/colony-sim.md`
   § Tools in hand.
+- [colony-sim] **Look at the trodden ground** (shipped 2026-12-05, Needs Zack). Run a few days and
+  look at the camp: the yard between the huts, storage and food store wears to soil where the
+  settlers walk, faint lines run out to work, and unused ground grows back. Calls to overrule: the
+  rates (`TUNE.wearPerM`, `wearRegrowDay`) and whether walking should prefer worn ground so tracks
+  reinforce into single paths (not done; it would change routes). Context: `.claude/colony-sim.md`
+  § The materials, Trodden ground.
 - [colony-sim] **Try Low on the phone** (shipped 2026-12-05, Needs Zack; "on my phone i can get as low
   as 13 fps"). Settings > Graphics is now High / Medium / Low only, nothing read from the device, a
   new player on Medium (assumed). Low: 1x pixels, no full-leaf trees near the camera, plants simpler

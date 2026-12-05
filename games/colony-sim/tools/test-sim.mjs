@@ -509,6 +509,37 @@ section('gait', async () => {
     () => 'yawAccMax ' + num(1, 'yawAccMax', 1));
 });
 
+/* ---------------- trodden ground ---------------- */
+section('wear', async () => {
+  const S = await import('../src/sim.js'), { TUNE } = await import('../src/data.js');
+  const sim = S.createSim(1), isl = sim.isl, C = isl.CELL, near = new Set(), walked = new Set();
+  const far = (() => { for (let i = isl.W * isl.H - 1; i >= 0; i--) if (isl.cover[i] === 0) return i; })();   // a sea cell nobody treads
+  sim.world.wear[far] = 1;
+  for (let i = 0; i < 8640; i++) {   // a day
+    S.step(sim);
+    for (const st of sim.settlers) {
+      const cx = Math.floor(st.x / C), cz = Math.floor(st.z / C);
+      if (st.speed > 0) walked.add(cz * isl.W + cx);
+      for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) near.add((cz + dz) * isl.W + cx + dx);
+    }
+  }
+  const W = sim.world.wear, keys = Object.keys(W).map(Number).filter((k) => k !== far);
+  const hit = [...walked].filter((k) => W[k] > 0).length / walked.size;
+  // (not all: a cell a path only clips at its corner gains under 2% in a crossing and grows back)
+  check('wear: the ground wears where the settlers walk (80%+ of cells they were seen walking on)', hit >= 0.8, (hit * 100).toFixed(1) + '% of ' + walked.size);
+  // every worn cell lies on a walk: within 4 m of where a settler stood at some tick (a tick walks up to ~15 m,
+  // so a cell crossed between two ticks is checked against the straight line, loosely, by the 95% above)
+  const stray = keys.filter((k) => !near.has(k)).length;
+  check('wear: nothing wears where nobody walked (worn cells far from any settler\'s tick positions under 30%)', keys.length > 100 && stray / keys.length < 0.3, stray + ' of ' + keys.length);
+  const camp = keys.filter((k) => Math.hypot((k % isl.W + 0.5) * C - isl.camp.x, (Math.floor(k / isl.W) + 0.5) * C - isl.camp.z) < 30);
+  const mx = (l) => Math.max(0, ...l.map((k) => W[k]));
+  check('wear: the camp, walked most, is worn most (the most-worn cell within 30 m of it)', camp.length > 0 && mx(camp) === mx(keys) && mx(camp) > 0.5, 'camp ' + mx(camp) + ', all ' + mx(keys));
+  check('wear: left alone, trodden ground grows back ' + TUNE.wearRegrowDay * 100 + '% a day', Math.abs(W[far] - (1 - TUNE.wearRegrowDay)) < 0.002, String(W[far]));
+  const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim))));
+  const old = JSON.parse(JSON.stringify(S.snapshot(sim))); delete old.world.wear;
+  check('wear: kept in the save, and a save from before it loads with none', JSON.stringify(back.world.wear) === JSON.stringify(sim.world.wear) && JSON.stringify(S.restore(old).world.wear) === '{}');
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');

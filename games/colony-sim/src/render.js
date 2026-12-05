@@ -350,7 +350,8 @@ export function makeRenderer(canvas, isl) {
   /* terrain: one quad per 2 m cell over the heightfield, its corners shared (the same height,
      normal and splat wherever four cells meet), so the ground is smooth-shaded and its layers blend
      across cell edges. Splat per corner: the mean of its four cells' TERRAIN_SPLAT, steep ground
-     turning to basalt, and worn soil round the camp. */
+     turning to basalt; trodden ground (the sim's world.wear, wherever the settlers walk) turns turf
+     to soil, laid over this base by wearGround() below. */
   const W = isl.W, H = isl.H, C = isl.CELL;
   const cellY = (cx, cz) => isl.h[Math.min(H - 1, Math.max(0, cz)) * W + Math.min(W - 1, Math.max(0, cx))];
   const cornerY = (x, z) => (cellY(x - 1, z - 1) + cellY(x, z - 1) + cellY(x - 1, z) + cellY(x, z)) / 4;
@@ -361,15 +362,15 @@ export function makeRenderer(canvas, isl) {
     for (const [dx, dz] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const sp = TERRAIN_SPLAT[coverOf(x + dx, z + dz)]; for (let k = 0; k < 4; k++) w[k] += sp[k] / 4; }
     const n = cornerN(x, z), steep = Math.max(0, Math.min(1, (0.72 - n[1]) / 0.2));
     for (let k = 0; k < 4; k++) w[k] *= 1 - steep;
-    const dc = Math.hypot(x * C - isl.camp.x, z * C - isl.camp.z), wear = Math.max(0, Math.min(1, (14 - dc) / 8)) * 0.55 * (w[1] + w[2]);
-    if (wear > 0) { const take = Math.min(w[1], wear); w[1] -= take; w[2] += take; }
     return w;
   };
   const pos = [], nor = [], spl = [], idx = [];
+  const cellVi = new Int32Array(W * H).fill(-1);   // a cell's first vertex (its four corners follow), -1 under the sea
   let vi = 0;
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
     const y00 = cornerY(cx, cz), y10 = cornerY(cx + 1, cz), y01 = cornerY(cx, cz + 1), y11 = cornerY(cx + 1, cz + 1);
     if (Math.max(y00, y10, y01, y11) < -4) continue;
+    cellVi[cz * W + cx] = vi;
     const x0 = cx * C, z0 = cz * C, x1 = x0 + C, z1 = z0 + C;
     pos.push(x0, y00, z0, x1, y10, z0, x0, y01, z1, x1, y11, z1);
     for (const [x, z] of [[cx, cz], [cx + 1, cz], [cx, cz + 1], [cx + 1, cz + 1]]) {
@@ -381,9 +382,43 @@ export function makeRenderer(canvas, isl) {
   }
   const tVAO = gl.createVertexArray(); gl.bindVertexArray(tVAO);
   const buf = (data, loc, size, type, normd) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, normd, 0, 0); return b; };
-  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true); buf(new Uint8Array(spl), 2, 4, gl.UNSIGNED_BYTE, true);
+  const splBase = new Uint8Array(spl), splNow = new Uint8Array(spl);
+  buf(new Float32Array(pos), 0, 3, gl.FLOAT, false); buf(new Int8Array(nor), 1, 3, gl.BYTE, true);
+  const splBuf = buf(splNow, 2, 4, gl.UNSIGNED_BYTE, true);
   const tIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
   const tCount = idx.length;
+  /* trodden ground: a corner's wear is the mean of its four cells' (sim.world.wear), and it moves up
+     to 85% of the corner's turf and soil into soil (a bare path keeps a little green at its edges
+     where the corners blend). Only cells whose corners changed are rewritten and sent, a row's run
+     at a time; looked at twice a second. */
+  const WEAR_SOIL = 0.85;
+  let wearSeen = {}, wearAt = -1, wearStamp = 0;
+  const wearCell = new Float32Array(W * H);
+  function wearGround(sim, now) {
+    if (now - wearAt < 0.5) return; wearAt = now;
+    const cur = sim.world.wear || {}, touched = new Set();
+    for (const k in cur) if (cur[k] !== wearSeen[k]) touched.add(+k);
+    for (const k in wearSeen) if (!(k in cur)) touched.add(+k);
+    if (!touched.size) return;
+    for (const k of touched) wearCell[k] = cur[k] || 0;
+    wearSeen = { ...cur }; wearStamp++;
+    const dirty = new Set();   // a changed cell's corners are shared with its eight neighbours
+    for (const k of touched) { const cx = k % W, cz = (k - cx) / W; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const x = cx + dx, z = cz + dz; if (x >= 0 && z >= 0 && x < W && z < H) dirty.add(z * W + x); } }
+    const wc = (x, z) => (x < 0 || z < 0 || x >= W || z >= H ? 0 : wearCell[z * W + x]);
+    const rows = new Map();
+    for (const k of dirty) {
+      const v0 = cellVi[k]; if (v0 < 0) continue;
+      const cx = k % W, cz = (k - cx) / W;
+      [[cx, cz], [cx + 1, cz], [cx, cz + 1], [cx + 1, cz + 1]].forEach(([x, z], j) => {
+        const o = (v0 + j) * 4, wr = (wc(x - 1, z - 1) + wc(x, z - 1) + wc(x - 1, z) + wc(x, z)) / 4;
+        const turf = splBase[o + 1], take = Math.min(turf, Math.round(wr * WEAR_SOIL * (turf + splBase[o + 2])));
+        splNow[o] = splBase[o]; splNow[o + 1] = turf - take; splNow[o + 2] = splBase[o + 2] + take; splNow[o + 3] = splBase[o + 3];
+      });
+      const r = rows.get(cz); if (!r) rows.set(cz, [v0, v0]); else { r[0] = Math.min(r[0], v0); r[1] = Math.max(r[1], v0); }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, splBuf);
+    for (const [a, b] of rows.values()) gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, splNow, a * 4, (b - a + 4) * 4);
+  }
 
   /* a depth map of the sea floor for water colour */
   const dpx = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) dpx[i] = Math.max(0, Math.min(255, (isl.h[i] + 30) / 60 * 255));
@@ -487,7 +522,7 @@ export function makeRenderer(canvas, isl) {
   // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
   function grassCells(sim) {
     const R = Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
-    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length;
+    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length + ':' + Math.floor(wearStamp / 20);
     if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
     FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
     for (let cz = Math.max(0, Math.floor((fz - R) / C)); cz <= Math.min(H - 1, Math.floor((fz + R) / C)); cz++) {
@@ -495,9 +530,10 @@ export function makeRenderer(canvas, isl) {
         const i = cz * W + cx, x = (cx + 0.5) * C, z = (cz + 0.5) * C;
         if (isl.cover[i] !== COVER.GRASS || isl.h[i] < 0.6 || Math.hypot(x - fx, z - fz) > R) continue;
         if (sim.sites.some((st) => Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
+        const worn = wearCell[i]; if (worn > 0.6) continue;   // a path: the grass is trodden out
         const y = cornerY(cx, cz), edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isl.cover[Math.min(H - 1, Math.max(0, cz + dz)) * W + Math.min(W - 1, Math.max(0, cx + dx))] !== COVER.GRASS);
         // shorter at the edge of the grass, so it thins out onto sand and rock instead of standing as a wall
-        FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: edge ? 0.5 : 1 });
+        FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: (edge ? 0.5 : 1) * (1 - worn * 0.8) });
       }
     }
     FL.gl.setGrassCells(FL.cells);
@@ -673,6 +709,7 @@ export function makeRenderer(canvas, isl) {
     // picked bare, which adds a 0)
     const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
+    wearGround(sim, performance.now() / 1000);
     // camera
     if (cam.fly) { const k = Math.min(1, cam.fly.k += 0.06); const e = k * k * (3 - 2 * k); for (const f of ['tx', 'ty', 'tz', 'dist']) cam[f] = cam.fly.from[f] + (cam.fly.to[f] - cam.fly.from[f]) * e; if (k >= 1) cam.fly = null; }
     const ground = heightAt(isl, cam.tx, cam.tz);
@@ -945,6 +982,8 @@ export function makeRenderer(canvas, isl) {
   }
   return {
     gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
+    // for checks: the splat (sand, turf, soil, gravel; 0..255) at a cell's first corner as drawn, and as laid before wear
+    splatAt: (cx, cz) => { const v = cellVi[cz * W + cx]; return v < 0 ? null : { now: [...splNow.slice(v * 4, v * 4 + 4)], base: [...splBase.slice(v * 4, v * 4 + 4)] }; },
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
     // the graphics level (Settings): choice is the player's, level is what is drawn (?flora= wins), dpr
     // the canvas pixels per CSS pixel this frame

@@ -380,6 +380,44 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   check('a building goes up part by part: a hut half built draws some of its parts, built all of them',
     plants.hutHalf > 10 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
+  // trodden ground: the terrain under a cell the sim has worn turns from turf to soil, and back when the
+  // wear is gone; no wear is painted where the sim has none (the camp's old fixed ring of soil is gone)
+  const trod = await page.evaluate(async () => {
+    const G = window.__CS.G, R = G.R, sim = G.sim, isl = sim.isl, W = isl.W, k = R.cam, was = { ...k, fly: null };
+    const wait = () => new Promise((r) => setTimeout(r, 600));
+    const draw = () => R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] });
+    // a grass cell 10-40 m from the camp that nobody has worn yet, with its eight neighbours unworn too
+    let cell = -1;
+    for (let i = 0; i < isl.cover.length && cell < 0; i++) {
+      const cx = i % W, cz = Math.floor(i / W), d = Math.hypot((cx + 0.5) * 2 - isl.camp.x, (cz + 0.5) * 2 - isl.camp.z);
+      if (isl.cover[i] !== 3 || d < 10 || d > 40) continue;
+      let clean = true; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (sim.world.wear[(cz + dz) * W + cx + dx] || isl.cover[(cz + dz) * W + cx + dx] !== 3) clean = false;
+      if (clean) cell = i;
+    }
+    if (cell < 0) return { err: 'no clean grass cell near camp' };
+    const cx = cell % W, cz = Math.floor(cell / W);
+    // the cell's first corner is shared by it and the three cells up and left of it: wear all four
+    const four = [cell, cell - 1, cell - W, cell - W - 1];
+    await wait(); draw();
+    const before = R.splatAt(cx, cz);
+    for (const c of four) sim.world.wear[c] = 1;
+    await wait(); draw(); const worn = R.splatAt(cx, cz);
+    for (const c of four) delete sim.world.wear[c];
+    await wait(); draw(); const healed = R.splatAt(cx, cz);
+    // the camp's own cell with no wear on or around it draws its base splat
+    const ccx = Math.floor(isl.camp.x / 2), ccz = Math.floor(isl.camp.z / 2), saved = { ...sim.world.wear };
+    for (const key in sim.world.wear) delete sim.world.wear[key];
+    await wait(); draw(); const camp = R.splatAt(ccx, ccz);
+    const campGrass = [0, 1, W, W + 1].every((o) => isl.cover[(ccz - 1) * W + ccx - 1 + o] === 3);   // the four cells round that corner
+    Object.assign(sim.world.wear, saved); await wait(); draw();
+    Object.assign(k, was);
+    return { before, worn, healed, camp, campGrass };
+  });
+  check('trodden ground: a cell the sim wears turns from turf to soil and grows back when the wear goes; none is painted without it',
+    !trod.err && trod.before.now.join() === trod.before.base.join() && trod.before.base[1] > 100
+      && trod.worn.now[1] < trod.before.base[1] * 0.3 && trod.worn.now[2] > trod.before.base[2] + 100
+      && trod.healed.now.join() === trod.before.base.join() && trod.camp.now.join() === trod.camp.base.join() && trod.campGrass && trod.camp.base[2] === 0,
+    JSON.stringify(trod), true);
   check('levels of detail: the default view draws plants at 2+ levels, a far one impostors only',
     plants.defLod.filter((n) => n > 0).length >= 2 && plants.farLod[3] > 0 && plants.farLod[0] + plants.farLod[1] + plants.farLod[2] === 0, JSON.stringify({ def: plants.defLod, far: plants.farLod }), true);
   check('a bush picked bare is drawn as the bare currant, one with 2 portions left as the half-picked one',

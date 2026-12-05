@@ -686,13 +686,26 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   is zmhstudio's new `zmh-materials` (plan `zmhmat`, library `library/materials/`).
 - **Ground.** The terrain is now smooth-shaded (shared corner normals) and each corner carries four
   splat weights (sand, turf, soil, gravel; basalt takes the rest) from its four cells' cover
-  (`TERRAIN_SPLAT`), steep corners turning to basalt and the ground within 14 m of the camp worn from
-  turf toward soil. `FS_TERRAIN` calls the kit's `groundShade` (height blending, wet sand below
+  (`TERRAIN_SPLAT`), steep corners turning to basalt, and trodden ground (below) worn from turf
+  toward soil. `FS_TERRAIN` calls the kit's `groundShade` (height blending, wet sand below
   0.8 m, anti-tiling) and this scene's `light()`. The six layers are drawn once a page
   (`matsFor`, the level's `groundPx`; ~0.35 s at 256 px measured headless) and bound with
   `bindGround` (the level's `groundDetail`: 0 skips the anti-tiling second read). Only the two
   strongest layers at a pixel are read, and beyond the level's `groundFar` (160 m on High) the ground
   is each layer's mean colour under the kit's mottling, with no texture read.
+- **Trodden ground** (CD, 2026-12-05: "the worn dirt ground around camp should happen naturally
+  based on where the settlers travel/walk around"). The sim keeps `world.wear` { 2 m cell index:
+  0..1 }, in the save: `tread()` in `moveAlong` lays `TUNE.wearPerM` (0.02) on each cell a walked
+  segment crosses, sampled each half metre (about 25 crossings wear a cell bare), and `worldHourly`
+  takes back `TUNE.wearRegrowDay` (10%) a day, dropping a cell under 2%. A save from before it
+  loads with none. The renderer (`wearGround`, twice a second) gives a corner the mean wear of its
+  four cells and moves up to 85% of its turf and soil into soil, rewriting only changed cells' row
+  runs with `bufferSubData`; grass blades thin with wear and stop above 0.6. The fixed 14 m ring of
+  soil round the camp is gone. Measured (seed 1): 1,489 worn cells after 3 days, 83 over half,
+  23 KB of save; 2,760 and 162 after 8. The yard between the huts, the storage and the food store
+  wears bare; the ways out to work are faint straight lines (the nav mesh's paths are straight and
+  each trip goes somewhere new, so they do not converge into one track). Sim § wear (5 rows) and
+  the drive suite's trodden-ground row, all negative-tested.
 - **Rocks and stumps.** Each quarry rock is one of six basalt boulders (1.2 m long at scale 1),
   scaled so its long side is 1.6 x the rock's size, as the old box's was, shrinking as it is
   quarried; each felled tree leaves one of three stumps scaled by the tree's height. The boulders'
@@ -896,11 +909,13 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - The plants (2026-12-04): two variants per tree kind grown at 10 m (oak, pine) and 7.5 m (palm),
   scaled to each tree; the bush in three states of picking; grass coloured from the terrain, not
   the meadow's KB colours; the wind's base direction (`TRADE_WIND`) and range (the kit's `makeWind` defaults). See § The plants.
+- Trodden ground (2026-12-05): the rates (25 crossings to bare, 10% a day back, 85% to soil, grass
+  gone above 0.6) are assumed; that the wear follows where the settlers walk is the CD's. Walking
+  does not yet prefer worn ground, so tracks do not reinforce themselves into single paths.
 - Graphics levels (2026-12-05): every number in § Graphics levels' table, and Medium as the
   default, are assumed; that nothing reads the device and Low has no loose stones are the CD's.
 - The materials (2026-12-05): see § The materials; all assumed. Basalt as the island's stone,
-  coral sand, palm thatch; both huts the same cabin (seed 1); the camp's ground worn to soil within
-  14 m; loose stones only near the camera; logs and stones in the stockpile on the
+  coral sand, palm thatch; both huts the same cabin (seed 1); loose stones only near the camera; logs and stones in the stockpile on the
   storage deck once built.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one

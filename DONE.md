@@ -1,5 +1,11 @@
 # DONE — done log
 
+- 2026-12-05 [colony-sim] **Trodden ground** (CD: "the worn dirt ground around camp should happen
+  naturally based on where the settlers travel/walk around"). The sim records wear on each 2 m cell
+  a settler walks across (`world.wear`, in the save; about 25 crossings wear a cell bare, 10% grows
+  back a day); the renderer turns worn turf to soil and thins the grass there, updating only the
+  changed cells. The fixed 14 m ring of soil round the camp is gone. Sim § wear (5 rows) and a drive
+  suite row, negative-tested.
 - 2026-12-05 [colony-sim] **Graphics levels own every quality choice; Low made light** (CD: "No loose
   stones on "low" graphics setting. Don't automatically do anything different based on device auto
   detection ... Update "low" graphics setting to improve performance which on my phone i can get as

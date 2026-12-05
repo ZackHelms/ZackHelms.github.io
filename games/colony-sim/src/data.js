@@ -26,6 +26,9 @@ export const TUNE = {
   trapCatchPerDay: 0.45,
   fishPerHour: 1.8,
   carry: { wood: 2, stone: 3 },
+  // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
+  // it bare), and the share of its wear the grass takes back each day it is left alone
+  wearPerM: 0.02, wearRegrowDay: 0.1,
 };
 
 // look.body names the zmh-anim library preset each founder's skinned body is built from
