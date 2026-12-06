@@ -43,12 +43,27 @@
 # error rather than "your file is still broken" (2026-08-27, a hue-blind cache
 # key left in the working tree that way). `scan` and gates.sh are the backstop,
 # but only for a break you remembered to mark.
+#
+# PATHS are the caller's: a relative path is read from the directory the script
+# was run in, as any command line reads it, then kept repo-relative. Until
+# 2026-12-06 they were read from the repo root, so `save src/trees.js` run from
+# games/colony-sim/ printed NEGTEST=missing (to a /dev/null the caller had
+# chosen), saved nothing, and the break that followed had no snapshot to come
+# back from; a `scan` with that path silently skipped the file.
 set -u
+CALLER=$(pwd -P)
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "NEGTEST=not-a-git-repo"; exit 1; }
+ROOT=$(cd "$ROOT" && pwd -P)
+# the file as a path relative to the repo root (an absolute path, or one relative to the caller)
+rel() { case $1 in /*) p=$1;; *) p=$CALLER/$1;; esac
+  p=$(realpath -m -- "$p")
+  case $p in "$ROOT"/*) printf '%s' "${p#"$ROOT"/}";; *) printf '%s' "$p";; esac; }
 cd "$ROOT" || exit 1
 STORE="$(git rev-parse --git-dir)/negtest"  # per-worktree: in a worktree .git is a file (2026-11-26)
 
 cmd=${1:-}; shift 2>/dev/null || true
+args=(); for a in "$@"; do args+=("$(rel "$a")"); done
+set -- "${args[@]+"${args[@]}"}"
 
 abs() { case $1 in /*) printf '%s' "$1";; *) printf '%s/%s' "$ROOT" "$1";; esac; }
 slot() { printf '%s/%s' "$STORE" "$(printf '%s' "$1" | tr '/' '_')"; }

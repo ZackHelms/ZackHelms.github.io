@@ -452,6 +452,10 @@ Deterministic helpers for working on this repo.
   .claude/scripts/negtest.sh scan                              # anything left behind?
   ```
 
+  Paths are read from the directory you run it in (since 2026-12-06; before
+  that from the repo root, so `save src/x.js` from a game's folder saved nothing
+  and said so only in a `NEGTEST=missing` line, which a `>/dev/null` hid).
+
 
   `scan` fails on two things now: an `@negtest` marker left in a changed file,
   and **a snapshot that was `save`d and never `restore`d** — an outstanding

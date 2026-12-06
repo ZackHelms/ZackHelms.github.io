@@ -43,9 +43,12 @@ statement, and `build.mjs` now refuses a multi-name export (break-tested: it nam
 - **A stick's cut is under a minute** (`cutMins` 0.3 + 10 (d/0.3)^2), so "pieces whose cut is
   under a minute are free when the limb drops" freed every stick and nothing was left to cut
   on the ground. `freedByCut` now frees only a one-piece limb.
-- **negtest.sh paths are repo-relative.** A `save` from a subdirectory and a `restore` with
-  another relative path lost the snapshot; the break stayed live until restored by hand and
-  `scan` came back green. Run it from the repo root.
+- **negtest.sh read relative paths from the repo root** (traced in the script: it `cd`s to the
+  root first). `save src/trees.js` run from `games/colony-sim/` printed `NEGTEST=missing` into a
+  `>/dev/null` and saved nothing, so the break had no snapshot to come back from (restored by
+  hand; `scan` stayed green because nothing was saved). Fixed the same day: paths are now read
+  from the caller's directory and kept repo-relative, checked from a subdirectory, the root and
+  an absolute path. Still: never send `save`'s output to /dev/null.
 - **Browser probes that drive the clock must cut and draw in one evaluate.** The page's own
   rAF loop drew a frame between two `page.evaluate` calls, saw the new limb at the old clock
   and had it landed before the probe's first frame.
