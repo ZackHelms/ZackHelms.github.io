@@ -122,6 +122,10 @@ export const ARRIVAL_HOURS = 3;              // game hours from the call to the 
 
 // Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
 // brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.
+// how deep the sea is where a settler washes: zmh-anim's bathe move stands in water WATER_Y (0.55 m)
+// deep, so the bath spot is where the sea floor is that far under the surface (y = 0). The CD's call,
+// 2026-12-06: wade into the sea
+export const BATH_DEPTH = 0.55;
 export const TOOLS = ['axe', 'pick', 'hammer', 'knife', 'spear'];
 export const CRATE_TOOLS = ['sledge', 'planer', 'saw'];
 

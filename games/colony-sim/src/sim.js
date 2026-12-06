@@ -4,7 +4,7 @@
 import { makeRng, hashState } from './rng.js';
 import { genIsland, heightAt, coverAt, COVER } from './island.js';
 import { makeNav, findPath, nearestPassable, setObstacles, WALK, NAV_CELL } from './nav.js';
-import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED } from './data.js';
+import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
@@ -43,6 +43,20 @@ export function layoutOf(isl) {
   const ground = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ground.push(at(Math.cos(a) * 4.2 + 1, Math.sin(a) * 4.2)); }
   // a bathing spot: the beach just above the waterline, straight down from camp
   let bx = L.x, bz = L.z; for (let s = 0; s < 40; s++) { const x = L.x + fwd.x * -s, z = L.z + fwd.z * -s; if (heightAt(isl, x, z) < 0.3) break; bx = x; bz = z; }
+  // ...and on along the same line, a quarter metre at a time, out to where the sea is `depth` deep
+  // (then halved down to a centimetre, so the floor is that depth and not up to a step's drop deeper).
+  // A settler wades out to wash where it is BATH_DEPTH times their height (the kit's figure scales
+  // with them); none within 60 m of the beach: they wash on the beach
+  const wadeFor = (depth) => {
+    for (let s = 0.25; s <= 60; s += 0.25) {
+      if (heightAt(isl, bx - fwd.x * s, bz - fwd.z * s) > -depth) continue;
+      let lo = s - 0.25, hi = s;
+      while (hi - lo > 0.01) { const m = (lo + hi) / 2; if (heightAt(isl, bx - fwd.x * m, bz - fwd.z * m) > -depth) lo = m; else hi = m; }
+      return { x: bx - fwd.x * hi, z: bz - fwd.z * hi };
+    }
+    return null;
+  };
+  const wade = wadeFor(BATH_DEPTH);
   // fishing spots along the shore within 160 m of the landing
   const fishing = [];
   for (let a = 0; a < 48; a++) {
@@ -52,7 +66,7 @@ export function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -202,6 +216,15 @@ function drain(sim, s, dt) {
 
 /* ------------------------------ movement ------------------------------ */
 function moveAlong(sim, s, step, dt) {
+  if (!step.path && step.wade) {
+    // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
+    // water or the beach spot, and by the map to the beach spot first from anywhere else (a wash taken
+    // up again after something else). Out of the water needs no wade: findPath starts at the nearest
+    // walkable cell
+    const shore = sim.lay.bath, from = Math.hypot(s.x - shore.x, s.z - shore.z) < 2 || !Number.isFinite(sim.nav.costAt(s.x, s.z));
+    step.path = from ? [] : (findPath(sim.nav, s, shore) || []);
+    step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0;
+  }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
     step.path = findPath(sim.nav, s, to) || null;

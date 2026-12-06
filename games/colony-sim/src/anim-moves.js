@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 386cc26 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 1;
+export const MOVES_VERSION = 2;   // 2 (2026-12-06): bathe's scoop reaches the water (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -379,11 +379,14 @@ const lookKeys = track([
 ]);
 
 // Washing standing in water to the thighs: a scoop with both hands, water to the face, then rubbing
-// each forearm in turn.
+// each forearm in turn. The scoop's target is the wrist, 4 cm over the water, so the fingers go in;
+// it stoops (knees bent, 0.7 rad of lean) to bring it within reach with the elbow still bent. Until
+// 2026-12-06 it reached for a wrist 0.66 m from the shoulder with a 0.55 m arm, which locked the arm
+// straight and stopped the hands 7 cm over the water (found hosting it in Colony Sim).
 export const WATER_Y = 0.55;
 const batheKeys = track([
   { t: 0, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.15, gL: V(0.32, 1.05, -0.12), gR: V(0.32, 1.05, 0.12), cL: 0.3, cR: 0.3 },
-  { t: 0.15, pel: V(-0.06, 0.82, 0), lean: 0.55, headPitch: 0.35, gL: V(0.5, WATER_Y + 0.04, -0.07), gR: V(0.5, WATER_Y + 0.04, 0.07), cL: 0.55, cR: 0.55 },
+  { t: 0.15, pel: V(-0.06, 0.78, 0), lean: 0.7, headPitch: 0.35, gL: V(0.42, WATER_Y + 0.04, -0.07), gR: V(0.42, WATER_Y + 0.04, 0.07), cL: 0.55, cR: 0.55 },
   { t: 0.3, pel: V(-0.03, 0.86, 0), lean: 0.3, headPitch: 0.35, gL: V(0.27, 1.43, -0.07), gR: V(0.27, 1.43, 0.07), cL: 0.3, cR: 0.3 },
   { t: 0.42, pel: V(-0.03, 0.87, 0), lean: 0.25, headPitch: 0.3, gL: V(0.25, 1.4, -0.11), gR: V(0.25, 1.4, 0.11), cL: 0.2, cR: 0.2 },
   { t: 0.58, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.32, 1.05, -0.02), gR: V(0.28, 1.08, 0.18), cL: 0.1, cR: 0.35 },

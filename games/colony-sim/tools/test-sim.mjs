@@ -774,6 +774,64 @@ section('moves', async () => {
   check('paused, a move holds still (a talker\'s hand moves 0); playing, it moves', Math.hypot(p0.j.x - p0.j0.x, p0.j.y - p0.j0.y, p0.j.z - p0.j0.z) < 1e-9 && Math.hypot(p1.j.x - p1.j0.x, p1.j.y - p1.j0.y, p1.j.z - p1.j0.z) > 0.01);
 });
 
+/* ---------------- bathing ---------------- */
+// Washing in the sea (the CD's call, 2026-12-06: wade into the sea). zmh-anim's bathe move stands in
+// water WATER_Y deep and scales with the figure, so each settler washes where the sea floor lies
+// WATER_Y times their height under the surface; they walk to the beach, wade straight in past the
+// walking map (the sea is not walkable) and back out. Each row has a negative test in negtest.sh.
+section('bathing', async () => {
+  const S = await import('../src/sim.js'), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
+  const R = await import('../src/rig.js'), I = await import('../src/island.js');
+  const LOOKS = [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => f.look), depth = (look) => D.BATH_DEPTH * (look.height || 1);
+  // where the sea is deep enough for each body, on ten islands
+  const off = [], seen = [];
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 11, 42, 1234]) {
+    const sim = S.createSim(seed), b = sim.lay.bath;
+    for (const look of LOOKS) {
+      const w = sim.lay.wadeFor(depth(look)), h = w ? I.heightAt(sim.isl, w.x, w.z) : NaN, d = w ? Math.hypot(w.x - b.x, w.z - b.z) : NaN;
+      if (!(Math.abs(h + depth(look)) < 0.01 && d < 10)) off.push(seed + '/' + look.height + ':' + h.toFixed(3) + '@' + d.toFixed(1)); else seen.push(d);
+    }
+  }
+  check('each settler\'s bath spot is zmh-anim\'s water depth times their height under the sea (BATH_DEPTH = WATER_Y; within 1 cm, 8 bodies on 10 islands), under 10 m out from the beach',
+    D.BATH_DEPTH === MV.WATER_Y && !off.length, off.length ? off.slice(0, 6).join(' ') : 'out ' + Math.min(...seen).toFixed(1) + '-' + Math.max(...seen).toFixed(1) + ' m', true);
+
+  // a bath played through: washes at their spot, then walks out of the water and up to camp
+  const sim = S.createSim(2), s = sim.settlers[1], b = sim.lay.bath, w = sim.lay.wadeFor(depth(s.look));
+  s.m.clean = 10; S.assignTask(sim, s, 'bathe', { pinned: true });
+  let washTicks = 0, washOff = 0, washDeep = [9, -9], wetAfter = 0;
+  for (let i = 0; i < 6 * 3600 / S.TICK; i++) {
+    S.step(sim);
+    if (s.act === 'bathe') { washTicks++; washOff = Math.max(washOff, Math.hypot(s.x - w.x, s.z - w.z)); const g = I.heightAt(sim.isl, s.x, s.z); washDeep = [Math.min(washDeep[0], g), Math.max(washDeep[1], g)]; }
+    if (s.stats.baths && I.heightAt(sim.isl, s.x, s.z) < 0) wetAfter += S.TICK;
+    if (s.stats.baths && (!s.task || s.task.kind !== 'bathe')) break;
+  }
+  // out of the water in the time the wade in took, at the off-map pace (WALK / 2.5), with 20% to spare
+  const N = await import('../src/nav.js'), outBy = 1.2 * Math.hypot(w.x - b.x, w.z - b.z) / (N.WALK / 2.5);
+  const endOk = Number.isFinite(sim.nav.costAt(s.x, s.z)) && I.heightAt(sim.isl, s.x, s.z) > 0, want = -depth(s.look);
+  check('a bather wades in and washes at their spot (every tick of the wash within 0.3 m of it, the floor within 2 cm of their depth), is out of the water in the time wading in takes and ends the bath on walkable ground',
+    s.stats.baths >= 1 && washTicks > 0 && washOff < 0.3 && washDeep[0] > want - 0.02 && washDeep[1] < want + 0.02 && wetAfter <= outBy && endOk,
+    JSON.stringify({ baths: s.stats.baths, washTicks, off: +washOff.toFixed(2), floor: washDeep.map((v) => +v.toFixed(3)), want: +want.toFixed(3), wetAfter, outBy: Math.round(outBy), endOk }), true);
+
+  // drawn there, the scoop meets the water, as the kit draws it: fingers under the surface (up to 5 cm),
+  // wrists out of it, feet on the floor, for every body; at the old beach spot the hands stay in the air
+  const isl = sim.isl, yaw = Math.atan2(-(b.z - w.z), -(b.x - w.x));
+  const scoop = (at, look) => {
+    const st = { x: at.x, z: at.z, yaw, speed: 0, act: 'bathe', look, carry: null, bare: false, anchor: null, seat: null };
+    const rig = R.makeRig(st, isl); let lo = 9, wrist = 9, ank = 0;
+    for (let i = 0; i < 60 * MV.MOVES.bathe.period + 60; i++) {
+      R.updateRig(rig, st, 1 / 60, isl); if (i < 60) continue;
+      for (const [wr, hd] of [[7, 8], [11, 12]]) if (rig.J[hd].y < lo) { lo = rig.J[hd].y; wrist = rig.J[wr].y; }
+      ank = Math.max(ank, Math.abs(rig.J[15].y - I.heightAt(isl, rig.J[15].x, rig.J[15].z) - 0.08 * rig.s));
+    }
+    return { dip: -lo, wrist, ank };
+  };
+  const bad = [];
+  for (const look of LOOKS) { const q = scoop(sim.lay.wadeFor(depth(look)), look); if (!(q.dip > 0 && q.dip <= 0.05 && q.wrist > 0 && q.ank < 0.03)) bad.push(look.height + ': ' + JSON.stringify(q)); }
+  const dry = scoop(b, s.look);
+  check('drawn at their spot, every bather\'s fingers go under the sea surface (up to 5 cm) and the wrists stay out, feet on the floor (at the old beach spot the hands stay over 30 cm above it)',
+    !bad.length && -dry.dip > 0.3, bad.length ? bad.join(' | ') : 'beach ' + (-dry.dip).toFixed(2) + ' m', true);
+});
+
 /* ---------------- gait ---------------- */
 // How the settlers' bodies move, measured on the real simulation by tools/gait.mjs (one run per
 // seed and game speed, shared by the six rows). Every threshold is a target from the plan

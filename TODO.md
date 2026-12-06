@@ -415,9 +415,9 @@ and every call made for them: `.claude/colony-sim.md`.
      - **Routing: shortest with a cost.** Each obstacle adds the time its move takes plus a little
        for effort, and a settler takes whichever way is quicker overall (a duck is cheap, a mantle
        dear).
-     - **Bathing: wade into the sea.** Move the bath spot to where the sea is about waist-deep
-       (0.55 m, the kit's `WATER_Y`), so the bather wades in across the wet sand; today it stands on
-       sand 0.4-1.0 m above the water (`.claude/colony-sim.md` § Known limits).
+     - [x] **Bathing: wade into the sea.** *Done 2026-12-06*: each bather wades to where the sea is
+       0.55 m times their height deep and washes in zmh-anim's version 2 `bathe` (`.claude/colony-sim.md`
+       § Motion).
      - **Chairs: not yet.** Log seats and the ground serve phase 1; `sit-chair` waits for furniture.
   2. **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
      extracted from (parity-tested against Colony Sim's f99d1b6).

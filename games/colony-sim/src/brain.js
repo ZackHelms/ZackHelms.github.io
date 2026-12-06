@@ -1,6 +1,6 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
-import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, hhmm } from './data.js';
+import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt } from './island.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, sourceOf, takeFromStock, callMainland } from './sim.js';
@@ -369,7 +369,11 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'bathe': {
-      S.push(go(lay.bath, 'walk down to the sea'), work('bathe', 30, 'wash in the sea', { fx: 'bathe', outdoor: false, meters: [] }), go(fire, 'walk back up'));
+      S.push(go(lay.bath, 'walk down to the sea'));
+      const wade = lay.wadeFor(BATH_DEPTH * (s.look.height || 1));
+      if (wade) S.push(go(wade, 'wade in', { wade: true }));
+      S.push(work('bathe', 30, 'wash in the sea', { fx: 'bathe', outdoor: false, meters: [] }));
+      S.push(go(fire, 'walk back up'));   // from the water: the walking map starts at its nearest walkable cell
       break;
     }
     case 'rest': {
