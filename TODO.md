@@ -406,8 +406,8 @@ and every call made for them: `.claude/colony-sim.md`.
   1. **zmh-anim moves.** *Done 2026-12-06 for the stationary acts* (sleep, collapsed, squat, talk,
      look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
      `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. Left: setting a load down and the
-     carrying arms (they ride the gait: do them with item 2, once zmh-anim offers the carry arms as
-     poses a gait can wear); and the moves past obstructions. **The CD's answers (2026-12-06):**
+     carrying arms (they ride the gait, now zmh-anim's: next, once zmh-anim offers the carry arms
+     as poses a gait can wear); and the moves past obstructions. **The CD's answers (2026-12-06):**
      - **Obstacles, all four kinds:** fallen logs (step over a thin one, vault a waist-high one),
        low branches across a path (duck at head or chest height, crawl at knee height), rocks and
        ledges (step up, mantle a high one) and steps the settlers build themselves (stairs; a
@@ -419,8 +419,10 @@ and every call made for them: `.claude/colony-sim.md`.
        0.55 m times their height deep and washes in zmh-anim's version 2 `bathe` (`.claude/colony-sim.md`
        § Motion).
      - **Chairs: not yet.** Log seats and the ground serve phase 1; `sit-chair` waits for furniture.
-  2. **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
-     extracted from (parity-tested against Colony Sim's f99d1b6).
+  2. [x] **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
+     extracted from. *Done 2026-12-06*: the kit reproduced Colony Sim's locomotion bit for bit before
+     two deliberate changes (tool work and moves hold the gait; the lean and the 10x sliding feet keep
+     the bare ground under fallen logs, the kit's new `terrain`). `.claude/colony-sim.md` § Motion.
   3. **Rough-hewn stones** (`src/stones.js`) into zmh-materials.
   4. **Firelight** into zmh-vfx beside the campfire it lights.
   5. **The island** (`src/island.js` terrain generator; water, sea floor and far water in

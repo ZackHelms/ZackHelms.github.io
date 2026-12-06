@@ -355,8 +355,8 @@ modules instead of growing one file.
   actions are recorded with the tick they happened on, so a run with input also
   replays (call). The render loop never feeds back into the sim.
 - **Bodies are presentation.** The skeleton's IK and pose come from the vendored
-  zmh-anim kit (`src/anim-rig.js`); the locomotion is Colony Sim's own, on the kit's
-  rules, and walks on a heightfield (see § Motion); the rig reads the sim's position, speed and activity and
+  zmh-anim kit (`src/anim-rig.js`), and so does the locomotion (`src/anim-gait.js`, which
+  began as Colony Sim's own), walking on the island and over fallen logs (see § Motion); the rig reads the sim's position, speed and activity and
   animates. Work animations are new: chop, mine, pick up, carry, set down, build,
   cook, eat, sit, sleep, crouch (bathroom, out of view), bathe/swim, forage, aim and
   throw (hunt), talk (gesture), stumble/collapse, walk-carried-by-two.
@@ -448,12 +448,13 @@ listed under § Calls made while building.
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
-| `src/rig.js` | IK and the pose builder from the vendored zmh-anim kit (`anim-rig.js`); locomotion on the kit's rules (see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); Colony Sim's own poses are left only for setting a load down and work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
+| `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); Colony Sim's own poses are left only for setting a load down and work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), copied byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: copy it again, change the commit in the header, rebuild |
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
+| `src/anim-gait.js` | **vendored, do not edit**: zmh-anim's `gait.mjs` (59c5b96), the locomotion (`createGait`, `advanceGait`, `gaitPose`, `teleportGait`, `plantFoot`): the drawn root, facing, gait clock, feet, pelvis and lean, in motion time with the sliding cycle above 4x. Transcribed from this game's own `rig.js` at f99d1b6 and put back 2026-12-06. Same update rule; after `anim-moves.js` in ORDER |
 | `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 2, 386cc26), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the carry layout's `SH_U` / `SH_R` / `ARM_U` / `ARM_F`. After `anim-tooluse.js` in ORDER (it imports `track` from it) |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
@@ -470,7 +471,7 @@ listed under § Calls made while building.
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
 | `tools/vendor-materials.mjs` | copies zmh-materials' `lib` into `src/mat-*.js` (above) |
-| `tools/vendor-anim.mjs` | copies zmh-anim's `lib` into `src/anim-*.js` and `tools/anim-snaps.mjs` (above) |
+| `tools/vendor-anim.mjs` | copies zmh-anim's `lib` into `src/anim-*.js` and `tools/anim-snaps.mjs` (above); a new module is a row in its `FILES` and a name in `build.mjs`'s ORDER |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
 
 ### Architecture notes
@@ -956,7 +957,29 @@ pixels, is the evidence; the phone's own frame rate is not measured. Drive suite
 ### Motion
 
 Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and the pose come from
-`anim-rig.js`; the locomotion in `rig.js` is Colony Sim's own. Work with tools is zmh-anim's tool use (§ Tools in hand); the stationary acts are zmh-anim's moves (below); drop and work while carrying are still Colony Sim's own poses.
+`anim-rig.js` and the locomotion from `anim-gait.js` (below). Work with tools is zmh-anim's tool use (§ Tools in hand); the stationary acts are zmh-anim's moves (below); drop and work while carrying are still Colony Sim's own poses.
+
+**The locomotion is zmh-anim's gait** (2026-12-06, ADR 0001 item 2; `anim-gait.js`, vendored by
+`tools/vendor-anim.mjs`). The kit's `gait.mjs` was transcribed from this file at f99d1b6; putting it
+back replaced `motion`, `lift`, `stanceAnkle`, `heelNeed`, `footPose`, `reachFix` and `loco` with three
+calls. `makeRig` makes the rig the kit's gait object (`createGait`) with Colony Sim's fields beside
+it, so `toolPose`, `movePose` and `tools/gait.mjs` read and write the same fields as before.
+`updateRig` picks the gait's mode from the act: walk and run `'move'`; a move, or tool work with the
+arms free, `'held'` (the pose writes the drawn ankles back with `plantFoot` and sets `py`); anything
+else `'stand'` with its `CROUCH` drop. `advanceGait` plays the frame (tempo `min(mult, 4)`,
+substeps, the sliding cycle), then `pose` asks `gaitPose` for the feet, pelvis, lean and arm swing.
+The feet stand on `surfaceAt` (the ground or a fallen log); the lean and the sliding feet keep the
+bare heightfield (`terrain`, which the kit gained for this: with one ground the 10x sliding feet
+jumped onto logs, worst snap 0.22 to 0.52 m/frame^2).
+- **Proved, then changed.** Every joint of every settler, every frame (seed 1, 240 s at 1x and 10x),
+  was recorded from the old code; the new glue run with the old code's act-to-mode mapping matched it
+  exactly (0 of 14,400 frames differ at either speed). Two things then changed on purpose: tool work
+  and every move are `'held'` (the old code ran them as a standing gait whose settle steps the pose
+  overwrote, so its clock ran on under the work and the first step after it was not a set-off), and
+  the lean and sliding feet read `terrain`. Measured on `tools/gait.mjs` (180 s), before and after:
+  seed 1 1x 15.8 / 16.6 snaps per 1000 (legs 14.5 / 14.4), worst 0.066 / 0.068; 4x 841 / 839;
+  10x 107 / 107, worst 0.21 / 0.22; seed 3 1x 18.4 / 18.2, worst 0.062 / 0.047; step length,
+  cadence, foot slide and yaw acceleration unchanged to three figures.
 
 **The stationary acts are zmh-anim's moves** (2026-12-06, ADR 0001 item 1; `anim-moves.js`, vendored
 by `tools/vendor-anim.mjs`). `moveOf(rig, act)` picks the move: sleep, collapsed, squat, talk, look

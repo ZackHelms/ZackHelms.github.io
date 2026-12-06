@@ -22,6 +22,7 @@ const FILES = {
   'skin-gpu.mjs': ['src/anim-skin-gpu.js', 'humanoid-appearance'],
   'tooluse.mjs': ['src/anim-tooluse.js', 'procedural-animation'],
   'moves.mjs': ['src/anim-moves.js', 'procedural-animation'],
+  'gait.mjs': ['src/anim-gait.js', 'procedural-animation'],
   'snaps.mjs': ['tools/anim-snaps.mjs', 'procedural-animation'],
 };
 

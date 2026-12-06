@@ -54,11 +54,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
 - Vendored kits are updated by copying again (the `tools/vendor-*.mjs` scripts where they exist).
 - **Colony Sim's own blocks still to move upstream** (as of 2026-12-06; source: the files' own
   headers and `.claude/colony-sim.md` § Files):
-  - setting a load down and the arms while carrying, in `src/rig.js` - they ride Colony Sim's gait;
-    zmh-anim has them only inside its carry passes (the stationary poses moved to zmh-anim's
-    `lib/moves.mjs` on 2026-12-06);
-  - locomotion in `src/rig.js` - zmh-anim `lib/gait.mjs` was extracted from it but is not
-    vendored back;
+  - setting a load down and the arms while carrying, in `src/rig.js` - they ride the gait (zmh-anim's
+    `lib/gait.mjs`, vendored back on 2026-12-06), but zmh-anim has them only inside its carry passes
+    (the stationary poses moved to zmh-anim's `lib/moves.mjs` on 2026-12-06);
   - `src/stones.js`, the rough-hewn stone mesh (drawn in zmh-materials' basalt) - belongs in
     zmh-materials;
   - the island's terrain generator (`src/island.js`) and the water, sea-floor and far-water
