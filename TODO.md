@@ -407,11 +407,18 @@ and every call made for them: `.claude/colony-sim.md`.
      look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
      `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. Left: setting a load down and the
      carrying arms (they ride the gait: do them with item 2, once zmh-anim offers the carry arms as
-     poses a gait can wear); `sit-chair` (nothing to sit on at chair height yet); and the moves past
-     obstructions (duck under a branch at head or chest height, crawl under one at knee height, step
-     over a low log or wall, vault a waist-high one, step up onto a ledge or rock, stairs, mantle onto
-     a high ledge), which need the island to have such things and the router to use them: plan those
-     with the CD.
+     poses a gait can wear); and the moves past obstructions. **The CD's answers (2026-12-06):**
+     - **Obstacles, all four kinds:** fallen logs (step over a thin one, vault a waist-high one),
+       low branches across a path (duck at head or chest height, crawl at knee height), rocks and
+       ledges (step up, mantle a high one) and steps the settlers build themselves (stairs; a
+       building job on the goals board, for example up to a lookout or down to the shore).
+     - **Routing: shortest with a cost.** Each obstacle adds the time its move takes plus a little
+       for effort, and a settler takes whichever way is quicker overall (a duck is cheap, a mantle
+       dear).
+     - **Bathing: wade into the sea.** Move the bath spot to where the sea is about waist-deep
+       (0.55 m, the kit's `WATER_Y`), so the bather wades in across the wet sand; today it stands on
+       sand 0.4-1.0 m above the water (`.claude/colony-sim.md` § Known limits).
+     - **Chairs: not yet.** Log seats and the ground serve phase 1; `sit-chair` waits for furniture.
   2. **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
      extracted from (parity-tested against Colony Sim's f99d1b6).
   3. **Rough-hewn stones** (`src/stones.js`) into zmh-materials.

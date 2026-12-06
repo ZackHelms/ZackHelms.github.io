@@ -972,6 +972,7 @@ each held to 0.6). The hands blend in and out through the same `blendHands` as t
   from a log seat (the basket in the field, the packed lunch, the meal after a collapse) was the
   old pose's chair-height fallback, 0.47 m up on nothing; it is the ground now. `sit-chair` waits for
   something at chair height to sit on.
+- **The CD's call (2026-12-06):** no chairs yet; log seats and the ground serve phase 1.
 - **Assumed, not decided:** which settlers sit cross-legged (half, by look); a sit on a slope tips
   with it; the log seat's top (0.41 m) is within a centimetre of the kit's `LOG_H` (0.40), so the
   move is not adjusted to it.
@@ -1163,7 +1164,7 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 ## Known limits of the draft
 - Graphics: Low's frame rate on the CD's phone is not measured here (software GL only); Low's 1x
   canvas is soft on a 3x screen; the camp is still ~300 draw calls on every level.
-- Bathing in the sea: the bath spot (`lay.bath`, the last point toward the sea 0.3 m or more above it) is on the sand 0.4-1.0 m above sea level (seeds 1, 2, 3, 7), so a bather washes standing on the beach, scooping at water 0.55 m up that is not there; it was so before the moves too.
+- Bathing in the sea: the bath spot (`lay.bath`, the last point toward the sea 0.3 m or more above it) is on the sand 0.4-1.0 m above sea level (seeds 1, 2, 3, 7), so a bather washes standing on the beach, scooping at water 0.55 m up that is not there; it was so before the moves too. The CD's call (2026-12-06): wade into the sea, the spot moved to where the water is about 0.55 m deep (TODO.md, Colony Sim item 1).
 - Materials: the far meadow reads as flat, bright turf (the turf map's mean); both huts are the same cabin; buildings still do not block walking.
 - Plants: a settler working in the oak wood can be lost under the crowns from the default camera
   (real crowns are wider than the old boxes; no canopy fade yet). Low never draws the full-leaf
