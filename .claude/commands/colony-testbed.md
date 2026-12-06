@@ -8,17 +8,40 @@ argument-hint: [optional - which item, e.g. "moves", "gait", "stones", "fireligh
 Arguments: `$ARGUMENTS` - an optional item name. Empty means the first open item in the order
 below.
 
-This work spans **two repos** with a fixed order (ADR 0001): the block is made or changed in a
+This work spans **two repos** (this one and `../zmhstudio`) with a fixed order (ADR 0001): the block is made or changed in a
 zmhstudio plugin first (library entry + tests), then vendored unchanged into Colony Sim. The
 producer commands work one repo at a time and run only items that already have a plan, so they do
 not cover this loop; use this command instead.
 
-## Step 1 - Both repos present
+## Step 1 - Both repos present and up to date (before reading anything)
 
-This repo (ZackHelms.github.io) and `ZackHelms/zmhstudio` must both be checked out. If zmhstudio is
-missing, attach it with `add_repo` (access `push`) and clone it next to this repo. Pull both repos'
-`main`. If a session's git instructions name a development branch, push to that branch as well as
-`main`.
+The usual setup is a Remote Control (`/rc`) session on the CD's home PC, started in the local
+`ZackHelms.github.io` checkout under Windows PowerShell, with zmhstudio cloned next to it at
+`../zmhstudio`. A cloud session (web or phone) is the other case. Use plain `git` commands, which run
+the same way in PowerShell and Git Bash.
+
+1. **This repo.** Run `git status --short` and `git branch --show-current`, then `git fetch origin`.
+   - If the tree is clean and on `main`, run `git pull --ff-only origin main`.
+   - Stop and ask the CD (AskUserQuestion) before going on if any of these is true. Never stash,
+     reset or discard to get past them:
+     - there are uncommitted changes;
+     - the checkout is on another branch;
+     - the pull will not fast-forward.
+2. **zmhstudio at `../zmhstudio`.** Check that the folder exists and is a git checkout of
+   `ZackHelms/zmhstudio` (`git -C ../zmhstudio remote get-url origin`). Then run the same
+   status, branch, fetch and `pull --ff-only` as for this repo, with the same stop rules.
+   - **Missing on a local machine:** ask the CD whether to clone it there
+     (`git clone https://github.com/ZackHelms/zmhstudio.git ../zmhstudio`).
+   - **Missing in a cloud session:** attach it with `add_repo` (access `push`), then clone it next to
+     this repo.
+3. Print one line per repo, naming the branch, the commit after the pull, and "clean". Use
+   `../zmhstudio` as the zmhstudio path in every later step, including the argument to
+   `games/colony-sim/tools/vendor-*.mjs`.
+4. **Development branch.** If the session's git instructions name a development branch, push to it
+   as well as to `main`. A local `/rc` session usually has none, so push `main` only.
+5. **WSL-gated work.** If the item needs WSL-gated work (zmhstudio `CLAUDE.md` section "Local
+   environment"), warn first as that section says. The moves, gait, materials and vfx work is
+   Node-only and runs in PowerShell.
 
 ## Step 2 - Read the context (in full, before any code)
 
