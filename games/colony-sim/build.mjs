@@ -22,7 +22,7 @@ const FLORA = ['rng', 'vec', 'species', 'wind', 'grass', 'raster', 'tree', 'palm
 // (MeshBuilder, hash32, MATERIALS...) collide with flora's and the game's, so the kit is SCOPED: it
 // runs in its own closure, and only the names some module outside it imports come out (MAT_KIT).
 const MAT = ['rng', 'noise', 'textures', 'mesh', 'lumber', 'rocks', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
-const ORDER = ['rng.js', 'island.js', 'nav.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', ...FLORA, 'flora-host.js', 'trees.js', 'stones.js', ...MAT, 'render.js', 'audio.js', 'ui.js', 'main.js'];
+const ORDER = ['rng.js', 'island.js', 'nav.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', ...FLORA, 'flora-host.js', 'trees.js', 'stones.js', ...MAT, 'render.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 
 // Each module becomes its own block, so private helpers (HOUR, clamp, lerp...) never collide.
@@ -48,13 +48,49 @@ const wrap = (f) => {
   code = code.replace(/^[ \t]*export\s*\{\s*[\w$]+(?:\s*,\s*[\w$]+)*\s*,?\s*\}\s*;?[ \t]*\r?$\n?/gm, '');
   code = code.replace(/\bexport\s+(async\s+)?function\s+([A-Za-z_$][\w$]*)/g, (m, as, name) => { claim(name, f); return name + ' = ' + (as || '') + 'function ' + name; });
   code = code.replace(/\bexport\s+class\s+([A-Za-z_$][\w$]*)/g, (m, name) => { claim(name, f); return name + ' = class ' + name; });
-  // only the first name of `export const a = 1, b = 2;` would be declared, so b would throw in the
-  // page (it did, 2026-12-06: SH_U is not defined): one name an export statement
-  const multi = code.match(/^[ \t]*export\s+(?:const|let|var)\s+[\w$]+\s*=[^;\n{(\[]*,\s*[A-Za-z_$][\w$]*\s*=/m);
-  if (multi) throw new Error(f + ': declare one name per export statement: ' + multi[0].trim());
+  // `export const a = 1, b = 2;` declares every name: stripping only the keyword would leave the
+  // later names assigned but never declared outside (it did, 2026-12-06: SH_U is not defined), so a
+  // statement of several names becomes one assignment per name (zmh-anim's moves writes them so)
+  code = splitExports(code, f);
   code = code.replace(/\bexport\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g, (m, name) => { claim(name, f); return name; });
   return '/* ===== ' + f + ' ===== */\n{\n' + code + '\n}';
 };
+// Each `export const|let|var` statement with more than one declarator becomes `a = ...; b = ...;`,
+// each name claimed. Declarators are split at commas outside brackets, quotes and comments; the
+// statement ends at its first `;` outside them. One with no `;` is refused rather than guessed at.
+function splitExports(code, f) {
+  const re = /\bexport\s+(?:const|let|var)\s+(?=[A-Za-z_$])/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    const start = m.index + m[0].length;
+    let i = start, depth = 0, q = null;
+    const cuts = [];
+    for (; i < code.length; i++) {
+      const c = code[i];
+      if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+      if (c === '/' && code[i + 1] === '/') { i = code.indexOf('\n', i); if (i < 0) i = code.length; continue; }
+      if (c === '/' && code[i + 1] === '*') { i = code.indexOf('*/', i + 2) + 1; continue; }
+      if (c === "'" || c === '"' || c === '`') q = c;
+      else if ('([{'.includes(c)) depth++;
+      else if (')]}'.includes(c)) depth--;
+      else if (depth === 0 && c === ',') cuts.push(i);
+      else if (depth === 0 && c === ';') break;
+    }
+    if (!cuts.length) continue;
+    if (code[i] !== ';') throw new Error(f + ': an export statement of several names needs its closing ;');
+    const parts = []; let a = start;
+    for (const k of [...cuts, i]) { parts.push(code.slice(a, k).trim()); a = k + 1; }
+    const decl = parts.map((d) => {
+      const n = d.match(/^([A-Za-z_$][\w$]*)\s*=/);
+      if (!n) throw new Error(f + ': an export statement of several names has a declarator without a value: ' + d);
+      claim(n[1], f); return d + ';';
+    });
+    out += code.slice(last, m.index) + decl.join(' ');
+    last = i + 1;
+    re.lastIndex = last;
+  }
+  return out + code.slice(last);
+}
 const missing = ORDER.filter((f) => !existsSync(join(here, 'src', f)));
 if (missing.length) throw new Error('missing modules: ' + missing.join(', '));
 const blocks = [];

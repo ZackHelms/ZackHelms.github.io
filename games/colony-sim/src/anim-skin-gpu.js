@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // skin-gpu.mjs - technique B (body-skinned.mjs) posed on the GPU: the skin's rest mesh is
 // uploaded once and a vertex shader deforms it, so a frame costs the CPU 35 bone

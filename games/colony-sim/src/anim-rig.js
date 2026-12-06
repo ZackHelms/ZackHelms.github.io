@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // rig.mjs - dependency-free procedural humanoid rig kernels.
 //
@@ -102,8 +102,9 @@ export function buildPose(s, P) {
   const hipL = madd(madd(pel, rp, -0.1 * s), sd, -0.04 * s), hipR = madd(madd(pel, rp, 0.1 * s), sd, -0.04 * s);
   const kp = P.kneePole || f;
   const sk = P.softIK ? 0.025 * s : 0;
-  const [knL, anL] = ik2(hipL, P.ankL, 0.45 * s, 0.44 * s, P.sagPoles ? sagittalPole(r, hipL, P.ankL, -1, 0.12) : madd(kp, r, -0.12), sk);
-  const [knR, anR] = ik2(hipR, P.ankR, 0.45 * s, 0.44 * s, P.sagPoles ? sagittalPole(r, hipR, P.ankR, 1, 0.12) : madd(kp, r, 0.12), sk);
+  // P.kneeL / P.kneeR (optional): a direction that knee should point, overriding both rules above
+  const [knL, anL] = ik2(hipL, P.ankL, 0.45 * s, 0.44 * s, P.kneeL || (P.sagPoles ? sagittalPole(r, hipL, P.ankL, -1, 0.12) : madd(kp, r, -0.12)), sk);
+  const [knR, anR] = ik2(hipR, P.ankR, 0.45 * s, 0.44 * s, P.kneeR || (P.sagPoles ? sagittalPole(r, hipR, P.ankR, 1, 0.12) : madd(kp, r, 0.12)), sk);
   const defToe = norm(add(mul(f, 0.9), mul(u, -0.45)));
   const toeL = madd(anL, P.toeL ? norm(sub(P.toeL, anL)) : defToe, 0.15 * s);
   const toeR = madd(anR, P.toeR ? norm(sub(P.toeR, anR)) : defToe, 0.15 * s);
@@ -113,7 +114,10 @@ export function buildPose(s, P) {
     const rest = madd(add(sh, mul(add(mul(u, -Math.cos(A.sw)), mul(f, Math.sin(A.sw))), A.reach)), r, sg * A.out);
     const tgt = grip ? lerpV(rest, grip, w == null ? 1 : w) : rest;
     const own = sg < 0 ? P.poleL : P.poleR;   // a direction the elbow should point, when given
-    const pole = own || (P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5));
+    const dflt = P.sagPoles ? madd(mul(norm(cross(r, norm(sub(tgt, sh)))), -1), r, sg * 0.5) : madd(ep, r, sg * 0.5);
+    // ... taken on by a weight (poleWL / poleWR, 0-1; 1 when not given), so an elbow eases onto it
+    const ow = sg < 0 ? P.poleWL : P.poleWR;
+    const pole = own ? (ow == null || ow >= 1 ? own : lerpV(norm(dflt), own, Math.max(0, ow))) : dflt;
     const [el, wr] = ik2(sh, tgt, 0.29 * s, 0.26 * s, pole, P.softIK ? 0.035 * s : 0);
     return [el, wr, madd(wr, norm(sub(wr, el)), 0.08 * s)];
   };

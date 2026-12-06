@@ -403,13 +403,15 @@ and every call made for them: `.claude/colony-sim.md`.
   block (mesh, texture, plant, figure, motion, tool, effect, sky, sound) comes from a zmhstudio
   plugin, vendored unchanged; a new one is built in the plugin first, with its library entry and
   tests. Colony Sim is the plugins' testbed. Still Colony Sim's own, in order of readiness:
-  1. **Vendor zmh-anim `lib/moves.mjs`** (ready, zmhstudio a0fb8ba): replace the work poses in
-     `src/rig.js` (drop, squat, sit/eat on the ground and on a log, lie, collapsed, bathe, look,
-     talk, the four carries) with the kit's; add the cross-legged sit and a chair seat. The
-     moves past obstructions (duck under a branch at head or chest height, crawl under one at knee
-     height, step over a low log or wall, vault a waist-high one, step up onto a ledge or rock,
-     stairs, mantle onto a high ledge) need the island to have such things and the router to use
-     them: plan those with the CD.
+  1. **zmh-anim moves.** *Done 2026-12-06 for the stationary acts* (sleep, collapsed, squat, talk,
+     look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
+     `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. Left: setting a load down and the
+     carrying arms (they ride the gait: do them with item 2, once zmh-anim offers the carry arms as
+     poses a gait can wear); `sit-chair` (nothing to sit on at chair height yet); and the moves past
+     obstructions (duck under a branch at head or chest height, crawl under one at knee height, step
+     over a low log or wall, vault a waist-high one, step up onto a ledge or rock, stairs, mantle onto
+     a high ledge), which need the island to have such things and the router to use them: plan those
+     with the CD.
   2. **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
      extracted from (parity-tested against Colony Sim's f99d1b6).
   3. **Rough-hewn stones** (`src/stones.js`) into zmh-materials.

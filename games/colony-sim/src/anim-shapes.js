@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // body-shapes.mjs - appearance technique A, "shapes": a humanoid as about a hundred
 // shaped solids (ellipsoids and tapered capsules) placed on a pose every frame.

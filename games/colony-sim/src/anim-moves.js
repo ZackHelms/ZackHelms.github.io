@@ -1,0 +1,921 @@
+/*
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
+ */
+// moves.mjs - whole-body moves: sitting, lying, squatting, talking, looking round, washing, carrying,
+// and getting past things in the way (ducking under a pole at head, chest or knee height, stepping or
+// climbing over a low or a waist-high wall, stepping or climbing up onto a ledge, a flight of stairs).
+// The stationary poses began as Colony Sim's own (games/colony-sim/src/rig.js workPose and pose at
+// ZackHelms.github.io 3abfb7c); the moves past obstructions are new. Each is a unit that can be
+// looked at and improved on its own in the library (library/anim/moves.md).
+//
+// move(name, t, s) -> { J, items, contacts }
+//   J        buildPose's 22 joints (with J.hands: every move closes or opens both hands)
+//   items    loose things in the scene this frame: { kind: 'log' | 'stone' | 'sack' | 'bundle', ... }
+//   contacts which feet and hands bear on something this frame (tests check they do not slide)
+// MOVES[name]: { period (s), loop: true for a cycle in place, false for a pass that travels,
+//   travel V (where the figure ends up, from where it started, at scale 1), obstacle (what the move
+//   gets past: { kind: 'pole', y, r } a horizontal pole along z at x = 0, or { kind: 'wall' |
+//   'ledge' | 'stairs', ... } a box), and props for the library's set dressing }.
+// A pass starts standing with the pelvis at x = START and ends standing at x = START + travel.x
+// facing +x; a host plays it from the moment its settler is START metres short of the obstruction
+// (the obstruction's near face for a wall or ledge, its axis for a pole) and moves the settler by
+// travel when it ends. A cycle loops: its first and last frames are the same.
+//
+// Figure frame: as tooluse.mjs, the figure at the origin facing +x, its right +z, metres at scale s
+// = 1 (everything scales with s), the ground at y = 0.
+//
+// How a move is made: the body is a set of keyed channels (the pelvis, a whole-body pitch for moves
+// that go down on the ground, the spine's lean, the chest's lean, the head, the arms) joined by
+// cubic curves; each foot and each hand that touches something has a plan of contacts, held still
+// while it bears weight and carried between them on a curve through a chosen point (so a foot
+// clears a wall it steps over), with the heel peeling before a foot lifts. buildPose does the rest.
+//
+// MIT License, Copyright (c) 2026 Zack Helms.
+
+import { buildPose, vec } from './anim-rig.js';
+import { track } from './anim-tooluse.js';
+
+const { V, add, sub, mul, madd, dot, cross, norm, lerp, lerpV } = vec;
+const UP = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const mjerk = (x) => { x = clamp01(x); return x * x * x * (10 - 15 * x + 6 * x * x); };   // minimum jerk
+const frac = (x) => x - Math.floor(x);
+const vlen = (a) => Math.hypot(a.x, a.y, a.z);
+
+// The module's version: bump it when a change alters a move, and say what changed in the library notes.
+export const MOVES_VERSION = 1;
+
+// Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
+export const START = -2.0;
+// Ankle height above a sole on the ground, and a flat foot's pitch (the ankle 0.08 above a toe 0.15 away).
+const ANK = 0.08, FLAT = Math.asin(0.067 / 0.15);
+
+/* ============================== CURVES ============================== */
+
+const toArr = (v) => (typeof v === 'number' ? [v] : [v.x, v.y, v.z]);
+const fromArr = (a, like) => (typeof like === 'number' ? a[0] : V(a[0], a[1], a[2]));
+
+// Keys on absolute time [{ t, hold?, ...channels }] (sorted, every key carrying the same channels),
+// joined by cubic Hermite curves whose tangents come from the neighbours (zero at the ends and at a
+// hold key, so a hold is reached and left at rest). Outside the keys the end values hold.
+export function curve(keys) {
+  const names = Object.keys(keys[0]).filter((k) => k !== 't' && k !== 'hold');
+  const n = keys.length;
+  for (const k of keys) for (const nm of names) if (k[nm] == null) throw new Error(`curve: key at t ${k.t} lacks "${nm}"`);
+  const tan = (i, nm) => {
+    if (i === 0 || i === n - 1 || keys[i].hold) return toArr(keys[i][nm]).map(() => 0);
+    const a = toArr(keys[i - 1][nm]), b = toArr(keys[i + 1][nm]), dt = keys[i + 1].t - keys[i - 1].t;
+    const c = toArr(keys[i][nm]);
+    // monotone: no overshoot where the channel turns round
+    return a.map((x, j) => ((b[j] - c[j]) * (c[j] - x) <= 0 ? 0 : (b[j] - x) / dt));
+  };
+  return (t) => {
+    if (t <= keys[0].t) return pick(keys[0], names);
+    if (t >= keys[n - 1].t) return pick(keys[n - 1], names);
+    let i = 0;
+    while (keys[i + 1].t <= t) i++;
+    const h = keys[i + 1].t - keys[i].t, u = (t - keys[i].t) / h;
+    const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+    const out = {};
+    for (const nm of names) {
+      const a = toArr(keys[i][nm]), b = toArr(keys[i + 1][nm]), ma = tan(i, nm), mb = tan(i + 1, nm);
+      out[nm] = fromArr(a.map((x, j) => h00 * x + h10 * h * ma[j] + h01 * b[j] + h11 * h * mb[j]), keys[0][nm]);
+    }
+    return out;
+  };
+}
+const pick = (k, names) => { const o = {}; for (const nm of names) o[nm] = k[nm]; return o; };
+
+// Fill each key's missing channels from the key before it (the first key must carry them all), so a
+// script names only what changes.
+function carry(keys) {
+  const out = [];
+  let prev = null;
+  for (const k of keys) { const o = prev ? { ...prev, ...k } : { ...k }; delete o.hold; if (k.hold) o.hold = true; out.push(o); prev = { ...o }; delete prev.hold; delete prev.t; }
+  return out;
+}
+
+/* ============================== CONTACTS ============================== */
+
+// A plan for one foot or hand: [{ at, t0?, t1?, via?, lift?, dir?, roll? }]. The first entry is where it
+// starts; each later one is reached by a swing over [t0, t1] on a curve through `via` (or through each
+// of an array of vias in turn; default: the
+// midpoint raised by `lift`), with minimum-jerk timing. For a foot `at` is the ankle and `dir` the way
+// the toes point from it (default flat, toes along +x); for a hand, `at` is the wrist and `dir` the
+// fingers' way. roll (feet, default 0.15 s): the heel peels round the toe over this long before a lift.
+// A Catmull-Rom path through the points P (ends doubled) at e in [0, 1], each span a share of e in
+// proportion to its length (equal shares would race through a long span): a swing that must stay
+// high over a long top passes through several vias, not one.
+function catmull(P, e) {
+  const n = P.length - 1, len = [];
+  let tot = 0;
+  for (let k = 0; k < n; k++) { const l = Math.hypot(P[k + 1].x - P[k].x, P[k + 1].y - P[k].y, P[k + 1].z - P[k].z) + 1e-6; len.push(l); tot += l; }
+  let i = 0, acc = 0;
+  const at = Math.min(1, Math.max(0, e)) * tot;
+  while (i < n - 1 && acc + len[i] < at) acc += len[i++];
+  const u = Math.min(1, (at - acc) / len[i]);
+  const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n, i + 2)];
+  const c = (a, b, c2, d) => 0.5 * (2 * b + (c2 - a) * u + (2 * a - 5 * b + 4 * c2 - d) * u * u + (3 * b - a - 3 * c2 + d) * u * u * u);
+  return V(c(p0.x, p1.x, p2.x, p3.x), c(p0.y, p1.y, p2.y, p3.y), c(p0.z, p1.z, p2.z, p3.z));
+}
+function contactAt(plan, t, foot) {
+  let k = 0;
+  while (k + 1 < plan.length && t >= plan[k + 1].t0) k++;
+  const cur = plan[k], nxt = plan[k + 1];
+  if (k > 0 && t < cur.t1) {
+    const prev = plan[k - 1], u = (t - cur.t0) / (cur.t1 - cur.t0), e = mjerk(u);
+    const A = foot ? rolled(prev, plan[k].t0, plan[k].t0, foot) : prev.at, B = cur.at;
+    // a hand that held no direction takes its new one on over the swing (dw), not at its start
+    const dw = !foot && !prev.dir && cur.dir ? smooth(u) : 1;
+    if (Array.isArray(cur.via)) return { p: catmull([A, ...cur.via, B], e), dir: swingDir(prev, cur, u, foot), dw, bear: false, moving: true };
+    const via = cur.via || madd(lerpV(A, B, 0.5), UP, cur.lift == null ? 0.12 : cur.lift);
+    const C = sub(mul(via, 2), lerpV(A, B, 0.5));                 // a quadratic through via at its middle
+    const p = add(add(mul(A, (1 - e) * (1 - e)), mul(C, 2 * e * (1 - e))), mul(B, e * e));
+    return { p, dir: swingDir(prev, cur, u, foot), dw, bear: false, moving: true };
+  }
+  // a `free` contact is held still but bears nothing (a foot hanging in the air)
+  if (cur.free) return { p: cur.at, dir: cur.dir || null, bear: false, moving: false };
+  if (foot && nxt) { const r = rolled(cur, t, nxt.t0, foot); return { p: r, dir: rollDir(cur, t, nxt.t0), bear: true, moving: false, heel: r.y - cur.at.y }; }
+  return { p: cur.at, dir: cur.dir || null, bear: true, moving: false };
+}
+const ROLL = 0.15, ROLL_A = 0.55;
+const footDir = (c) => c.dir || V(Math.cos(FLAT), -Math.sin(FLAT), 0);
+// How far the heel has peeled round the toe at t, for a lift at tl.
+const rollAmt = (c, t, tl) => { if (c.free) return 0; const r = c.roll == null ? ROLL : c.roll; return r > 0 ? smooth(1 - (tl - t) / r) * ROLL_A : 0; };
+function rolled(c, t, tl, foot) {
+  const a = rollAmt(c, t, tl); if (!a) return c.at;
+  const d = footDir(c), toe = madd(c.at, d, 0.15), h = norm(V(d.x, 0, d.z)), p = Math.asin(Math.min(1, -d.y)) + a;
+  return sub(toe, add(mul(h, 0.15 * Math.cos(p)), V(0, -0.15 * Math.sin(p), 0)));
+}
+function rollDir(c, t, tl) {
+  const a = rollAmt(c, t, tl), d = footDir(c); if (!a) return d;
+  const h = norm(V(d.x, 0, d.z)), p = Math.asin(Math.min(1, -d.y)) + a;
+  return add(mul(h, Math.cos(p)), V(0, -Math.sin(p), 0));
+}
+// A swinging foot leaves toe-down, is level at mid-swing and comes in heel first; a hand turns from
+// one contact's finger direction to the next.
+function swingDir(prev, cur, u, foot) {
+  if (!foot) return prev.dir && cur.dir ? norm(lerpV(prev.dir, cur.dir, smooth(u))) : cur.dir || prev.dir || null;
+  const d0 = footDir(prev), d1 = footDir(cur), h0 = norm(V(d0.x, 0, d0.z));
+  // the swing starts where the peel left the foot (a foot set down with roll: 0 lifts flat)
+  const peeled = !prev.free && (prev.roll == null ? ROLL : prev.roll) > 0;
+  if (dot(h0, V(d1.x, 0, d1.z)) < 0) {
+    // the foot turns end for end (onto tucked toes behind, or back): pitch it through toes-down in
+    // its own vertical plane rather than swing the heading through zero, which would flip it
+    const a0 = Math.atan2(-d0.y, dot(d0, h0)) + (peeled ? ROLL_A : 0), a1 = Math.atan2(-d1.y, dot(d1, h0)), a = lerp(a0, a1, smooth(u));
+    return norm(add(add(mul(h0, Math.cos(a)), V(0, -Math.sin(a), 0)), mul(V(0, 0, d1.z - d0.z), smooth(u))));
+  }
+  const h = norm(lerpV(h0, V(d1.x, 0, d1.z), smooth(u)));
+  const p0 = Math.asin(Math.min(1, -d0.y)) + (peeled ? ROLL_A + 0.25 : 0), p1 = Math.asin(Math.min(1, -d1.y));
+  const p = u < 0.5 ? lerp(p0, p1, smooth(u * 2)) : lerp(p1, p1 - 0.3, smooth((u - 0.5) * 2));
+  return add(mul(h, Math.cos(p)), V(0, -Math.sin(p), 0));
+}
+
+/* ============================== THE BODY ============================== */
+
+// Body channels every script carries (defaults below): pel (pelvis), pitch (the whole body tipped
+// forward about the hips, 0 upright, pi/2 lying on the front), lean and chestLean (buildPose's),
+// headPitch, headYaw, twist, sideLean, roll, kp (the knee pole, or 0 for the legs' own plane),
+// aL / aR (a free arm: V(swing, reach, out)), wL / wR (how far a hand goes to its contact plan, 0-1),
+// cL / cR (that hand's curl), and gL / gR (a target for a hand with no plan, used while wL / wR > 0).
+const BODY = { pitch: 0, lean: 0, chestLean: 0, headPitch: 0, headYaw: 0, twist: 0, sideLean: 0, roll: 0,
+  kp: V(0, 0, 0), kL: V(0, 0, 0), kR: V(0, 0, 0), aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07), wL: 0, wR: 0, cL: 0.35, cR: 0.35, gL: V(0, 0, 0), gR: V(0, 0, 0), poleL: V(0, 0, 0), poleR: V(0, 0, 0) };
+const withBody = (keys) => carry([{ ...BODY, ...keys[0] }, ...keys.slice(1)]);
+
+// The pose at time t from body channels B, foot plans F { L, R } (or ankle/toe overrides on B), hand
+// plans H { L, R } (optional).
+function poseOf(s, t, B, F, H) {
+  const sc = (p) => mul(p, s);
+  const c = Math.cos(B.pitch), sn = Math.sin(B.pitch);
+  const u = norm(add(mul(UP, c), mul(X, sn))), f = norm(sub(mul(X, c), mul(UP, sn)));
+  const P = { f, u, softIK: true, sagPoles: true, pelvis: sc(B.pel), breath: B.breath || 0 };
+  for (const k of ['lean', 'chestLean', 'headPitch', 'headYaw', 'twist', 'sideLean', 'roll']) P[k] = B[k];
+  // knee directions: per knee (kL / kR), or one for both (kp); none, each bends in its own plane
+  for (const side of ['L', 'R']) { const k = vlen(B['k' + side]) > 1e-6 ? B['k' + side] : B.kp; if (vlen(k) > 1e-6) P['knee' + side] = norm(add(norm(k), mul(Z, (side === 'L' ? -0.12 : 0.12) * (vlen(B['k' + side]) > 1e-6 ? 0 : 1)))); }
+  const contacts = { L: null, R: null, hL: null, hR: null };
+  for (const side of ['L', 'R']) {
+    const fc = F[side] ? contactAt(F[side], t, true) : null;
+    const a = fc ? fc.p : B['ank' + side], d = fc ? fc.dir : B['toe' + side];
+    P['ank' + side] = sc(a); P['toe' + side] = madd(sc(a), norm(d || footDir({})), 0.15 * s);
+    contacts[side] = fc;
+  }
+  // hands: a free arm, blended toward a contact (a plan) or a target by w; a contact hand's frame
+  // turns from the relaxed hand to the contact's finger direction by the same weight
+  const fr = {};
+  for (const side of ['L', 'R']) {
+    const sg = side === 'L' ? -1 : 1, a = B['a' + side], w = B['w' + side];
+    P['arm' + side] = { sw: a.x, reach: a.y * s, out: a.z * s };
+    const hc = H && H[side] ? contactAt(H[side], t, false) : null;
+    contacts['h' + side] = hc && w > 0.99 ? hc : null;
+    if (w > 0) { P['grip' + side] = sc(hc ? hc.p : B['g' + side]); P['w' + side] = w; }
+    if (vlen(B['pole' + side]) > 1e-6) { P['pole' + side] = norm(B['pole' + side]); P['poleW' + side] = smooth(Math.min(1, w * 1.5)); }
+    fr[side] = { w: w * (hc && hc.dw != null ? hc.dw : 1), dir: hc && hc.dir, curl: B['c' + side], thumb: hc && hc.thumb, sg };
+  }
+  // pass 1 finds the forearms; pass 2 sets each hand's frame from them
+  let J = buildPose(s, P);
+  for (const side of ['L', 'R']) {
+    const { w, dir, curl, sg } = fr[side], el = J[sg < 0 ? 6 : 10], wr = J[sg < 0 ? 7 : 11];
+    const fa = norm(sub(wr, el));
+    const relaxThumb = f;                                          // thumb forward on a hanging hand
+    const d = dir && w > 0 ? norm(lerpV(fa, dir, w)) : fa;
+    // a palm on a surface faces it: the thumb across the fingers, toward the body's midline
+    const cThumb = dir ? norm(mul(cross(dir, UP), -sg)) : relaxThumb;
+    const th = norm(lerpV(relaxThumb, cThumb, dir ? w : 0));
+    P['hand' + side] = { thumb: th, dir: d, curl };
+  }
+  J = buildPose(s, P);
+  return { J, contacts };
+}
+
+/* ============================== WALKING ============================== */
+
+// Foot plans and body keys for walking straight along x: from both feet at x0 (and the pelvis over
+// them) taking steps of the given lengths, the first with foot `first`, one every `T` seconds
+// starting at t0 (default 0.3 s: a pass begins with a still beat); each step's swing lasts 0.78 T.
+// Returns { L, R, keys, t, x } - the plans, body keys (pelvis, bob and arm swing) and the time and
+// pelvis x at the end, both feet together again only if the last length is 0 (a closing step). Feet
+// stand 0.1 m either side of the line.
+function walk(o) {
+  const { x0, steps, T = 0.55, t0 = 0.3, first = 'L', y = 0, hipY = 0.93, arms = 0.35, swing = 0.78 } = o;
+  const L = o.L || [{ at: V(x0, y + ANK, -0.1) }], R = o.R || [{ at: V(x0, y + ANK, 0.1) }];
+  const plans = { L, R }, keys = [];
+  let side = first, t = t0, foot = { L: L[L.length - 1].at.x, R: R[R.length - 1].at.x };
+  keys.push({ t, pel: V((foot.L + foot.R) / 2, y + hipY, 0), aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07) });
+  for (let i = 0; i < steps.length; i++) {
+    const other = side === 'L' ? 'R' : 'L', to = foot[other] + steps[i];
+    const tl = t + T * swing;
+    plans[side].push({ at: V(to, y + ANK, side === 'L' ? -0.1 : 0.1), t0: t, t1: tl, lift: o.lift == null ? 0.1 : o.lift });
+    foot[side] = to;
+    // the pelvis moves at an even speed, a step per T: over the stance foot at mid-swing and 0.3 of a
+    // step short of the new foot at the end of the step (0.38: the rear leg reaches) (the last step ends between the feet)
+    const mid = (foot[other] + to) / 2, sg = side === 'L' ? 1 : -1, last = i === steps.length - 1;
+    keys.push({ t: t + T * swing * 0.5, pel: V(i === 0 ? lerp(foot[other], mid, 0.3) : foot[other], y + hipY + 0.012, 0.02 * -sg), aL: V(sg * arms * (last ? 0.3 : 1), 0.52, 0.07), aR: V(-sg * arms * (last ? 0.3 : 1), 0.52, 0.07) });
+    keys.push({ t: t + T, pel: V(last ? mid : lerp(foot[other], to, 0.62), y + hipY - 0.015, 0.0), aL: V(sg * arms * 0.6 * (last ? 0 : 1), 0.52, 0.07), aR: V(-sg * arms * 0.6 * (last ? 0 : 1), 0.52, 0.07) });
+    t += T; side = other;
+  }
+  return { L: plans.L, R: plans.R, keys, t, x: (foot.L + foot.R) / 2, next: side };
+}
+
+/* ============================== CYCLES IN PLACE ============================== */
+
+// Breathing: a whole number of breaths per cycle, about one every four seconds, so the cycle loops.
+const breathOf = (t, period, s, depth = 0.004) => {
+  const n = Math.max(1, Math.round(period / 4));
+  return Math.sin((2 * Math.PI * n * t) / period) * depth * s;
+};
+const STAND = { L: V(0.0, ANK, -0.11), R: V(-0.02, ANK, 0.11) };
+const flatToe = (turn) => norm(V(Math.cos(FLAT) * Math.cos(turn), -Math.sin(FLAT), Math.cos(FLAT) * Math.sin(turn)));
+const standFeet = (L = STAND.L, R = STAND.R, out = 0.15) => ({ ankL: L, ankR: R, toeL: flatToe(-out), toeR: flatToe(out) });
+
+// A cycle from a track of body keys over phase [0, 1) plus fixed feet: { keys, feet, hands?(B, ph) }.
+function cycle(name, t, s, def) {
+  const A = MOVES[name], ph = frac(t / A.period), K = def.keys(ph);
+  const B = { ...BODY, ...def.feet, ...K };
+  B.breath = breathOf(t, A.period, s, def.breath || 0.004);
+  if (def.hands) def.hands(B, ph);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: def.items ? def.items(J, ph, s) : [], contacts };
+}
+
+// Standing at ease: weight shifting from foot to foot, a look round.
+const idleKeys = track([
+  { t: 0, pel: V(-0.01, 0.94, 0.0), sideLean: 0, headYaw: 0, headPitch: 0.05, aL: V(0.04, 0.52, 0.07), aR: V(0.04, 0.52, 0.07) },
+  { t: 0.25, pel: V(-0.01, 0.935, 0.035), sideLean: -0.02, headYaw: 0.35, headPitch: 0.02, aL: V(0.06, 0.52, 0.07), aR: V(0.02, 0.52, 0.08) },
+  { t: 0.5, pel: V(-0.01, 0.94, 0.0), sideLean: 0, headYaw: 0, headPitch: 0.08, aL: V(0.04, 0.52, 0.07), aR: V(0.04, 0.52, 0.07) },
+  { t: 0.75, pel: V(-0.01, 0.935, -0.035), sideLean: 0.02, headYaw: -0.4, headPitch: 0.02, aL: V(0.02, 0.52, 0.08), aR: V(0.06, 0.52, 0.07) },
+]);
+
+// On the ground, legs out in front, knees up a little, leaning back on the hands (Colony Sim's ground
+// seat); eating, the right hand comes up to the mouth and back to the knee.
+const SIT_G = { ankL: V(0.74, 0.07, -0.14), ankR: V(0.74, 0.07, 0.14), toeL: norm(V(0.85, 0.5, -0.1)), toeR: norm(V(0.85, 0.5, 0.1)) };
+const sitGroundKeys = track([
+  { t: 0, pel: V(0, 0.13, 0), lean: -0.12, chestLean: 0.08, headPitch: 0.1, headYaw: 0 },
+  { t: 0.3, pel: V(0, 0.13, 0), lean: -0.14, chestLean: 0.08, headPitch: -0.05, headYaw: 0.4 },
+  { t: 0.6, pel: V(0, 0.13, 0), lean: -0.12, chestLean: 0.1, headPitch: 0.12, headYaw: -0.2 },
+]);
+function sitGroundHands(B, eat, ph) {
+  B.kp = V(0.4, 1, 0);
+  B.wL = 1; B.gL = V(-0.16, 0.05, -0.24); B.cL = 0.1;
+  if (!eat) { B.wR = 1; B.gR = V(-0.16, 0.05, 0.24); B.cR = 0.1; return; }
+  const k = biteOf(ph);
+  B.wR = 1; B.gR = lerpV(V(0.4, 0.3, 0.1), V(0.13, 0.52, 0.06), k); B.cR = 0.7;
+  B.headPitch = lerp(B.headPitch, 0.2, k); B.headYaw *= 1 - k;
+}
+// A bite: up to the mouth, a pause, down, a chew.
+const biteOf = (ph) => { const q = frac(ph * 2); return smooth(q / 0.3) * (1 - smooth((q - 0.5) / 0.3)); };
+
+// Cross-legged ("Indian style", tailor sitting): the shins crossed in front, each foot under the
+// other knee, the knees dropped out to the sides, hands resting on the knees, the back upright.
+const sitCrossKeys = track([
+  { t: 0, pel: V(0, 0.14, 0), lean: 0.1, chestLean: 0.04, headPitch: 0.15, headYaw: 0 },
+  { t: 0.35, pel: V(0, 0.14, 0), lean: 0.12, chestLean: 0.06, headPitch: 0.25, headYaw: 0.25 },
+  { t: 0.7, pel: V(0, 0.14, 0), lean: 0.08, chestLean: 0.03, headPitch: 0.05, headYaw: -0.3 },
+]);
+const SIT_X = { ankL: V(0.33, 0.075, 0.06), ankR: V(0.28, 0.09, -0.07), toeL: norm(V(0.25, -0.35, 1)), toeR: norm(V(0.25, -0.35, -1)) };
+
+// On a seat (a chair, a log): feet flat under the knees, hands on the knees; eating as on the ground.
+const seatKeys = track([
+  { t: 0, lean: 0.08, chestLean: 0.04, headPitch: 0.08, headYaw: 0 },
+  { t: 0.4, lean: 0.1, chestLean: 0.05, headPitch: 0.15, headYaw: 0.3 },
+  { t: 0.75, lean: 0.07, chestLean: 0.03, headPitch: 0.02, headYaw: -0.25 },
+]);
+export const CHAIR_H = 0.45, LOG_H = 0.4;
+function seatFeet(h) {
+  // the thigh level from the seat, the shin dropping to the floor in front of it
+  const k = Math.max(0, h - ANK);
+  const x = 0.42 + Math.max(0, 0.38 - k) * 0.4;
+  return { ankL: V(x, ANK, -0.12), ankR: V(x, ANK, 0.12), toeL: flatToe(-0.12), toeR: flatToe(0.12) };
+}
+function seatHands(B, eat, ph, h) {
+  B.kp = V(1, 1, 0);
+  const knee = V(0.38, h + 0.1, 0);
+  B.wL = 1; B.gL = add(knee, V(0, 0.02, -0.13)); B.cL = 0.25;
+  if (!eat) { B.wR = 1; B.gR = add(knee, V(0, 0.02, 0.13)); B.cR = 0.25; return; }
+  const k = biteOf(ph);
+  B.wR = 1; B.gR = lerpV(add(knee, V(0.02, 0.06, 0.1)), V(0.15, h + 0.06 + 0.52 + 0.4, 0.06), k); B.cR = 0.7;
+  B.headPitch = lerp(B.headPitch, 0.2, k); B.headYaw *= 1 - k;
+}
+
+// Lying on the back, head toward +x (Colony Sim's sleep: arms by the sides, toes up), breathing slowly;
+// collapsed, the head lolls to one side and the breath is quick.
+function lie(t, s, period, collapsed) {
+  const br = breathOf(t, period, s, collapsed ? 0.006 : 0.007);
+  const P = { f: UP, u: X, softIK: true, sagPoles: true, breath: br, lean: 0, pelvis: V(0, 0.13 * s, 0) };
+  const roll = collapsed ? 0.25 : 0;
+  for (let i = 0; i < 2; i++) {
+    const sg = i ? 1 : -1, a = V(-0.84 * s, 0.08 * s, sg * (collapsed ? 0.18 : 0.13) * s);
+    P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, norm(V(0.1, 1, sg * (collapsed ? 0.6 : 0.25))), 0.15 * s);
+  }
+  P.armL = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s }; P.armR = { sw: collapsed ? 0.9 : 0.05, reach: 0.52 * s, out: (collapsed ? 0.25 : 0.1) * s };
+  P.headPitch = collapsed ? 0.5 : 0.1; P.headYaw = collapsed ? 0.6 : 0; P.sideLean = roll * 0.3;
+  P.handL = { thumb: UP, curl: 0.35 }; P.handR = { thumb: UP, curl: collapsed ? 0.15 : 0.35 };
+  return { J: buildPose(s, P), items: [], contacts: {} };
+}
+
+// Squatting low, heels down, arms forward over the knees for balance (Colony Sim's latrine squat).
+const squatKeys = track([
+  { t: 0, pel: V(-0.12, 0.4, 0), lean: 0.42, chestLean: 0.1, headPitch: 0.1, headYaw: 0 },
+  { t: 0.5, pel: V(-0.13, 0.39, 0), lean: 0.45, chestLean: 0.12, headPitch: 0.2, headYaw: 0.3 },
+]);
+
+// Talking: weight on one leg, both hands working in front of the chest by turns, the head nodding.
+const talkKeys = track([
+  { t: 0, pel: V(-0.01, 0.94, 0.02), headYaw: 0.1, headPitch: 0.05, sideLean: -0.01, gR: V(0.3, 1.0, 0.2), gL: V(0.2, 0.85, -0.2), wR: 0.85, wL: 0.4, cR: 0.25, cL: 0.4 },
+  { t: 0.2, pel: V(-0.01, 0.94, 0.02), headYaw: 0.2, headPitch: 0.12, sideLean: -0.01, gR: V(0.36, 1.12, 0.16), gL: V(0.2, 0.85, -0.2), wR: 0.95, wL: 0.4, cR: 0.1, cL: 0.4 },
+  { t: 0.4, pel: V(-0.01, 0.94, 0.0), headYaw: 0.0, headPitch: 0.0, sideLean: 0, gR: V(0.28, 0.95, 0.2), gL: V(0.32, 1.05, -0.18), wR: 0.5, wL: 0.9, cR: 0.4, cL: 0.15 },
+  { t: 0.6, pel: V(-0.01, 0.94, -0.02), headYaw: -0.15, headPitch: 0.1, sideLean: 0.01, gR: V(0.3, 1.02, 0.22), gL: V(0.36, 1.12, -0.12), wR: 0.85, wL: 0.95, cR: 0.2, cL: 0.1 },
+  { t: 0.8, pel: V(-0.01, 0.94, 0.0), headYaw: -0.05, headPitch: 0.02, sideLean: 0, gR: V(0.34, 1.1, 0.14), gL: V(0.2, 0.85, -0.2), wR: 0.9, wL: 0.4, cR: 0.15, cL: 0.4 },
+]);
+
+// Looking out: the right hand shading the eyes, the head and chest turning slowly across the view.
+const lookKeys = track([
+  { t: 0, headYaw: -0.55, twist: -0.12, headPitch: -0.08 },
+  { t: 0.45, hold: true, headYaw: 0.55, twist: 0.12, headPitch: -0.12 },
+  { t: 0.55, headYaw: 0.5, twist: 0.12, headPitch: -0.1 },
+  { t: 0.95, hold: true, headYaw: -0.55, twist: -0.12, headPitch: -0.08 },
+]);
+
+// Washing standing in water to the thighs: a scoop with both hands, water to the face, then rubbing
+// each forearm in turn.
+export const WATER_Y = 0.55;
+const batheKeys = track([
+  { t: 0, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.15, gL: V(0.32, 1.05, -0.12), gR: V(0.32, 1.05, 0.12), cL: 0.3, cR: 0.3 },
+  { t: 0.15, pel: V(-0.06, 0.82, 0), lean: 0.55, headPitch: 0.35, gL: V(0.5, WATER_Y + 0.04, -0.07), gR: V(0.5, WATER_Y + 0.04, 0.07), cL: 0.55, cR: 0.55 },
+  { t: 0.3, pel: V(-0.03, 0.86, 0), lean: 0.3, headPitch: 0.35, gL: V(0.27, 1.43, -0.07), gR: V(0.27, 1.43, 0.07), cL: 0.3, cR: 0.3 },
+  { t: 0.42, pel: V(-0.03, 0.87, 0), lean: 0.25, headPitch: 0.3, gL: V(0.25, 1.4, -0.11), gR: V(0.25, 1.4, 0.11), cL: 0.2, cR: 0.2 },
+  { t: 0.58, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.32, 1.05, -0.02), gR: V(0.28, 1.08, 0.18), cL: 0.1, cR: 0.35 },
+  { t: 0.7, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.3, 1.12, 0.06), gR: V(0.32, 1.02, 0.2), cL: 0.1, cR: 0.35 },
+  { t: 0.82, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.28, 1.08, -0.2), gR: V(0.32, 1.05, 0.02), cL: 0.35, cR: 0.1 },
+  { t: 0.92, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.32, 1.02, -0.2), gR: V(0.3, 1.12, -0.06), cL: 0.35, cR: 0.1 },
+]);
+
+/* ============================== CARRYING ============================== */
+
+// Colony Sim's carry layout (rig.js carryLayout): a log of 4 ft or more rides on the right shoulder
+// along the way walked, the right hand on it; shorter logs across the forearms in front of the chest;
+// stone held in front at the forearms. Dragging: a log too heavy to lift drags behind on its butt, the
+// right hand back on its end. Each walks across the scene, as a pass with nothing in the way.
+export const SH_U = 0.427, SH_R = 0.18, ARM_U = 0.28, ARM_F = 0.3;
+function carryPass(name, t, s) {
+  const A = MOVES[name], W = A.script();
+  const B = { ...BODY, ...W.body(t) };
+  const kind = A.carry, pel = B.pel;
+  const fw = X, rt = Z;
+  let items = [];
+  if (kind === 'shoulder') {
+    const sh = madd(madd(pel, UP, SH_U), rt, SH_R);
+    const c = madd(madd(sh, UP, 0.07 + 0.06), fw, 0.12);
+    B.wR = 1; B.gR = madd(madd(madd(sh, UP, 0.13 + 0.06 - 0.02), fw, 0.24), rt, -0.03); B.cR = 0.8;
+    items = [{ kind: 'log', a: madd(c, fw, -0.7), b: madd(c, fw, 0.6), r: 0.06 }];
+  } else if (kind === 'arms' || kind === 'stone') {
+    const h = madd(madd(pel, UP, ARM_U), fw, ARM_F);
+    B.wL = 1; B.wR = 1; B.gL = madd(h, rt, -0.16); B.gR = madd(h, rt, 0.16); B.cL = 0.6; B.cR = 0.6;
+    B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); B.lean = (B.lean || 0) - 0.06;
+    if (kind === 'arms') items = [0, 1, 2].map((i) => { const c = madd(madd(h, UP, 0.04 + 0.045 + (i === 2 ? 0.078 : 0)), fw, -0.1 + 0.045 + (i === 2 ? 0.045 : i * 0.09)); return { kind: 'log', a: madd(c, rt, -0.3), b: madd(c, rt, 0.3), r: 0.045 }; });
+    else items = [{ kind: 'stone', c: madd(madd(h, UP, 0.04 + 0.11), fw, 0.02), size: V(0.26, 0.2, 0.3) }];
+  } else if (kind === 'drag') {
+    // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
+    const g = madd(madd(madd(pel, fw, -0.32), UP, -0.22), rt, 0.24);
+    B.wR = 1; B.gR = g; B.cR = 0.9; B.lean = (B.lean || 0) + 0.22; B.headPitch = 0.1;
+    const end = madd(g, fw, -0.05), butt = V(end.x - 2.3, 0.1, end.z + 0.15);
+    items = [{ kind: 'log', a: butt, b: end, r: 0.1 }];
+  }
+  const { J, contacts } = poseOf(s, t, B, W.feet, null);
+  if (s !== 1) items = items.map((it) => scaleItem(it, s));
+  return { J, items, contacts };
+}
+function scaleItem(it, s) {
+  const o = { ...it };
+  for (const k of ['a', 'b', 'c', 'size']) if (it[k]) o[k] = mul(it[k], s);
+  if (it.r != null) o.r = it.r * s;
+  return o;
+}
+// The carrying walks: eight steps across, the arms not swinging under a load (the free left arm swings
+// with a shoulder log, less than empty).
+function carryScript(kind) {
+  const T = kind === 'drag' ? 0.75 : 0.6, len = kind === 'drag' ? 0.5 : 0.62;
+  const w = walk({ x0: START, steps: [len, len, len, len, len, len, len, 0], T, arms: kind === 'shoulder' ? 0.25 : kind === 'drag' ? 0.2 : 0 });
+  const keys = withBody(w.keys.map((k) => ({ ...k, lean: kind === 'drag' ? 0.1 : 0.04 })));
+  const c = curve(keys);
+  return { feet: { L: w.L, R: w.R }, body: (t) => c(t), end: w.t, x: w.x };
+}
+
+/* ============================== PASSES ============================== */
+
+// The obstructions, at scale 1.
+export const POLE_R = 0.04;
+export const HEAD_POLE = { kind: 'pole', y: 1.54, r: POLE_R };      // its underside at 1.50 m: chin height
+export const CHEST_POLE = { kind: 'pole', y: 1.12, r: POLE_R };     // underside 1.08 m: mid chest
+export const KNEE_POLE = { kind: 'pole', y: 0.5, r: POLE_R };       // underside 0.46 m: just above the knee
+export const SHIN_WALL = { kind: 'wall', x0: 0, x1: 0.2, h: 0.3 };
+export const WAIST_WALL = { kind: 'wall', x0: 0, x1: 0.24, h: 0.95 };
+export const SHIN_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.3 };
+export const WAIST_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.95 };
+export const STAIRS = { kind: 'stairs', x0: 0, rise: 0.18, tread: 0.28, n: 4, top: 2.2 };
+
+// Duck under a pole at head height: walking up, the knees soften and the pelvis drops a little, the
+// trunk tips forward a little and the upper back and neck round so the head goes down and forward;
+// two short steps under, the eyes on the ground ahead, then straightening once the shoulders are past.
+function duckHeadScript() {
+  const w1 = walk({ x0: START, steps: [0.66, 0.66, 0.6], T: 0.56 });
+  // under the pole: shorter, slower steps with the knees bent
+  const w2 = walk({ x0: w1.x, L: w1.L, R: w1.R, first: w1.next, t0: w1.t, steps: [0.5, 0.48, 0.48], T: 0.66, arms: 0.15, lift: 0.08 });
+  const w3 = walk({ x0: w2.x, L: w2.L, R: w2.R, first: w2.next, t0: w2.t, steps: [0.6, 0.66, 0.0], T: 0.56 });
+  const c = curve(withBody([...w1.keys, ...w2.keys.slice(1), ...w3.keys.slice(1)]));
+  // how far ducked, from where the pelvis is at every instant (keyed only at the walk's keys it would
+  // fold the trunk in one key interval and snap the head down)
+  const body = (t) => {
+    const b = c(t), x = b.pel.x, d = smooth((x + 1.05) / 0.6) * (1 - smooth((x - 0.3) / 0.5));
+    return { ...b, pel: V(x, b.pel.y - 0.1 * d, b.pel.z), lean: 0.03 + 0.3 * d, chestLean: 0.48 * d, headPitch: 0.05 + 0.5 * d };
+  };
+  return { feet: { L: w3.L, R: w3.R }, body, end: w3.t, x: w3.x };
+}
+
+// Duck under a pole at chest height: down into a deep crouch walk (a three-point crouch), the left
+// hand put to the ground beside and ahead of the feet at each step to steady the body, the right hand
+// low behind the hip dragging a sack; the head and trunk low until the hips are past, then up.
+function duckChestScript() {
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.55, 0.0], T: 0.62, arms: 0.2 });
+  const keys = [...wa.keys];
+  const t0 = wa.t, STEP = 0.3, N = 8, CY = 0.72;
+  let xl = L[L.length - 1].at.x, xr = R[R.length - 1].at.x, t = t0 + 0.25;
+  const hand = (x) => ({ at: V(x, 0.045, -0.25), dir: norm(V(1, -0.05, 0.25)) });
+  const HL = [{ at: V(Math.max(xl, xr) + 0.1, 0.75, -0.22) }];   // hanging; it goes down with the drop
+  // the drop into the crouch, the feet together under the hips
+  keys.push({ t: t0 + 0.55, pel: V((xl + xr) / 2 + 0.02, 0.45, 0.0), lean: 0.9, chestLean: 0.45, headPitch: -0.45, sideLean: -0.18 });
+  for (let i = 0; i < N; i++) {
+    // the hand first, a little ahead of where the feet will be; then the right foot; then the left
+    // closing up almost level with it, so neither foot trails far behind the hips
+    const front = Math.max(xr, xl);
+    // (the first goes down with the drop, under the shoulder where it is then)
+    HL.push(i ? { ...hand(front + STEP + 0.3), t0: t, t1: t + 0.26, lift: 0.07 } : { ...hand(front + 0.42), t0: t0 + 0.15, t1: t0 + 0.6, lift: 0.02 });
+    const tR = t + 0.2, tL = t + 0.44;
+    const pl = xl;
+    xr = front + STEP; R.push({ at: V(xr, ANK, 0.15), t0: tR, t1: tR + 0.26, lift: 0.06, roll: 0.1 });
+    xl = xr - 0.04; L.push({ at: V(xl, ANK, -0.13), t0: tL, t1: tL + 0.26, lift: 0.06, roll: 0.1 });
+    keys.push({ t: tR + 0.26, pel: V((xr + pl) / 2 - 0.02, 0.46, 0.02), lean: 0.92, chestLean: 0.46, headPitch: -0.47, sideLean: -0.18 });
+    keys.push({ t: tL + 0.26, pel: V((xr + xl) / 2 - 0.04, 0.44, -0.01), lean: 0.9, chestLean: 0.45, headPitch: -0.45, sideLean: -0.16 });
+    t += CY;
+  }
+  // up once the hips are past the pole
+  keys.push({ t: t + 0.6, pel: V(xl + 0.05, 0.9, 0), lean: 0.12, chestLean: 0.0, headPitch: 0.1, sideLean: 0 });
+  const tUp = t;
+  const wb = walk({ x0: (xl + xr) / 2, L, R, first: 'R', t0: tUp + 0.7, steps: [0.55, 0.62, 0.62, 0.0], T: 0.62, arms: 0.2 });
+  keys.push(...wb.keys.slice(1).map((k) => ({ ...k, lean: 0.06, chestLean: 0, headPitch: 0.1, sideLean: 0 })));
+  const body = curve(withBody(keys.map((k, i) => (i < wa.keys.length ? { ...k, lean: 0.06, chestLean: 0, headPitch: 0.1, sideLean: 0 } : k))));
+  return {
+    feet: { L, R }, hands: { L: HL },
+    body: (tt) => {
+      const b = body(tt);
+      b.wL = smooth((tt - t0) / 0.5) * (1 - smooth((tt - tUp) / 0.4)); b.cL = lerp(0.35, 0.05, b.wL);
+      b.kp = V(1, 0.3, 0);
+      // the sack: the right hand low behind the hip
+      b.wR = 1; b.gR = V(b.pel.x - 0.08, Math.max(0.12, b.pel.y - 0.5), 0.3); b.cR = 0.9; b.poleR = V(0.3, 0, 1);
+      return b;
+    },
+    end: wb.t, x: wb.x,
+  };
+}
+
+// Belly crawl under a pole at knee height (the low crawl): down to the knees and hands, lowered onto
+// the belly; then push-pull - both forearms reach forward and the right knee draws up beside the hip,
+// then the arms pull and the right leg pushes, the body sliding along the ground; past the pole, the
+// hands push the chest up, a knee comes under, and up to standing.
+function crawlScript() {
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.32, 0.22, 0.0], T: 0.6, arms: 0.2 });
+  const t0 = wa.t;   // standing still, feet together at x = xs
+  const xs = wa.x;
+  const keys = [...wa.keys.map((k) => ({ ...k }))];
+  const K = (t, o) => keys.push({ t, ...o });
+  const toe = norm(V(-1, -0.25, 0));      // kneeling: the toes behind the ankle, tucked
+  // Down and up both turn about the knees: a knee stays where it was put down, the hip swings on a
+  // thigh's length around it (a = 0 upright, ~pi/2 lying), and the shin lies flat behind it. The
+  // pelvis is 0.04 ahead of the hips along the trunk.
+  const THIGH = 0.45, SHIN = 0.44, KY = 0.06;
+  const hipOn = (kn, a, pitch = a) => V(kn + THIGH * Math.sin(a) + 0.04 * Math.sin(pitch), KY + THIGH * Math.cos(a) + 0.04 * Math.cos(pitch), 0);
+  // a swing of the hips about the knees, keyed every ~0.12 rad so the pelvis follows the arc (a
+  // chord between two keys would bring the hip closer to the ankle and bend the knee into the ground)
+  const arc = (kn, tA, tB, aA, aB, pA, pB, hA, hB) => {
+    const n = Math.max(1, Math.ceil(Math.abs(aB - aA) / 0.12));
+    for (let i = 1; i <= n; i++) {
+      const u = i / n, e = u * u * (3 - 2 * u), a = lerp(aA, aB, e), p = lerp(pA, pB, e);
+      K(lerp(tA, tB, u), { pel: hipOn(kn, a, p), pitch: p, lean: 0, headPitch: lerp(hA, hB, e) });
+    }
+  };
+  const kn = xs + 0.05;                    // where the knees go down
+  // kneel: one foot then the other steps back onto its knee (shin flat, toes tucked)
+  L.push({ at: V(kn - SHIN + 0.01, 0.11, -0.12), dir: toe, t0: t0 + 0.15, t1: t0 + 0.75, lift: 0.05, roll: 0.2 });
+  R.push({ at: V(kn - SHIN + 0.01, 0.11, 0.12), dir: toe, t0: t0 + 0.35, t1: t0 + 0.95, lift: 0.05, roll: 0.2 });
+  K(t0 + 0.5, { pel: V(kn + 0.02, 0.66, 0), pitch: 0.1, lean: 0.2, headPitch: 0.15, aL: V(0.4, 0.52, 0.1), aR: V(0.4, 0.52, 0.1) });
+  K(t0 + 0.95, { pel: hipOn(kn, 0.02, 0.12), pitch: 0.12, lean: 0.1, headPitch: 0.1, aL: V(0.5, 0.52, 0.1), aR: V(0.5, 0.52, 0.1) });
+  K(t0 + 1.6, { pel: hipOn(kn, 0.15, 1.52), pitch: 1.52, lean: 0.0, headPitch: -0.8 });    // on hands and knees
+  arc(kn, t0 + 1.7, t0 + 2.4, 0.15, 1.47, 1.52, 1.5, -0.8, -0.85);                            // down onto the belly
+  // lying, the leg is straight along the ground: the ankle a leg's length behind the hip
+  const px0 = hipOn(kn, 1.47, 1.5).x, lieX = px0 - 0.04 - 0.9;
+  L.push({ at: V(lieX, 0.07, -0.12), dir: norm(V(-1, -0.6, 0)), t0: t0 + 2.05, t1: t0 + 2.5, lift: 0.02, roll: 0, free: true });
+  R.push({ at: V(lieX, 0.07, 0.12), dir: norm(V(-1, -0.6, 0)), t0: t0 + 2.1, t1: t0 + 2.55, lift: 0.02, roll: 0, free: true });
+  // hands: down under the shoulders on all fours, then forward to forearms flat as the body lowers
+  const HL = [{ at: V(xs + 0.4, 0.4, -0.18) }], HR = [{ at: V(xs + 0.4, 0.4, 0.18) }];
+  const handAt = (x, z) => ({ at: V(x, 0.04, z), dir: norm(V(1, 0, -z * 1.5)) });
+  HL.push({ ...handAt(kn + 0.6, -0.2), t0: t0 + 0.95, t1: t0 + 1.45, lift: 0.02 });
+  HR.push({ ...handAt(kn + 0.62, 0.2), t0: t0 + 1.0, t1: t0 + 1.5, lift: 0.02 });
+  HL.push({ ...handAt(px0 + 0.39, -0.24), t0: t0 + 1.75, t1: t0 + 2.35, lift: 0.04 });
+  HR.push({ ...handAt(px0 + 0.4, 0.24), t0: t0 + 1.77, t1: t0 + 2.37, lift: 0.04 });
+  // the crawl: each cycle reach (both forearms forward 0.42 m, right knee up), then pull and push
+  let px = px0, t = t0 + 2.6, ax = lieX;
+  const CY = 1.5, ADV = 0.4, N = 6;
+  for (let i = 0; i < N; i++) {
+    const hx = px + 0.37 + ADV;
+    HL.push({ ...handAt(hx + 0.02, -0.24), t0: t, t1: t + 0.5, lift: 0.07 });
+    HR.push({ ...handAt(hx, 0.24), t0: t + 0.08, t1: t + 0.58, lift: 0.07 });
+    // the right knee draws up and out beside the hip; the left leg trails straight
+    R.push({ at: V(ax + 0.34, 0.07, 0.36), dir: norm(V(-0.6, -0.4, 0.7)), t0: t + 0.1, t1: t + 0.6, lift: 0.05, roll: 0 });
+    K(t + 0.6, { pel: V(px + 0.03, 0.14, -0.02), pitch: 1.5, lean: -0.03, headPitch: -0.95, sideLean: 0.06, roll: -0.12 });
+    // pull with the arms, push with the right leg: the body slides ADV
+    px += ADV; ax += ADV;
+    // (the straightened legs drag on their toes: they bear nothing, and are not held in place)
+    R.push({ at: V(ax, 0.07, 0.12), dir: norm(V(-1, -0.6, 0)), t0: t + 0.75, t1: t + 1.4, lift: 0.01, roll: 0, free: true });
+    L.push({ at: V(ax, 0.07, -0.12), dir: norm(V(-1, -0.6, 0)), t0: t + 0.75, t1: t + 1.4, lift: 0.005, roll: 0, free: true });
+    K(t + 1.4, { pel: V(px, 0.13, 0), pitch: 1.5, lean: 0, headPitch: -0.85, sideLean: 0, roll: 0 });
+    // the arms stay where they pulled to: the next reach starts from there
+    t += CY;
+  }
+  // up: hands under the shoulders, the feet tuck their toes, and the hips swing back up over knees
+  // that stay where they lie (a leg's thigh-length ahead of the ankles' shin-length)
+  const kn2 = px - 0.04 * Math.sin(1.5) - THIGH * Math.sin(1.47), hx = px + 0.33;
+  HL.push({ ...handAt(hx - 0.02, -0.2), t0: t, t1: t + 0.4, lift: 0.04 });
+  HR.push({ ...handAt(hx, 0.2), t0: t + 0.05, t1: t + 0.45, lift: 0.04 });
+  L.push({ at: V(ax + 0.01, 0.11, -0.12), dir: toe, t0: t + 0.3, t1: t + 0.6, lift: 0.02, roll: 0 });
+  R.push({ at: V(ax + 0.01, 0.11, 0.12), dir: toe, t0: t + 0.35, t1: t + 0.65, lift: 0.02, roll: 0 });
+  K(t + 0.35, { pel: V(px, 0.13, 0), pitch: 1.5, lean: 0, headPitch: -0.85 });
+  arc(kn2, t + 0.45, t + 1.2, 1.47, 0.15, 1.5, 1.52, -0.85, -0.75);                         // back on hands and knees
+  K(t + 1.4, { hold: true, pel: hipOn(kn2, 0.13, 1.5), pitch: 1.5, lean: 0.0, headPitch: -0.7 });
+  K(t + 1.95, { pel: hipOn(kn2, 0.02, 0.3), pitch: 0.3, lean: 0.12, headPitch: 0.0 });       // up onto the knees
+  HL.push({ at: V(kn2 + 0.3, 0.5, -0.22), t0: t + 1.3, t1: t + 1.9, lift: 0.05 });
+  HR.push({ at: V(kn2 + 0.3, 0.5, 0.22), t0: t + 1.32, t1: t + 1.92, lift: 0.05 });
+  // the right foot forward flat (half kneeling, shin upright), then stand on it
+  R.push({ at: V(kn2 + 0.5, ANK, 0.12), t0: t + 1.85, t1: t + 2.35, lift: 0.08, roll: 0 });
+  K(t + 2.5, { pel: V(kn2 + 0.16, 0.6, 0), pitch: 0.1, lean: 0.35, headPitch: 0.1, aL: V(0.3, 0.52, 0.1), aR: V(0.3, 0.52, 0.1) });
+  L.push({ at: V(kn2 + 0.5, ANK, -0.1), t0: t + 2.75, t1: t + 3.25, lift: 0.1, roll: 0.15 });
+  K(t + 3.35, { pel: V(kn2 + 0.48, 0.93, 0), pitch: 0, lean: 0.03, headPitch: 0.05, aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07) });
+  const wb = walk({ x0: kn2 + 0.5, L, R, first: 'R', t0: t + 3.55, steps: [0.6, 0.66, 0.0], T: 0.56 });
+  keys.push(...wb.keys.slice(1));
+  const tHands0 = t0 + 0.9, tHands1 = t + 1.4;
+  const body = curve(withBody(keys.sort((a, b) => a.t - b.t)));
+  return {
+    feet: { L, R }, hands: { L: HL, R: HR },
+    body: (tt) => {
+      const b = body(tt), w = smooth((tt - tHands0) / 0.5) * (1 - smooth((tt - tHands1) / 0.4));
+      b.wL = w; b.wR = w; b.cL = lerp(0.35, 0.1, w); b.cR = lerp(0.35, 0.1, w);
+      b.poleL = w > 0 ? V(-0.3, 0.2, -1) : V(0, 0, 0); b.poleR = w > 0 ? V(-0.3, 0.2, 1) : V(0, 0, 0);
+      // lying, the right knee draws up out to the side along the ground, not down into it
+      const prone = smooth((tt - (t0 + 2.2)) / 0.3) * (1 - smooth((tt - (tHands1 - 0.6)) / 0.3));
+      if (prone > 0) b.kR = V(0, -0.12, prone);
+      return b;
+    },
+    end: wb.t, x: wb.x,
+  };
+}
+
+// Step over a wall at shin height: a normal approach; the lead (right) leg lifts with the hip and knee
+// well flexed so the toe clears the top by about 10 cm, lands beyond, and the trail leg follows, the
+// hip lifting and turning out a little; the arms open for balance.
+function stepOverScript(W) {
+  const h = W.h, x0 = W.x0, x1 = W.x1;
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  // the approach puts the trail (left) foot about 0.4 m before the wall, the right a step behind it
+  const wa = walk({ x0: START, L, R, steps: [0.55, 0.53, 0.52], first: 'L', T: 0.56 });
+  const lx = L[L.length - 1].at.x, t0 = wa.t;
+  const clear = h + 0.1;           // the toe's clearance over the top
+  const land = x1 + 0.25;
+  // the lead foot: up steeply before the near edge, along over the top, down past the far edge (the
+  // shin, angled back from the ankle, crosses the far corner only once the foot is well beyond it)
+  R.push({ at: V(land, ANK, 0.1), t0, t1: t0 + 0.75, via: [V(x0 - 0.18, clear + 0.1, 0.12), V(x1 + 0.02, clear + 0.14, 0.12), V(land + 0.04, ANK + 0.12, 0.11)], roll: 0.2 });
+  // the trail foot: the hip lifts and turns out, the knee high, the foot tucked up behind
+  L.push({ at: V(land + 0.55, ANK, -0.1), t0: t0 + 0.72, t1: t0 + 1.55, via: [V(lx + 0.06, clear + 0.02, -0.14), V(x0 - 0.05, clear + 0.2, -0.15), V(x1 + 0.12, clear + 0.18, -0.15), V(land + 0.42, ANK + 0.1, -0.1)], roll: 0.1 });
+  const keys = [...wa.keys];
+  keys.push({ t: t0 + 0.35, pel: V(lx + 0.08, 0.95, -0.03), aL: V(0.35, 0.5, 0.2), aR: V(-0.2, 0.52, 0.15), lean: 0.06, headPitch: 0.35 });
+  keys.push({ t: t0 + 0.78, pel: V((lx + land) / 2, 0.895, 0.0), aL: V(0.2, 0.5, 0.22), aR: V(0.1, 0.52, 0.18), lean: 0.1, headPitch: 0.3 });
+  keys.push({ t: t0 + 1.25, pel: V(land + 0.03, 0.95, 0.03), aL: V(-0.2, 0.52, 0.12), aR: V(0.3, 0.5, 0.18), lean: 0.04, headPitch: 0.15 });
+  const wb = walk({ x0: land + 0.27, L, R, first: 'R', t0: t0 + 1.65, steps: [0.6, 0.62, 0.0], T: 0.56 });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
+  return { feet: { L, R }, body: c, end: wb.t, x: wb.x };
+}
+
+// Climb over a waist-high wall (a slow step vault, the safety vault): the left hand goes on the top,
+// the right foot steps up onto it, the weight comes over the hand, the left leg swings through between
+// hand and foot and steps down on the far side, the hand lets go and the right foot comes down after.
+function climbOverScript(W) {
+  const h = W.h, x0 = W.x0, x1 = W.x1, mid = (x0 + x1) / 2;
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  // the approach ends with the feet together about 0.35 m before the wall
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.45, 0.0], first: 'R', T: 0.6 });
+  const fx = L[L.length - 1].at.x, t0 = wa.t;
+  const top = h + ANK;
+  const HL = [{ at: V(fx + 0.3, 0.85, -0.25) }];
+  // the left hand on the top, fingers forward over the far edge
+  HL.push({ at: V(mid - 0.02, h + 0.035, -0.15), dir: norm(V(1, -0.15, 0.1)), t0: t0, t1: t0 + 0.5, via: [V(x0 - 0.1, h + 0.22, -0.2), V(x0 + 0.06, h + 0.12, -0.17)] });
+  // the right foot up onto the top: a high step, the knee up near the chest
+  R.push({ at: V(mid - 0.02, top, 0.1), dir: flatToe(0.3), t0: t0 + 0.35, t1: t0 + 0.95, via: [V(fx + 0.02, 0.55, 0.16), V(x0 - 0.2, 0.85, 0.2), V(x0 - 0.06, top + 0.1, 0.16)], roll: 0.25 });
+  // the left foot pushes off as the hips rise over the hand and the right foot, and swings through
+  // between them (knee folded), over the top and down to the ground beyond
+  L.push({ at: V(x1 + 0.5, ANK, -0.08), t0: t0 + 1.05, t1: t0 + 2.4, via: [V(fx - 0.05, 0.6, -0.18), V(mid + 0.04, top + 0.22, -0.2), V(x1 + 0.32, top + 0.02, -0.15)], roll: 0.35 });
+  HL.push({ at: V(x1 + 0.62, 0.85, -0.3), t0: t0 + 1.8, t1: t0 + 2.3, via: [V(mid + 0.06, h + 0.2, -0.2), V(x1 + 0.4, h + 0.12, -0.28)] });
+  // the right foot pushes off the top as the left lands (before the hips drop below it) and comes down
+  R.push({ at: V(x1 + 0.55, ANK, 0.12), t0: t0 + 1.9, t1: t0 + 2.6, via: [V(x1 + 0.2, top + 0.02, 0.15), V(x1 + 0.45, 0.4, 0.14)], roll: 0 });
+  const keys = [...wa.keys];
+  const K = (t, o) => keys.push({ t, ...o });
+  K(t0 + 0.4, { pel: V(fx - 0.08, 0.92, -0.02), lean: 0.3, chestLean: 0.1, headPitch: 0.35, aR: V(0.3, 0.52, 0.15) });
+  K(t0 + 0.95, { pel: V(fx - 0.12, 0.97, -0.04), lean: 0.5, chestLean: 0.12, headPitch: 0.45, aR: V(-0.1, 0.45, 0.8) });
+  // the spring: the left foot pushes off and the hips go up and over the hand and the right foot, the
+  // trunk folded far forward so the straight arm stays under the shoulder; the left leg tucks through
+  K(t0 + 1.2, { pel: V(fx - 0.02, 1.02, -0.03), lean: 0.8, chestLean: 0.15, headPitch: 0.4, aR: V(-0.4, 0.4, 1.1) });
+  K(t0 + 1.5, { pel: V(mid - 0.42, top + 0.36, -0.02), lean: 1.05, chestLean: 0.15, headPitch: 0.2, aR: V(-0.4, 0.4, 1.2) });
+  K(t0 + 1.8, { pel: V(mid - 0.08, top + 0.36, 0.0), lean: 0.8, chestLean: 0.1, headPitch: 0.3, aR: V(-0.3, 0.4, 1.1) });
+  K(t0 + 2.1, { pel: V(x1 + 0.05, top + 0.3, 0.02), lean: 0.5, chestLean: 0.05, headPitch: 0.35, aR: V(0.2, 0.5, 0.6) });
+  K(t0 + 2.45, { pel: V(x1 + 0.33, 0.95, 0.02), lean: 0.3, chestLean: 0.05, headPitch: 0.3, aR: V(0.4, 0.52, 0.25) });
+  K(t0 + 2.75, { pel: V(x1 + 0.46, 0.9, 0.02), lean: 0.08, chestLean: 0, headPitch: 0.15, aR: V(0.05, 0.52, 0.07) });
+  K(t0 + 3.05, { pel: V(x1 + 0.48, 0.93, 0.0), lean: 0.04, chestLean: 0, headPitch: 0.1 });
+  const wb = walk({ x0: x1 + 0.49, L, R, first: 'L', t0: t0 + 3.15, steps: [0.6, 0.62, 0.0], T: 0.58 });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, chestLean: 0, headPitch: 0.1, ...k }))));
+  const tw0 = t0 + 0.1, tw1 = t0 + 1.55;
+  return {
+    feet: { L, R }, hands: { L: HL },
+    body: (t) => {
+      const b = c(t); b.wL = smooth((t - tw0) / 0.35) * (1 - smooth((t - tw1) / 0.3)); b.cL = lerp(0.35, 0.15, b.wL);
+      // a foot on the top, or swinging through over it, folds its knee up toward the chest, not into the wall
+      const up = (a0, a1) => smooth((t - a0) / 0.2) * (1 - smooth((t - a1) / 0.2));
+      const r = up(t0 + 0.35, t0 + 2.3), l = up(t0 + 1.0, t0 + 1.85), on = smooth((t - (t0 + 0.9)) / 0.4);
+      // (once the foot is on the top the knee bends in the leg's own plane: a set pole would lie along
+      // the leg as the hips come over the foot, and the knee would flip)
+      b.kR = on > 0 ? V(0, 0, 0) : norm(V(1 - 0.65 * r, r, 0.12));
+      b.kL = norm(V(1 - 0.55 * l, l, -0.12 - 0.08 * l));
+      if (b.wL > 0) b.poleL = V(-0.2, 0.5, -1);   // the bearing arm's elbow out and up, off the edge
+      return b;
+    },
+    end: wb.t, x: wb.x,
+  };
+}
+
+// Step up onto a ledge at shin height, or climb a flight of stairs: the lead foot placed flat on the
+// step, the body brought up over it by that leg (the trunk leaning a little forward), the trail foot
+// passing up to the next step - step over step - and the last step closing beside the other.
+function stepUpScript(S) {
+  const steps = S.kind === 'stairs' ? Array.from({ length: S.n }, (_, i) => ({ x: S.x0 + i * S.tread + S.tread * 0.45, y: (i + 1) * S.rise })) : [{ x: S.x0 + 0.25, y: S.h }];
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.5], first: 'R', T: 0.56 });
+  const keys = [...wa.keys];
+  const plans = { L, R };
+  let t = wa.t, side = wa.next;
+  const P = 0.62;   // a step every P seconds: the lead foot's swing 0.45 s, the body rising over it after
+  const up = (sd, x, y, tt, dur) => {
+    const pl = plans[sd], z = sd === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at;
+    pl.push({ at: V(x, y + ANK, z), t0: tt, t1: tt + dur, via: V((from.x + x) / 2 - 0.05, Math.max(from.y, y + ANK) + 0.13, z), roll: 0.18 });
+  };
+  let ground = 0;
+  for (const st of steps) {
+    up(side, st.x, st.y, t, 0.45);
+    // as the lead foot lands the pelvis is still at the old level; it rises over that foot while the
+    // trail foot swings up past it
+    keys.push({ t: t + 0.45, pel: V(st.x - 0.3, ground + 0.9, 0.02 * (side === 'L' ? 1 : -1)), lean: 0.18, headPitch: 0.3, aL: V(side === 'L' ? -0.2 : 0.2, 0.52, 0.07), aR: V(side === 'L' ? 0.2 : -0.2, 0.52, 0.07) });
+    keys.push({ t: t + 0.85, pel: V(st.x - 0.06, st.y + 0.9, 0), lean: 0.14, headPitch: 0.25, aL: V(0, 0.52, 0.07), aR: V(0, 0.52, 0.07) });
+    ground = st.y; t += P; side = side === 'L' ? 'R' : 'L';
+  }
+  const last = steps[steps.length - 1];
+  up(side, last.x + 0.02, last.y, t, 0.45);
+  keys.push({ t: t + 0.7, pel: V(last.x, last.y + 0.94, 0), lean: 0.03, headPitch: 0.1, aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07) });
+  const wb = walk({ x0: last.x + 0.01, L, R, first: side === 'L' ? 'R' : 'L', t0: t + 0.8, steps: [0.6, 0.62, 0.0], T: 0.56, y: last.y });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
+  return { feet: { L, R }, body: c, end: wb.t, x: wb.x, y: last.y };
+}
+
+// Climb up onto a waist-high ledge (a mantle): both hands on the top edge, a dip and a spring, the
+// feet scrabbling onto the face while the arms pull and then press the hips up to the edge; the right
+// foot up onto the top beside the hands (knee to the chest), the weight over it, the hands off, and up
+// to standing on the top as the left foot comes up beside it.
+function climbUpScript(S) {
+  const h = S.h, ex = S.x0;
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.36, 0.0], first: 'R', T: 0.6 });
+  const t0 = wa.t, fx = Math.max(L[L.length - 1].at.x, R[R.length - 1].at.x);
+  const top = h + ANK;
+  const HL = [{ at: V(fx + 0.2, 0.85, -0.24) }], HR = [{ at: V(fx + 0.2, 0.85, 0.24) }];
+  const handTop = (z) => ({ at: V(ex + 0.16, h + 0.035, z), dir: norm(V(1, -0.1, z * -0.6)), via: [V(ex - 0.12, h + 0.25, z * 1.1), V(ex + 0.06, h + 0.15, z)] });
+  HL.push({ ...handTop(-0.2), t0, t1: t0 + 0.5 });
+  HR.push({ ...handTop(0.2), t0: t0 + 0.05, t1: t0 + 0.55 });
+  // the spring: both feet leave the ground and hang below the hips, legs nearly straight down the face
+  // (a bent knee would point into the ledge), following the hips up as the arms pull and press
+  const hang = (z, y) => ({ at: V(ex - 0.27, y, z), dir: norm(V(0.35, -1, 0)), free: true });
+  L.push({ ...hang(-0.1, 0.1), t0: t0 + 0.92, t1: t0 + 1.3, lift: 0.04, roll: 0.3 });
+  R.push({ ...hang(0.1, 0.1), t0: t0 + 0.95, t1: t0 + 1.33, lift: 0.04, roll: 0.3 });
+  L.push({ ...hang(-0.1, 0.32), t0: t0 + 1.33, t1: t0 + 1.7, lift: 0.0 });
+  R.push({ ...hang(0.1, 0.32), t0: t0 + 1.35, t1: t0 + 1.72, lift: 0.0 });
+  // the right foot up onto the top beside the hands
+  R.push({ at: V(ex + 0.2, top, 0.12), t0: t0 + 1.75, t1: t0 + 2.3, via: [V(ex - 0.36, 0.62, 0.16), V(ex - 0.1, top + 0.08, 0.15)], roll: 0 });
+  // standing up on it, the left foot comes off the face and up beside it
+  L.push({ at: V(ex + 0.3, top, -0.11), t0: t0 + 2.45, t1: t0 + 3.15, via: [V(ex - 0.34, 0.62, -0.15), V(ex - 0.12, top + 0.2, -0.14)], roll: 0 });
+  HL.push({ at: V(ex + 0.45, h + 0.8, -0.3), t0: t0 + 2.4, t1: t0 + 2.9, lift: 0.08 });
+  HR.push({ at: V(ex + 0.45, h + 0.8, 0.3), t0: t0 + 2.42, t1: t0 + 2.92, lift: 0.08 });
+  const keys = [...wa.keys];
+  const K = (t, o) => keys.push({ t, ...o });
+  K(t0 + 0.5, { pel: V(fx - 0.05, 0.9, 0), lean: 0.3, chestLean: 0.05, headPitch: 0.35 });
+  K(t0 + 0.85, { pel: V(fx - 0.08, 0.78, 0), lean: 0.35, chestLean: 0.1, headPitch: 0.4 });     // the dip
+  K(t0 + 1.3, { pel: V(ex - 0.24, h + 0.05, 0), lean: 0.45, chestLean: 0.1, headPitch: 0.35 });  // pulled up
+  K(t0 + 1.7, { pel: V(ex - 0.27, h + 0.32, 0), lean: 1.0, chestLean: 0.1, headPitch: 0.1 });    // pressed out
+  K(t0 + 2.0, { pel: V(ex - 0.29, h + 0.41, 0), lean: 1.15, chestLean: 0.15, headPitch: 0.15 });  // hips up and back: room for the foot
+  K(t0 + 2.3, { pel: V(ex - 0.2, h + 0.44, 0.02), lean: 1.0, chestLean: 0.15, headPitch: 0.15 });
+  K(t0 + 2.9, { pel: V(ex + 0.12, h + 0.55, 0.02), lean: 0.45, chestLean: 0.1, headPitch: 0.2 });
+  K(t0 + 3.45, { pel: V(ex + 0.25, h + 0.93, 0), lean: 0.04, chestLean: 0, headPitch: 0.1 });
+  const wb = walk({ x0: ex + 0.25, L, R, first: 'R', t0: t0 + 3.6, steps: [0.6, 0.62, 0.0], T: 0.56, y: h });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, chestLean: 0, headPitch: 0.1, ...k }))));
+  const tw0 = t0 - 0.2, tw1 = t0 + 2.35;
+  return {
+    feet: { L, R }, hands: { L: HL, R: HR },
+    body: (t) => {
+      const b = c(t), w = smooth((t - tw0) / 0.35) * (1 - smooth((t - tw1) / 0.3));
+      b.wL = w; b.wR = w; b.cL = lerp(0.35, 0.3, w); b.cR = lerp(0.35, 0.3, w);
+      // a foot coming up onto the top folds its knee up toward the chest, not into the ledge
+      const up = (a0, a1) => smooth((t - a0) / 0.15) * (1 - smooth((t - a1) / 0.2));
+      const r = up(t0 + 1.62, t0 + 2.9), l = up(t0 + 2.45, t0 + 3.3);
+      b.kR = norm(V(1, 0.45 * r, 0.12)); // the left knee lifts up and out over the edge first (forward, it would strike the edge), and
+      // turns forward again before the foot is up level with it (an upward pole would then lie along the leg)
+      const hi = l * (1 - smooth((t - (t0 + 2.65)) / 0.25));
+      b.kL = norm(V(1 - 0.5 * hi, 0.45 * l + 0.75 * hi, -0.12 - 0.3 * l));
+      if (w > 0) { b.poleL = V(-0.2, 0.5, -1); b.poleR = V(-0.2, 0.5, 1); }   // elbows out and up, off the edge
+      return b;
+    },
+    end: wb.t, x: wb.x, y: h,
+  };
+}
+
+function walkScript() {
+  const w = walk({ x0: START, steps: [0.66, 0.68, 0.68, 0.68, 0.68, 0.68, 0.0], T: 0.55 });
+  return { feet: { L: w.L, R: w.R }, body: curve(withBody(w.keys)), end: w.t, x: w.x };
+}
+
+// A pass: its script made once, posed at t (held at the end once it is over).
+const scripts = new Map();
+function scriptOf(name) {
+  if (!scripts.has(name)) scripts.set(name, MOVES[name].script());
+  return scripts.get(name);
+}
+function pass(name, t, s) {
+  const W = scriptOf(name), B = { ...BODY, ...W.body(t) };
+  const { J, contacts } = poseOf(s, t, B, W.feet, W.hands);
+  const items = MOVES[name].items ? MOVES[name].items(J, t, s) : [];
+  return { J, items, contacts };
+}
+
+/* ============================== SET-DOWN ============================== */
+
+// Setting a load down and lifting it again (Colony Sim's drop): a bundle of short logs held across the
+// forearms; squat with the back straight, set it on the ground, stand empty, then back down to lift it.
+const setDownKeys = track([
+  { t: 0, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
+  { t: 0.12, hold: true, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
+  { t: 0.3, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.38, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.42, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.58, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
+  { t: 0.68, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
+  { t: 0.84, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.9, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
+]);
+const BUNDLE = V(0.42, 0.13, 0);
+function setDownItems(J, ph, s, K) {
+  // the bundle sits between the hands while held, on the ground while not
+  const hands = lerpV(J[8], J[12], 0.5);
+  const held = madd(hands, UP, 0.07 * s);
+  const c = K.load > 0.5 ? held : mul(BUNDLE, s);
+  return [0, 1, 2].map((i) => { const o = madd(madd(c, UP, (i === 2 ? 0.078 : 0) * s), X, (i === 2 ? 0 : (i - 0.5) * 0.09) * s); return { kind: 'log', a: madd(o, Z, -0.3 * s), b: madd(o, Z, 0.3 * s), r: 0.045 * s }; });
+}
+
+/* ============================== REGISTRY ============================== */
+
+const poleItems = (O) => O;
+// Each move: period (s), loop, travel, obstacle, and fn(t, s, opts). Passes cache their script.
+export const MOVES = {
+  idle: { period: 8, loop: true, fn: (t, s) => cycle('idle', t, s, { keys: idleKeys, feet: standFeet() }) },
+  'sit-ground': { period: 6, loop: true, fn: (t, s) => cycle('sit-ground', t, s, { keys: sitGroundKeys, feet: SIT_G, hands: (B, ph) => sitGroundHands(B, false, ph) }) },
+  'eat-ground': { period: 5, loop: true, fn: (t, s) => cycle('eat-ground', t, s, { keys: sitGroundKeys, feet: SIT_G, hands: (B, ph) => sitGroundHands(B, true, ph) }) },
+  'sit-cross': { period: 6, loop: true, fn: (t, s) => cycle('sit-cross', t, s, { keys: sitCrossKeys, feet: SIT_X,
+    hands: (B) => { B.kL = V(0.15, 0.3, -1); B.kR = V(0.15, 0.3, 1); B.wL = 1; B.wR = 1; B.gL = V(0.33, 0.29, -0.35); B.gR = V(0.33, 0.29, 0.34); B.cL = 0.3; B.cR = 0.3; } }) },
+  'sit-chair': { period: 6, loop: true, seat: CHAIR_H, fn: (t, s) => cycle('sit-chair', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, CHAIR_H + 0.07, 0) }), feet: seatFeet(CHAIR_H), hands: (B, ph) => seatHands(B, false, ph, CHAIR_H) }) },
+  'sit-log': { period: 6, loop: true, seat: LOG_H, fn: (t, s) => cycle('sit-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, false, ph, LOG_H) }) },
+  'eat-log': { period: 5, loop: true, seat: LOG_H, fn: (t, s) => cycle('eat-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, true, ph, LOG_H) }) },
+  sleep: { period: 8, loop: true, fn: (t, s) => lie(t, s, 8, false) },
+  collapsed: { period: 4, loop: true, fn: (t, s) => lie(t, s, 4, true) },
+  squat: { period: 6, loop: true, fn: (t, s) => cycle('squat', t, s, { keys: squatKeys, feet: standFeet(V(0.02, ANK, -0.17), V(0.02, ANK, 0.17), 0.45),
+    hands: (B) => { B.kp = V(1, 0, 0); B.aL = V(0.55, 0.5, 0.12); B.aR = V(0.55, 0.5, 0.12); } }) },
+  'set-down': { period: 5, loop: true, fn: (t, s) => {
+    const ph = frac(t / 5), K = setDownKeys(ph);
+    return cycle('set-down', t, s, { keys: () => K, feet: standFeet(V(0.02, ANK, -0.15), V(-0.02, ANK, 0.15), 0.3),
+      hands: (B) => {
+        B.kp = V(1, 0, 0);
+        const held = madd(madd(B.pel, UP, ARM_U), X, ARM_F), ground = V(BUNDLE.x, 0.1, 0);
+        const c = K.load > 0.5 ? lerpV(held, ground, K.low) : lerpV(madd(B.pel, UP, -0.4), ground, K.low);
+        const w = K.load > 0.5 ? 1 : K.low;
+        B.wL = w; B.wR = w; B.gL = madd(c, Z, -0.17); B.gR = madd(c, Z, 0.17); B.cL = 0.6; B.cR = 0.6;
+        if (K.load > 0.5 && K.low < 0.5) { B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); }
+      },
+      items: (J, p, sc) => setDownItems(J, p, sc, K) });
+  } },
+  talk: { period: 4, loop: true, fn: (t, s) => cycle('talk', t, s, { keys: talkKeys, feet: standFeet(V(0.02, ANK, -0.12), V(-0.06, ANK, 0.12), 0.2) }) },
+  look: { period: 8, loop: true, fn: (t, s) => cycle('look', t, s, { keys: (ph) => ({ ...lookKeys(ph), pel: V(-0.01, 0.94, 0) }), feet: standFeet(),
+    hands: (B) => { const hd = V(0.12, 1.62, 0.02); B.wR = 1; B.gR = madd(madd(hd, Z, 0.08), X, -0.12 + 0.0); B.cR = 0.1; B.poleR = V(0.2, 0, 1); } }) },
+  bathe: { period: 5, loop: true, water: WATER_Y, fn: (t, s) => cycle('bathe', t, s, { keys: (ph) => ({ ...batheKeys(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) }) },
+  walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
+  'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
+  'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
+  'carry-stone': { loop: false, carry: 'stone', script: () => carryScript('stone'), fn: (t, s) => carryPass('carry-stone', t, s) },
+  'carry-drag': { loop: false, carry: 'drag', script: () => carryScript('drag'), fn: (t, s) => carryPass('carry-drag', t, s) },
+  'duck-head': { loop: false, obstacle: HEAD_POLE, script: duckHeadScript, fn: (t, s) => pass('duck-head', t, s) },
+  'duck-chest': { loop: false, obstacle: CHEST_POLE, script: duckChestScript, fn: (t, s) => pass('duck-chest', t, s),
+    items: (J, t, s) => { const g = J[12]; return [{ kind: 'sack', c: V(g.x - 0.32 * s, 0.13 * s, g.z + 0.02 * s), to: g, r: 0.13 * s }]; } },
+  'crawl-under': { loop: false, obstacle: KNEE_POLE, script: crawlScript, fn: (t, s) => pass('crawl-under', t, s) },
+  'step-over': { loop: false, obstacle: SHIN_WALL, script: () => stepOverScript(SHIN_WALL), fn: (t, s) => pass('step-over', t, s) },
+  'climb-over': { loop: false, obstacle: WAIST_WALL, script: () => climbOverScript(WAIST_WALL), fn: (t, s) => pass('climb-over', t, s) },
+  'step-up': { loop: false, obstacle: SHIN_LEDGE, script: () => stepUpScript(SHIN_LEDGE), fn: (t, s) => pass('step-up', t, s) },
+  stairs: { loop: false, obstacle: STAIRS, script: () => stepUpScript(STAIRS), fn: (t, s) => pass('stairs', t, s) },
+  'climb-up': { loop: false, obstacle: WAIST_LEDGE, script: () => climbUpScript(WAIST_LEDGE), fn: (t, s) => pass('climb-up', t, s) },
+};
+// A pass's period and travel come from its script.
+for (const [name, M] of Object.entries(MOVES)) {
+  if (M.loop) { M.travel = V(0, 0, 0); continue; }
+  Object.defineProperty(M, 'period', { get: () => scriptOf(name).end, enumerable: true });
+  Object.defineProperty(M, 'travel', { get: () => { const W = scriptOf(name); return V(W.x - START, W.y || 0, 0); }, enumerable: true });
+}
+void poleItems;
+
+// The pose of a move at time t (seconds) for a figure of scale s: { J, items, contacts }.
+// A cycle loops on its period; a pass holds its last frame after it ends.
+export function move(name, t, s = 1) {
+  const M = MOVES[name];
+  if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
+  return M.fn(M.loop ? t : Math.min(Math.max(0, t), M.period), s);
+}
+
+// Capsules for checks: [a, b, r] per body part (scale s), close to the skinned mesh's surface; the
+// head as a ball. Used by the tests to keep a body clear of the ground and of what it gets past.
+export function bodyCapsules(J, s = 1) {
+  const C = (i, k, r) => [J[i], J[k], r * s];
+  const hu = norm(sub(J[4], J[3]));
+  return [
+    C(13, 17, 0.11), C(0, 1, 0.12), C(1, 2, 0.13), C(5, 9, 0.07), C(2, 3, 0.05),
+    C(5, 6, 0.05), C(6, 7, 0.04), C(7, 8, 0.03), C(9, 10, 0.05), C(10, 11, 0.04), C(11, 12, 0.03),
+    C(13, 14, 0.075), C(14, 15, 0.055), C(15, 16, 0.04), C(17, 18, 0.075), C(18, 19, 0.055), C(19, 20, 0.04),
+    [madd(J[4], hu, -0.02 * s), madd(J[4], hu, 0.03 * s), 0.11 * s],
+  ];
+}
+export const CAPSULE_NAMES = Object.freeze(['hips', 'belly', 'chest', 'shoulders', 'neck', 'upperArmL', 'forearmL', 'handL', 'upperArmR', 'forearmR', 'handR',
+  'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'head']);
+void dot;

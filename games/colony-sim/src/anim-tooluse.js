@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit ace70e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // tooluse.mjs - work with hand tools: a figure chopping, mining, hammering, spear-fishing,
 // foraging, setting a snare, cooking, picking up stones and sharpening, with the tool held in

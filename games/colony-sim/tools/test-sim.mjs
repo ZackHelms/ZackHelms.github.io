@@ -686,6 +686,94 @@ section('tools', async () => {
   check('negative: a thumb flipped for one frame fails the hand check, a strike 5 cm off fails the landing check', thumbTurn(flipped) > 0.5 && Math.abs(missed) > 0.01, thumbTurn(flipped).toFixed(2));
 });
 
+/* ---------------- moves ---------------- */
+// The stationary acts are zmh-anim's moves (anim-moves.js): which move each act plays, carried into
+// the world on the root and facing, nobody sitting on a chair that is not there, a sleeper lying flush
+// on a slope, and the hands blending into and out of them. Each check has a negative row.
+section('moves', async () => {
+  const R = await import('../src/rig.js'), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
+  const I = await import('../src/island.js'), ST = await import('../src/structures.js');
+  const isl = await island(1), look = D.FOUNDERS[1].look, c0 = { x: isl.camp.x, z: isl.camp.z };
+  const view = (act, o = {}) => ({ x: c0.x, z: c0.z, yaw: 0.4, speed: 0, act, look, carry: null, bare: false, anchor: null, seat: null, ...o });
+  const run = (st, n = 60) => { const rig = R.makeRig(st, isl); for (let i = 0; i < n; i++) R.updateRig(rig, st, 1 / 60, isl); return rig; };
+  // the kit's pose for a move, carried into the world on a frame (flat, or the ground's plane) as the host does
+  const kitAt = (rig, name, frame) => {
+    const M = MV.MOVES[name], r = MV.move(name, rig.wt + rig.vary * M.period, rig.s), y = rig.yaw, g = I.heightAt(isl, rig.x, rig.z);
+    const fw = { x: Math.cos(y), y: 0, z: Math.sin(y) }, [F, U, Rt] = frame || [fw, { x: 0, y: 1, z: 0 }, { x: -fw.z, y: 0, z: fw.x }];
+    return r.J.map((p) => ({ x: rig.x + F.x * p.x + U.x * p.y + Rt.x * p.z, y: g + F.y * p.x + U.y * p.y + Rt.y * p.z, z: rig.z + F.z * p.x + U.z * p.y + Rt.z * p.z }));
+  };
+  const GROUND = new Set(['sleep', 'collapsed', 'sit-ground', 'eat-ground', 'sit-cross']);
+  const onFrame = (rig, name) => (GROUND.has(name) ? R.groundFrame(isl, rig.x, rig.z, rig.yaw, rig.s) : null);
+  const dJ = (A, B) => A.reduce((m, p, i) => Math.max(m, Math.hypot(p.x - B[i].x, p.y - B[i].y, p.z - B[i].z)), 0);
+  // which move each act plays (the camp is flat, so the kit's pose carried flat is the pose drawn)
+  const CASES = [['sleep', {}, 'sleep'], ['collapsed', {}, 'collapsed'], ['squat', {}, 'squat'], ['talk', {}, 'talk'], ['look', {}, 'look'], ['bathe', {}, 'bathe'],
+    ['eat', { seat: 'log' }, 'eat-log'], ['eat', { seat: 'ground' }, 'eat-ground'], ['eat', {}, 'eat-ground'], ['sit', { seat: 'log' }, 'sit-log']];
+  const wrong = [];
+  for (const [act, o, name] of CASES) { const r = run(view(act, o)); const e = dJ(r.J, kitAt(r, name, onFrame(r, name))); if (!(e < 1e-6) || r.work) wrong.push(act + JSON.stringify(o) + ' ' + e.toExponential(1)); }
+  for (const cross of [true, false]) {
+    const r = R.makeRig(view('sit', { seat: 'ground' }), isl); r.cross = cross;
+    for (let i = 0; i < 60; i++) R.updateRig(r, view('sit', { seat: 'ground' }), 1 / 60, isl);
+    const name = cross ? 'sit-cross' : 'sit-ground', e = dJ(r.J, kitAt(r, name, onFrame(r, name))); if (!(e < 1e-6)) wrong.push(name + ' ' + e.toExponential(1));
+  }
+  check('each stationary act plays its zmh-anim move, carried onto the root and facing (sleep, collapsed, squat, talk, look, bathe, eating and sitting on a log or the ground, cross-legged by habit)', !wrong.length, wrong.join(' '));
+  // no chair: away from a log seat a sitter or eater is on the ground; on one, on the log's top
+  const g0 = I.heightAt(isl, c0.x, c0.z), pel = (o) => run(view(o.act, o)).J[0].y - g0;
+  const P = { eatField: pel({ act: 'eat' }), sitGround: pel({ act: 'sit', seat: 'ground' }), eatLog: pel({ act: 'eat', seat: 'log' }) };
+  check('nobody sits on a chair that is not there: eating in the field or sitting on the ground the pelvis is under 0.2 m up (it was 0.47), on a log seat on its top (within 3 cm)',
+    P.eatField < 0.2 && P.sitGround < 0.2 && Math.abs(P.eatLog - (ST.SEAT_TOP + 0.07 * look.height)) < 0.03, JSON.stringify(Object.fromEntries(Object.entries(P).map(([k, v]) => [k, +v.toFixed(3)]))));
+  // lying on a slope: a spot within 150 m of camp that slopes both along a facing (0.1-0.35) and
+  // across it (0.25-0.4: steep enough that a sleeper not rolled to it misses by 3 cm), evenly over a body's length and width
+  let best = null;
+  const slope = (x, z, a, d) => (I.heightAt(isl, x + Math.cos(a) * d, z + Math.sin(a) * d) - I.heightAt(isl, x - Math.cos(a) * d, z - Math.sin(a) * d)) / (2 * d);
+  for (let i = 0; i < 150 * 150 && !best; i++) {
+    const x = c0.x + (i % 150) * 2 - 150, z = c0.z + Math.floor(i / 150) * 2 - 150;
+    if (I.heightAt(isl, x, z) < 0.5) continue;
+    for (let a = 0; a < 6.28; a += 0.3927) {
+      const k = slope(x, z, a, 0.9), kk = slope(x, z, a, 0.3), l = slope(x, z, a + Math.PI / 2, 0.3), ll = slope(x, z, a + Math.PI / 2, 0.1);
+      if (k > 0.1 && k < 0.35 && Math.abs(l) > 0.25 && Math.abs(l) < 0.4 && Math.abs(kk - k) < 0.03 && Math.abs(ll - l) < 0.03) { best = { x, z, a, k, l }; break; }
+    }
+  }
+  const lieErr = (J) => Math.max(...[4, 15, 19].map((j) => Math.abs(J[j].y - I.heightAt(isl, J[j].x, J[j].z) - (j === 4 ? 0.15 : 0.08) * look.height)));
+  const sl = best && run(view('sleep', { x: best.x, z: best.z, yaw: best.a }));
+  const flat = best && kitAt(sl, 'sleep');
+  check('lying on a slope (' + (best ? best.k.toFixed(2) + ' along, ' + best.l.toFixed(2) + ' across' : 'none found') + '), the head and both ankles rest on the ground (within 2 cm of where they lie on the flat)', best && lieErr(sl.J) < 0.02, best && lieErr(sl.J).toFixed(3));
+  check('negative: the same sleeper carried on flat, not tipped to the slope, misses the ground by more than 8 cm', best && lieErr(flat) > 0.08, best && lieErr(flat).toFixed(3));
+  // plants follow the drawn ankles, so walking off starts from the feet; habits differ among the settlers
+  const sq = run(view('squat'));
+  const plantErr = Math.max(...[0, 1].map((i) => Math.hypot(sq.feet[i].plant.x - sq.J[i ? 19 : 15].x, sq.feet[i].plant.y + 0.08 * sq.s - sq.J[i ? 19 : 15].y, sq.feet[i].plant.z - sq.J[i ? 19 : 15].z)));
+  const looks = [...D.FOUNDERS, ...(D.NEWCOMERS || [])].map((f) => R.makeRig(view('idle', { look: f.look }), isl).cross);
+  check('a posed settler\'s feet are planted where they are drawn, and the settlers\' habits differ (some sit cross-legged, some legs out)', plantErr < 1e-9 && looks.includes(true) && looks.includes(false), plantErr.toExponential(1) + ' ' + JSON.stringify(looks));
+  // the hands into and out of a move: walk in, sit (or lie, talk...), walk off, from twelve phases
+  const thumbTurn = (frames) => {
+    let worst = 0;
+    for (let i = 1; i < frames.length; i++) for (const k of ['L', 'R']) {
+      const a = frames[i - 1] && frames[i - 1][k], b = frames[i] && frames[i][k];
+      if (a && b) worst = Math.max(worst, Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)));
+    }
+    return worst;
+  };
+  const cyc = (act, o, k) => {
+    const st = view('walk', { x: c0.x - 3, yaw: 0, speed: 1.4, ...o }), rig = R.makeRig(st, isl), out = [];
+    rig.wt += k * 0.5;
+    for (let i = 0; i < 60 * 6; i++) {
+      const ph = i < 60 ? 0 : i < 120 + k * 9 ? 1 : 2;
+      st.speed = ph === 1 ? 0 : 1.4; st.act = ph === 1 ? act : 'walk'; st.yaw = ph === 2 ? 2.5 : 0;
+      if (st.speed) { st.x += Math.cos(st.yaw) * st.speed / 60; st.z += Math.sin(st.yaw) * st.speed / 60; }
+      R.updateRig(rig, st, 1 / 60, isl);
+      const h = rig.J.hands; out.push(h && { L: h.L && h.L.thumb, R: h.R && h.R.thumb });
+    }
+    return out;
+  };
+  const turns = [];
+  for (const [act, o] of [['sit', { seat: 'log' }], ['eat', { seat: 'ground' }], ['sit', { seat: 'ground' }], ['sleep', {}], ['squat', {}], ['talk', {}], ['look', {}], ['bathe', {}]]) for (let k = 0; k < 12; k++) turns.push([act + (o.seat ? ':' + o.seat : '') + ' ' + k + '/12', thumbTurn(cyc(act, o, k))]);
+  const worstT = turns.reduce((a, b) => (b[1] > a[1] ? b : a));
+  check('walking in to a move and off again, from any point of its cycle, turns no thumb more than 0.5 rad in a frame', worstT[1] < 0.5, worstT[0] + ' ' + worstT[1].toFixed(2));
+  // paused, a move holds still; at 4x it plays four times as fast
+  const at = (mult, n) => { const st = view('talk', { mult: 0 }), rig = run(st); const j0 = rig.J[12]; st.mult = mult; for (let i = 0; i < n; i++) R.updateRig(rig, st, 1 / 60, isl); return { j0, j: rig.J[12] }; };
+  const p0 = at(0, 40), p1 = at(1, 40);
+  check('paused, a move holds still (a talker\'s hand moves 0); playing, it moves', Math.hypot(p0.j.x - p0.j0.x, p0.j.y - p0.j0.y, p0.j.z - p0.j0.z) < 1e-9 && Math.hypot(p1.j.x - p1.j0.x, p1.j.y - p1.j0.y, p1.j.z - p1.j0.z) > 0.01);
+});
+
 /* ---------------- gait ---------------- */
 // How the settlers' bodies move, measured on the real simulation by tools/gait.mjs (one run per
 // seed and game speed, shared by the six rows). Every threshold is a target from the plan

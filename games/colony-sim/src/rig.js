@@ -3,10 +3,13 @@
 // swings are events on their own clock that start from the drawn ankle and land on a gliding target
 // along a sin^2 arc, heights and leans are springs, the facing turns with inertia, the drawn root is
 // sprung toward the sim, and the gait plays in motion time (see makeRig). Feet are planted on the
-// island's heightfield. Pure presentation: it reads a settler and never writes one.
+// island's heightfield. Work with hand tools is zmh-anim's tool use (anim-tooluse.js) and the
+// stationary acts (sleep, sit, eat, squat, talk, look, bathe) are zmh-anim's moves (anim-moves.js).
+// Pure presentation: it reads a settler and never writes one.
 import { heightAt } from './island.js';
 import { buildPose, springStep, turnStep } from './anim-rig.js';
 import { ACTS, toolUse } from './anim-tooluse.js';
+import { MOVES, move, SH_U, SH_R, ARM_U, ARM_F } from './anim-moves.js';
 import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
@@ -31,6 +34,25 @@ const CROUCH = { pick: 0.36, forage: 0.4, trap: 0.42, drop: 0.3, squat: 0.5, coo
 const SIT = new Set(['eat', 'sit']);
 const LIE = new Set(['sleep', 'collapsed']);
 const LOCO = new Set(['walk', 'run']);
+// The stationary acts drawn by zmh-anim's moves (anim-moves.js): which move an act plays. A seat that
+// is not a log is the bare ground (Colony Sim has no chairs); resting on the ground a settler sits
+// legs out or cross-legged, by habit (rig.cross).
+function moveOf(rig, act) {
+  switch (act) {
+    case 'sleep': case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
+    case 'eat': return rig.seat === 'log' ? 'eat-log' : 'eat-ground';
+    case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
+  }
+  return null;
+}
+// The moves that lie or sit on the ground, tipped to the slope along the way the figure faces.
+const ON_GROUND = new Set(['sleep', 'collapsed', 'sit-ground', 'eat-ground', 'sit-cross']);
+// A settler's habits, from what they look like (stable for the settler, nothing to do with the world).
+function habitOf(look) {
+  let h = 2166136261;
+  for (const c of JSON.stringify(look || {})) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0) / 4294967296;
+}
 const approach = (c, t, dt, tau) => c + (t - c) * (1 - Math.exp(-dt / tau));
 const halfWrap = (d) => frac(d + 0.5) - 0.5;
 const dirOf = (yaw) => V(Math.cos(yaw), 0, Math.sin(yaw));
@@ -53,7 +75,9 @@ export function makeRig(st, isl) {
     py: null, pyV: 0, phase: 0, rate: 0, cyc: strideFor(1.6, s), aOff: 0, aOffV: 0, mv: 0, mvV: 0, lean: 0, leanV: 0, runAmt: 0, runAmtV: 0,
     wasMoving: false, steps: 0, nLift: 0, nEarly: 0, nReach: 0, feet: [null, null], J: null, Jprev: null, lastMdt: 0,
     act: null, group: null, snap: null, snapV: null, blendT: 1, blendM: 0, t: 0, wt: 0, mdt: 0, epoch: 0, skate: false, seed: (st.look.shirt || '').length,
+    vary: habitOf(st.look),
   };
+  rig.cross = rig.vary < 0.5;
   plantFeet(rig, isl);
   motion(rig, st, isl, 0, st.x, st.z);
   rig.J = pose(rig, st, isl);
@@ -285,7 +309,7 @@ function motion(rig, st, isl, h, tx, tz) {
   for (let i = 0; i < 2; i++) {
     const f = feet[i], sg = i ? 1 : -1, lp0 = frac(ph0 + i * 0.5), lp = frac(rig.phase + i * 0.5);
     // ---- lift-off: a swing is an event with its own clock, its length fixed when it starts
-    if (!f.sw && group !== 'sit') {
+    if (!f.sw && !moveOf(rig, rig.act)) {
       if (movingF) {
         if (lp < lp0) lift(rig, i, sf / rate, isl);                    // its phase came round
         else {
@@ -435,22 +459,8 @@ function pose(rig, st, isl) {
   rig.work = null;
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
-  if (LIE.has(act)) {
-    // lying on the back, head toward the heading
-    const pel = V(rig.x, g0 + 0.13 * s, rig.z);
-    P.u = fw; P.f = UP; P.pelvis = pel; P.lean = 0; P.breath = Math.sin(t * (act === 'sleep' ? 1.1 : 2.2)) * 0.006 * s;
-    for (let i = 0; i < 2; i++) {
-      const sg = i ? 1 : -1, a = madd(madd(pel, fw, -0.84 * s), rt, sg * 0.13 * s);
-      a.y = heightAt(isl, a.x, a.z) + 0.08 * s;
-      P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, UP, 0.2);
-      const f = rig.feet[i];
-      f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
-    }
-    P.armL = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s }; P.armR = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s };
-    P.headPitch = act === 'collapsed' ? 0.5 : 0.1; P.headYaw = act === 'collapsed' ? 0.6 : 0;
-    rig.py = pel.y; rig.pyV = 0;
-    return buildPose(s, P);
-  }
+  const mv = moveOf(rig, act);
+  if (mv) return movePose(rig, isl, fw, rt, mv);
 
   if (LOCO.has(act)) loco(rig, st, isl, P, fw, rt);
   else {
@@ -458,7 +468,7 @@ function pose(rig, st, isl) {
     for (let i = 0; i < 2; i++) footPose(rig, i, P);
     const py = rig.py == null ? g0 + 0.92 * s : rig.py;
     P.pelvis = V(rig.x, py + Math.sin(t * 1.6) * 0.004 * s, rig.z);
-    if (!SIT.has(act)) reachFix(rig, P, fw);
+    reachFix(rig, P, fw);
     P.armL = { sw: 0.06, reach: 0.52 * s, out: 0.07 * s }; P.armR = { sw: 0.06, reach: 0.52 * s, out: 0.07 * s };
     workPose(rig, st, isl, P, fw, rt, g0);
   }
@@ -510,6 +520,40 @@ function toolPose(rig, st, isl, fw, rt) {
   return J;
 }
 
+// The stationary acts: zmh-anim's moves (anim-moves.js), whose figure stands at the origin facing +x
+// with its right +z on a flat floor at y = 0, carried into the world on the rig's root and facing, the
+// floor the ground under the root. A move that lies or sits on the ground is laid on the ground's
+// plane there (groundFrame: tipped forward and rolled sideways, a rotation about the root), so a
+// sleeper's head and both feet rest on a slope. Each settler plays its cycle from its own phase (rig.vary), in
+// work time. The drawn ankles become the feet's plants, so walking off starts from where they are.
+function movePose(rig, isl, fw, rt, name) {
+  const s = rig.s, M = MOVES[name];
+  const r = move(name, rig.wt + rig.vary * M.period, s);
+  const ox = rig.x, oz = rig.z, g = heightAt(isl, ox, oz);
+  const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
+  const Wd = (d) => V(F.x * d.x + U.x * d.y + Rt.x * d.z, F.y * d.x + U.y * d.y + Rt.y * d.z, F.z * d.x + U.z * d.y + Rt.z * d.z);
+  const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };
+  const J = r.J.map(W);
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  for (let i = 0; i < 2; i++) {
+    const a = J[i ? 19 : 15], f = rig.feet[i];
+    f.plant = V(a.x, a.y - 0.08 * s, a.z); f.sw = false; f.fyaw = rig.yaw; f.hl = 0; f.hlV = 0; f.st = 1; f.landA = null; f.ank = a; f.heel = -1;
+  }
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
+
+// The ground's plane under a figure at (x, z) facing yaw, as a rotated figure frame [forward, up,
+// right]: the slopes along the facing and across it measured over a body's length (0.8 m) and width
+// (0.3 m) either side, each held to 0.6 (31 degrees). Exported for the tests.
+export function groundFrame(isl, x, z, yaw, s = 1) {
+  const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-fw.z, 0, fw.x), d = 0.8 * s, e = 0.3 * s;
+  const kf = clamp((heightAt(isl, x + fw.x * d, z + fw.z * d) - heightAt(isl, x - fw.x * d, z - fw.z * d)) / (2 * d), -0.6, 0.6);
+  const kr = clamp((heightAt(isl, x + rt.x * e, z + rt.z * e) - heightAt(isl, x - rt.x * e, z - rt.z * e)) / (2 * e), -0.6, 0.6);
+  const F = norm(V(fw.x, kf, fw.z)), U = norm(cross(V(rt.x, kr, rt.z), F));
+  return [F, U, cross(F, U)];
+}
+
 // The fixed props of an act the world has nothing for (zmh-anim's library set dressing, as boxes in
 // the figure frame: [x0, x1, y0, y1, z0, z1, colour]): a board on trestles to nail, a log seat and
 // a chopping board by the fire.
@@ -549,7 +593,6 @@ export function workTools(rig) {
 
 function workPose(rig, st, isl, P, fw, rt, g0) {
   const s = rig.s, t = rig.wt, act = rig.act, pel = P.pelvis;
-  const sh = madd(pel, UP, 0.5 * s);
   const front = (d, h, side = 0) => V(rig.x + fw.x * d * s + rt.x * side * s, g0 + h * s, rig.z + fw.z * d * s + rt.z * side * s);
   switch (act) {
     case 'chop': case 'mine': {
@@ -579,44 +622,9 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.wL = 0.9; P.wR = 1; P.lean = 0.55; P.kneePole = norm(add(fw, mul(UP, 0.3))); P.headPitch = 0.3;
       break;
     }
-    case 'squat': P.lean = 0.3; P.kneePole = fw; P.armL = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; P.armR = { sw: 0.4, reach: 0.5 * s, out: 0.1 * s }; break;
-    case 'eat': case 'sit': {
-      if (rig.seat === 'ground') {
-        // on the ground: legs out in front, knees up a little, leaning back on the hands between bites
-        for (let i = 0; i < 2; i++) { const a = front(0.74, 0.07, i ? 0.14 : -0.14); a.y = heightAt(isl, a.x, a.z) + 0.07 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(madd(a, fw, 0.16), UP, 0.08); }
-        P.kneePole = norm(add(UP, mul(fw, 0.4))); P.lean = -0.06;
-        const knees = front(0.42, 0.3);
-        P.gripL = front(-0.12, 0.05, -0.24); P.wL = 1;
-        if (act === 'eat') { const k = 0.5 + 0.5 * Math.sin(t * 1.4); P.gripR = lerpV(knees, madd(madd(sh, fw, 0.16 * s), UP, 0.18 * s), smooth(k)); }
-        else P.gripR = front(-0.12, 0.05, 0.24);
-        P.wR = 1;
-        break;
-      }
-      for (let i = 0; i < 2; i++) { const a = front(0.42, 0.08, i ? 0.13 : -0.13); a.y = heightAt(isl, a.x, a.z) + 0.08 * s; P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, fw, 0.2); }
-      P.kneePole = norm(add(fw, UP)); P.lean = 0.08;
-      const knees = front(0.38, 0.55);
-      if (act === 'eat') { const k = 0.5 + 0.5 * Math.sin(t * 1.4); P.gripR = lerpV(knees, madd(madd(sh, fw, 0.16 * s), UP, 0.18 * s), smooth(k)); P.gripL = front(0.3, 0.62, -0.08); P.wL = 1; P.wR = 1; }
-      else { P.gripR = front(0.36, 0.6, 0.12); P.gripL = front(0.36, 0.6, -0.12); P.wL = 1; P.wR = 1; }
-      break;
-    }
-    case 'talk': {
-      const k = Math.sin(t * 2.1);
-      P.gripR = front(0.32, 1.05 + 0.08 * k, 0.22); P.wR = 0.7 + 0.3 * Math.sin(t * 0.7); P.headYaw = 0.15 * Math.sin(t * 0.5);
-      break;
-    }
-    case 'bathe': {
-      P.pelvis = V(pel.x, pel.y - 0.12 * s, pel.z);
-      const k = Math.sin(t * 3);
-      P.gripR = madd(madd(sh, fw, 0.12 * s), rt, (-0.12 + 0.06 * k) * s); P.gripL = madd(madd(sh, fw, 0.1 * s), rt, (0.14 - 0.05 * k) * s); P.wL = 1; P.wR = 1;
-      break;
-    }
     case 'fish': {
       const ph = frac(t / 4), k = ph > 0.8 ? smooth((ph - 0.8) / 0.1) * (1 - smooth((ph - 0.9) / 0.1)) : 0;
       P.gripR = lerpV(front(0.15, 1.75, 0.18), front(0.7, 1.0, 0.1), k); P.gripL = front(0.4, 1.2, -0.05); P.wL = 0.8; P.wR = 1; P.lean = 0.15 + 0.3 * k; P.headPitch = 0.35;
-      break;
-    }
-    case 'look': {
-      P.gripR = madd(madd(sh, UP, 0.24 * s), fw, 0.2 * s); P.wR = 1; P.headYaw = 0.6 * Math.sin(t * 0.6); P.headPitch = -0.1;
       break;
     }
     default: {
@@ -646,10 +654,8 @@ function carryArms(rig, P, fw, rt, c) {
 // the load, never a hash of where it is in the world, so a carried thing cannot change shape as it moves
 // (it did: the old variant came from the world position and changed ~11 times a second at a walk).
 export const SHOULDER_LEN = 1.0;
-export const SH_U = 0.427;
-export const SH_R = 0.18;
-export const ARM_U = 0.28;
-export const ARM_F = 0.3;
+// SH_U, SH_R (the right shoulder joint from the pelvis: up, right) and ARM_U, ARM_F (the point between
+// the hands from the pelvis: up, forward) are zmh-anim's carry layout (anim-moves.js).
 export function carryStyle(c) {
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';

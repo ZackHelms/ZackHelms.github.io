@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/snaps.mjs at commit f45b2a8 (the zmh-anim kit,
- * skill zmh-anim:procedural-animation). Do not edit here: change it upstream, then copy it
- * again and put the new commit in this line.
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/snaps.mjs at commit 3515e28 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // Snap counter: the drive suite's impulse detector (second difference of each joint
 // against a short running mean of its own recent second differences).
