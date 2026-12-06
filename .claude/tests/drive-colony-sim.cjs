@@ -426,6 +426,59 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     plants.blades > 10000 && plants.cells > 50 && plants.onSite === 0 && plants.notGrass === 0 && plants.farGrass === 0,
     JSON.stringify({ blades: plants.blades, cells: plants.cells, onSite: plants.onSite, notGrass: plants.notGrass, farGrass: plants.farGrass, sites: plants.sites }), true);
 
+  // 10c. carrying and limbing (CD, 2026-12-06). A carried load keeps its meshes while it moves (the
+  // morph was a variant hashed from the world position). A limb cut off a standing tree falls as the
+  // leafy limb (its own plant, grown in the worker) and raises dust when it lands; the tree is then
+  // drawn as its plant regrown without that limb. Real time is the page's clock, so the row stands in
+  // for performance.now and puts it back.
+  const limb = await page.evaluate(async () => {
+    const G = window.__CS.G, R = G.R, sim = G.sim, FL = R.flora, realNow = performance.now, was = { speed: G.speedIdx, following: G.following, limbs: JSON.stringify(sim.world.limbs), reserved: JSON.stringify(sim.world.reserved), carry: sim.settlers[0].carry, cam: Object.assign({}, R.cam) };
+    G.speedIdx = 0; G.following = false;
+    let fake = 1e6; performance.now = () => fake;
+    const draw = () => R.frame(sim, G.rigs, () => [], fake / 1000, { colors: G.colors, selected: null, skins: [] });
+    try {
+      // the carry: two loads, the rig slid 0.5 m a frame for 6 frames
+      const carry = [];
+      for (const load of [{ M8: 2, sM: 1 }, { S2: 3, sS: 2 }]) {
+        sim.settlers[0].carry = { load }; const r = G.rigs[0], sets = new Set();
+        for (let i = 0; i < 6; i++) { for (const j of r.J) j.x += 0.5; draw(); sets.add(R.dynIds().join()); }
+        for (const j of r.J) j.x -= 3;
+        carry.push(sets.size);
+      }
+      sim.settlers[0].carry = was.carry;
+      // the limb: an oak with limbs in reach and none cut, someone at it so both next plants grow
+      const isl = sim.isl, camp = isl.camp;
+      const tr = isl.trees.filter((t) => t.kind === 'oak' && !sim.world.felled[t.id] && !sim.world.limbs[t.id]).sort((a, b) => Math.hypot(a.x - camp.x, a.z - camp.z) - Math.hypot(b.x - camp.x, b.z - camp.z)).slice(0, 40)
+        .find((t) => window.__CS.treeLimbs(isl, t).length > 0);
+      if (!tr) return { carry, why: 'no oak with limbs in reach' };
+      const v = tr.id % 2, cTag = 'oak:' + v + ':c1', lTag = 'oak:' + v + ':l0';
+      Object.assign(R.cam, { fly: null, tx: tr.x, ty: 2, tz: tr.z, dist: 12, pitch: 0.3 });
+      sim.world.reserved['t' + tr.id] = 99; draw();
+      const t0 = realNow.call(performance);
+      while (!(FL.extra.get(cTag)?.id != null && FL.extra.get(lTag)?.id != null) && realNow.call(performance) - t0 < 90000) { await new Promise((r) => setTimeout(r, 250)); fake += 1; draw(); }
+      const grown = { c: FL.extra.get(cTag)?.id ?? null, l: FL.extra.get(lTag)?.id ?? null, ms: Math.round(realNow.call(performance) - t0) };
+      delete sim.world.reserved['t' + tr.id];
+      sim.world.limbs[tr.id] = { n: 1, down: [{ j: 0, t: sim.t, bucked: [], taken: [] }] };
+      const seen = [];
+      for (const dt of [0, 150, 300, 450, 700, 1000, 1500, 2500, 4500]) { fake += dt ? dt - (seen.length ? seen[seen.length - 1].dt : 0) : 1; const o = draw(); seen.push({ dt, falling: o.falling.length, leafy: o.falling.some((f) => f.leafy), dust: o.dust }); }
+      const cut = FL.extra.get(cTag), drawn = cut && cut.id != null && (FL.inst[cut.id] || []).some((q) => Math.abs(q.x - tr.x) < 1e-6 && Math.abs(q.z - tr.z) < 1e-6);
+      const base = FL.plants.oak[v], stillWhole = (FL.inst[base.id] || []).some((q) => Math.abs(q.x - tr.x) < 1e-6 && Math.abs(q.z - tr.z) < 1e-6);
+      return { carry, tree: tr.id, grown, seen, drawn, stillWhole };
+    } catch (e) { return { err: String(e && e.message || e) }; }
+    finally {
+      sim.world.limbs = JSON.parse(was.limbs); sim.world.reserved = JSON.parse(was.reserved); sim.settlers[0].carry = was.carry;
+      Object.assign(R.cam, was.cam); G.speedIdx = was.speed; G.following = was.following; fake += 1e5; draw(); performance.now = realNow;
+    }
+  });
+  check('a carried load keeps its meshes as it moves (a shoulder load with a stone, an armful with stones; 6 frames, 0.5 m apart)',
+    !limb.err && limb.carry && limb.carry.every((n) => n === 1), JSON.stringify(limb.carry), true);
+  const falls = (limb.seen || []).filter((x) => x.falling), lands = (limb.seen || []).filter((x) => !x.falling && x.dt > 0);
+  check('a limb cut off a standing tree falls as the leafy limb, then raises dust where it lands, gone within 2.5 s',
+    !limb.err && !limb.why && limb.grown.c != null && limb.grown.l != null && falls.length >= 1 && falls.every((x) => x.leafy && !x.dust) && lands.some((x) => x.dust > 10) && limb.seen[limb.seen.length - 1].dust === 0,
+    JSON.stringify(limb), true);
+  check('…and the tree is drawn as its plant regrown without that limb, not the whole one',
+    !limb.err && limb.drawn === true && limb.stillWhole === false, JSON.stringify({ drawn: limb.drawn, stillWhole: limb.stillWhole }), true);
+
   // 10b. the wind wanders (CD, 2026-12-05): over a day of real seconds its speed is mostly light with
   // spells of a fresh breeze, and where it blows from swings round; and the frame hands it to the plants.
   // A day, not an hour: one hour's median is a handful of spells and ran to 0.31 on some islands (the

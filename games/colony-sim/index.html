@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-05 22:48 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-06 03:52 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, rigCapsules, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, STUMP_H, treeVariant, treeYaw, cutMins, hewnMesh, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, SH_U, SH_R, ARM_U, ARM_F, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, hewnMesh, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1206,7 +1206,9 @@ leaderTick = function leaderTick(sim) {
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
-buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05);
+// (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
+// otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
+buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
 const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
@@ -1394,11 +1396,13 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       const W = woodWanted(sim, shortfall(sim));
       if (!anyWanted(W) && opts.owner !== 'player') return null;
       const all = !anyWanted(W);
-      const B = buckTask(sim, s, T, W, all);
-      if (B) break;
-      const tr = treeToFell(sim, W, all);
-      if (!tr) return null;
+      // wood already on the ground first: a felled tree's pieces, a cut limb's
+      if (buckTask(sim, s, T, W, all) || limbGroundTask(sim, s, T)) break;
+      const job = treeJob(sim, W, all);
+      if (!job) return null;
+      const tr = job.tree;
       sim.world.reserved['t' + tr.id] = s.id;
+      if (job.limb != null) { limbTask(sim, s, T, tr, job.limb); break; }
       const P = treePieces(sim.isl, tr);
       T.label = 'Fell a ' + tr.kind;
       const stand = nearestPassable(sim.nav, { x: tr.x - 1.3, z: tr.z + 0.4 });
@@ -1532,6 +1536,43 @@ const CLASS_W = { L: 4, M: 2, S: 1.5, K: 0.15 };
 // (the nearest big trees are already down and only large wood is wanted), the nearest that does,
 // out to 260 m. Only looking at the nearest 16 left a gatherer idle for days with large wood
 // standing 30 m further out (seed 32, 2026-12-05).
+// What is still on a standing tree: its pieces less those of the limbs already cut off it
+treeLeft = function treeLeft(sim, t) {
+  const n = sim.world.limbs[t.id]?.n ?? 0; if (!n) return treePieces(sim.isl, t).pieces;
+  const off = new Set(treeLimbs(sim.isl, t).slice(0, n).flatMap((L) => L.pieces));
+  return treePieces(sim.isl, t).pieces.filter((p, i) => !off.has(i));
+}
+// Which tree to work, and how (CD, 2026-12-06): the limbs in reach come off a tree before it is
+// felled, lowest first. A tree already started is finished first; once its limbs in reach are off,
+// the woodcutter fells it if its trunk is wanted, else goes on to the nearest tree within 60 m with
+// limbs in reach of a wanted size (assumed rule), else fells it anyway. { tree, limb: n } or
+// { tree, fell: true }.
+treeJob = function treeJob(sim, W, all) {
+  const lay = sim.lay, wants = (ps) => all || ps.some((p) => W[p.key[0]] > 0);
+  const free = (t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id];
+  const nextLimb = (t) => { const n = sim.world.limbs[t.id]?.n ?? 0; return n < treeLimbs(sim.isl, t).length ? n : null; };
+  let started = null, sd = 1e9;
+  for (const id in sim.world.limbs) {
+    const t = sim.isl.trees[id], d = dist(t, lay.pile);
+    if (free(t) && d < 260 && d < sd) { sd = d; started = t; }
+  }
+  if (started) {
+    const n = nextLimb(started);
+    if (n != null) return { tree: started, limb: n };
+    if (wants(treeLeft(sim, started))) return { tree: started, fell: true };
+    let other = null, od = 60;
+    for (const t of sim.isl.trees) {
+      const d = dist(t, started); if (d >= od || !free(t)) continue;
+      const m = nextLimb(t); if (m == null) continue;
+      if (!wants(treeLimbs(sim.isl, t)[m].pieces.map((i) => treePieces(sim.isl, t).pieces[i]))) continue;
+      od = d; other = { tree: t, limb: m };
+    }
+    return other || { tree: started, fell: true };
+  }
+  const tr = treeToFell(sim, W, all); if (!tr) return null;
+  const n = nextLimb(tr);
+  return n != null ? { tree: tr, limb: n } : { tree: tr, fell: true };
+}
 treeToFell = function treeToFell(sim, W, all) {
   const lay = sim.lay;
   const cand = sim.isl.trees.filter((t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, lay.pile) < 260)
@@ -1540,7 +1581,7 @@ treeToFell = function treeToFell(sim, W, all) {
   for (let i = 0; i < cand.length; i++) {
     if (i >= 16 && best) break;
     const t = cand[i], y = {};
-    for (const p of treePieces(sim.isl, t).pieces) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
+    for (const p of treeLeft(sim, t)) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
     let sc = 0; for (const c of LOG_CLASSES) sc += CLASS_W[c] * Math.min(all ? y[c] || 0 : W[c], y[c] || 0);
     sc /= 1 + dist(t, lay.pile) / 40;
     if (sc > bs) { bs = sc; best = t; }
@@ -1573,6 +1614,50 @@ function buckTask(sim, s, T, W, all) {
   if (!countOf(load)) return null;
   T.label = 'Cut up the fallen ' + best.t.kind;
   S.push(go(lay.pile, 'carry ' + describe(load) + ' to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+  T.keepCarry = true;
+  return T;
+}
+
+// Cutting a limb off a standing tree (CD, 2026-12-06): stand beside the trunk off to one side of the
+// limb (not under it), cut it off, then cut it up where it fell and carry the pieces home
+function limbTask(sim, s, T, tr, j) {
+  const L = treeLimbs(sim.isl, tr)[j], ux = L.cut[0] - tr.x, uz = L.cut[2] - tr.z, ul = Math.hypot(ux, uz) || 1;
+  const a = Math.atan2(uz, ux) + (j % 2 ? 0.9 : -0.9), r = treePieces(sim.isl, tr).baseDia / 2 + 0.75;
+  const stand = nearestPassable(sim.nav, { x: tr.x + Math.cos(a) * r, z: tr.z + Math.sin(a) * r });
+  T.label = 'Limb a ' + tr.kind;
+  T.steps.push(go(stand, 'walk to a ' + tr.kind), work('chop', L.mins, 'cut a limb off it', { tool: 'axe', attr: 'STR', fx: 'limbCut', each: 'limbStanding', tree: tr.id, limb: j, face: tr, heavy: true, role: 'gatherer' }));
+  sim.world.reserved['l' + tr.id + ':' + j] = s.id;
+  limbSteps(sim, T, tr, j, new Set(freedByCut(limbPieces(sim.isl, tr, j))));
+  T.keepCarry = true;
+  return T;
+}
+// A limb on the ground: its pieces cut free one by one and left where they lie, then all of them
+// gathered up and carried home (as many trips as it takes; each later trip is its own task)
+function limbSteps(sim, T, tr, j, bucked) {
+  const P = limbPieces(sim.isl, tr, j);
+  for (const p of P) {
+    if (bucked.has(p.i)) continue;
+    const ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], L = Math.hypot(ax, az) || 1;
+    const at = nearestPassable(sim.nav, { x: p.a[0] - az / L * 0.7, z: p.a[2] + ax / L * 0.7 });
+    T.steps.push(go(at, 'step to the next cut'), work('buck', Math.max(1, p.mins), 'cut ' + labelOf(p.key) + ' from the limb', { tool: 'axe', attr: 'STR', fx: 'limbBuck', tree: tr.id, limb: j, piece: p.i, face: { x: p.a[0], z: p.a[2], y: p.a[1] }, heavy: true, role: 'gatherer' }));
+  }
+  let mx = 0, mz = 0; for (const p of P) { mx += (p.a[0] + p.b[0]) / 2; mz += (p.a[2] + p.b[2]) / 2; }
+  const mid = nearestPassable(sim.nav, { x: mx / P.length, z: mz / P.length });
+  T.steps.push(go(mid, 'gather up the pieces'), work('drop', 1, 'pick up the pieces', { fx: 'limbTake', tree: tr.id, limb: j, outdoor: true }),
+    go(sim.lay.pile, 'carry the pieces to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+}
+// The nearest cut limb still on the ground that no one else is working: finish cutting it up, or
+// carry the next load of it home
+function limbGroundTask(sim, s, T) {
+  let best = null, bd = 1e9;
+  for (const id in sim.world.limbs) {
+    const t = sim.isl.trees[id], d = dist(t, sim.lay.pile); if (d > 260) continue;
+    for (const dn of sim.world.limbs[id].down) if (sim.world.reserved['l' + id + ':' + dn.j] == null && d < bd) { bd = d; best = { t, dn }; }
+  }
+  if (!best) return null;
+  sim.world.reserved['l' + best.t.id + ':' + best.dn.j] = s.id;
+  T.label = 'Cut up a ' + best.t.kind + ' limb';
+  limbSteps(sim, T, best.t, best.dn.j, new Set(best.dn.bucked));
   T.keepCarry = true;
   return T;
 }
@@ -1702,7 +1787,7 @@ createSim = function createSim(seed, opts = {}) {
     v: SAVE_V, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, fallen: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
+    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
   };
@@ -2063,7 +2148,9 @@ FX = {
     const tr = sim.isl.trees[st.tree], fire = sim.lay.fire;
     const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (sim.R.work.next() - 0.5) * 1.2;
     sim.world.felled[tr.id] = sim.t;
-    sim.world.fallen[tr.id] = { dir, taken: [] };
+    // the limbs already cut off it are not on it any more
+    const off = sim.world.limbs[tr.id] ? treeLimbs(sim.isl, tr).slice(0, sim.world.limbs[tr.id].n).flatMap((L) => L.pieces) : [];
+    sim.world.fallen[tr.id] = { dir, taken: off };
     delete sim.world.reserved['t' + tr.id];
     event(sim, s, 'fell', s.name + ' felled a ' + tr.kind + ' (' + tr.h.toFixed(0) + ' m).');
     updateObstacles(sim);
@@ -2076,6 +2163,47 @@ FX = {
     if (!s.carry || !s.carry.load) s.carry = { load: {} };
     addTo(s.carry.load, st.key, 1); s.carry.drag = dragged(s, s.carry.load);
     if (f.taken.length >= fallenPieces(sim.isl, sim.isl.trees[st.tree], f.dir).length) delete sim.world.fallen[st.tree];
+    updateObstacles(sim);
+  },
+  // limbing (CD, 2026-12-06): a resumed limb cut, if the limb is still on the tree and no one else is at it
+  limbStanding(sim, s, st) {
+    if (sim.world.felled[st.tree] || (sim.world.limbs[st.tree]?.n ?? 0) !== st.limb) return false;
+    const k = 't' + st.tree, who = sim.world.reserved[k];
+    if (who != null && who !== s.id) return false;
+    sim.world.reserved[k] = s.id;
+  },
+  // the limb comes off and drops to the ground under where it grew (render.js draws it falling); the
+  // cut that took it off freed its butt end
+  limbCut(sim, s, st) {
+    const tr = sim.isl.trees[st.tree], L = (sim.world.limbs[tr.id] ??= { n: 0, down: [] });
+    if (sim.world.felled[tr.id] || L.n !== st.limb) return false;
+    L.n++;
+    const root = freedByCut(limbPieces(sim.isl, tr, st.limb));
+    L.down.push({ j: st.limb, t: sim.t, bucked: root, taken: [] });
+    delete sim.world.reserved['t' + tr.id];
+    event(sim, s, 'limb', s.name + ' cut a limb off a ' + tr.kind + '.');
+    updateObstacles(sim);
+  },
+  // one piece of a limb on the ground cut free, left where it lies
+  limbBuck(sim, s, st) {
+    const d = limbDown(sim, st.tree, st.limb);
+    if (!d || d.bucked.includes(st.piece)) return;
+    d.bucked.push(st.piece);
+  },
+  // the cut pieces of a limb picked up, as many as one load holds (one too heavy to lift, alone, dragged)
+  limbTake(sim, s, st) {
+    const d = limbDown(sim, st.tree, st.limb); if (!d) return;
+    const tr = sim.isl.trees[st.tree];
+    if (!s.carry || !s.carry.load) s.carry = { load: {} };
+    for (const p of limbPieces(sim.isl, tr, st.limb)) {
+      if (!d.bucked.includes(p.i) || d.taken.includes(p.i)) continue;
+      if (roomFor(s, s.carry.load, p.key) < 1) continue;
+      addTo(s.carry.load, p.key, 1); d.taken.push(p.i);
+    }
+    s.carry.drag = dragged(s, s.carry.load);
+    if (!countOf(s.carry.load)) s.carry = null;
+    const L = sim.world.limbs[st.tree];
+    if (d.taken.length >= limbPieces(sim.isl, tr, st.limb).length) L.down = L.down.filter((q) => q !== d);
     updateObstacles(sim);
   },
   // quarrying: a large block chipped off a rock with the pick, or two slabs of a small rock by hand
@@ -2214,18 +2342,20 @@ takeFromStock = function takeFromStock(stock, k) {
 // What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
 // carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
 // with a fallen limb in it costs one more, like scrub)
+limbDown = (sim, tree, j) => sim.world.limbs[tree]?.down.find((d) => d.j === j) || null;
 updateObstacles = function updateObstacles(sim) {
-  const extra = new Map(), C = NAV_CELL, lying = [];
-  for (const id in sim.world.fallen) {
-    const f = sim.world.fallen[id];
-    for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) {
-      if (p.key[0] === 'K' || f.taken.includes(p.i)) continue;
-      lying.push(p);
-      const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
-      for (let i = 0; i <= n; i++) {
-        const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
-        if (c >= 0) extra.set(c, 1);
-      }
+  const extra = new Map(), lying = [];
+  const all = [];
+  for (const id in sim.world.fallen) { const f = sim.world.fallen[id]; for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) if (!f.taken.includes(p.i)) all.push(p); }
+  // and limbs cut off standing trees, lying where they dropped
+  for (const id in sim.world.limbs) for (const d of sim.world.limbs[id].down) for (const p of limbPieces(sim.isl, sim.isl.trees[id], d.j)) if (!d.taken.includes(p.i)) all.push(p);
+  for (const p of all) {
+    if (p.key[0] === 'K') continue;
+    lying.push(p);
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+    for (let i = 0; i <= n; i++) {
+      const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
+      if (c >= 0) extra.set(c, 1);
     }
   }
   setObstacles(sim.nav, extra);
@@ -2400,6 +2530,7 @@ validateSnap = function validateSnap(o) {
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
+  for (const id in o.world.limbs || {}) { const L = o.world.limbs[id]; if (!L || !Number.isInteger(L.n) || !Array.isArray(L.down) || L.down.some((d) => !d || !Number.isInteger(d.j) || !Array.isArray(d.bucked) || !Array.isArray(d.taken))) bad('limbs'); }
   if (!o.R) bad('random streams');
   for (const k of ['life', 'work', 'learn', 'food', 'social']) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
 }
@@ -2411,6 +2542,7 @@ restore = function restore(snap) {
   const defs = [...FOUNDERS, ...NEWCOMERS];
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
+  sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   updateObstacles(sim);
   return sim;
 }
@@ -5840,11 +5972,76 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.sideLean = 0.02 * k;
     }
   }
-  if (st.carry) carryArms(rig, P, fw, rt);
+  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
 }
-function carryArms(rig, P, fw, rt) {
-  const s = rig.s, c = madd(madd(P.pelvis, UP, 0.28 * s), fw, 0.3 * s);
-  P.gripL = madd(c, rt, -0.16 * s); P.gripR = madd(c, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+function carryArms(rig, P, fw, rt, c) {
+  const s = rig.s, style = carryStyle(c);
+  if (style === 'shoulder') {
+    // the right hand up on the log in front of the shoulder; the left arm swings free
+    const top = carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0);
+    P.gripR = madd(madd(madd(P.pelvis, UP, (SH_U + Math.min(0.12, top) - 0.02) * s), rt, SH_R * s), fw, 0.24 * s); P.wR = 1;
+    return;
+  }
+  const h = madd(madd(P.pelvis, UP, ARM_U * s), fw, ARM_F * s);
+  P.gripL = madd(h, rt, -0.16 * s); P.gripR = madd(h, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+}
+
+// What a settler carries, laid out in the body's own frame (CD, 2026-12-06: logs were drawn through the
+// chest). f forward, r right, u up, in metres at s = 1 from the anchor: 'sh' is the right shoulder joint,
+// 'arms' the point between the hands. A log 4 ft or longer rides on the right shoulder along the way
+// walked, the right hand on it; shorter logs, sticks and stone are held across the forearms in front of
+// the chest. A log's u is its centre, a stone's its base. Each item's mesh variant (v) is its place in
+// the load, never a hash of where it is in the world, so a carried thing cannot change shape as it moves
+// (it did: the old variant came from the world position and changed ~11 times a second at a walk).
+SHOULDER_LEN = 1.0;
+SH_U = 0.427;
+SH_R = 0.18;
+ARM_U = 0.28;
+ARM_F = 0.3;
+carryStyle = function carryStyle(c) {
+  if (!c || !c.load) return 'none';
+  if (c.drag) return 'drag';
+  return Object.keys(c.load).some((k) => c.load[k] > 0 && isLog(k) && logLen(k) > SHOULDER_LEN) ? 'shoulder' : 'arms';
+}
+carryLayout = function carryLayout(c) {
+  const out = [], style = carryStyle(c);
+  if (style !== 'shoulder' && style !== 'arms') return out;
+  const keys = sortKeys(Object.keys(c.load).filter((k) => c.load[k] > 0));
+  let v = 0, shU = 0.07, armU = 0.04, stoneU = 0;
+  for (const k of keys) {
+    const n = Math.min(c.load[k], 12);
+    if (isStone(k)) {
+      // stone on the forearms (or, with a log on the shoulder, in the left hand by the hip)
+      const [a, h] = STONES[k].size, cols = Math.max(1, Math.floor(0.3 / (a + 0.01)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols), r = (col - (cols - 1) / 2) * (a + 0.01);
+        if (style === 'shoulder') out.push({ k, stone: true, v: v++, at: 'handL', f: 0.02, r: 0, u: -h - 0.02 - row * (h + 0.005), yaw: 0 });
+        else out.push({ k, stone: true, v: v++, at: 'arms', f: 0.02, r, u: armU + stoneU + row * (h + 0.005), yaw: 0 });
+      }
+      if (style !== 'shoulder') armU += Math.ceil(n / cols) * (h + 0.005);
+      continue;
+    }
+    const rr = logR(k);
+    if (style === 'shoulder') {
+      // a small pile on the shoulder: as many across as fit in 15 cm, rows up from the shoulder, its
+      // inside edge clear of the neck
+      const cols = Math.max(1, Math.floor(0.15 / (2 * rr)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        out.push({ k, v: v++, at: 'sh', f: 0.12, r: (col - (cols - 1) / 2) * 2 * rr + 0.03, u: shU + rr + row * 2 * rr * 0.87, yaw: 0 });
+      }
+      shU += Math.ceil(n / cols) * 2 * rr * 0.87;
+    } else {
+      // across the forearms, perpendicular to the way walked: as many deep as fit in 24 cm, then up
+      const cols = Math.max(1, Math.floor(0.24 / (2 * rr)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        out.push({ k, v: v++, at: 'arms', f: -0.1 + rr + col * 2 * rr, r: 0, u: armU + rr + row * 2 * rr * 0.87, yaw: Math.PI / 2 });
+      }
+      armU += Math.ceil(n / cols) * 2 * rr * 0.87;
+    }
+  }
+  return out;
 }
 
 // Walking and running as drawn. Reads the state motion() advanced; the arms, twist and bob follow
@@ -5873,7 +6070,7 @@ function loco(rig, st, isl, P, fw, rt) {
   const swing = Math.sin(ph * Math.PI * 2) * lerp(0.35, 0.8, ra) * mv;
   P.armL = { sw: swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s }; P.armR = { sw: -swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s };
   P.twist = Math.sin(ph * Math.PI * 2) * 0.12 * mv;
-  if (st.carry) carryArms(rig, P, fw, rt);
+  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
 }
 
 /* ------------------------------ flesh ------------------------------ */
@@ -8298,7 +8495,7 @@ function FLORA_KIT() {
 /* ===== flora-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8343,7 +8540,7 @@ streams = function streams(seed) {
 /* ===== flora-vec.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8377,7 +8574,7 @@ DEG = Math.PI / 180;
 /* ===== flora-species.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8535,7 +8732,7 @@ GRASS_NAMES = Object.freeze(Object.keys(GRASSES));
 /* ===== flora-wind.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8711,7 +8908,7 @@ windMesh = function windMesh(mesh, W, H, o = [0, 0]) {
 /* ===== flora-grass.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -8843,7 +9040,7 @@ vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
 /* ===== flora-raster.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9101,7 +9298,7 @@ mul = function mul(a, b) {
 /* ===== flora-tree.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9428,7 +9625,7 @@ growTree = function growTree(name, opts = {}) {
 /* ===== flora-palm.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9525,7 +9722,7 @@ growPalm = function growPalm(opts = {}) {
 /* ===== flora-shrub.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9614,7 +9811,7 @@ growShrub = function growShrub(name = 'currant', opts = {}) {
 /* ===== flora-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9815,7 +10012,7 @@ treeMesh = function treeMesh(tree, opts = {}) {
 /* ===== flora-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10166,7 +10363,7 @@ barkMaps = function barkMaps(style, o) {
 /* ===== flora-bake.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10302,7 +10499,7 @@ bakeImpostor = function bakeImpostor(mesh, materials, opts = {}) {
 /* ===== flora-lod.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10451,7 +10648,7 @@ makeLods = function makeLods(plant, opts = {}) {
 /* ===== flora-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10652,7 +10849,7 @@ void main() {
 /* ===== flora-flora.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10767,11 +10964,43 @@ makeTree = function makeTree(name, opts = {}) {
   return { ...tree, lod0, barkMaterial, materials: speciesMaps(name, opts.mapSeed ?? 1) };
 }
 
+// Cutting limbs off a grown tree (a woodcutter in a game, a pruning saw): its order-1 limbs, lowest
+// first, and the tree with some of them gone or with only them left. A limb is an order-1 branch with
+// everything that grows from it (branch.limb), its leaves and its berries. Coordinates stay in the
+// tree's own frame, so a host can draw the cut limbs falling from where they grew.
+//
+//   const limbs = limbsOf(tree);                                  // [{ id, base, r, low }, ...]
+//   const bare = pruneTree(tree, { cut: [limbs[0].id] });         // the tree without its lowest limb
+//   const fallen = pruneTree(tree, { only: [limbs[0].id] });      // that limb alone
+//   bare.lod0 = treeMesh(bare, { barkMaterial: tree.barkMaterial });
+//
+// The result has its branches renumbered (id, parent, limb) and its leaves' and berries' branch
+// indices with them, so every part of the kit (meshes, LOD, impostors) reads it as a grown tree.
+limbsOf = function limbsOf(tree) {
+  return tree.branches.filter((b) => b.order === 1)
+    .map((b) => ({ id: b.id, base: b.nodes[0].p.slice(), r: b.nodes[0].r, low: Math.min(...b.nodes.map((q) => q.p[1])) }))
+    .sort((a, b) => a.base[1] - b.base[1] || a.id - b.id);
+}
+pruneTree = function pruneTree(tree, { cut = null, only = null } = {}) {
+  const gone = new Set(cut || []), keep = only ? new Set(only) : null;
+  const inLimb = (b) => b.order >= 1 && b.limb >= 0;
+  const kept = tree.branches.filter((b) => (keep ? inLimb(b) && keep.has(b.limb) : !(inLimb(b) && gone.has(b.limb))));
+  const map = new Map(kept.map((b, i) => [b.id, i]));
+  const re = (id) => (map.has(id) ? map.get(id) : -1);
+  const branches = kept.map((b) => ({ ...b, id: map.get(b.id), parent: re(b.parent), limb: b.order >= 1 ? re(b.limb) : b.limb }));
+  const leaves = (tree.leaves || []).filter((l) => map.has(l.branch)).map((l) => ({ ...l, branch: map.get(l.branch) }));
+  const out = { ...tree, branches, leaves };
+  if (tree.berries) out.berries = tree.berries.filter((q) => map.has(q.branch)).map((q) => ({ ...q, branch: map.get(q.branch) }));
+  if (tree.info) out.info = { ...tree.info, branchCount: branches.length, leafCount: leaves.length, ...(tree.berries ? { berryCount: out.berries.length } : {}) };
+  delete out.lod0;
+  return out;
+}
+
 }
 /* ===== flora-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -10781,6 +11010,7 @@ makeTree = function makeTree(name, opts = {}) {
 //   const flora = createFloraGL(gl, { light });              // light: GLSL, see lib/shaders.mjs
 //   const oak = flora.addPlant(makeLods(makeTree('oak')), plant.materials, plant.info.height);
 //   flora.setInstances(oak, [{ x, y, z, yaw, scale, tint }, ...]);
+//   flora.removePlant(oak);                                  // frees its GPU memory; draws nothing after
 //   flora.addGrass(grassPatch('meadow'), { base, tip, dry });  // colours: display-encoded 0..255
 //   flora.setGrassCells([{ x, y, z, sx, sz, scale }, ...]);    // a patch's corner on the ground + slope
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
@@ -10860,16 +11090,16 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
     }
   }
   function meshVAO(m, ib) {
-    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vao = gl.createVertexArray(), bufs = []; gl.bindVertexArray(vao);
     const attr = (data, loc, size) => {
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     };
     attr(m.pos, 0, 3); attr(m.nrm, 1, 3); attr(m.tan, 2, 3); attr(m.uv, 3, 2); attr(m.ao, 4, 1); attr(m.wind, 5, 4);
     instanceAttribs(ib);
-    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    const e = gl.createBuffer(); bufs.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, groups: m.groups };
+    return { vao, groups: m.groups, bufs };
   }
   const quad = (() => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW); return b; })();
 
@@ -10889,7 +11119,20 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
     plants.push(p);
     return plants.length - 1;
   }
-  function setInstances(id, list) { plants[id].inst = list.map((o) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw ?? 0, scale: o.scale ?? 1, tint: o.tint ?? 0.5 })); }
+  function setInstances(id, list) { const p = plants[id]; if (p.removed) return; p.inst = list.map((o) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw ?? 0, scale: o.scale ?? 1, tint: o.tint ?? 0.5 })); }
+  // Free a plant's buffers, VAOs and textures (a host that grows plants as the world changes, such as
+  // a tree with limbs cut off, drops the ones nothing draws any more). Its id is never reused; it
+  // draws nothing from then on and setInstances on it is ignored.
+  function removePlant(id) {
+    const p = plants[id]; if (!p || p.removed) return;
+    p.removed = true; p.inst = []; p.counts = [0, 0, 0, 0];
+    for (const b of p.ibs) gl.deleteBuffer(b);
+    for (const m of p.meshes) { gl.deleteVertexArray(m.vao); for (const b of m.bufs) gl.deleteBuffer(b); }
+    gl.deleteVertexArray(p.imp.vao);   // not its quad, which every plant shares
+    const tx = new Set([p.imp.alb.tx, p.imp.nrm.tx, p.imp.mat.tx]);
+    for (const m of Object.values(p.mats)) for (const t of [m.alb, m.nrm, m.mat]) tx.add(t.tx);
+    for (const t of tx) gl.deleteTexture(t);
+  }
 
   // grass
   let grass = null, cells = [];
@@ -11030,12 +11273,12 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
     gl.bindVertexArray(null);
   }
 
-  return { addPlant, setInstances, addGrass, setGrassCells, draw, stats, programs: P };
+  return { addPlant, setInstances, removePlant, addGrass, setGrassCells, draw, stats, programs: P };
 }
 
 }
 }
-FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, pickLod, createFloraGL";
+FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL";
 FLORA_KIT();
 /* ===== flora-host.js ===== */
 {
@@ -11047,6 +11290,7 @@ FLORA_KIT();
 // modules, or a browser that refuses a blob worker) they grow on the main thread one per timer
 // tick instead, which stalls the page for about a second each. render.js draws its old boxes for a
 // kind until its first plant arrives.
+
 
 
 
@@ -11069,8 +11313,28 @@ FLORA_JOBS = [
 // One plant, grown and taken down its level-of-detail ladder. The result is plain data (typed
 // arrays and numbers) so it can cross from a worker. The materials are the species' shared maps;
 // lod2's own card material is sent apart from them so the maps cross once.
+//
+// A tree being limbed (CD, 2026-12-06) is grown again on demand: job.cut n is the tree without its
+// n lowest limbs (trees.js cuts them in that order), drawn like any tree; job.limb j is its j-th
+// lowest limb alone, in the tree's own frame, drawn for the second it takes to fall - its full mesh
+// at every distance, no levels of detail and no impostor baked (a 1-texel stand-in fills the slot).
 floraBuild = function floraBuild(job) {
-  const plant = job.kind === 'shrub' ? makeShrub(job.species, job.opts) : makeTree(job.species, job.opts);
+  let plant = job.kind === 'shrub' ? makeShrub(job.species, job.opts) : makeTree(job.species, job.opts);
+  if (job.cut || job.limb != null) {
+    const ids = limbsOf(plant).map((l) => l.id);
+    const pr = pruneTree(plant, job.limb != null ? { only: [ids[job.limb]] } : { cut: ids.slice(0, job.cut) });
+    pr.lod0 = treeMesh(pr, { barkMaterial: plant.barkMaterial }); pr.barkMaterial = plant.barkMaterial; pr.materials = plant.materials;
+    pr.info = { ...pr.info, height: plant.info.height };
+    if (job.limb != null) {
+      const m = pr.lod0, px = { w: 1, h: 1, data: new Uint8Array([0, 0, 0, 0]) };
+      return {
+        id: job.id, height: plant.info.height, materials: plant.materials, card: { color: [0.2, 0.3, 0.1] },
+        lods: { lod0: m, lod1: m, lod2: m, impostor: { atlas: { albedo: px, normal: { ...px, data: new Uint8Array(4) }, mat: { ...px, data: new Uint8Array(4) } }, layout: { azimuths: 1, elevations: [0] }, center: [0, 0, 0], extent: 1 },
+          distances: { near: 1e6, mid: 2e6, far: 3e6, fade: 1 }, triangles: [m.triangleCount, m.triangleCount, m.triangleCount, 2] },
+      };
+    }
+    plant = pr;
+  }
   const L = makeLods(plant, {});
   return {
     id: job.id, height: plant.info.height, materials: plant.materials, card: L.lod2Materials.card,
@@ -11083,16 +11347,19 @@ floraBuild = function floraBuild(job) {
 floraTransfers = function floraTransfers(r) {
   const out = new Set();
   for (const m of [r.lods.lod0, r.lods.lod1, r.lods.lod2]) for (const k of ['pos', 'nrm', 'tan', 'uv', 'ao', 'wind', 'idx']) out.add(m[k].buffer);
-  for (const t of [r.lods.impostor.atlas.albedo, r.lods.impostor.atlas.normal, r.lods.impostor.atlas.mat, r.card.albedo, r.card.normal, r.card.mat]) out.add(t.data.buffer);
+  for (const t of [r.lods.impostor.atlas.albedo, r.lods.impostor.atlas.normal, r.lods.impostor.atlas.mat, r.card.albedo, r.card.normal, r.card.mat]) if (t) out.add(t.data.buffer);
   return [...out];
 }
 
 // Grow every job, calling onPlant(job, result) as each arrives, onError(job, message) if one fails.
-// Returns { mode: 'worker' | 'main', pending() }.
+// Returns { mode: 'worker' | 'main', pending(), add(job) }: add grows one more later (a job's id must
+// be new; the worker stays up for them).
 startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
-  let left = jobs.length;
-  const done = (job, r) => { left--; if (r.error) onError(job, r.error); else onPlant(job, r); };
+  let left = 0;
+  const byId = new Map();
+  const done = (job, r) => { left--; byId.delete(job.id); if (r.error) onError(job, r.error); else onPlant(job, r); };
   const kit = typeof FLORA_KIT === 'function' ? FLORA_KIT : null;
+  let post = null;
   if (kit && typeof Worker === 'function' && typeof Blob === 'function') {
     try {
       const src = `'use strict';\nlet ${kit.names};\n(${kit.toString()})();\nconst floraBuild = ${floraBuild.toString()};\nconst floraTransfers = ${floraTransfers.toString()};\n` +
@@ -11100,28 +11367,31 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
       const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
       const w = new Worker(url);
       let broken = false;
-      w.onmessage = (e) => done(jobs[e.data.id], e.data);
+      w.onmessage = (e) => { const job = byId.get(e.data.id); if (job) done(job, e.data); };
       w.onerror = (e) => {   // the worker could not run at all: grow what is left here instead
         e.preventDefault?.();
         if (broken) return; broken = true; w.terminate();
-        mainThread(jobs.slice(jobs.length - left));
+        post = mainThread(); for (const j of byId.values()) post(j);
       };
-      for (const j of jobs) w.postMessage(j);
-      return { mode: 'worker', pending: () => left };
-    } catch { /* fall through to the main thread */ }
+      post = (j) => w.postMessage(j);
+    } catch { post = null; }
   }
-  mainThread(jobs);
-  return { mode: 'main', pending: () => left };
-  function mainThread(list) {
-    let i = 0;
+  const mode = post ? 'worker' : 'main';
+  if (!post) post = mainThread();
+  const add = (job) => { if (byId.has(job.id)) return; byId.set(job.id, job); left++; post(job); };
+  for (const j of jobs) add(j);
+  return { mode, pending: () => left, add };
+  // one plant a timer tick, in the order asked
+  function mainThread() {
+    const queue = [];
+    let busy = false;
     const next = () => {
-      if (i >= list.length) return;
-      const job = list[i++];
+      const job = queue.shift(); if (!job) { busy = false; return; }
       let r; try { r = floraBuild(job); } catch (err) { r = { id: job.id, error: String((err && err.stack) || err) }; }
       done(job, r);
       setTimeout(next, 30);
     };
-    setTimeout(next, 30);
+    return (job) => { queue.push(job); if (!busy) { busy = true; setTimeout(next, 30); } };
   }
 }
 
@@ -11135,6 +11405,7 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
 // and every limb thick enough to keep, cut from the butt into whole feet, 8 ft wherever the wood
 // allows, each piece classed by its small end (materials.js). DOM-free and deterministic; nothing
 // here is saved (the save keeps which tree fell which way and which pieces are gone).
+
 
 
 
@@ -11163,7 +11434,8 @@ function skeleton(kind, v) {
   const plant = kind === 'palm' ? growPalm(j.opts) : growTree(j.species, j.opts);
   let h = 0; for (const b of plant.branches) for (const q of b.nodes) h = Math.max(h, q.p[1]);
   const keep = kind === 'palm' ? plant.branches.slice(0, 1) : plant.branches.filter((b) => !b.shoot && b.nodes[0].r * 2 * 0.6 >= LOGS.K.min * 0.5);
-  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })) };
+  // limbs: the order-1 limbs lowest first (flora's own order, the one the page prunes them in)
+  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, id: b.id, limb: b.order >= 1 ? b.limb : -1, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })), limbs: kind === 'palm' ? [] : limbsOf(plant) };
   SKEL.set(key, sk);
   return sk;
 }
@@ -11200,7 +11472,7 @@ treePieces = function treePieces(isl, t) {
       for (; ft >= 1; ft--) { cls = classOf(at(d + ft * FT).r * 2); if (cls) break; }
       if (!cls || ft < MIN_FT[cls]) break;   // what is left is brush, left where it lies
       const A = at(d), B = at(d + ft * FT);
-      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi });
+      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi, limb: b.limb, root: d === 0 });
       d += ft * FT;
     }
     out.push(...mine.reverse());   // from the tip toward the trunk
@@ -11263,6 +11535,56 @@ surfaceAt = function surfaceAt(isl, x, z) {
     if (y - g < STEP_UP && y > top) top = y;
   }
   return top;
+}
+
+// Limbs cut off a standing tree (CD, 2026-12-06: "cut branches off of a tree as long as they are in
+// reach ... chop one low-hanging branch off the tree and then cut it into smaller pieces"). A limb
+// is in reach if its cut, where it leaves the trunk, is at most REACH above the tree's foot (assumed:
+// an axe swung from the ground). Only limbs that yield wood count. They come off lowest first, the
+// order the page's pruned trees are grown in (flora-host.js), so how many are off says which.
+// Oaks' scaffold limbs start under a metre; pines and palms carry nothing in reach and are felled.
+REACH = 2.0;
+const LIMBS = new Map();
+treeLimbs = function treeLimbs(isl, t) {
+  const ck = isl.seed + ':' + t.id;
+  if (LIMBS.has(ck)) return LIMBS.get(ck);
+  const sk = skeleton(t.kind, treeVariant(t)), k = t.h / sk.height, yaw = treeYaw(t), c = Math.cos(yaw), s = Math.sin(yaw);
+  const toW = (p) => [t.x + (c * p[0] + s * p[2]) * k, p[1] * k - SINK, t.z + (-s * p[0] + c * p[2]) * k];
+  const P = treePieces(isl, t).pieces, out = [];
+  sk.limbs.forEach((L, n) => {
+    const cut = toW(L.base);
+    if (cut[1] > REACH) return;
+    const pieces = []; P.forEach((p, i) => { if (p.order >= 1 && p.limb === L.id) pieces.push(i); });
+    if (!pieces.length) return;
+    out.push({ n, id: L.id, cut, dia: L.r * 2 * k, mins: cutMins(L.r * 2 * k), low: L.low * k - SINK, pieces });
+  });
+  // only a run from the lowest: a limb above one that yields nothing still waits its turn
+  const res = out.filter((L, j) => L.n === j);
+  LIMBS.set(ck, res);
+  return res;
+}
+// The pieces of reachable limb j once it is down: it drops straight from where it grew, pushed out
+// from the trunk, and lies on the ground, its higher wood heaped a little on its lower. Each
+// { i, key, a, b, r, mins }: i the piece's index in treePieces; mins the cut that frees it on the
+// ground (the cut that took the limb off the trunk already freed its butt end).
+const LYING = new Map();
+// The pieces the cut off the trunk frees by itself: a limb that is one piece. Any other is cut up on
+// the ground piece by piece, a stick too (CD, 2026-12-06: "cut it into smaller pieces, leaving all
+// pieces on the ground"), however short its cut.
+freedByCut = (pieces) => (pieces.length === 1 ? [pieces[0].i] : []);
+limbPieces = function limbPieces(isl, t, j) {
+  const ck = isl.seed + ':' + t.id + ':' + j;
+  if (LYING.has(ck)) return LYING.get(ck);
+  const L = treeLimbs(isl, t)[j], P = treePieces(isl, t).pieces;
+  if (!L) return [];
+  const ox = L.cut[0] - t.x, oz = L.cut[2] - t.z, ol = Math.hypot(ox, oz) || 1, push = 0.35;
+  const fall = (p, r) => {
+    const x = p[0] + ox / ol * push, z = p[2] + oz / ol * push;
+    return [x, heightAt(isl, x, z) + r + Math.min(0.45, Math.max(0, p[1] - L.cut[1]) * 0.12), z];
+  };
+  const res = L.pieces.map((i) => { const p = P[i], r = logR(p.key); return { i, key: p.key, a: fall(p.a, r), b: fall(p.b, r), r, mins: p.root && p.order === 1 ? 0.5 : p.mins }; });
+  LYING.set(ck, res);
+  return res;
 }
 
 }
@@ -13284,6 +13606,22 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const TERRAIN_SPLAT = { 0: [1, 0, 0, 0], 1: [1, 0, 0, 0], 2: [0, 0, 0.2, 0.8], 3: [0, 1, 0, 0], 4: [0, 0.3, 0.7, 0], 5: [0, 0, 0, 0], 6: [0, 0, 1, 0], 7: [0, 0, 0, 1] };
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
+// A tree with limbs cut off (CD, 2026-12-06), grown on demand (flora-host.js floraBuild): what 'c',
+// the tree without its k lowest limbs, or what 'l', its k-th lowest limb alone (drawn falling). The
+// plant if it has arrived, else null (asked for, once); marks it used, so buildStatic keeps it.
+function extraPlant(FL, kind, v, what, k, ask = true) {
+  const tag = kind + ':' + v + ':' + what + k;
+  let e = FL.extra.get(tag);
+  if (!e) {
+    if (!ask || !FL.add) return null;
+    const base = FLORA_JOBS.find((j) => j.key === kind && j.variant === v); if (!base) return null;
+    e = { tag, id: null, height: 0 }; FL.extra.set(tag, e);
+    FL.add({ ...base, id: FL.nextJob++, tag, ...(what === 'c' ? { cut: k } : { limb: k }) });
+  }
+  e.used = true;
+  return e.id != null ? e : null;
+}
+
 /* ------------------------------ the renderer ------------------------------ */
 // The plants, one set a page: they grow off the main thread (src/flora-host.js), and a new
 // island's renderer draws on the same canvas and context, so it takes the plants already grown
@@ -13291,7 +13629,7 @@ const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46
 let FLORA = null;
 function floraFor(gl) {
   if (FLORA && FLORA.ctx === gl) return FLORA;
-  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {} };
+  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {}, extra: new Map(), nextJob: 1000, add: null };
   try { FL.gl = createFloraGL(gl, { light: FLORA_LIGHT }); } catch (e) { FL.failed.push('renderer: ' + (e.message || e)); return FL; }
   // the blades take the terrain's own grass colour (darker at the root, paler at the tip), so the
   // patch round the camera does not show as a disc on the flat cells; the shape is the meadow's
@@ -13299,10 +13637,12 @@ function floraFor(gl) {
   FL.gl.addGrass(grassPatch('meadow', { size: CELL, seed: 3 }), { base: g.map((v) => v * 0.78), tip: g.map((v, k) => Math.min(255, v * 1.22 + [18, 10, 0][k])), dry: [176, 160, 104] }, G.habit.segs);
   const run = startFlora((job, r) => {
     const id = FL.gl.addPlant({ ...r.lods, lod2Materials: { ...r.materials, card: r.card } }, r.materials, r.height);
+    // a tree being limbed, grown again on demand (extraPlant): kept if it is still wanted
+    if (job.tag) { const e = FL.extra.get(job.tag); if (e) { e.id = id; e.height = r.height; FL.notify(); } else FL.gl.removePlant(id); return; }
     (FL.plants[job.key] ??= [])[job.variant] = { id, height: r.height };
     FL.ready++; FL.notify();
   }, (job, msg) => FL.failed.push(job.key + ' ' + job.variant + ': ' + msg));
-  FL.mode = run.mode; FL.pending = run.pending;
+  FL.mode = run.mode; FL.pending = run.pending; FL.add = run.add;
   return FL;
 }
 
@@ -13590,8 +13930,23 @@ makeRenderer = function makeRenderer(canvas, isl) {
     S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0; matCount.fallen = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
+    for (const e of FL.extra.values()) e.used = false;
+    for (const tag of fallTags) { const e = FL.extra.get(tag); if (e) e.used = true; }
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
+      // limbs cut off it lying where they dropped (not while one is still falling), each piece as
+      // the log it will be, a piece cut free rolled a little off the line of the limb
+      const Ld = W2.limbs && W2.limbs[t.id];
+      if (Ld) for (const d of Ld.down) {
+        if (falls.has(t.id + ':' + d.j) && !falls.get(t.id + ':' + d.j).landed) continue;
+        for (const p of limbPieces(isl, t, d.j)) {
+          if (d.taken.includes(p.i)) continue;
+          const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], dz = p.b[2] - p.a[2], L = Math.hypot(dx, dy, dz) || 1, cut = d.bucked.includes(p.i) ? (p.i % 2 ? 0.09 : -0.09) : 0;
+          const o = { x: (p.a[0] + p.b[0]) / 2 - dz / L * cut, y: (p.a[1] + p.b[1]) / 2, z: (p.a[2] + p.b[2]) / 2 + dx / L * cut, yaw: Math.atan2(dz, dx) + cut, tilt: Math.asin(dy / L) };
+          const lid = klogId(p.key, p.i % 2, 's');
+          if (lid != null) { push(MI.stat, lid, o); matCount.fallen++; } else box(S, o.x, o.y - p.r, o.z, L, p.r * 2, p.r * 2, o.yaw, [0.4, 0.29, 0.17], o.tilt);
+        }
+      }
       if (W2.felled[t.id]) {
         const id = stumpId(t.id % STUMP_V), sc = Math.max(0.7, Math.min(1.4, t.h / 12));
         if (id != null) { push(MI.stat, id, { x: t.x, y: y - 0.05, z: t.z, yaw: j * 6.2832, scale: sc }); matCount.stumps++; } else box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]);
@@ -13606,7 +13961,15 @@ makeRenderer = function makeRenderer(canvas, isl) {
         }
         continue;
       }
-      const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
+      const vi = t.id % VARIANTS[t.kind], vs = FL.plants[t.kind];
+      let p = vs && (vs[vi] || vs.find(Boolean));
+      if (p && vs[vi]) {
+        // a tree with limbs off: the plant grown without them (while it grows, the nearest with fewer)
+        const n = (Ld && Ld.n) || 0;
+        for (let k = n; k >= 1; k--) { const q = extraPlant(FL, t.kind, vi, 'c', k, k === n); if (q) { p = q; break; } }
+        // a tree someone is at: the next cut's plants grown ahead, so the limb leaves the tree as it falls
+        if (W2.reserved && W2.reserved['t' + t.id] != null && n < treeLimbs(isl, t).length) { extraPlant(FL, t.kind, vi, 'c', n + 1); extraPlant(FL, t.kind, vi, 'l', n); }
+      }
       if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
         box(S, t.x, y, t.z, 0.28, t.h, 0.28, j, [0.42, 0.32, 0.2]);
@@ -13644,6 +14007,84 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
+    // pruned trees nothing draws or waits for any more give their memory back
+    for (const [tag, e] of FL.extra) {
+      if (e.used) { if (e.id != null && tag.includes(':c')) FL.gl.setInstances(e.id, inst[e.id] || []); continue; }
+      if (e.id != null) FL.gl.removePlant(e.id);
+      FL.extra.delete(tag);
+    }
+  }
+  // limbs falling (CD, 2026-12-06: "I want to see it fall from the tree to the ground, with a puff of
+  // dust when it lands"): a limb cut while this renderer is up drops from where it grew under
+  // gravity, as the leafy limb (extraPlant 'l') or, until that has grown, as its logs; where it lands
+  // it raises a puff of dust and lies as its logs. Real time, whatever the game speed.
+  const falls = new Map(), seenFalls = new Set(), fallTags = new Set(), DUST_T = 1.8, G = 9.81;
+  let fallsInit = false;
+  function updateFalls(sim, t) {
+    const W = sim.world.limbs || {};
+    for (const id in W) for (const d of W[id].down) {
+      const key = id + ':' + d.j;
+      if (seenFalls.has(key)) continue;
+      seenFalls.add(key);
+      if (!fallsInit) continue;   // lying already when the page opened
+      const tr = isl.trees[id], L = treeLimbs(isl, tr)[d.j]; if (!L) continue;
+      const drop = Math.max(0.3, L.low + 0.1), vi = tr.id % VARIANTS[tr.kind];
+      falls.set(key, { key, t0: t, tree: tr, j: d.j, T: Math.sqrt(2 * drop / G), drop, landed: false, tag: tr.kind + ':' + vi + ':l' + d.j, vi });
+      staticSig = '';
+    }
+    fallsInit = true;
+    fallTags.clear();
+    for (const [key, f] of falls) {
+      if (!f.landed && t - f.t0 >= f.T) { f.landed = true; f.tLand = t; staticSig = ''; }
+      if (f.landed && t - f.tLand > DUST_T) { falls.delete(key); staticSig = ''; continue; }
+      fallTags.add(f.tag);
+    }
+  }
+  // the leafy limbs falling, as instances of their plants (their own frame is the tree's, so the
+  // instance is the tree's, dropped); every other limb plant drawn as nothing
+  function fallInstances(rt) {
+    const by = new Map();
+    for (const f of falls.values()) {
+      if (f.landed) continue;
+      const e = extraPlant(FL, f.tree.kind, f.vi, 'l', f.j); if (!e) continue;
+      const k = rt - f.t0, tr = f.tree, j = (tr.id * 2654435761 % 1000) / 1000;
+      (by.get(e.id) || by.set(e.id, []).get(e.id)).push({ x: tr.x, y: heightAt(isl, tr.x, tr.z) - 0.12 - 0.5 * G * Math.min(f.T, Math.max(0, k)) ** 2, z: tr.z, yaw: j * 6.2832, scale: tr.h / e.height, tint: j });
+      f.leafy = true;
+    }
+    for (const [tag, e] of FL.extra) if (e.id != null && tag.includes(':l')) FL.gl.setInstances(e.id, by.get(e.id) || []);
+  }
+  // a limb whose leafy plant has not grown yet falls as its logs, from where they grew to where they lie
+  function fallLogs(t) {
+    for (const f of falls.values()) {
+      if (f.landed || f.leafy) continue;
+      const tr = f.tree, P = treePieces(isl, tr).pieces, g = heightAt(isl, tr.x, tr.z), k = Math.min(1, ((t - f.t0) / f.T) ** 2);
+      for (const q of limbPieces(isl, tr, f.j)) {
+        const s0 = P[q.i], a = [s0.a[0], s0.a[1] + g, s0.a[2]], b = [s0.b[0], s0.b[1] + g, s0.b[2]];
+        const A = a.map((v, i) => v + (q.a[i] - v) * k), B = b.map((v, i) => v + (q.b[i] - v) * k);
+        const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.hypot(dx, dy, dz) || 1;
+        emit({ k: q.key, v: q.i, x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2, z: (A[2] + B[2]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin(dy / L) });
+      }
+    }
+  }
+  // the dust: puffs along the fallen limb, thrown out and up, slowing, swelling and thinning
+  const dustBuf = [];
+  function dust(t, shade) {
+    dustBuf.length = 0;
+    for (const f of falls.values()) {
+      if (!f.landed) continue;
+      const u = (t - f.tLand) / DUST_T; if (u >= 1) continue;
+      const P = limbPieces(isl, f.tree, f.j); if (!P.length) continue;
+      let h = (f.tree.id * 7919 + f.j * 104729) >>> 0;
+      const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 26; i++) {
+        const p = P[Math.floor(rnd() * P.length)], w = rnd(), a = rnd() * 6.2832, sp = 0.5 + rnd() * 1.1, up = 0.25 + rnd() * 0.6;
+        const x0 = p.a[0] + (p.b[0] - p.a[0]) * w, z0 = p.a[2] + (p.b[2] - p.a[2]) * w, y0 = heightAt(isl, x0, z0) + 0.05;
+        const tt = u * DUST_T, d = (1 - Math.exp(-tt * 2.2)) / 2.2;   // drag: it slows as it spreads
+        dustBuf.push(x0 + Math.cos(a) * sp * d, y0 + up * d + 0.1 * tt, z0 + Math.sin(a) * sp * d, 0.18 + 0.6 * Math.sqrt(u) * (0.7 + 0.6 * rnd()),
+          0.62 * shade, 0.55 * shade, 0.44 * shade, 0.5 * (1 - u) ** 1.6 * Math.min(1, u * 12));
+      }
+    }
+    return dustBuf.length / 8;
   }
   buildStatic(null);
 
@@ -13732,7 +14173,12 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // what the static scene shows: every tree felled, every rock's size and every bush's picking (the
     // whole of each: a sum or a length can stay the same while the scene changes, e.g. a bush first
     // picked bare, which adds a 0)
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
+    // and its limbs: those cut, how far each is bucked and taken, and which trees someone is at (whose
+    // next cut is grown ahead)
+    const rt = performance.now() / 1000;
+    updateFalls(sim, rt);
+    const atTree = Object.keys(sim.world.reserved || {}).filter((k) => k[0] === 't').sort().join();
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
     // camera
@@ -13770,6 +14216,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const fadeIn = Math.max(0, Math.min(1, (GRASS_FAR - cam.dist) / (GRASS_FAR - GRASS_NEAR))), grass = fadeIn > 0.02;
       if (grass) grassCells(sim);
       wind = windOf(t);
+      fallInstances(rt);
       FL.gl.draw({
         VP, eye, wind: { t, ...wind }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
         grassRadius: Q.grassRadius, grassDensity: Q.grassDensity * fadeIn, lodScale: Q.lodScale, minLod: Q.minLod, forceLod: opts.forceLod,
@@ -13779,7 +14226,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       flora = { ready: FL.ready, pending: FL.pending(), mode: FL.mode, failed: FL.failed.slice(), instances: st.instances.slice(), grassBlades: st.grassBlades, triangles: Math.round(st.triangles) };
       gl.useProgram(P.box.p);
     }
-    dyn.length = 0; buildDynamic(sim, rigs, t);
+    dyn.length = 0; buildDynamic(sim, rigs, t); fallLogs(rt);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
@@ -13864,8 +14311,19 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false);
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
+    // the dust where a limb landed: the fire's sprites, blended normally (dust hides, it does not glow)
+    const puffs = dust(rt, 1 - 0.75 * night);
+    if (puffs > 0) {
+      gl.useProgram(P.fire.p);
+      gl.uniformMatrix4fv(P.fire.U.uVP, false, VP);
+      gl.uniform3f(P.fire.U.uCamRight, V[0], V[4], V[8]);
+      gl.uniform3f(P.fire.U.uCamUp, V[1], V[5], V[9]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, fireI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dustBuf), gl.DYNAMIC_DRAW);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, puffs);
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
+    return { night, light, flames: fireBuf.length / 8, dust: puffs, falling: [...falls.values()].filter((f) => !f.landed).map((f) => ({ tree: f.tree.id, j: f.j, leafy: !!f.leafy })), emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -13943,7 +14401,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
     return e.list;
   }
   function emit(p) {
-    if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
+    // a thing at rest takes its variant from where it lies; a carried thing passes its own (p.v), its
+    // place in the load, so it keeps one shape as it moves
+    if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, p.v != null ? p.v % 3 : Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, p.v != null ? p.v % 2 : (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
   }
@@ -13980,25 +14440,30 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // loads put down where they were (a job given up): a small stack each
     for (const p of sim.piles) for (const q of stacked('pile' + p.id, frameOf(L, p, heightAt(isl, p.x, p.z)), p.load, { x0: 0, z0: -0.4, dz: 1, stoneX: 0.6, max: 30 })) emit(q);
     for (const tr of sim.traps) { box(dyn, tr.x, heightAt(isl, tr.x, tr.z), tr.z, 0.06, 0.5, 0.06, 0, WOOD); if (tr.catch) box(dyn, tr.x + 0.25, heightAt(isl, tr.x, tr.z), tr.z, 0.4, 0.22, 0.22, 0, [0.6, 0.5, 0.4]); }
-    // what each settler carries: logs on the shoulder along the way they walk, a log too heavy to
-    // lift dragged from the hands, sticks in a bundle, stone held in front
+    // what each settler carries (rig.js carryLayout): long logs on the right shoulder, short ones, sticks
+    // and stone across the forearms, a log too heavy to lift dragged from the hands
     sim.settlers.forEach((s, i) => {
       if (!s.carry) return; const r = rigs[i]; if (!r) return;
-      const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, yaw = Math.atan2(b.z - a.z, b.x - a.x) - Math.PI / 2;
-      const fx = Math.cos(yaw), fz = Math.sin(yaw);
+      const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+      const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {
-        const keys = sortKeys(Object.keys(s.carry.load)); let shoulder = 0, held = 0;
-        for (const k of keys) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
-          if (isStone(k)) { const sz = STONES[k].size; emit({ k, stone: true, x: m.x + fx * 0.3, y: m.y - 0.55 + held, z: m.z + fz * 0.3, yaw }); held += sz[1] + 0.01; continue; }
-          const len = logLen(k), rr = logR(k);
-          if (s.carry.drag) {
-            // one end in the hands at hip height, the other on the ground behind
-            const g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
-            emit({ k, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
-          } else { emit({ k, x: m.x + fx * 0.1, y: m.y + rr + shoulder, z: m.z + fz * 0.1, yaw: yaw + (k[0] === 'K' ? (n - 2) * 0.03 : 0), tilt: 0 }); shoulder += k[0] === 'K' ? 0.012 : rr * 1.6; }
+        if (s.carry.drag) {
+          // one end in the hands at hip height, the other on the ground behind
+          let v = 0;
+          for (const k of sortKeys(Object.keys(s.carry.load))) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
+            if (isStone(k)) { emit({ k, stone: true, v: v++, x: m.x + fx * 0.1, y: m.y - 0.25, z: m.z + fz * 0.1, yaw: r.yaw }); continue; }
+            const len = logLen(k), rr = logR(k), g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
+            emit({ k, v: v++, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
+          }
+          return;
+        }
+        for (const it of carryLayout(s.carry)) {
+          const o = it.at === 'sh' ? r.J[9] : it.at === 'handL' ? a : m;
+          emit({ k: it.k, stone: it.stone, v: it.v, x: o.x + (fx * it.f + rx * it.r) * sc, y: o.y + it.u * sc, z: o.z + (fz * it.f + rz * it.r) * sc, yaw: r.yaw + it.yaw, tilt: 0 });
         }
         return;
       }
+      const yaw = r.yaw;
       const it = s.carry.item;
       box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
     });
@@ -14021,6 +14486,8 @@ makeRenderer = function makeRenderer(canvas, isl) {
   }
   return {
     gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
+    // for checks: the meshes the dynamic pass drew last frame (a carried thing's mesh must not change as it moves)
+    dynIds: () => [...MI.dyn.keys()].filter((k) => MI.dyn.get(k).length).sort(),
     // for checks: the splat (sand, turf, soil, gravel; 0..255) at a cell's first corner as drawn, and as laid before wear
     splatAt: (cx, cz) => { const v = cellVi[cz * W + cx]; return v < 0 ? null : { now: [...splNow.slice(v * 4, v * 4 + 4)], base: [...splBase.slice(v * 4, v * 4 + 4)] }; },
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn
@@ -14336,6 +14803,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 
 
 
+
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
 const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], skinsPending: true, frames: 0, capsules: false, speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
@@ -14527,7 +14995,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs };
 requestAnimationFrame(frame);
 
 }

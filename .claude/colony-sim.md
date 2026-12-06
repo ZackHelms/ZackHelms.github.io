@@ -852,6 +852,67 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   nearest standing trees; the lean-to's thatch fell the wrong way because the site frame is a mirror
   of the world's.
 
+### Limbing and carrying (2026-12-06)
+- **The CD's playtest** (2026-12-06, verbatim in the session): carried sticks and logs looked like
+  they impaled the settler through the chest; limbs in reach should be cut off a standing tree one at
+  a time, seen falling to the ground with a puff of dust, cut into pieces left on the ground, and the
+  pieces carried home on the shoulder or in the arms; once the limbs in reach are off, go to another
+  tree with low limbs or fell this one and keep working on it. And: carried rocks morphed between two
+  shapes about once a second.
+- **The morph** (traced): `emit()` chose a carried piece's mesh variant from a hash of its world
+  position, so a load changed shape as it moved (109 changes in 10 s of walking). A carried piece now
+  has its own variant, its index in the load (`v`). Why the CD saw a 0.5-1 s period is not traced
+  (a hypothesis: the hash's flips aliasing at the frame rate).
+- **The impaling** (traced): every log was laid along the walk direction at the hands' midpoint,
+  which is inside the chest. `rig.js` `carryStyle(load)` now picks one of four: `drag` (one log too
+  heavy), `shoulder` (any log longer than `SHOULDER_LEN` 1.0 m: across the right shoulder, logs side
+  by side and stacked, the right hand on top, the left arm free), `arms` (short logs across the
+  forearms in front, stone in front of them) or none. `carryLayout(load)` gives each item its anchor
+  (`sh` the right shoulder, `arms`, `handL`), offsets in the body frame, a yaw and its variant;
+  render.js only places them. Stone with a shoulder load hangs from the left hand. Sim § carry checks
+  that nothing passes through the trunk, neck or head capsules for 12 loads while walking (and that
+  the old layout fails it).
+- **Limbs in reach** (`trees.js`): `treeLimbs(isl, t)` is a tree's order-1 limbs whose cut, where the
+  limb meets the trunk, is at `REACH` (2.0 m, assumed) or lower, a run from the lowest (a limb above
+  one with no wood waits its turn), each with its cut, diameter, `cutMins`, lowest point and pieces.
+  On seed 1 only oaks have any, and every oak's nine limbs are all under 2 m (the highest cut 1.99 m),
+  so the limit does not bind there (sim § limbing proves it on a taller oak); a pine's lowest limb
+  yields no wood, so the run stops before it starts, and pines and palms are felled as before. `limbPieces(isl, t, j)` lays a cut limb's pieces where it falls:
+  straight down from where they grew, 0.35 m out from the trunk, the higher wood heaped up to 0.45 m
+  on the lower. `freedByCut` is what the cut off the trunk frees by itself: only a one-piece limb;
+  every other piece, sticks too, is cut free on the ground.
+- **The sim** (`sim.js`): `world.limbs[id] = { n, down: [{ j, t, bucked, taken }] }`. Effects
+  `limbStanding` (each tick: the tree still stands, the limb is the next, the tree is ours),
+  `limbCut` (n++, the limb down, event `limb`), `limbBuck`, `limbTake` (up to a load of the pieces cut
+  free). `fell` starts `taken` with the cut limbs' pieces, so no wood is counted twice; lying limbs
+  are obstacles to walk over like fallen trees. Saves keep `world.limbs`; an older save loads with none.
+- **The brain** (`brain.js` `treeJob`): a gatherer first finishes wood already on the ground (a fallen
+  tree, then a cut limb), then a tree already started (its next limb, else fell it if its wood is
+  wanted), else the nearest free tree within 60 m whose next limb has wood wanted (assumed rule),
+  else fells the started tree, else picks a new tree (`treeToFell`) and limbs it if it can. A limb
+  job: stand beside the trunk 0.9 rad off the limb (not under it), chop for its `mins`, then step to
+  each piece and cut it free (`buck`), gather the pieces (`limbTake`) and carry them to the stack.
+- **The look** (`render.js`, zmh-flora `pruneTree` / `removePlant`, upstream in zmhstudio): a limbed
+  tree is drawn as its plant regrown without its n lowest limbs (`extraPlant(kind, variant, 'c', n)`,
+  grown in the worker, about 1.9 s for an oak); the falling limb is the plant of that limb alone
+  (`'l'`, about 0.45 s), drawn at the tree's place dropping under gravity (`T = sqrt(2 drop / g)`,
+  drop = the limb's lowest point + 0.1 m), in real time whatever the game speed. While someone is at a
+  tree both next plants are grown ahead; until they arrive the tree keeps its last plant and the limb
+  falls as its logs. On landing: a puff of 26 dust sprites over 1.8 s along the limb (the campfire's
+  particle program, normal blending, darker at night), then it lies as its logs (`klog` meshes, a
+  piece cut free nudged off the line). Plants nothing draws any more are removed from the GPU. The
+  frame returns `dust` and `falling` for checks.
+- **Bugs found on the way** (traced): a site stopped under 0.05 h short of done was never offered
+  again (`buildable`'s margin), so seeds 28 and 44 sat at 99% of a lean-to for 20 days and never
+  finished phase 1; a site with all its parts there is now always buildable. And `build.mjs` turns
+  `export const a = 1, b = 2` into a declaration of `a` only, so the page threw `SH_U is not defined`
+  while the Node suites passed; the build now refuses a multi-name export statement.
+- **Checks.** Sim § carry (4 rows) and § limbing (6 rows: reach and order with a taller oak, pieces
+  on the ground, the effects in turn, the fell keeping none of a cut limb's wood, 3 days of seed 7,
+  saves), § materials' buildable row; each negative-tested through `negtest.sh`. Drive suite: a
+  carried load keeps its meshes as it moves; a limb falls leafy, then dust, gone within 2.5 s; the
+  tree drawn as its pruned plant.
+
 ### Graphics levels (2026-12-05)
 
 The CD, on a phone at as low as 13 fps on Low: "No loose stones on "low" graphics setting. Don't
@@ -974,7 +1035,19 @@ cycle with no planted feet, so the two are not comparable. Read the worst and th
   planted feet, it makes the body outrun them, which the slide rows alone cannot see. With that, the
   cap at 1 reds G5 (2x step 0.986 / 0.961 m); so does making the sliding cycle play from 2x.
 
-## Measured (2026-12-05, `node games/colony-sim/tools/run.mjs`)
+## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
+| Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
+|---|---|---|---|---|---|---|
+| seeds 1-30 (tuned on) | 30/30 | 12.4 | 9.4-23 | 30/30 | 15 | 1 |
+| seeds 31-60 (held out) | 30/30 | 13.3 | 9-17 | 30/30 | 15 | 5 |
+| seeds 31-60, bad player (`--bad`) | 30/30 | 13.9 | 10-27 | 30/30 | 16 | 23 |
+| seeds 1-30, bad player | 30/30 | 14.4 | 10-24 | 30/30 | 16 | 6 |
+
+Limbing (2026-12-06) made the wood slower: the medians rose 0.1-1.8 days against the table below,
+and before the `buildable` fix seeds 28 and 44 never finished (a lean-to stuck at 99%; see § Limbing
+and carrying). Every oak is limbed before it is felled and every piece of a limb is cut on the
+ground, so a gatherer brings back many more sticks than before (seed 44, day 9: 300+ sticks in the
+stack). Earlier table (2026-12-05):
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|
 | seeds 1-30 (tuned on) | 30/30 | 12.3 | 8.6-22.3 | 30/30 | 14 | 1 |
@@ -1042,6 +1115,11 @@ above 50 for two days (washing and bedtime are the usual last lessons).
   the stick and log minimum lengths, splitting with the pick, an hour a day on the ground as the
   lesson, and the fallen tree's cells costing one more to walk. The CD's: four diameters, 1-8 ft,
   four stone sizes, lean-tos for eight, the learned seats, the boat and play going on.
+- Limbing and carrying (2026-12-06): `REACH` 2.0 m, the 60 m search for another tree with low limbs
+  before felling, a limb dropping straight down 0.35 m out from the trunk, `SHOULDER_LEN` 1.0 m,
+  shoulder logs on the right, the dust's count and length, and every piece of a limb cut free on the
+  ground are assumed. The CD's: limbs in reach first, seen falling with dust, cut up where they lie,
+  carried home on the shoulder or in the arms, then another tree or fell.
 - Speech bubbles last 8 real seconds, one per settler, four at most.
 - Horizontal drag rotation was inverted at the CD's request (2026-11-26, mouse and one
   finger); Q / E keep the direction they had (the CD named the drag only).

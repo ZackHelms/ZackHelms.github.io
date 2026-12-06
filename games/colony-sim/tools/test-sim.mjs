@@ -419,16 +419,29 @@ section('materials', async () => {
   let refused = false; try { S.restore(v1); } catch (e) { refused = true; }
   check('a save from before logs and stones by size is refused, not half-loaded', refused);
 
+  // a site with every part delivered stays buildable to the end, however little is left (seed 44 sat
+  // at 99% of a lean-to for 20 days: it stopped 0.038 h short, under the 0.05 h margin)
+  const nb = S.createSim(2); S.runFor(nb, 600);
+  const xs = nb.sites.find((x) => !x.done && nb.goals.includes(x.goal));
+  let fin = null;
+  if (xs) { xs.have = ST.costOf(xs.type); xs.prog = xs.hours - 0.03; fin = B.buildable(nb).includes(xs); }
+  check('a site with all its parts there and 0.03 h of work left is still offered to build', fin === true, xs ? xs.type + ' ' + fin : 'no open site');
+
   // climbing: a fallen trunk is something to step up onto
   const cl = S.createSim(3);
   while (!Object.keys(cl.world.fallen).length) S.step(cl);
   const id = Object.keys(cl.world.fallen)[0], fa = cl.world.fallen[id];
   const p = T.fallenPieces(cl.isl, cl.isl.trees[id], fa.dir).filter((q2) => q2.key[0] !== 'K' && !fa.taken.includes(q2.i)).sort((u, v) => v.r - u.r)[0];
   const mx = (p.a[0] + p.b[0]) / 2, mz = (p.a[2] + p.b[2]) / 2, ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], Ln = Math.hypot(ax, az), nx = -az / Ln, nz = ax / Ln;
+  // from four starts a step apart in quarters, so one of them puts a foot down on a short log
+  // (a limbed tree leaves only its trunk, one 4 ft log a foot through, which one stride can clear)
   const walk = () => {
-    const st = { x: mx - nx * 4, z: mz - nz * 4, yaw: Math.atan2(nz, nx), speed: 1.3, act: 'walk', mult: 1, look: cl.settlers[0].look };
-    const rig = R.makeRig(st, cl.isl); let up = 0;
-    for (let i = 0; i < 370; i++) { st.x += nx * 1.3 / 60; st.z += nz * 1.3 / 60; R.updateRig(rig, st, 1 / 60, cl.isl); for (const ft of rig.feet) if (!ft.sw) up = Math.max(up, ft.plant.y - I.heightAt(cl.isl, ft.plant.x, ft.plant.z)); }
+    let up = 0;
+    for (const off of [0, 0.18, 0.36, 0.54]) {
+      const st = { x: mx - nx * (4 + off), z: mz - nz * (4 + off), yaw: Math.atan2(nz, nx), speed: 1.3, act: 'walk', mult: 1, look: cl.settlers[0].look };
+      const rig = R.makeRig(st, cl.isl);
+      for (let i = 0; i < 370; i++) { st.x += nx * 1.3 / 60; st.z += nz * 1.3 / 60; R.updateRig(rig, st, 1 / 60, cl.isl); for (const ft of rig.feet) if (!ft.sw) up = Math.max(up, ft.plant.y - I.heightAt(cl.isl, ft.plant.x, ft.plant.z)); }
+    }
     return up;
   };
   const up = walk();
@@ -473,10 +486,122 @@ section('rig', async () => {
   check('walking cadence is human (0.7-1.2 steps per foot per second)', strides / 2 > 0.7 && strides / 2 < 1.2, (strides / 2).toFixed(2));
 });
 
+/* ---------------- carry ---------------- */
+// What a settler carries is laid out in the body's frame (rig.js carryLayout): long logs on the right
+// shoulder, short pieces and stone across the forearms. Nothing may pass through the trunk or the head
+// (CD, 2026-12-06: logs were drawn through the chest), with a negative row for the old layout.
+section('carry', async () => {
+  const R = await import('../src/rig.js'), M = await import('../src/materials.js'), D = await import('../src/data.js');
+  const isl = await island(1), look = D.FOUNDERS[1].look;
+  // the trunk as a capsule pelvis-to-chest (r 0.14), the neck chest-to-neck (r 0.07) and the head a ball
+  // (r 0.12); an item as a segment
+  // (a log along its axis) or a ball (stone) with its own radius
+  const segD = (p, a, b) => { const d = [b.x - a.x, b.y - a.y, b.z - a.z], L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, t = Math.max(0, Math.min(1, ((p.x - a.x) * d[0] + (p.y - a.y) * d[1] + (p.z - a.z) * d[2]) / (L2 || 1))); return Math.hypot(p.x - a.x - d[0] * t, p.y - a.y - d[1] * t, p.z - a.z - d[2] * t); };
+  const clear = (rig, items) => {
+    const J = rig.J, pel = { x: J[0].x, y: J[0].y + 0.1, z: J[0].z }; let worst = 9;
+    for (const it of items) {
+      const n = it.len ? 9 : 1;
+      for (let q = 0; q < n; q++) {
+        const t = n > 1 ? q / (n - 1) - 0.5 : 0, p = { x: it.x + it.ax * it.len * t, y: it.y, z: it.z + it.az * it.len * t };
+        worst = Math.min(worst, segD(p, pel, J[2]) - 0.14 - it.rad, segD(p, J[2], J[3]) - 0.07 - it.rad, Math.hypot(p.x - J[4].x, p.y - J[4].y, p.z - J[4].z) - 0.12 - it.rad);
+      }
+    }
+    return worst;
+  };
+  const place = (rig, c) => R.carryLayout(c).map((it) => {
+    const J = rig.J, a = J[8], b = J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, o = it.at === 'sh' ? J[9] : it.at === 'handL' ? a : m;
+    const fx = Math.cos(rig.yaw), fz = Math.sin(rig.yaw), y = rig.yaw + it.yaw;
+    const st = M.isStone(it.k), h = st ? M.STONES[it.k].size[1] : 0;
+    return { x: o.x + (fx * it.f - fz * it.r) * rig.s, y: o.y + it.u * rig.s + h / 2, z: o.z + (fz * it.f + fx * it.r) * rig.s, ax: Math.cos(y), az: Math.sin(y), len: st ? 0 : M.logLen(it.k), rad: st ? M.STONES[it.k].size[0] * 0.5 : M.logR(it.k) };
+  });
+  // the old layout: every log along the way walked at the hands' midpoint, 10 cm ahead
+  const old = (rig, c) => { const J = rig.J, m = { x: (J[8].x + J[12].x) / 2, y: (J[8].y + J[12].y) / 2, z: (J[8].z + J[12].z) / 2 }, fx = Math.cos(rig.yaw), fz = Math.sin(rig.yaw); return Object.keys(c.load).map((k) => ({ x: m.x + fx * 0.1, y: m.y + M.logR(k), z: m.z + fz * 0.1, ax: fx, az: fz, len: M.logLen(k), rad: M.logR(k) })); };
+  const LOADS = [{ S8: 1 }, { S6: 1 }, { K8: 12 }, { K4: 12 }, { S3: 2 }, { S2: 4 }, { M2: 1 }, { K2: 12 }, { sS: 4 }, { sM: 2 }, { sL: 1 }, { S8: 1, sS: 2 }];
+  let worst = 9, at = '', worstOld = 9; const styles = {};
+  for (const load of LOADS) {
+    const c = { load }, st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.7, speed: 1.6, act: 'walk', look, carry: c };
+    const rig = R.makeRig(st, isl);
+    for (let i = 0; i < 180; i++) {
+      st.x += Math.cos(st.yaw) * 1.6 / 60; st.z += Math.sin(st.yaw) * 1.6 / 60; R.updateRig(rig, st, 1 / 60, isl);
+      if (i < 30) continue;
+      const w = clear(rig, place(rig, c)); if (w < worst) { worst = w; at = JSON.stringify(load); }
+      if (load.S8 === 1 && !load.sS) worstOld = Math.min(worstOld, clear(rig, old(rig, c)));
+    }
+    styles[JSON.stringify(load)] = R.carryStyle(c);
+  }
+  check('carry: nothing carried passes through the trunk or the head while walking (12 loads)', worst > 0, worst.toFixed(3) + ' m at ' + at);
+  check('carry (negative): the old layout put an 8 ft log through the chest', worstOld < 0, worstOld.toFixed(3));
+  check('carry: logs 4 ft and longer go on the shoulder, shorter ones, sticks and stone in the arms', styles['{"S8":1}'] === 'shoulder' && styles['{"K4":12}'] === 'shoulder' && styles['{"S3":2}'] === 'arms' && styles['{"K2":12}'] === 'arms' && styles['{"sS":4}'] === 'arms' && R.carryStyle({ load: { M8: 1 }, drag: true }) === 'drag', JSON.stringify(styles));
+  const lay = R.carryLayout({ load: { S2: 3, sS: 2 } });
+  check('carry: every carried thing has its own mesh variant, its place in the load (not where it is)', lay.length === 5 && lay.every((it, i) => it.v === i), JSON.stringify(lay.map((it) => it.v)));
+});
+
 /* ---------------- tools ---------------- */
 // Work with hand tools (zmh-anim's tool use, anim-tooluse.js, drawing zmh-3d's tools): which tool is
 // in hand, that a strike lands on the thing it works, and that the hands turn smoothly into and out
 // of a grip. Each check has a negative row below it showing it can fail.
+section('limbing', async () => {
+  // CD, 2026-12-06: the limbs in reach come off a standing tree first, each cut up where it fell and
+  // carried home; then on to another tree with limbs in reach, or the tree felled
+  const T = await import('../src/trees.js'), S = await import('../src/sim.js'), I = await import('../src/island.js');
+  const isl = await island(1);
+  let bad = 0, limbed = 0, kinds = {};
+  for (const t of isl.trees) {
+    const Ls = T.treeLimbs(isl, t);
+    if (Ls.length) { limbed++; kinds[t.kind] = (kinds[t.kind] || 0) + 1; }
+    Ls.forEach((L, j) => { if (L.n !== j || L.cut[1] > T.REACH + 1e-9 || !L.pieces.length) bad++; });
+  }
+  // every oak on this island has all its limbs under 2 m, so a taller one (the first scale up that
+  // puts some limbs out of reach) is what shows the limit bites: its higher limbs stay on
+  const oak = isl.trees.find((t) => t.kind === 'oak'), all = T.treeLimbs(isl, oak).length;
+  let tl = [], sc = 1;
+  for (let i = 1; i <= 30 && !(tl.length >= 1 && tl.length < all); i++) { sc = 1 + i * 0.1; tl = T.treeLimbs(isl, { ...oak, id: 1e7 + i, h: oak.h * sc }); }
+  const tallOk = tl.length >= 1 && tl.length < all && tl.every((L) => L.cut[1] <= T.REACH);
+  check('only limbs in reach (cut at ' + T.REACH + ' m or lower) come off, a run from the lowest, each with wood on it (and a taller oak keeps its high ones)', bad === 0 && limbed > 0 && tallOk, JSON.stringify({ bad, limbed, kinds, all, scale: +sc.toFixed(1), tall: tl.map((L) => +L.cut[1].toFixed(2)) }));
+  // a limb's pieces are its own (no piece in two limbs, none of the trunk) and lie on the ground,
+  // pushed out from the trunk, not inside it
+  let clash = 0, off = 0, inTrunk = 0;
+  for (const t of isl.trees.slice(0, 400)) {
+    const seen = new Set(), P = T.treePieces(isl, t).pieces;
+    T.treeLimbs(isl, t).forEach((L, j) => {
+      for (const i of L.pieces) { if (seen.has(i) || P[i].order < 1 || P[i].limb !== L.id) clash++; seen.add(i); }
+      for (const q of T.limbPieces(isl, t, j)) for (const e of [q.a, q.b]) {
+        const lift = e[1] - q.r - I.heightAt(isl, e[0], e[2]);
+        if (lift < -0.01 || lift > 0.46) off++;
+      }
+    });
+  }
+  check("…a limb's pieces are its own, and once it is down they lie on the ground (0-45 cm up, heaped)", clash === 0 && off === 0, JSON.stringify({ clash, off }));
+  // the effects, by hand on one tree: a limb only in its turn, the cut drops it, a piece cut free on
+  // the ground is picked up, an uncut one is not, and the tree felled after keeps none of the limb's wood
+  const k = S.createSim(1), tr = k.isl.trees.find((t) => T.treeLimbs(k.isl, t).length >= 2 && T.treeLimbs(k.isl, t)[0].pieces.length >= 2), s = k.settlers[0];
+  const st = (o) => ({ tree: tr.id, ...o });
+  const early = S.FX.limbCut(k, s, st({ limb: 1 }));
+  S.FX.limbCut(k, s, st({ limb: 0 }));
+  const d = S.limbDown(k, tr.id, 0), Lp = T.limbPieces(k.isl, tr, 0), free = Lp.filter((p) => !d.bucked.includes(p.i)), root = d.bucked.length;
+  s.carry = null; S.FX.limbTake(k, s, st({ limb: 0 }));
+  const took1 = Object.values(s.carry?.load || {}).reduce((a, b) => a + b, 0);
+  for (const p of free) S.FX.limbBuck(k, s, st({ limb: 0, piece: p.i }));
+  s.carry = null; let rounds = 0;
+  while (S.limbDown(k, tr.id, 0) && rounds++ < 20) { s.carry = null; S.FX.limbTake(k, s, st({ limb: 0 })); }
+  check('limbCut takes limbs in turn (limb 1 refused first), drops limb 0 in pieces still joined (none picked up), each cut free on the ground; all taken, it is gone from the ground',
+    early === false && k.world.limbs[tr.id].n === 1 && root === 0 && took1 === 0 && !S.limbDown(k, tr.id, 0), JSON.stringify({ early, n: k.world.limbs[tr.id].n, took1, root, pieces: Lp.length, rounds }));
+  S.FX.fell(k, s, st({}));
+  const fa = k.world.fallen[tr.id], gone = T.treeLimbs(k.isl, tr)[0].pieces.every((i) => fa.taken.includes(i)), kept = T.treeLimbs(k.isl, tr)[1].pieces.every((i) => !fa.taken.includes(i));
+  check('…and the tree felled after it has none of the cut limb\'s wood on it, and all of the limbs still on it', gone && kept, JSON.stringify({ gone, kept }));
+  // three days on seed 7: limbs come off, every tree felled was limbed first, at most one tree a
+  // settler is started and not finished, and the save keeps the limbs
+  const r = S.createSim(7); let open = 0;
+  for (let i = 0; i < 3 * 8640; i++) { S.step(r); if (i % 360 === 0) open = Math.max(open, Object.keys(r.world.limbs).filter((id) => !r.world.felled[id] && r.world.limbs[id].n < T.treeLimbs(r.isl, r.isl.trees[id]).length).length); }
+  const cuts = r.events.filter((e) => e.type === 'limb').length, felled = Object.keys(r.world.felled);
+  const unlimbed = felled.filter((id) => (r.world.limbs[id]?.n ?? 0) < T.treeLimbs(r.isl, r.isl.trees[id]).length);
+  check('3 days (seed 7): limbs come off, every tree felled had its limbs in reach off first, and no settler leaves a tree half done for another',
+    cuts >= 5 && felled.length >= 1 && unlimbed.length === 0 && open <= r.settlers.length, JSON.stringify({ cuts, felled: felled.length, unlimbed, open }));
+  const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(r))));
+  const old = JSON.parse(JSON.stringify(S.snapshot(r))); delete old.world.limbs;
+  check('…a save keeps the limbs cut and lying, and a save from before limbing loads with none', JSON.stringify(back.world.limbs) === JSON.stringify(r.world.limbs) && JSON.stringify(S.restore(old).world.limbs) === '{}');
+});
+
 section('tools', async () => {
   const R = await import('../src/rig.js'), D = await import('../src/data.js'), TU = await import('../src/anim-tooluse.js');
   const isl = await island(1), look = D.FOUNDERS[1].look, c0 = { x: isl.camp.x + 1, z: isl.camp.z };

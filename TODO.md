@@ -350,6 +350,15 @@ and every call made for them: `.claude/colony-sim.md`.
   behind), the log seats and who sits on the ground before them; finish phase 1 and press the
   blinking phone. Every size and rate is assumed: list in `.claude/colony-sim.md` § Calls made while
   building. Not done: no duck pose under a raised limb; nothing uses the crate's tools yet.
+- [colony-sim] **Playtest limbing and carrying** (shipped 2026-12-06, Needs Zack; the CD's playtest:
+  logs impaling the carrier, limbs cut off in reach and seen falling with dust, rocks morphing). Follow
+  a gatherer to an oak: the limbs under 2 m come off one at a time (each drops with a puff of dust),
+  are cut into pieces where they lie and carried home on the right shoulder (long logs) or in the
+  arms (short ones and stone); then the tree is felled. Calls to overrule (all in `.claude/colony-sim.md`
+  § Calls made while building): the 2 m reach, the 60 m search for another oak with low limbs before
+  felling, the straight drop, shoulder logs over 1 m on the right. Known: every oak on seed 1 has all
+  its limbs under 2 m, pines none, so it is "limb every oak, fell every pine"; the stack fills with
+  sticks; phase 1 now takes 0.1-1.8 days longer (median).
 - [colony-sim] **Try the new speeds** (shipped 2026-12-05, Needs Zack). 1x, 10x, 100x, 1000x (keys 1-5):
   at 1000x a game day passes in about 2 real seconds and the stars wheel. Calls to overrule: legs and
   work swings play at most 4x as fast, so above that settlers glide and finish jobs in fewer swings;

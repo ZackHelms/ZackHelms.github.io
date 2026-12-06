@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -9,6 +9,7 @@
 //   const flora = createFloraGL(gl, { light });              // light: GLSL, see lib/shaders.mjs
 //   const oak = flora.addPlant(makeLods(makeTree('oak')), plant.materials, plant.info.height);
 //   flora.setInstances(oak, [{ x, y, z, yaw, scale, tint }, ...]);
+//   flora.removePlant(oak);                                  // frees its GPU memory; draws nothing after
 //   flora.addGrass(grassPatch('meadow'), { base, tip, dry });  // colours: display-encoded 0..255
 //   flora.setGrassCells([{ x, y, z, sx, sz, scale }, ...]);    // a patch's corner on the ground + slope
 //   // each frame, inside the host's pass (depth test on, its framebuffer bound):
@@ -89,16 +90,16 @@ export function createFloraGL(gl, opts = {}) {
     }
   }
   function meshVAO(m, ib) {
-    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vao = gl.createVertexArray(), bufs = []; gl.bindVertexArray(vao);
     const attr = (data, loc, size) => {
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     };
     attr(m.pos, 0, 3); attr(m.nrm, 1, 3); attr(m.tan, 2, 3); attr(m.uv, 3, 2); attr(m.ao, 4, 1); attr(m.wind, 5, 4);
     instanceAttribs(ib);
-    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    const e = gl.createBuffer(); bufs.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, groups: m.groups };
+    return { vao, groups: m.groups, bufs };
   }
   const quad = (() => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW); return b; })();
 
@@ -118,7 +119,20 @@ export function createFloraGL(gl, opts = {}) {
     plants.push(p);
     return plants.length - 1;
   }
-  function setInstances(id, list) { plants[id].inst = list.map((o) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw ?? 0, scale: o.scale ?? 1, tint: o.tint ?? 0.5 })); }
+  function setInstances(id, list) { const p = plants[id]; if (p.removed) return; p.inst = list.map((o) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw ?? 0, scale: o.scale ?? 1, tint: o.tint ?? 0.5 })); }
+  // Free a plant's buffers, VAOs and textures (a host that grows plants as the world changes, such as
+  // a tree with limbs cut off, drops the ones nothing draws any more). Its id is never reused; it
+  // draws nothing from then on and setInstances on it is ignored.
+  function removePlant(id) {
+    const p = plants[id]; if (!p || p.removed) return;
+    p.removed = true; p.inst = []; p.counts = [0, 0, 0, 0];
+    for (const b of p.ibs) gl.deleteBuffer(b);
+    for (const m of p.meshes) { gl.deleteVertexArray(m.vao); for (const b of m.bufs) gl.deleteBuffer(b); }
+    gl.deleteVertexArray(p.imp.vao);   // not its quad, which every plant shares
+    const tx = new Set([p.imp.alb.tx, p.imp.nrm.tx, p.imp.mat.tx]);
+    for (const m of Object.values(p.mats)) for (const t of [m.alb, m.nrm, m.mat]) tx.add(t.tx);
+    for (const t of tx) gl.deleteTexture(t);
+  }
 
   // grass
   let grass = null, cells = [];
@@ -259,5 +273,5 @@ export function createFloraGL(gl, opts = {}) {
     gl.bindVertexArray(null);
   }
 
-  return { addPlant, setInstances, addGrass, setGrassCells, draw, stats, programs: P };
+  return { addPlant, setInstances, removePlant, addGrass, setGrassCells, draw, stats, programs: P };
 }

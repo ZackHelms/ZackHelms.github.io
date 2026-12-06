@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 9eaa9e1 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -113,4 +113,36 @@ export function makeTree(name, opts = {}) {
   const barkMaterial = barkMaterialFor(S, tree);
   const lod0 = treeMesh(tree, { barkMaterial });
   return { ...tree, lod0, barkMaterial, materials: speciesMaps(name, opts.mapSeed ?? 1) };
+}
+
+// Cutting limbs off a grown tree (a woodcutter in a game, a pruning saw): its order-1 limbs, lowest
+// first, and the tree with some of them gone or with only them left. A limb is an order-1 branch with
+// everything that grows from it (branch.limb), its leaves and its berries. Coordinates stay in the
+// tree's own frame, so a host can draw the cut limbs falling from where they grew.
+//
+//   const limbs = limbsOf(tree);                                  // [{ id, base, r, low }, ...]
+//   const bare = pruneTree(tree, { cut: [limbs[0].id] });         // the tree without its lowest limb
+//   const fallen = pruneTree(tree, { only: [limbs[0].id] });      // that limb alone
+//   bare.lod0 = treeMesh(bare, { barkMaterial: tree.barkMaterial });
+//
+// The result has its branches renumbered (id, parent, limb) and its leaves' and berries' branch
+// indices with them, so every part of the kit (meshes, LOD, impostors) reads it as a grown tree.
+export function limbsOf(tree) {
+  return tree.branches.filter((b) => b.order === 1)
+    .map((b) => ({ id: b.id, base: b.nodes[0].p.slice(), r: b.nodes[0].r, low: Math.min(...b.nodes.map((q) => q.p[1])) }))
+    .sort((a, b) => a.base[1] - b.base[1] || a.id - b.id);
+}
+export function pruneTree(tree, { cut = null, only = null } = {}) {
+  const gone = new Set(cut || []), keep = only ? new Set(only) : null;
+  const inLimb = (b) => b.order >= 1 && b.limb >= 0;
+  const kept = tree.branches.filter((b) => (keep ? inLimb(b) && keep.has(b.limb) : !(inLimb(b) && gone.has(b.limb))));
+  const map = new Map(kept.map((b, i) => [b.id, i]));
+  const re = (id) => (map.has(id) ? map.get(id) : -1);
+  const branches = kept.map((b) => ({ ...b, id: map.get(b.id), parent: re(b.parent), limb: b.order >= 1 ? re(b.limb) : b.limb }));
+  const leaves = (tree.leaves || []).filter((l) => map.has(l.branch)).map((l) => ({ ...l, branch: map.get(l.branch) }));
+  const out = { ...tree, branches, leaves };
+  if (tree.berries) out.berries = tree.berries.filter((q) => map.has(q.branch)).map((q) => ({ ...q, branch: map.get(q.branch) }));
+  if (tree.info) out.info = { ...tree.info, branchCount: branches.length, leafCount: leaves.length, ...(tree.berries ? { berryCount: out.berries.length } : {}) };
+  delete out.lod0;
+  return out;
 }

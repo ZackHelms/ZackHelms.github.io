@@ -48,6 +48,10 @@ const wrap = (f) => {
   code = code.replace(/^[ \t]*export\s*\{\s*[\w$]+(?:\s*,\s*[\w$]+)*\s*,?\s*\}\s*;?[ \t]*\r?$\n?/gm, '');
   code = code.replace(/\bexport\s+(async\s+)?function\s+([A-Za-z_$][\w$]*)/g, (m, as, name) => { claim(name, f); return name + ' = ' + (as || '') + 'function ' + name; });
   code = code.replace(/\bexport\s+class\s+([A-Za-z_$][\w$]*)/g, (m, name) => { claim(name, f); return name + ' = class ' + name; });
+  // only the first name of `export const a = 1, b = 2;` would be declared, so b would throw in the
+  // page (it did, 2026-12-06: SH_U is not defined): one name an export statement
+  const multi = code.match(/^[ \t]*export\s+(?:const|let|var)\s+[\w$]+\s*=[^;\n{(\[]*,\s*[A-Za-z_$][\w$]*\s*=/m);
+  if (multi) throw new Error(f + ': declare one name per export statement: ' + multi[0].trim());
   code = code.replace(/\bexport\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g, (m, name) => { claim(name, f); return name; });
   return '/* ===== ' + f + ' ===== */\n{\n' + code + '\n}';
 };

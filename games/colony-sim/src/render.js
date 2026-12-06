@@ -14,7 +14,7 @@ import { DAY, built } from './sim.js';
 import { lookColors } from './anim-figure.js';
 import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.js';
 import { TOOL_MATERIALS, toolMesh } from './handtools.js';
-import { workBoxes, workTools } from './rig.js';
+import { workBoxes, workTools, carryLayout } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 import { createFloraGL } from './flora-gl.js';
 import { makeWind } from './flora-wind.js';
@@ -28,7 +28,7 @@ import { structureParts, partMesh, partKey } from './mat-structures.js';
 import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks } from './materials.js';
 import { STRUCTURES, partsAt, DECK_TOP } from './structures.js';
-import { fallenPieces } from './trees.js';
+import { fallenPieces, treePieces, treeLimbs, limbPieces } from './trees.js';
 import { hewnMesh } from './stones.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
@@ -278,6 +278,22 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const TERRAIN_SPLAT = { 0: [1, 0, 0, 0], 1: [1, 0, 0, 0], 2: [0, 0, 0.2, 0.8], 3: [0, 1, 0, 0], 4: [0, 0.3, 0.7, 0], 5: [0, 0, 0, 0], 6: [0, 0, 1, 0], 7: [0, 0, 0, 1] };
 const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46, 0.43], 3: [0.36, 0.58, 0.22], 4: [0.2, 0.38, 0.14], 5: [0.42, 0.38, 0.35], 6: [0.5, 0.45, 0.3], 7: [0.5, 0.45, 0.3] };
 
+// A tree with limbs cut off (CD, 2026-12-06), grown on demand (flora-host.js floraBuild): what 'c',
+// the tree without its k lowest limbs, or what 'l', its k-th lowest limb alone (drawn falling). The
+// plant if it has arrived, else null (asked for, once); marks it used, so buildStatic keeps it.
+function extraPlant(FL, kind, v, what, k, ask = true) {
+  const tag = kind + ':' + v + ':' + what + k;
+  let e = FL.extra.get(tag);
+  if (!e) {
+    if (!ask || !FL.add) return null;
+    const base = FLORA_JOBS.find((j) => j.key === kind && j.variant === v); if (!base) return null;
+    e = { tag, id: null, height: 0 }; FL.extra.set(tag, e);
+    FL.add({ ...base, id: FL.nextJob++, tag, ...(what === 'c' ? { cut: k } : { limb: k }) });
+  }
+  e.used = true;
+  return e.id != null ? e : null;
+}
+
 /* ------------------------------ the renderer ------------------------------ */
 // The plants, one set a page: they grow off the main thread (src/flora-host.js), and a new
 // island's renderer draws on the same canvas and context, so it takes the plants already grown
@@ -285,7 +301,7 @@ const COVER_COL = { 0: [0.32, 0.30, 0.22], 1: [0.86, 0.79, 0.55], 2: [0.48, 0.46
 let FLORA = null;
 function floraFor(gl) {
   if (FLORA && FLORA.ctx === gl) return FLORA;
-  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {} };
+  const FL = FLORA = { ctx: gl, gl: null, plants: {}, ready: 0, failed: [], mode: 'none', pending: () => 0, notify: () => {}, cells: [], cellAt: null, cellSig: '', inst: {}, extra: new Map(), nextJob: 1000, add: null };
   try { FL.gl = createFloraGL(gl, { light: FLORA_LIGHT }); } catch (e) { FL.failed.push('renderer: ' + (e.message || e)); return FL; }
   // the blades take the terrain's own grass colour (darker at the root, paler at the tip), so the
   // patch round the camera does not show as a disc on the flat cells; the shape is the meadow's
@@ -293,10 +309,12 @@ function floraFor(gl) {
   FL.gl.addGrass(grassPatch('meadow', { size: CELL, seed: 3 }), { base: g.map((v) => v * 0.78), tip: g.map((v, k) => Math.min(255, v * 1.22 + [18, 10, 0][k])), dry: [176, 160, 104] }, G.habit.segs);
   const run = startFlora((job, r) => {
     const id = FL.gl.addPlant({ ...r.lods, lod2Materials: { ...r.materials, card: r.card } }, r.materials, r.height);
+    // a tree being limbed, grown again on demand (extraPlant): kept if it is still wanted
+    if (job.tag) { const e = FL.extra.get(job.tag); if (e) { e.id = id; e.height = r.height; FL.notify(); } else FL.gl.removePlant(id); return; }
     (FL.plants[job.key] ??= [])[job.variant] = { id, height: r.height };
     FL.ready++; FL.notify();
   }, (job, msg) => FL.failed.push(job.key + ' ' + job.variant + ': ' + msg));
-  FL.mode = run.mode; FL.pending = run.pending;
+  FL.mode = run.mode; FL.pending = run.pending; FL.add = run.add;
   return FL;
 }
 
@@ -584,8 +602,23 @@ export function makeRenderer(canvas, isl) {
     S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0; matCount.fallen = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
+    for (const e of FL.extra.values()) e.used = false;
+    for (const tag of fallTags) { const e = FL.extra.get(tag); if (e) e.used = true; }
     for (const t of isl.trees) {
       const y = heightAt(isl, t.x, t.z), j = (t.id * 2654435761 % 1000) / 1000;
+      // limbs cut off it lying where they dropped (not while one is still falling), each piece as
+      // the log it will be, a piece cut free rolled a little off the line of the limb
+      const Ld = W2.limbs && W2.limbs[t.id];
+      if (Ld) for (const d of Ld.down) {
+        if (falls.has(t.id + ':' + d.j) && !falls.get(t.id + ':' + d.j).landed) continue;
+        for (const p of limbPieces(isl, t, d.j)) {
+          if (d.taken.includes(p.i)) continue;
+          const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], dz = p.b[2] - p.a[2], L = Math.hypot(dx, dy, dz) || 1, cut = d.bucked.includes(p.i) ? (p.i % 2 ? 0.09 : -0.09) : 0;
+          const o = { x: (p.a[0] + p.b[0]) / 2 - dz / L * cut, y: (p.a[1] + p.b[1]) / 2, z: (p.a[2] + p.b[2]) / 2 + dx / L * cut, yaw: Math.atan2(dz, dx) + cut, tilt: Math.asin(dy / L) };
+          const lid = klogId(p.key, p.i % 2, 's');
+          if (lid != null) { push(MI.stat, lid, o); matCount.fallen++; } else box(S, o.x, o.y - p.r, o.z, L, p.r * 2, p.r * 2, o.yaw, [0.4, 0.29, 0.17], o.tilt);
+        }
+      }
       if (W2.felled[t.id]) {
         const id = stumpId(t.id % STUMP_V), sc = Math.max(0.7, Math.min(1.4, t.h / 12));
         if (id != null) { push(MI.stat, id, { x: t.x, y: y - 0.05, z: t.z, yaw: j * 6.2832, scale: sc }); matCount.stumps++; } else box(S, t.x, y - 0.1, t.z, 0.45, 0.5, 0.45, j, [0.35, 0.24, 0.13]);
@@ -600,7 +633,15 @@ export function makeRenderer(canvas, isl) {
         }
         continue;
       }
-      const vs = FL.plants[t.kind], p = vs && (vs[t.id % VARIANTS[t.kind]] || vs.find(Boolean));
+      const vi = t.id % VARIANTS[t.kind], vs = FL.plants[t.kind];
+      let p = vs && (vs[vi] || vs.find(Boolean));
+      if (p && vs[vi]) {
+        // a tree with limbs off: the plant grown without them (while it grows, the nearest with fewer)
+        const n = (Ld && Ld.n) || 0;
+        for (let k = n; k >= 1; k--) { const q = extraPlant(FL, t.kind, vi, 'c', k, k === n); if (q) { p = q; break; } }
+        // a tree someone is at: the next cut's plants grown ahead, so the limb leaves the tree as it falls
+        if (W2.reserved && W2.reserved['t' + t.id] != null && n < treeLimbs(isl, t).length) { extraPlant(FL, t.kind, vi, 'c', n + 1); extraPlant(FL, t.kind, vi, 'l', n); }
+      }
       if (p) { (inst[p.id] ??= []).push({ x: t.x, y: y - 0.12, z: t.z, yaw: j * 6.2832, scale: t.h / p.height, tint: j }); continue; }
       if (t.kind === 'palm') {
         box(S, t.x, y, t.z, 0.28, t.h, 0.28, j, [0.42, 0.32, 0.2]);
@@ -638,6 +679,84 @@ export function makeRenderer(canvas, isl) {
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
+    // pruned trees nothing draws or waits for any more give their memory back
+    for (const [tag, e] of FL.extra) {
+      if (e.used) { if (e.id != null && tag.includes(':c')) FL.gl.setInstances(e.id, inst[e.id] || []); continue; }
+      if (e.id != null) FL.gl.removePlant(e.id);
+      FL.extra.delete(tag);
+    }
+  }
+  // limbs falling (CD, 2026-12-06: "I want to see it fall from the tree to the ground, with a puff of
+  // dust when it lands"): a limb cut while this renderer is up drops from where it grew under
+  // gravity, as the leafy limb (extraPlant 'l') or, until that has grown, as its logs; where it lands
+  // it raises a puff of dust and lies as its logs. Real time, whatever the game speed.
+  const falls = new Map(), seenFalls = new Set(), fallTags = new Set(), DUST_T = 1.8, G = 9.81;
+  let fallsInit = false;
+  function updateFalls(sim, t) {
+    const W = sim.world.limbs || {};
+    for (const id in W) for (const d of W[id].down) {
+      const key = id + ':' + d.j;
+      if (seenFalls.has(key)) continue;
+      seenFalls.add(key);
+      if (!fallsInit) continue;   // lying already when the page opened
+      const tr = isl.trees[id], L = treeLimbs(isl, tr)[d.j]; if (!L) continue;
+      const drop = Math.max(0.3, L.low + 0.1), vi = tr.id % VARIANTS[tr.kind];
+      falls.set(key, { key, t0: t, tree: tr, j: d.j, T: Math.sqrt(2 * drop / G), drop, landed: false, tag: tr.kind + ':' + vi + ':l' + d.j, vi });
+      staticSig = '';
+    }
+    fallsInit = true;
+    fallTags.clear();
+    for (const [key, f] of falls) {
+      if (!f.landed && t - f.t0 >= f.T) { f.landed = true; f.tLand = t; staticSig = ''; }
+      if (f.landed && t - f.tLand > DUST_T) { falls.delete(key); staticSig = ''; continue; }
+      fallTags.add(f.tag);
+    }
+  }
+  // the leafy limbs falling, as instances of their plants (their own frame is the tree's, so the
+  // instance is the tree's, dropped); every other limb plant drawn as nothing
+  function fallInstances(rt) {
+    const by = new Map();
+    for (const f of falls.values()) {
+      if (f.landed) continue;
+      const e = extraPlant(FL, f.tree.kind, f.vi, 'l', f.j); if (!e) continue;
+      const k = rt - f.t0, tr = f.tree, j = (tr.id * 2654435761 % 1000) / 1000;
+      (by.get(e.id) || by.set(e.id, []).get(e.id)).push({ x: tr.x, y: heightAt(isl, tr.x, tr.z) - 0.12 - 0.5 * G * Math.min(f.T, Math.max(0, k)) ** 2, z: tr.z, yaw: j * 6.2832, scale: tr.h / e.height, tint: j });
+      f.leafy = true;
+    }
+    for (const [tag, e] of FL.extra) if (e.id != null && tag.includes(':l')) FL.gl.setInstances(e.id, by.get(e.id) || []);
+  }
+  // a limb whose leafy plant has not grown yet falls as its logs, from where they grew to where they lie
+  function fallLogs(t) {
+    for (const f of falls.values()) {
+      if (f.landed || f.leafy) continue;
+      const tr = f.tree, P = treePieces(isl, tr).pieces, g = heightAt(isl, tr.x, tr.z), k = Math.min(1, ((t - f.t0) / f.T) ** 2);
+      for (const q of limbPieces(isl, tr, f.j)) {
+        const s0 = P[q.i], a = [s0.a[0], s0.a[1] + g, s0.a[2]], b = [s0.b[0], s0.b[1] + g, s0.b[2]];
+        const A = a.map((v, i) => v + (q.a[i] - v) * k), B = b.map((v, i) => v + (q.b[i] - v) * k);
+        const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.hypot(dx, dy, dz) || 1;
+        emit({ k: q.key, v: q.i, x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2, z: (A[2] + B[2]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin(dy / L) });
+      }
+    }
+  }
+  // the dust: puffs along the fallen limb, thrown out and up, slowing, swelling and thinning
+  const dustBuf = [];
+  function dust(t, shade) {
+    dustBuf.length = 0;
+    for (const f of falls.values()) {
+      if (!f.landed) continue;
+      const u = (t - f.tLand) / DUST_T; if (u >= 1) continue;
+      const P = limbPieces(isl, f.tree, f.j); if (!P.length) continue;
+      let h = (f.tree.id * 7919 + f.j * 104729) >>> 0;
+      const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 26; i++) {
+        const p = P[Math.floor(rnd() * P.length)], w = rnd(), a = rnd() * 6.2832, sp = 0.5 + rnd() * 1.1, up = 0.25 + rnd() * 0.6;
+        const x0 = p.a[0] + (p.b[0] - p.a[0]) * w, z0 = p.a[2] + (p.b[2] - p.a[2]) * w, y0 = heightAt(isl, x0, z0) + 0.05;
+        const tt = u * DUST_T, d = (1 - Math.exp(-tt * 2.2)) / 2.2;   // drag: it slows as it spreads
+        dustBuf.push(x0 + Math.cos(a) * sp * d, y0 + up * d + 0.1 * tt, z0 + Math.sin(a) * sp * d, 0.18 + 0.6 * Math.sqrt(u) * (0.7 + 0.6 * rnd()),
+          0.62 * shade, 0.55 * shade, 0.44 * shade, 0.5 * (1 - u) ** 1.6 * Math.min(1, u * 12));
+      }
+    }
+    return dustBuf.length / 8;
   }
   buildStatic(null);
 
@@ -726,7 +845,12 @@ export function makeRenderer(canvas, isl) {
     // what the static scene shows: every tree felled, every rock's size and every bush's picking (the
     // whole of each: a sum or a length can stay the same while the scene changes, e.g. a bush first
     // picked bare, which adds a 0)
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes);
+    // and its limbs: those cut, how far each is bucked and taken, and which trees someone is at (whose
+    // next cut is grown ahead)
+    const rt = performance.now() / 1000;
+    updateFalls(sim, rt);
+    const atTree = Object.keys(sim.world.reserved || {}).filter((k) => k[0] === 't').sort().join();
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
     // camera
@@ -764,6 +888,7 @@ export function makeRenderer(canvas, isl) {
       const fadeIn = Math.max(0, Math.min(1, (GRASS_FAR - cam.dist) / (GRASS_FAR - GRASS_NEAR))), grass = fadeIn > 0.02;
       if (grass) grassCells(sim);
       wind = windOf(t);
+      fallInstances(rt);
       FL.gl.draw({
         VP, eye, wind: { t, ...wind }, focus: grass ? [cam.tx, cam.ty, cam.tz] : null,
         grassRadius: Q.grassRadius, grassDensity: Q.grassDensity * fadeIn, lodScale: Q.lodScale, minLod: Q.minLod, forceLod: opts.forceLod,
@@ -773,7 +898,7 @@ export function makeRenderer(canvas, isl) {
       flora = { ready: FL.ready, pending: FL.pending(), mode: FL.mode, failed: FL.failed.slice(), instances: st.instances.slice(), grassBlades: st.grassBlades, triangles: Math.round(st.triangles) };
       gl.useProgram(P.box.p);
     }
-    dyn.length = 0; buildDynamic(sim, rigs, t);
+    dyn.length = 0; buildDynamic(sim, rigs, t); fallLogs(rt);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
@@ -858,8 +983,19 @@ export function makeRenderer(canvas, isl) {
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false);
       gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, fireBuf.length / 8);
     }
+    // the dust where a limb landed: the fire's sprites, blended normally (dust hides, it does not glow)
+    const puffs = dust(rt, 1 - 0.75 * night);
+    if (puffs > 0) {
+      gl.useProgram(P.fire.p);
+      gl.uniformMatrix4fv(P.fire.U.uVP, false, VP);
+      gl.uniform3f(P.fire.U.uCamRight, V[0], V[4], V[8]);
+      gl.uniform3f(P.fire.U.uCamUp, V[1], V[5], V[9]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, fireI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dustBuf), gl.DYNAMIC_DRAW);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.bindVertexArray(fireI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, fireI.verts, puffs);
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    return { night, light, flames: fireBuf.length / 8, emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
+    return { night, light, flames: fireBuf.length / 8, dust: puffs, falling: [...falls.values()].filter((f) => !f.landed).map((f) => ({ tree: f.tree.id, j: f.j, leafy: !!f.leafy })), emissiveBoxes, skinned, capsules: caps.length / 11, tools, flora, wind, mat, staticBoxes: boxStatic.n };
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
@@ -937,7 +1073,9 @@ export function makeRenderer(canvas, isl) {
     return e.list;
   }
   function emit(p) {
-    if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
+    // a thing at rest takes its variant from where it lies; a carried thing passes its own (p.v), its
+    // place in the load, so it keeps one shape as it moves
+    if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, p.v != null ? p.v % 3 : Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, p.v != null ? p.v % 2 : (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
   }
@@ -974,25 +1112,30 @@ export function makeRenderer(canvas, isl) {
     // loads put down where they were (a job given up): a small stack each
     for (const p of sim.piles) for (const q of stacked('pile' + p.id, frameOf(L, p, heightAt(isl, p.x, p.z)), p.load, { x0: 0, z0: -0.4, dz: 1, stoneX: 0.6, max: 30 })) emit(q);
     for (const tr of sim.traps) { box(dyn, tr.x, heightAt(isl, tr.x, tr.z), tr.z, 0.06, 0.5, 0.06, 0, WOOD); if (tr.catch) box(dyn, tr.x + 0.25, heightAt(isl, tr.x, tr.z), tr.z, 0.4, 0.22, 0.22, 0, [0.6, 0.5, 0.4]); }
-    // what each settler carries: logs on the shoulder along the way they walk, a log too heavy to
-    // lift dragged from the hands, sticks in a bundle, stone held in front
+    // what each settler carries (rig.js carryLayout): long logs on the right shoulder, short ones, sticks
+    // and stone across the forearms, a log too heavy to lift dragged from the hands
     sim.settlers.forEach((s, i) => {
       if (!s.carry) return; const r = rigs[i]; if (!r) return;
-      const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, yaw = Math.atan2(b.z - a.z, b.x - a.x) - Math.PI / 2;
-      const fx = Math.cos(yaw), fz = Math.sin(yaw);
+      const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+      const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {
-        const keys = sortKeys(Object.keys(s.carry.load)); let shoulder = 0, held = 0;
-        for (const k of keys) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
-          if (isStone(k)) { const sz = STONES[k].size; emit({ k, stone: true, x: m.x + fx * 0.3, y: m.y - 0.55 + held, z: m.z + fz * 0.3, yaw }); held += sz[1] + 0.01; continue; }
-          const len = logLen(k), rr = logR(k);
-          if (s.carry.drag) {
-            // one end in the hands at hip height, the other on the ground behind
-            const g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
-            emit({ k, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
-          } else { emit({ k, x: m.x + fx * 0.1, y: m.y + rr + shoulder, z: m.z + fz * 0.1, yaw: yaw + (k[0] === 'K' ? (n - 2) * 0.03 : 0), tilt: 0 }); shoulder += k[0] === 'K' ? 0.012 : rr * 1.6; }
+        if (s.carry.drag) {
+          // one end in the hands at hip height, the other on the ground behind
+          let v = 0;
+          for (const k of sortKeys(Object.keys(s.carry.load))) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
+            if (isStone(k)) { emit({ k, stone: true, v: v++, x: m.x + fx * 0.1, y: m.y - 0.25, z: m.z + fz * 0.1, yaw: r.yaw }); continue; }
+            const len = logLen(k), rr = logR(k), g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
+            emit({ k, v: v++, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
+          }
+          return;
+        }
+        for (const it of carryLayout(s.carry)) {
+          const o = it.at === 'sh' ? r.J[9] : it.at === 'handL' ? a : m;
+          emit({ k: it.k, stone: it.stone, v: it.v, x: o.x + (fx * it.f + rx * it.r) * sc, y: o.y + it.u * sc, z: o.z + (fz * it.f + rz * it.r) * sc, yaw: r.yaw + it.yaw, tilt: 0 });
         }
         return;
       }
+      const yaw = r.yaw;
       const it = s.carry.item;
       box(dyn, m.x, m.y - 0.15, m.z, 0.42, 0.3, 0.32, yaw, it === 'fish' ? [0.5, 0.6, 0.65] : it === 'meat' ? [0.55, 0.42, 0.32] : [0.62, 0.48, 0.28]);
     });
@@ -1015,6 +1158,8 @@ export function makeRenderer(canvas, isl) {
   }
   return {
     gl, cam, frame, project, pickGround, flora: FL, windAt: (t) => windOf(t),
+    // for checks: the meshes the dynamic pass drew last frame (a carried thing's mesh must not change as it moves)
+    dynIds: () => [...MI.dyn.keys()].filter((k) => MI.dyn.get(k).length).sort(),
     // for checks: the splat (sand, turf, soil, gravel; 0..255) at a cell's first corner as drawn, and as laid before wear
     splatAt: (cx, cz) => { const v = cellVi[cz * W + cx]; return v < 0 ? null : { now: [...splNow.slice(v * 4, v * 4 + 4)], base: [...splBase.slice(v * 4, v * 4 + 4)] }; },
     // the graphics level (Settings): choice is 'auto' or a preset; level is what is drawn

@@ -7,6 +7,7 @@
 // here is saved (the save keeps which tree fell which way and which pieces are gone).
 import { growTree } from './flora-tree.js';
 import { growPalm } from './flora-palm.js';
+import { limbsOf } from './flora-flora.js';
 import { FLORA_JOBS } from './flora-host.js';
 import { FT, MAX_FT, classOf, logKey, logR, LOGS } from './materials.js';
 import { heightAt } from './island.js';
@@ -33,7 +34,8 @@ function skeleton(kind, v) {
   const plant = kind === 'palm' ? growPalm(j.opts) : growTree(j.species, j.opts);
   let h = 0; for (const b of plant.branches) for (const q of b.nodes) h = Math.max(h, q.p[1]);
   const keep = kind === 'palm' ? plant.branches.slice(0, 1) : plant.branches.filter((b) => !b.shoot && b.nodes[0].r * 2 * 0.6 >= LOGS.K.min * 0.5);
-  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })) };
+  // limbs: the order-1 limbs lowest first (flora's own order, the one the page prunes them in)
+  const sk = { height: plant.info ? plant.info.height || h : h, branches: keep.map((b) => ({ order: b.order, id: b.id, limb: b.order >= 1 ? b.limb : -1, nodes: b.nodes.map((q) => ({ p: q.p.slice(), r: q.r })) })), limbs: kind === 'palm' ? [] : limbsOf(plant) };
   SKEL.set(key, sk);
   return sk;
 }
@@ -70,7 +72,7 @@ export function treePieces(isl, t) {
       for (; ft >= 1; ft--) { cls = classOf(at(d + ft * FT).r * 2); if (cls) break; }
       if (!cls || ft < MIN_FT[cls]) break;   // what is left is brush, left where it lies
       const A = at(d), B = at(d + ft * FT);
-      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi });
+      mine.push({ key: logKey(cls, ft), a: toW(A.p), b: toW(B.p), dia: A.r * 2, mins: cutMins(A.r * 2), order: b.order, bi, limb: b.limb, root: d === 0 });
       d += ft * FT;
     }
     out.push(...mine.reverse());   // from the tip toward the trunk
@@ -133,4 +135,54 @@ export function surfaceAt(isl, x, z) {
     if (y - g < STEP_UP && y > top) top = y;
   }
   return top;
+}
+
+// Limbs cut off a standing tree (CD, 2026-12-06: "cut branches off of a tree as long as they are in
+// reach ... chop one low-hanging branch off the tree and then cut it into smaller pieces"). A limb
+// is in reach if its cut, where it leaves the trunk, is at most REACH above the tree's foot (assumed:
+// an axe swung from the ground). Only limbs that yield wood count. They come off lowest first, the
+// order the page's pruned trees are grown in (flora-host.js), so how many are off says which.
+// Oaks' scaffold limbs start under a metre; pines and palms carry nothing in reach and are felled.
+export const REACH = 2.0;
+const LIMBS = new Map();
+export function treeLimbs(isl, t) {
+  const ck = isl.seed + ':' + t.id;
+  if (LIMBS.has(ck)) return LIMBS.get(ck);
+  const sk = skeleton(t.kind, treeVariant(t)), k = t.h / sk.height, yaw = treeYaw(t), c = Math.cos(yaw), s = Math.sin(yaw);
+  const toW = (p) => [t.x + (c * p[0] + s * p[2]) * k, p[1] * k - SINK, t.z + (-s * p[0] + c * p[2]) * k];
+  const P = treePieces(isl, t).pieces, out = [];
+  sk.limbs.forEach((L, n) => {
+    const cut = toW(L.base);
+    if (cut[1] > REACH) return;
+    const pieces = []; P.forEach((p, i) => { if (p.order >= 1 && p.limb === L.id) pieces.push(i); });
+    if (!pieces.length) return;
+    out.push({ n, id: L.id, cut, dia: L.r * 2 * k, mins: cutMins(L.r * 2 * k), low: L.low * k - SINK, pieces });
+  });
+  // only a run from the lowest: a limb above one that yields nothing still waits its turn
+  const res = out.filter((L, j) => L.n === j);
+  LIMBS.set(ck, res);
+  return res;
+}
+// The pieces of reachable limb j once it is down: it drops straight from where it grew, pushed out
+// from the trunk, and lies on the ground, its higher wood heaped a little on its lower. Each
+// { i, key, a, b, r, mins }: i the piece's index in treePieces; mins the cut that frees it on the
+// ground (the cut that took the limb off the trunk already freed its butt end).
+const LYING = new Map();
+// The pieces the cut off the trunk frees by itself: a limb that is one piece. Any other is cut up on
+// the ground piece by piece, a stick too (CD, 2026-12-06: "cut it into smaller pieces, leaving all
+// pieces on the ground"), however short its cut.
+export const freedByCut = (pieces) => (pieces.length === 1 ? [pieces[0].i] : []);
+export function limbPieces(isl, t, j) {
+  const ck = isl.seed + ':' + t.id + ':' + j;
+  if (LYING.has(ck)) return LYING.get(ck);
+  const L = treeLimbs(isl, t)[j], P = treePieces(isl, t).pieces;
+  if (!L) return [];
+  const ox = L.cut[0] - t.x, oz = L.cut[2] - t.z, ol = Math.hypot(ox, oz) || 1, push = 0.35;
+  const fall = (p, r) => {
+    const x = p[0] + ox / ol * push, z = p[2] + oz / ol * push;
+    return [x, heightAt(isl, x, z) + r + Math.min(0.45, Math.max(0, p[1] - L.cut[1]) * 0.12), z];
+  };
+  const res = L.pieces.map((i) => { const p = P[i], r = logR(p.key); return { i, key: p.key, a: fall(p.a, r), b: fall(p.b, r), r, mins: p.root && p.order === 1 ? 0.5 : p.mins }; });
+  LYING.set(ck, res);
+  return res;
 }

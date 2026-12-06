@@ -11,7 +11,7 @@ import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
 import { treePieces, surfaceAt } from './trees.js';
-import { rockBlocks } from './materials.js';
+import { rockBlocks, isLog, isStone, logLen, logR, STONES, sortKeys } from './materials.js';
 import { SEAT_TOP } from './structures.js';
 
 const V = (x, y, z) => ({ x, y, z });
@@ -624,11 +624,76 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.sideLean = 0.02 * k;
     }
   }
-  if (st.carry) carryArms(rig, P, fw, rt);
+  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
 }
-function carryArms(rig, P, fw, rt) {
-  const s = rig.s, c = madd(madd(P.pelvis, UP, 0.28 * s), fw, 0.3 * s);
-  P.gripL = madd(c, rt, -0.16 * s); P.gripR = madd(c, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+function carryArms(rig, P, fw, rt, c) {
+  const s = rig.s, style = carryStyle(c);
+  if (style === 'shoulder') {
+    // the right hand up on the log in front of the shoulder; the left arm swings free
+    const top = carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0);
+    P.gripR = madd(madd(madd(P.pelvis, UP, (SH_U + Math.min(0.12, top) - 0.02) * s), rt, SH_R * s), fw, 0.24 * s); P.wR = 1;
+    return;
+  }
+  const h = madd(madd(P.pelvis, UP, ARM_U * s), fw, ARM_F * s);
+  P.gripL = madd(h, rt, -0.16 * s); P.gripR = madd(h, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+}
+
+// What a settler carries, laid out in the body's own frame (CD, 2026-12-06: logs were drawn through the
+// chest). f forward, r right, u up, in metres at s = 1 from the anchor: 'sh' is the right shoulder joint,
+// 'arms' the point between the hands. A log 4 ft or longer rides on the right shoulder along the way
+// walked, the right hand on it; shorter logs, sticks and stone are held across the forearms in front of
+// the chest. A log's u is its centre, a stone's its base. Each item's mesh variant (v) is its place in
+// the load, never a hash of where it is in the world, so a carried thing cannot change shape as it moves
+// (it did: the old variant came from the world position and changed ~11 times a second at a walk).
+export const SHOULDER_LEN = 1.0;
+export const SH_U = 0.427;
+export const SH_R = 0.18;
+export const ARM_U = 0.28;
+export const ARM_F = 0.3;
+export function carryStyle(c) {
+  if (!c || !c.load) return 'none';
+  if (c.drag) return 'drag';
+  return Object.keys(c.load).some((k) => c.load[k] > 0 && isLog(k) && logLen(k) > SHOULDER_LEN) ? 'shoulder' : 'arms';
+}
+export function carryLayout(c) {
+  const out = [], style = carryStyle(c);
+  if (style !== 'shoulder' && style !== 'arms') return out;
+  const keys = sortKeys(Object.keys(c.load).filter((k) => c.load[k] > 0));
+  let v = 0, shU = 0.07, armU = 0.04, stoneU = 0;
+  for (const k of keys) {
+    const n = Math.min(c.load[k], 12);
+    if (isStone(k)) {
+      // stone on the forearms (or, with a log on the shoulder, in the left hand by the hip)
+      const [a, h] = STONES[k].size, cols = Math.max(1, Math.floor(0.3 / (a + 0.01)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols), r = (col - (cols - 1) / 2) * (a + 0.01);
+        if (style === 'shoulder') out.push({ k, stone: true, v: v++, at: 'handL', f: 0.02, r: 0, u: -h - 0.02 - row * (h + 0.005), yaw: 0 });
+        else out.push({ k, stone: true, v: v++, at: 'arms', f: 0.02, r, u: armU + stoneU + row * (h + 0.005), yaw: 0 });
+      }
+      if (style !== 'shoulder') armU += Math.ceil(n / cols) * (h + 0.005);
+      continue;
+    }
+    const rr = logR(k);
+    if (style === 'shoulder') {
+      // a small pile on the shoulder: as many across as fit in 15 cm, rows up from the shoulder, its
+      // inside edge clear of the neck
+      const cols = Math.max(1, Math.floor(0.15 / (2 * rr)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        out.push({ k, v: v++, at: 'sh', f: 0.12, r: (col - (cols - 1) / 2) * 2 * rr + 0.03, u: shU + rr + row * 2 * rr * 0.87, yaw: 0 });
+      }
+      shU += Math.ceil(n / cols) * 2 * rr * 0.87;
+    } else {
+      // across the forearms, perpendicular to the way walked: as many deep as fit in 24 cm, then up
+      const cols = Math.max(1, Math.floor(0.24 / (2 * rr)));
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        out.push({ k, v: v++, at: 'arms', f: -0.1 + rr + col * 2 * rr, r: 0, u: armU + rr + row * 2 * rr * 0.87, yaw: Math.PI / 2 });
+      }
+      armU += Math.ceil(n / cols) * 2 * rr * 0.87;
+    }
+  }
+  return out;
 }
 
 // Walking and running as drawn. Reads the state motion() advanced; the arms, twist and bob follow
@@ -657,7 +722,7 @@ function loco(rig, st, isl, P, fw, rt) {
   const swing = Math.sin(ph * Math.PI * 2) * lerp(0.35, 0.8, ra) * mv;
   P.armL = { sw: swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s }; P.armR = { sw: -swing, reach: lerp(0.52, 0.42, ra) * s, out: 0.07 * s };
   P.twist = Math.sin(ph * Math.PI * 2) * 0.12 * mv;
-  if (st.carry) carryArms(rig, P, fw, rt);
+  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
 }
 
 /* ------------------------------ flesh ------------------------------ */

@@ -8,7 +8,7 @@ import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAUL
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
-import { fallenPieces, setFallen } from './trees.js';
+import { fallenPieces, setFallen, treeLimbs, limbPieces, freedByCut } from './trees.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -62,7 +62,7 @@ export function createSim(seed, opts = {}) {
     v: SAVE_V, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, fallen: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
+    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
   };
@@ -423,7 +423,9 @@ export const FX = {
     const tr = sim.isl.trees[st.tree], fire = sim.lay.fire;
     const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (sim.R.work.next() - 0.5) * 1.2;
     sim.world.felled[tr.id] = sim.t;
-    sim.world.fallen[tr.id] = { dir, taken: [] };
+    // the limbs already cut off it are not on it any more
+    const off = sim.world.limbs[tr.id] ? treeLimbs(sim.isl, tr).slice(0, sim.world.limbs[tr.id].n).flatMap((L) => L.pieces) : [];
+    sim.world.fallen[tr.id] = { dir, taken: off };
     delete sim.world.reserved['t' + tr.id];
     event(sim, s, 'fell', s.name + ' felled a ' + tr.kind + ' (' + tr.h.toFixed(0) + ' m).');
     updateObstacles(sim);
@@ -436,6 +438,47 @@ export const FX = {
     if (!s.carry || !s.carry.load) s.carry = { load: {} };
     addTo(s.carry.load, st.key, 1); s.carry.drag = dragged(s, s.carry.load);
     if (f.taken.length >= fallenPieces(sim.isl, sim.isl.trees[st.tree], f.dir).length) delete sim.world.fallen[st.tree];
+    updateObstacles(sim);
+  },
+  // limbing (CD, 2026-12-06): a resumed limb cut, if the limb is still on the tree and no one else is at it
+  limbStanding(sim, s, st) {
+    if (sim.world.felled[st.tree] || (sim.world.limbs[st.tree]?.n ?? 0) !== st.limb) return false;
+    const k = 't' + st.tree, who = sim.world.reserved[k];
+    if (who != null && who !== s.id) return false;
+    sim.world.reserved[k] = s.id;
+  },
+  // the limb comes off and drops to the ground under where it grew (render.js draws it falling); the
+  // cut that took it off freed its butt end
+  limbCut(sim, s, st) {
+    const tr = sim.isl.trees[st.tree], L = (sim.world.limbs[tr.id] ??= { n: 0, down: [] });
+    if (sim.world.felled[tr.id] || L.n !== st.limb) return false;
+    L.n++;
+    const root = freedByCut(limbPieces(sim.isl, tr, st.limb));
+    L.down.push({ j: st.limb, t: sim.t, bucked: root, taken: [] });
+    delete sim.world.reserved['t' + tr.id];
+    event(sim, s, 'limb', s.name + ' cut a limb off a ' + tr.kind + '.');
+    updateObstacles(sim);
+  },
+  // one piece of a limb on the ground cut free, left where it lies
+  limbBuck(sim, s, st) {
+    const d = limbDown(sim, st.tree, st.limb);
+    if (!d || d.bucked.includes(st.piece)) return;
+    d.bucked.push(st.piece);
+  },
+  // the cut pieces of a limb picked up, as many as one load holds (one too heavy to lift, alone, dragged)
+  limbTake(sim, s, st) {
+    const d = limbDown(sim, st.tree, st.limb); if (!d) return;
+    const tr = sim.isl.trees[st.tree];
+    if (!s.carry || !s.carry.load) s.carry = { load: {} };
+    for (const p of limbPieces(sim.isl, tr, st.limb)) {
+      if (!d.bucked.includes(p.i) || d.taken.includes(p.i)) continue;
+      if (roomFor(s, s.carry.load, p.key) < 1) continue;
+      addTo(s.carry.load, p.key, 1); d.taken.push(p.i);
+    }
+    s.carry.drag = dragged(s, s.carry.load);
+    if (!countOf(s.carry.load)) s.carry = null;
+    const L = sim.world.limbs[st.tree];
+    if (d.taken.length >= limbPieces(sim.isl, tr, st.limb).length) L.down = L.down.filter((q) => q !== d);
     updateObstacles(sim);
   },
   // quarrying: a large block chipped off a rock with the pick, or two slabs of a small rock by hand
@@ -574,18 +617,20 @@ export function takeFromStock(stock, k) {
 // What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
 // carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
 // with a fallen limb in it costs one more, like scrub)
+export const limbDown = (sim, tree, j) => sim.world.limbs[tree]?.down.find((d) => d.j === j) || null;
 export function updateObstacles(sim) {
-  const extra = new Map(), C = NAV_CELL, lying = [];
-  for (const id in sim.world.fallen) {
-    const f = sim.world.fallen[id];
-    for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) {
-      if (p.key[0] === 'K' || f.taken.includes(p.i)) continue;
-      lying.push(p);
-      const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
-      for (let i = 0; i <= n; i++) {
-        const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
-        if (c >= 0) extra.set(c, 1);
-      }
+  const extra = new Map(), lying = [];
+  const all = [];
+  for (const id in sim.world.fallen) { const f = sim.world.fallen[id]; for (const p of fallenPieces(sim.isl, sim.isl.trees[id], f.dir)) if (!f.taken.includes(p.i)) all.push(p); }
+  // and limbs cut off standing trees, lying where they dropped
+  for (const id in sim.world.limbs) for (const d of sim.world.limbs[id].down) for (const p of limbPieces(sim.isl, sim.isl.trees[id], d.j)) if (!d.taken.includes(p.i)) all.push(p);
+  for (const p of all) {
+    if (p.key[0] === 'K') continue;
+    lying.push(p);
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+    for (let i = 0; i <= n; i++) {
+      const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
+      if (c >= 0) extra.set(c, 1);
     }
   }
   setObstacles(sim.nav, extra);
@@ -760,6 +805,7 @@ export function validateSnap(o) {
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
+  for (const id in o.world.limbs || {}) { const L = o.world.limbs[id]; if (!L || !Number.isInteger(L.n) || !Array.isArray(L.down) || L.down.some((d) => !d || !Number.isInteger(d.j) || !Array.isArray(d.bucked) || !Array.isArray(d.taken))) bad('limbs'); }
   if (!o.R) bad('random streams');
   for (const k of ['life', 'work', 'learn', 'food', 'social']) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
 }
@@ -771,6 +817,7 @@ export function restore(snap) {
   const defs = [...FOUNDERS, ...NEWCOMERS];
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
+  sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   updateObstacles(sim);
   return sim;
 }

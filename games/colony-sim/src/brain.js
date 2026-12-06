@@ -5,7 +5,7 @@ import { nearestPassable } from './nav.js';
 import { COVER, coverAt } from './island.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, sourceOf, takeFromStock, callMainland } from './sim.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
-import { treePieces, fallenPieces } from './trees.js';
+import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
 import { STRUCTURES } from './structures.js';
 
 const HOUR = 3600, DAYS = 86400;
@@ -197,7 +197,9 @@ export function leaderTick(sim) {
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
-export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05);
+// (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
+// otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
+export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
 const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
@@ -385,11 +387,13 @@ export function makeTask(sim, s, kind, opts = {}) {
       const W = woodWanted(sim, shortfall(sim));
       if (!anyWanted(W) && opts.owner !== 'player') return null;
       const all = !anyWanted(W);
-      const B = buckTask(sim, s, T, W, all);
-      if (B) break;
-      const tr = treeToFell(sim, W, all);
-      if (!tr) return null;
+      // wood already on the ground first: a felled tree's pieces, a cut limb's
+      if (buckTask(sim, s, T, W, all) || limbGroundTask(sim, s, T)) break;
+      const job = treeJob(sim, W, all);
+      if (!job) return null;
+      const tr = job.tree;
       sim.world.reserved['t' + tr.id] = s.id;
+      if (job.limb != null) { limbTask(sim, s, T, tr, job.limb); break; }
       const P = treePieces(sim.isl, tr);
       T.label = 'Fell a ' + tr.kind;
       const stand = nearestPassable(sim.nav, { x: tr.x - 1.3, z: tr.z + 0.4 });
@@ -523,6 +527,43 @@ const CLASS_W = { L: 4, M: 2, S: 1.5, K: 0.15 };
 // (the nearest big trees are already down and only large wood is wanted), the nearest that does,
 // out to 260 m. Only looking at the nearest 16 left a gatherer idle for days with large wood
 // standing 30 m further out (seed 32, 2026-12-05).
+// What is still on a standing tree: its pieces less those of the limbs already cut off it
+export function treeLeft(sim, t) {
+  const n = sim.world.limbs[t.id]?.n ?? 0; if (!n) return treePieces(sim.isl, t).pieces;
+  const off = new Set(treeLimbs(sim.isl, t).slice(0, n).flatMap((L) => L.pieces));
+  return treePieces(sim.isl, t).pieces.filter((p, i) => !off.has(i));
+}
+// Which tree to work, and how (CD, 2026-12-06): the limbs in reach come off a tree before it is
+// felled, lowest first. A tree already started is finished first; once its limbs in reach are off,
+// the woodcutter fells it if its trunk is wanted, else goes on to the nearest tree within 60 m with
+// limbs in reach of a wanted size (assumed rule), else fells it anyway. { tree, limb: n } or
+// { tree, fell: true }.
+export function treeJob(sim, W, all) {
+  const lay = sim.lay, wants = (ps) => all || ps.some((p) => W[p.key[0]] > 0);
+  const free = (t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id];
+  const nextLimb = (t) => { const n = sim.world.limbs[t.id]?.n ?? 0; return n < treeLimbs(sim.isl, t).length ? n : null; };
+  let started = null, sd = 1e9;
+  for (const id in sim.world.limbs) {
+    const t = sim.isl.trees[id], d = dist(t, lay.pile);
+    if (free(t) && d < 260 && d < sd) { sd = d; started = t; }
+  }
+  if (started) {
+    const n = nextLimb(started);
+    if (n != null) return { tree: started, limb: n };
+    if (wants(treeLeft(sim, started))) return { tree: started, fell: true };
+    let other = null, od = 60;
+    for (const t of sim.isl.trees) {
+      const d = dist(t, started); if (d >= od || !free(t)) continue;
+      const m = nextLimb(t); if (m == null) continue;
+      if (!wants(treeLimbs(sim.isl, t)[m].pieces.map((i) => treePieces(sim.isl, t).pieces[i]))) continue;
+      od = d; other = { tree: t, limb: m };
+    }
+    return other || { tree: started, fell: true };
+  }
+  const tr = treeToFell(sim, W, all); if (!tr) return null;
+  const n = nextLimb(tr);
+  return n != null ? { tree: tr, limb: n } : { tree: tr, fell: true };
+}
 export function treeToFell(sim, W, all) {
   const lay = sim.lay;
   const cand = sim.isl.trees.filter((t) => !sim.world.felled[t.id] && !sim.world.reserved['t' + t.id] && dist(t, lay.pile) < 260)
@@ -531,7 +572,7 @@ export function treeToFell(sim, W, all) {
   for (let i = 0; i < cand.length; i++) {
     if (i >= 16 && best) break;
     const t = cand[i], y = {};
-    for (const p of treePieces(sim.isl, t).pieces) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
+    for (const p of treeLeft(sim, t)) y[p.key[0]] = (y[p.key[0]] || 0) + 1;
     let sc = 0; for (const c of LOG_CLASSES) sc += CLASS_W[c] * Math.min(all ? y[c] || 0 : W[c], y[c] || 0);
     sc /= 1 + dist(t, lay.pile) / 40;
     if (sc > bs) { bs = sc; best = t; }
@@ -564,6 +605,50 @@ function buckTask(sim, s, T, W, all) {
   if (!countOf(load)) return null;
   T.label = 'Cut up the fallen ' + best.t.kind;
   S.push(go(lay.pile, 'carry ' + describe(load) + ' to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+  T.keepCarry = true;
+  return T;
+}
+
+// Cutting a limb off a standing tree (CD, 2026-12-06): stand beside the trunk off to one side of the
+// limb (not under it), cut it off, then cut it up where it fell and carry the pieces home
+function limbTask(sim, s, T, tr, j) {
+  const L = treeLimbs(sim.isl, tr)[j], ux = L.cut[0] - tr.x, uz = L.cut[2] - tr.z, ul = Math.hypot(ux, uz) || 1;
+  const a = Math.atan2(uz, ux) + (j % 2 ? 0.9 : -0.9), r = treePieces(sim.isl, tr).baseDia / 2 + 0.75;
+  const stand = nearestPassable(sim.nav, { x: tr.x + Math.cos(a) * r, z: tr.z + Math.sin(a) * r });
+  T.label = 'Limb a ' + tr.kind;
+  T.steps.push(go(stand, 'walk to a ' + tr.kind), work('chop', L.mins, 'cut a limb off it', { tool: 'axe', attr: 'STR', fx: 'limbCut', each: 'limbStanding', tree: tr.id, limb: j, face: tr, heavy: true, role: 'gatherer' }));
+  sim.world.reserved['l' + tr.id + ':' + j] = s.id;
+  limbSteps(sim, T, tr, j, new Set(freedByCut(limbPieces(sim.isl, tr, j))));
+  T.keepCarry = true;
+  return T;
+}
+// A limb on the ground: its pieces cut free one by one and left where they lie, then all of them
+// gathered up and carried home (as many trips as it takes; each later trip is its own task)
+function limbSteps(sim, T, tr, j, bucked) {
+  const P = limbPieces(sim.isl, tr, j);
+  for (const p of P) {
+    if (bucked.has(p.i)) continue;
+    const ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], L = Math.hypot(ax, az) || 1;
+    const at = nearestPassable(sim.nav, { x: p.a[0] - az / L * 0.7, z: p.a[2] + ax / L * 0.7 });
+    T.steps.push(go(at, 'step to the next cut'), work('buck', Math.max(1, p.mins), 'cut ' + labelOf(p.key) + ' from the limb', { tool: 'axe', attr: 'STR', fx: 'limbBuck', tree: tr.id, limb: j, piece: p.i, face: { x: p.a[0], z: p.a[2], y: p.a[1] }, heavy: true, role: 'gatherer' }));
+  }
+  let mx = 0, mz = 0; for (const p of P) { mx += (p.a[0] + p.b[0]) / 2; mz += (p.a[2] + p.b[2]) / 2; }
+  const mid = nearestPassable(sim.nav, { x: mx / P.length, z: mz / P.length });
+  T.steps.push(go(mid, 'gather up the pieces'), work('drop', 1, 'pick up the pieces', { fx: 'limbTake', tree: tr.id, limb: j, outdoor: true }),
+    go(sim.lay.pile, 'carry the pieces to storage'), work('drop', 1, 'stack them', { fx: 'dropStock', outdoor: false, meters: [] }));
+}
+// The nearest cut limb still on the ground that no one else is working: finish cutting it up, or
+// carry the next load of it home
+function limbGroundTask(sim, s, T) {
+  let best = null, bd = 1e9;
+  for (const id in sim.world.limbs) {
+    const t = sim.isl.trees[id], d = dist(t, sim.lay.pile); if (d > 260) continue;
+    for (const dn of sim.world.limbs[id].down) if (sim.world.reserved['l' + id + ':' + dn.j] == null && d < bd) { bd = d; best = { t, dn }; }
+  }
+  if (!best) return null;
+  sim.world.reserved['l' + best.t.id + ':' + best.dn.j] = s.id;
+  T.label = 'Cut up a ' + best.t.kind + ' limb';
+  limbSteps(sim, T, best.t, best.dn.j, new Set(best.dn.bucked));
   T.keepCarry = true;
   return T;
 }

@@ -1,5 +1,19 @@
 # DONE — done log
 
+- 2026-12-06 [colony-sim] **Limbing, carrying, and the morphing rocks** (CD's playtest: "when
+  carrying sticks or logs back from a tree, they appear to be impaling the settler through the
+  chest"; limbs in reach cut off one at a time, seen falling with a puff of dust, cut up on the
+  ground and carried home; "rocks ... morph between two different shapes ... Debug and fix"). Traced:
+  the morph was a mesh variant hashed from the world position (109 changes in 10 s of walking), now
+  the piece's index in the load; the impaling was every log laid along the walk at the hands'
+  midpoint, now `carryStyle` / `carryLayout` (shoulder, arms, drag). Limbs under 2 m come off a
+  standing oak lowest first (`treeLimbs`, `limbPieces`, effects `limbCut` / `limbBuck` / `limbTake`,
+  `treeJob`), drawn falling as zmh-flora plants regrown without them (`pruneTree`, `removePlant`,
+  upstream in zmhstudio) with a dust puff on landing. Also traced and fixed: a site stopped under
+  0.05 h short was never offered again (seeds 28 and 44 stuck at 99% of a lean-to), and build.mjs
+  declared only the first name of a multi-name `export const` (the page threw `SH_U is not
+  defined`; the build now refuses one). 120/120 runs finish (median 12.4-14.4). Sim § carry 4 rows,
+  § limbing 6, the buildable row, all negative-tested; 3 drive rows.
 - 2026-12-05 [colony-sim] **Wood, stone, seats and the call** (the CD's fix list: chairs that were
   not there, piles sinking into each other, chopping trees that were not there, logs by diameter and
   whole feet, stone by size, log-built camp, a phone call for four more). Logs in four diameters cut
