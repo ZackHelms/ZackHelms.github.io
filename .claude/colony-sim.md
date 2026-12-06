@@ -22,6 +22,15 @@ later." Also:
 - Phase 2 settler count is undecided; build the rig and sim so ~10 settlers are
   cheap, and do not pay for 100 now.
 
+**Standing rule: built from zmhstudio plugins (CD, 2026-12-06; ADR
+`.claude/adr/0001-colony-sim-built-from-zmhstudio-plugins.md`).** Every building block - mesh,
+texture, material, plant, figure, motion, tool, effect, sky, sound - comes from a zmhstudio plugin,
+vendored unchanged; a block Colony Sim needs and no plugin has is built in the plugin first (with
+its library entry and tests), then vendored. Colony Sim keeps the simulation, the UI and the glue
+that places blocks in its world, and is the plugins' testbed. What is still its own, and the order
+it moves upstream: TODO.md § Colony Sim. **Colony Sim 2** (a later goal: the CD designs the island
+and the settlers' natures and watches, with no goals board) is in the same section.
+
 Everything below marked **CD** is the CD's own decision, in or near their words.
 Everything marked **call** is a proposal made during the brainstorm that the CD did
 not object to, or a builder's call made while writing this up; the CD can overrule

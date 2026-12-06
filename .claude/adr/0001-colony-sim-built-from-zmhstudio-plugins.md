@@ -1,0 +1,78 @@
+# ADR 0001: Colony Sim is built from zmhstudio plugins, and is their testbed
+
+- **Status:** Accepted (CD, 2026-12-06)
+- **Scope:** `games/colony-sim/` and any later colony game (Colony Sim 2), and the zmhstudio
+  plugins they use (`zmh-anim`, `zmh-3d`, `zmh-materials`, `zmh-flora`, `zmh-vfx`, `zmh-sky`, later
+  `zmh-synth` and others)
+
+## Context
+
+Colony Sim is where the CD works out the mechanical details of a simulated world from the ground
+up: models, textures, materials, plants, animation, figures, sky, effects, sound. The goal is to own
+those building blocks rather than lean on an engine's ready-made ones (the CD's example: Unreal's
+MetaHuman). Since 2026-11-27 Colony Sim has adopted the plugins one kit at a time, vendored
+unchanged into `src/` (each file headed with its zmhstudio commit): the sky (`zmh-sky`), the
+campfire (`zmh-vfx`), the rig, figures and tool use (`zmh-anim`), the hand tools (`zmh-3d`), the
+plants (`zmh-flora`) and the materials (`zmh-materials`). Some of what it draws or animates is still
+its own code (listed under Consequences).
+
+The CD, 2026-12-06: "I want Colony Sim to use and be a testbed for all of these assets from the
+plug-ins ... Basically anything that we do in colony sim should have a fundamental building block
+type of element that comes from the ZMHSTUDIO plug-ins."
+
+## Decision
+
+1. **Every building block comes from a plugin.** A building block is anything another game could
+   use as it is: a mesh or its generator, a texture or material, a plant, a figure and how it looks,
+   a motion (walking, a work act, a pose, getting past something), a tool, an effect, the sky,
+   terrain shading, a sound. Colony Sim vendors these unchanged (re-pointed imports and a header
+   naming the commit are the only differences) and never edits a vendored file.
+2. **New blocks are built upstream first.** When Colony Sim needs a block that no plugin has, it is
+   made in the plugin, with its library entry (a GIF or picture in `zmhstudio/library/`) and its
+   tests, then vendored. A block Colony Sim already has of its own is moved upstream the same way
+   (the zmh-anim gait and moves both began as Colony Sim code).
+3. **Colony Sim keeps only what is Colony Sim:** the simulation (needs, lessons, goals, jobs, the
+   brain), the island's seed and layout, which blocks go where, the UI, and the glue that places
+   blocks in its world (for example `toolPose` / `anchorOf`, which put a tool-use act on a tree).
+4. **Colony Sim is the testbed.** Each plugin's library shows its blocks one at a time, in
+   isolation, for inspection and feedback; Colony Sim shows them working together, at scale, on a
+   phone. What hosting a block teaches goes back into the plugin's skill (as zmh-anim's "Hosting
+   tool use in a game" did) or becomes a plugin change, not a Colony Sim workaround.
+
+## Alternatives considered
+
+- **Build in Colony Sim and extract later** (how the gait and the poses started). Faster for one
+  feature, but the block has no isolated library entry or tests until extracted, and the copy in the
+  game drifts from the extracted one. Rejected as the default; still fine for a quick experiment
+  that is then moved upstream before it is relied on.
+- **Use a third-party engine or asset library.** Rejected: owning the blocks is the point.
+
+## Consequences
+
+- A Colony Sim feature that needs a new block costs a plugin change first (library entry, tests,
+  re-vendor). Slower per feature, but every block is reusable and inspectable alone.
+- Vendored kits are updated by copying again (the `tools/vendor-*.mjs` scripts where they exist).
+- **Colony Sim's own blocks still to move upstream** (as of 2026-12-06; source: the files' own
+  headers and `.claude/colony-sim.md` § Files):
+  - the work poses in `src/rig.js` (drop, squat, sit and eat, lie, bathe, look, talk, carry) - now
+    in zmh-anim `lib/moves.mjs`, not yet vendored;
+  - locomotion in `src/rig.js` - zmh-anim `lib/gait.mjs` was extracted from it but is not
+    vendored back;
+  - `src/stones.js`, the rough-hewn stone mesh (drawn in zmh-materials' basalt) - belongs in
+    zmh-materials;
+  - the island's terrain generator (`src/island.js`) and the water, sea-floor and far-water
+    shading in `src/render.js` - no plugin yet (assumed homes: zmh-3d or zmh-materials);
+  - the campfire's firelight (`.claude/colony-sim.md` § The campfire says the light is Colony Sim's
+    own) - belongs in zmh-vfx;
+  - the ambient sounds in `src/audio.js` (surf, birds, crickets, the axe) - for zmh-synth, a stub
+    today.
+  `src/structures.js` (which logs and stones make each building, and in what order) and
+  `src/trees.js` (cutting a felled tree into logs) are inferred to be Colony Sim's layout and rules
+  over zmh-materials and zmh-flora blocks; revisit if another game wants them.
+
+## Future considerations
+
+- **Colony Sim 2** (a later goal; TODO.md § Colony Sim): the CD designs the environment and the
+  settlers' natures, sets no goals, and watches what follows. That calls for simulation building
+  blocks (motivations, needs, learning, growth, wear and replenishment over time) that do not exist
+  in any plugin yet; this ADR would extend to them when that work starts.

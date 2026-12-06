@@ -147,7 +147,8 @@ available there — verify the Pages run instead, per `.claude/zmh/producer.md`
   Hand-written WebGL2: the ground, rocks, lumber and buildings zmh-materials (textured splat ground, buildings going up part by part; vendored `src/mat-*.js`), the settlers zmh-anim skinned
   meshes working with zmh-3d's hand tools (vendored `src/anim-*.js`, `src/handtools*.js`), the trees,
   bushes and grass zmh-flora plants grown in a Web Worker (vendored `src/flora-*.js`). Tune with `node games/colony-sim/tools/run.mjs`.
-  Open (MIT). See `.claude/colony-sim.md`; its roadmap is TODO.md § Colony Sim
+  **Every building block comes from a zmhstudio plugin, and Colony Sim is their testbed** (ADR
+  `.claude/adr/0001-colony-sim-built-from-zmhstudio-plugins.md`). Open (MIT). See `.claude/colony-sim.md`; its roadmap is TODO.md § Colony Sim
 - `games/neon-clash/models/` — **3D source** for Neon Clash's pre-rendered `sprite`
   graphics style: a dependency-free software renderer (rasteriser, PBR shading,
   procedural materials, PNG encoder) plus the six models it bakes. Edit here,

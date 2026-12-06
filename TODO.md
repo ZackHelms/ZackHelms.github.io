@@ -398,6 +398,25 @@ and every call made for them: `.claude/colony-sim.md`.
   wind direction, desktop on the high preset. Known: a settler in the wood can be lost under the
   crowns from above (no canopy fade). Context: `.claude/colony-sim.md` § The plants. The kit and its
   library: zmhstudio `plugins/zmh-flora/`, `library/flora/`.
+- [colony-sim] **Build from zmhstudio plugins: move Colony Sim's own blocks upstream** (CD,
+  2026-12-06; ADR `.claude/adr/0001-colony-sim-built-from-zmhstudio-plugins.md`). Every building
+  block (mesh, texture, plant, figure, motion, tool, effect, sky, sound) comes from a zmhstudio
+  plugin, vendored unchanged; a new one is built in the plugin first, with its library entry and
+  tests. Colony Sim is the plugins' testbed. Still Colony Sim's own, in order of readiness:
+  1. **Vendor zmh-anim `lib/moves.mjs`** (ready, zmhstudio a0fb8ba): replace the work poses in
+     `src/rig.js` (drop, squat, sit/eat on the ground and on a log, lie, collapsed, bathe, look,
+     talk, the four carries) with the kit's; add the cross-legged sit and a chair seat. The
+     moves past obstructions (duck under a branch at head or chest height, crawl under one at knee
+     height, step over a low log or wall, vault a waist-high one, step up onto a ledge or rock,
+     stairs, mantle onto a high ledge) need the island to have such things and the router to use
+     them: plan those with the CD.
+  2. **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
+     extracted from (parity-tested against Colony Sim's f99d1b6).
+  3. **Rough-hewn stones** (`src/stones.js`) into zmh-materials.
+  4. **Firelight** into zmh-vfx beside the campfire it lights.
+  5. **The island** (`src/island.js` terrain generator; water, sea floor and far water in
+     `src/render.js`): no plugin has these yet; ask the CD where they belong.
+  6. **Ambient sound** (`src/audio.js`) once zmh-synth is built.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky
@@ -422,6 +441,19 @@ and every call made for them: `.claude/colony-sim.md`.
 - [colony-sim] **CS-6 Caves and special buildings**: special materials and the buildings and
   equipment that need them; the leader's micromanage skill unlocks direct orders (C).
 - [colony-sim] **CS-7 Power**: hydro / solar / thermal generation, then ordered power tools.
+- **Colony Sim 2 (later goal, CD 2026-12-06; not started - Colony Sim 1 comes first while the
+  building blocks are worked out).** A second colony game in which the CD designs the simulation
+  and watches what happens, rather than setting goals. The CD defines the environment (the
+  island, what is on it, how those things behave, grow, wear down or replenish over time, and the
+  ways each can be used) and the settlers (who they are, what they are capable of, good at or
+  scared of). No goals board: the CD tunes the settlers' characteristics instead (for example
+  their motivation to survive), and anything they do - foraging, improving tools to sleep better
+  or cook better food - must follow from their core motivations and the lessons they learn. When
+  something weird, unrealistic or unwanted happens, the CD works back to what in the island or in
+  the settlers' motivations caused it and redesigns that. Built from zmhstudio plugins as ADR 0001
+  says; its simulation blocks (motivations, needs, learning, growth and wear over time) do not
+  exist yet. Design questions to ask the CD before planning: what carries over from Colony Sim 1,
+  and how the CD observes and edits a running simulation.
 
 ## Icebox
 
