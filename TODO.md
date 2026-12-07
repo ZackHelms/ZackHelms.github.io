@@ -405,9 +405,9 @@ and every call made for them: `.claude/colony-sim.md`.
   tests. Colony Sim is the plugins' testbed. Still Colony Sim's own, in order of readiness:
   1. **zmh-anim moves.** *Done 2026-12-06 for the stationary acts* (sleep, collapsed, squat, talk,
      look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
-     `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. Left: setting a load down and the
-     carrying arms (they ride the gait, now zmh-anim's: next, once zmh-anim offers the carry arms
-     as poses a gait can wear); and the moves past obstructions. **The CD's answers (2026-12-06):**
+     `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. *Done 2026-12-06 for setting a
+     load down and the carrying arms*: zmh-anim's `carryArms` and `setDownArms` (moves version 3),
+     worn on the gait. *Done 2026-12-06 for fallen logs and low limbs*: a walk across a piece lying on the ground or held up off it plays zmh-anim's pass for its height, and a standing tree's limb at head height is ducked under (`.claude/colony-sim.md` § Crossings). Left: rocks and ledges, and built steps. **The CD's answers (2026-12-06):**
      - **Obstacles, all four kinds:** fallen logs (step over a thin one, vault a waist-high one),
        low branches across a path (duck at head or chest height, crawl at knee height), rocks and
        ledges (step up, mantle a high one) and steps the settlers build themselves (stairs; a
@@ -423,11 +423,17 @@ and every call made for them: `.claude/colony-sim.md`.
      extracted from. *Done 2026-12-06*: the kit reproduced Colony Sim's locomotion bit for bit before
      two deliberate changes (tool work and moves hold the gait; the lean and the 10x sliding feet keep
      the bare ground under fallen logs, the kit's new `terrain`). `.claude/colony-sim.md` § Motion.
-  3. **Rough-hewn stones** (`src/stones.js`) into zmh-materials.
-  4. **Firelight** into zmh-vfx beside the campfire it lights.
+  3. [x] **Rough-hewn stones** (`src/stones.js`) into zmh-materials. *Done 2026-12-06*: zmh-materials'
+     `lib/hewn.mjs`, vendored as `mat-hewn.js`; its hash fix makes every stone its stated size.
+  4. [x] **Firelight** into zmh-vfx beside the campfire it lights. *Done 2026-12-06*: zmh-vfx's
+     `campfire-boxes.mjs` (vendored by `tools/vendor-vfx.mjs`) gives the light and its GLSL, term for term
+     the code it replaced; a drive row checks the ground it lights.
   5. **The island** (`src/island.js` terrain generator; water, sea floor and far water in
      `src/render.js`): no plugin has these yet; ask the CD where they belong.
-  6. **Ambient sound** (`src/audio.js`) once zmh-synth is built.
+  6. [x] **Ambient sound** (`src/audio.js`) once zmh-synth is built. *Done 2026-12-06*: zmh-synth's
+     first runtime module, `lib/ambient.mjs` (the same sounds baked to samples, a seeded scheduler, a
+     small WebAudio player), vendored as `src/synth-ambient.js` by `tools/vendor-synth.mjs`; `audio.js`
+     keeps the context, the mute and the master. A drive row checks the page hands it numbers.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

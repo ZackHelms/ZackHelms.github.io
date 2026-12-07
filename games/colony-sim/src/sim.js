@@ -8,7 +8,8 @@ import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAUL
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
-import { fallenPieces, setFallen, treeLimbs, limbPieces, freedByCut } from './trees.js';
+import { fallenPieces, setFallen, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
+import { passFor, passCost, passPlace } from './anim-moves.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -215,6 +216,120 @@ function drain(sim, s, dt) {
 }
 
 /* ------------------------------ movement ------------------------------ */
+// Getting past what lies across the way (the CD, 2026-12-06: fallen logs to step or climb over, limbs
+// held up to duck under or crawl under): zmh-anim's passes, placed by its contract (passPlace). Walking
+// a path, a settler looks along the leg it is on for the nearest piece lying across it (setAcross, from
+// updateObstacles); passFor picks the pass for its height over the ground where the leg crosses it. The
+// settler walks to the pass's start (inserted into the path as a waypoint), turns square to the piece
+// and plays the pass (s.pass, in the save: the move, where it crosses, which way, its clock in real
+// seconds at 1x), moving from start to end as it plays; then it walks on. Assumed, not decided: a leg
+// that meets the piece at more than 50 degrees off square, a pass no move makes (too high), a settler
+// already inside the start, or one carrying a load for anything but a step-over, a duck at head height
+// or a step up, walks over as before (the gait climbs onto the log).
+export const PASS_COST_UNIT = WALK * 48 / NAV_CELL;
+// What lies across the ways (lying pieces and low limbs), kept beside the sim rather than on it (a
+// snapshot copies the sim's own fields), with a grid of the nav cells each piece crosses for the look
+// ahead. A test can hand its own list to setAcross.
+const ACROSS = new WeakMap();
+export function setAcross(sim, pieces) {
+  const grid = new Map();
+  for (const p of pieces) {
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L * 2)), seen = new Set();
+    for (let i = 0; i <= n; i++) for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n + ox * p.r, p.a[2] + (p.b[2] - p.a[2]) * i / n + oz * p.r);
+      if (c < 0 || seen.has(c)) continue; seen.add(c);
+      (grid.get(c) || grid.set(c, []).get(c)).push(p);
+    }
+  }
+  ACROSS.set(sim, { pieces, grid });
+}
+export const acrossOf = (sim) => (ACROSS.get(sim) || { pieces: [] }).pieces;
+// The low limbs still on standing trees (the CD: low branches across a path), found near the walk when
+// it looks ahead rather than for the whole island (17,777 pieces on seed 1, 2.8 s to work out): the
+// trees by nav cell (once an island), each tree's limbs in reach not yet cut, thicker than a stick and
+// under 1.9 m somewhere, cached by how many are cut. Assumed, not decided: under a standing tree's limb
+// a settler ducks only at head height (duck-head); a lower limb stays part of the tree, walked through
+// as before, and none of them costs the router anything (a duck is about a step's time).
+const TREE_GRID = new WeakMap(), OVERHEAD = new Map();
+function treesNear(sim, c) {
+  let G = TREE_GRID.get(sim.isl);
+  if (!G) { G = new Map(); for (const t of sim.isl.trees) { const k = sim.nav.cellOf(t.x, t.z); if (k >= 0) (G.get(k) || G.set(k, []).get(k)).push(t); } TREE_GRID.set(sim.isl, G); }
+  const out = [], NW = sim.nav.NW, cx = c % NW, cz = (c - cx) / NW;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const g = G.get((cz + dz) * NW + cx + dx); if (g && cx + dx >= 0 && cx + dx < NW) out.push(...g); }
+  return out;
+}
+function overheadOf(sim, t) {
+  if (sim.world.felled[t.id] || sim.world.fallen[t.id]) return [];
+  const cut = sim.world.limbs[t.id] ? sim.world.limbs[t.id].n : 0, ck = sim.isl.seed + ':' + t.id + ':' + cut;
+  if (OVERHEAD.has(ck)) return OVERHEAD.get(ck);
+  const Ls = treeLimbs(sim.isl, t), out = [];
+  if (cut < Ls.length) {
+    const P = treePieces(sim.isl, t).pieces, g = heightAt(sim.isl, t.x, t.z);
+    for (const L of Ls.slice(cut)) for (const i of L.pieces) {
+      const q = P[i]; if (q.key[0] === 'K' || Math.min(q.a[1], q.b[1]) - q.dia / 2 > 1.9) continue;
+      out.push({ key: q.key, r: q.dia / 2, a: [q.a[0], g + q.a[1], q.a[2]], b: [q.b[0], g + q.b[1], q.b[2]], tree: t.id });
+    }
+  }
+  OVERHEAD.set(ck, out);
+  return out;
+}   // a nav cost per second lost (a cell's cost is its slowness)
+const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs']);
+const REAL_S = 48;                                     // game seconds per real second at 1x
+function crossingAhead(sim, s, q) {
+  const dx = q.x - s.x, dz = q.z - s.z, L = Math.hypot(dx, dz), A = ACROSS.get(sim);
+  if (L < 1e-6 || !A) return null;
+  const ux = dx / L, uz = dz / L, look = Math.min(L, PASS_LOOK), near = new Set();
+  const cells = new Set();
+  for (let d = 0; d <= look + 1; d += 0.5) { const c = sim.nav.cellOf(s.x + ux * Math.min(d, look), s.z + uz * Math.min(d, look)); if (c >= 0) cells.add(c); }
+  const trees = new Set();
+  for (const c of cells) { const g = A.grid.get(c); if (g) for (const p of g) near.add(p); for (const t of treesNear(sim, c)) trees.add(t); }
+  for (const t of trees) for (const p of overheadOf(sim, t)) near.add(p);
+  // the crossings along the leg, nearest first; a standing tree's limb counts only where it is ducked
+  // under at head height (above), so a lower one is passed by and the next crossing looked at
+  const hits = [];
+  for (const p of near) {
+    const ax = p.a[0], az = p.a[2], bx = p.b[0] - ax, bz = p.b[2] - az;
+    const den = ux * bz - uz * bx; if (Math.abs(den) < 1e-9) continue;
+    const ox = ax - s.x, oz = az - s.z, tl = (ox * bz - oz * bx) / den, tp = (ox * uz - oz * ux) / den;
+    if (tl < 0 || tl > look || tp < 0 || tp > 1) continue;
+    hits.push({ p, d: tl, tp });
+  }
+  hits.sort((u, v) => u.d - v.d);
+  for (const best of hits) {
+    const c = placeCrossing(sim, s, best, ux, uz);
+    if (c !== 'skip') return c;
+  }
+  return null;
+}
+function placeCrossing(sim, s, best, ux, uz) {
+  const p = best.p, bx = p.b[0] - p.a[0], bz = p.b[2] - p.a[2], bl = Math.hypot(bx, bz) || 1;
+  let nx = -bz / bl, nz = bx / bl; if (nx * ux + nz * uz < 0) { nx = -nx; nz = -nz; }
+  const cx = p.a[0] + bx * best.tp, cz = p.a[2] + bz * best.tp, g = heightAt(sim.isl, cx, cz), y = p.a[1] + (p.b[1] - p.a[1]) * best.tp - g;
+  const sc = (s.look && s.look.height) || 1, name = passFor({ under: Math.max(0, y - p.r), top: y + p.r }, sc);
+  if (p.tree != null && name !== 'duck-head') return 'skip';
+  if (!name || name === 'walk' || nx * ux + nz * uz < PASS_SQUARE || (s.carry && !CARRY_PASSES.has(name))) return null;
+  const wall = name === 'step-over' || name === 'climb-over', at = { x: cx - (wall ? nx * p.r : 0), y: g, z: cz - (wall ? nz * p.r : 0) };
+  const P = passPlace(name, at, Math.atan2(nz, nx), sc);
+  if ((P.start.x - s.x) * nx + (P.start.z - s.z) * nz < 0.2) return null;   // already inside the start
+  return { name, at, yaw: P.yaw, sc, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
+// One tick of a pass under way: the clock runs in real seconds at 1x, the settler moves from the start
+// to the end in step with it, and when it ends the walk goes on from the end (waypoints the pass has
+// carried the settler past, behind the line it crossed, are dropped).
+function advancePass(sim, s, dt) {
+  const P = s.pass;
+  P.t = Math.min(P.period, P.t + dt / REAL_S);
+  const k = P.t / P.period;
+  s.x = P.start.x + (P.end.x - P.start.x) * k; s.z = P.start.z + (P.end.z - P.start.z) * k;
+  s.yaw = P.yaw; s.speed = 0; s.act = 'pass';
+  if (P.t < P.period) return;
+  s.pass = null;
+  const st = s.task && s.task.steps[s.task.i];
+  if (st && st.do === 'go' && st.path) {
+    const nx = Math.cos(P.yaw), nz = Math.sin(P.yaw);
+    while (st.pi < st.path.length - 1 && (st.path[st.pi].x - P.at.x) * nx + (st.path[st.pi].z - P.at.z) * nz < 0.5) st.pi++;
+  }
+}
 function moveAlong(sim, s, step, dt) {
   if (!step.path && step.wade) {
     // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
@@ -223,12 +338,12 @@ function moveAlong(sim, s, step, dt) {
     // walkable cell
     const shore = sim.lay.bath, from = Math.hypot(s.x - shore.x, s.z - shore.z) < 2 || !Number.isFinite(sim.nav.costAt(s.x, s.z));
     step.path = from ? [] : (findPath(sim.nav, s, shore) || []);
-    step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0;
+    step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0; step.cross = null; step.look = null;
   }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
     step.path = findPath(sim.nav, s, to) || null;
-    step.pi = 0;
+    step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
   const terrain = sim.nav.costAt(s.x, s.z);
@@ -236,8 +351,27 @@ function moveAlong(sim, s, step, dt) {
   let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? (s.carry.drag ? DRAG_PACE : 0.85) : 1) * (s.persevere ? 0.5 : 1);
   if (isDark(sim)) sp *= 0.85;
   let left = sp * dt, moved = 0;
+  if (!step.cross && step.pi < step.path.length) {
+    // look again when the leg changes or every 3 m along it (the look reaches 8 m, a start lies 2 m
+    // short); where it last looked is kept in the step, so a loaded game looks when the unbroken one
+    // would have (a throttle held beside the sim made a restored run diverge)
+    const lk = step.look;
+    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) {
+      step.look = { pi: step.pi, x: s.x, z: s.z };
+      const c = crossingAhead(sim, s, step.path[step.pi]);
+      if (c) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
+    }
+  }
   while (left > 1e-6 && step.pi < step.path.length) {
     const q = step.path[step.pi], dx = q.x - s.x, dz = q.z - s.z, d = Math.hypot(dx, dz);
+    if (q.cross && step.cross && d <= left) {
+      // at the start of a pass: it takes over from here (execStep plays it)
+      s.x = q.x; s.z = q.z; moved += d; step.pi++;
+      const c = step.cross; step.cross = null; step.look = null;
+      s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: 0 };
+      s.speed = moved / dt; s.act = 'pass'; s.yaw = c.yaw;
+      return 'go';
+    }
     const x0 = s.x, z0 = s.z;
     if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; step.pi++; }
     else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
@@ -281,6 +415,7 @@ function workRate(sim, s, st) {
 function execStep(sim, s, dt) {
   const T = s.task, st = T.steps[T.i];
   if (!st) return 'done';
+  if (s.pass) { advancePass(sim, s, dt); return 'busy'; }
   if (st.do === 'go') {
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
@@ -366,7 +501,7 @@ export function preempt(sim, s, T2) {
     // was left, so the walk to it comes first (without this, a chop resumed by the fire was chopped
     // at the fire: 18% of all chopping, traced 2026-12-05)
     if (T.steps[T.i] && T.steps[T.i].do === 'work' && T.i > 0 && T.steps[T.i - 1].do === 'go') T.i--;
-    const st = T.steps[T.i]; if (st && st.do === 'go') st.path = null;
+    const st = T.steps[T.i]; if (st && st.do === 'go') { st.path = null; st.cross = null; st.look = null; }
     if (!s.carry || T.keepCarry) s.plan.unshift(T); else { dropCarry(sim, s); }
   }
   s.task = T2; T2.started = sim.t;
@@ -638,8 +773,10 @@ export function takeFromStock(stock, k) {
   return true;
 }
 // What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
-// carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
-// with a fallen limb in it costs one more, like scrub)
+// carried off, thicker than a stick, makes the cells it crosses slower to walk by what getting past it
+// costs (zmh-anim passCost of the pass its height calls for, at its middle: the CD, 2026-12-06, "the
+// router takes the quicker way, each obstacle costing its move's time plus a little effort"); one no
+// pass gets past (or a pass the walk clears) costs one more, like scrub, as before (assumed)
 export const limbDown = (sim, tree, j) => sim.world.limbs[tree]?.down.find((d) => d.j === j) || null;
 export function updateObstacles(sim) {
   const extra = new Map(), lying = [];
@@ -651,13 +788,17 @@ export function updateObstacles(sim) {
     if (p.key[0] === 'K') continue;
     lying.push(p);
     const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+    const mx = (p.a[0] + p.b[0]) / 2, mz = (p.a[2] + p.b[2]) / 2, my = (p.a[1] + p.b[1]) / 2 - heightAt(sim.isl, mx, mz);
+    const name = passFor({ under: Math.max(0, my - p.r), top: my + p.r });
+    const add = name && name !== 'walk' ? passCost(name) * PASS_COST_UNIT : 1;
     for (let i = 0; i <= n; i++) {
       const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
-      if (c >= 0) extra.set(c, 1);
+      if (c >= 0) extra.set(c, Math.max(extra.get(c) || 0, add));
     }
   }
   setObstacles(sim.nav, extra);
   setFallen(lying);
+  setAcross(sim, lying);
 }
 
 export function completeSite(sim, x, s) {
@@ -818,6 +959,7 @@ export function validateSnap(o) {
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }

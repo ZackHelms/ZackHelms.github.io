@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 2;   // 2 (2026-12-06): bathe's scoop reaches the water (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 3;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -402,32 +402,73 @@ const batheKeys = track([
 // stone held in front at the forearms. Dragging: a log too heavy to lift drags behind on its butt, the
 // right hand back on its end. Each walks across the scene, as a pass with nothing in the way.
 export const SH_U = 0.427, SH_R = 0.18, ARM_U = 0.28, ARM_F = 0.3;
+// Where the passes' one shoulder log lies: its centre f forward and r right of the right shoulder joint,
+// its top this high above it (metres at scale 1).
+export const SHOULDER_LOAD = Object.freeze({ f: 0.12, r: 0, top: 0.13 + 0.06 });
+// The hands of a carry, in any frame: pel the pelvis, fw forward and rt right (unit vectors), s the
+// scale, and for 'shoulder' where the load lies (SHOULDER_LOAD's fields; a host passes its own pile).
+// Returns per side the grip (gL / gR, or null for a free arm), how firmly it is held (wL / wR, 0 or 1),
+// the finger curl (cL / cR) and the elbow's pole (poleL / poleR, a direction or null), and what the
+// carry adds to the trunk's lean (lean) and sets the head's pitch to (headPitch, or null). The carry
+// passes pose with it; carryArms puts it on a pose a gait builds.
+export function carryGrips(kind, pel, fw, rt, s = 1, load = SHOULDER_LOAD) {
+  const G = { gL: null, gR: null, wL: 0, wR: 0, cL: 0, cR: 0, poleL: null, poleR: null, lean: 0, headPitch: null };
+  if (kind === 'shoulder') {
+    // the right hand up on the log ahead of the shoulder, on its inner side; the left arm swings free
+    const sh = madd(madd(pel, UP, SH_U * s), rt, SH_R * s);
+    G.wR = 1; G.gR = madd(madd(madd(sh, UP, (load.top - 0.02) * s), fw, (load.f + 0.12) * s), rt, (load.r - 0.03) * s); G.cR = 0.8;
+  } else if (kind === 'arms' || kind === 'stone') {
+    // both hands under the load in front of the chest, the elbows down and out
+    const h = madd(madd(pel, UP, ARM_U * s), fw, ARM_F * s);
+    G.wL = 1; G.wR = 1; G.gL = madd(h, rt, -0.16 * s); G.gR = madd(h, rt, 0.16 * s); G.cL = 0.6; G.cR = 0.6;
+    G.poleL = madd(mul(UP, -0.4), rt, -1); G.poleR = madd(mul(UP, -0.4), rt, 1); G.lean = -0.06;
+  } else if (kind === 'drag') {
+    // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
+    G.wR = 1; G.gR = madd(madd(madd(pel, fw, -0.32 * s), UP, -0.22 * s), rt, 0.24 * s); G.cR = 0.9; G.lean = 0.22; G.headPitch = 0.1;
+  } else throw new TypeError('carryGrips: no carry called ' + kind);
+  return G;
+}
+// A carry on a pose a gait builds (gait.mjs gaitPose, then buildPose(s, P)): the grips, weights and
+// elbow poles of carryGrips set on P, its lean added to P.lean, from P.pelvis and the figure's own
+// forward and right. The hands' curl is not set (P.handL / P.handR are the host's). Returns P.
+export function carryArms(P, kind, { fw, rt, s = 1, load } = {}) {
+  const G = carryGrips(kind, P.pelvis, fw, rt, s, load || SHOULDER_LOAD);
+  for (const side of ['L', 'R']) {
+    if (!G['w' + side]) continue;
+    P['grip' + side] = G['g' + side]; P['w' + side] = G['w' + side];
+    if (G['pole' + side]) { P['pole' + side] = norm(G['pole' + side]); P['poleW' + side] = 1; }
+  }
+  P.lean = (P.lean || 0) + G.lean;
+  if (G.headPitch != null) P.headPitch = G.headPitch;
+  return P;
+}
 function carryPass(name, t, s) {
   const A = MOVES[name], W = A.script();
   const B = { ...BODY, ...W.body(t) };
   const kind = A.carry, pel = B.pel;
   const fw = X, rt = Z;
   let items = [];
+  const G = carryGrips(kind, pel, fw, rt);
+  for (const side of ['L', 'R']) if (G['w' + side]) { B['w' + side] = G['w' + side]; B['g' + side] = G['g' + side]; B['c' + side] = G['c' + side]; if (G['pole' + side]) B['pole' + side] = G['pole' + side]; }
+  if (G.lean) B.lean = (B.lean || 0) + G.lean;
+  if (G.headPitch != null) B.headPitch = G.headPitch;
   if (kind === 'shoulder') {
     const sh = madd(madd(pel, UP, SH_U), rt, SH_R);
     const c = madd(madd(sh, UP, 0.07 + 0.06), fw, 0.12);
-    B.wR = 1; B.gR = madd(madd(madd(sh, UP, 0.13 + 0.06 - 0.02), fw, 0.24), rt, -0.03); B.cR = 0.8;
     items = [{ kind: 'log', a: madd(c, fw, -0.7), b: madd(c, fw, 0.6), r: 0.06 }];
   } else if (kind === 'arms' || kind === 'stone') {
     const h = madd(madd(pel, UP, ARM_U), fw, ARM_F);
-    B.wL = 1; B.wR = 1; B.gL = madd(h, rt, -0.16); B.gR = madd(h, rt, 0.16); B.cL = 0.6; B.cR = 0.6;
-    B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); B.lean = (B.lean || 0) - 0.06;
     if (kind === 'arms') items = [0, 1, 2].map((i) => { const c = madd(madd(h, UP, 0.04 + 0.045 + (i === 2 ? 0.078 : 0)), fw, -0.1 + 0.045 + (i === 2 ? 0.045 : i * 0.09)); return { kind: 'log', a: madd(c, rt, -0.3), b: madd(c, rt, 0.3), r: 0.045 }; });
     else items = [{ kind: 'stone', c: madd(madd(h, UP, 0.04 + 0.11), fw, 0.02), size: V(0.26, 0.2, 0.3) }];
-  } else if (kind === 'drag') {
-    // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
-    const g = madd(madd(madd(pel, fw, -0.32), UP, -0.22), rt, 0.24);
-    B.wR = 1; B.gR = g; B.cR = 0.9; B.lean = (B.lean || 0) + 0.22; B.headPitch = 0.1;
-    const end = madd(g, fw, -0.05), butt = V(end.x - 2.3, 0.1, end.z + 0.15);
-    items = [{ kind: 'log', a: butt, b: end, r: 0.1 }];
   }
   const { J, contacts } = poseOf(s, t, B, W.feet, null);
   if (s !== 1) items = items.map((it) => scaleItem(it, s));
+  if (kind === 'drag') {
+    // the log's end in the right hand where the pose put it (the grip is past the arm's reach on purpose,
+    // so the arm hangs straight back), its butt on the ground behind
+    const end = madd(J[12], fw, -0.03 * s), butt = V(end.x - 2.3 * s, 0.1 * s, end.z + 0.15 * s);
+    items = [{ kind: 'log', a: butt, b: end, r: 0.1 * s }];
+  }
   return { J, items, contacts };
 }
 function scaleItem(it, s) {
@@ -825,15 +866,40 @@ function pass(name, t, s) {
 const setDownKeys = track([
   { t: 0, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
   { t: 0.12, hold: true, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
-  { t: 0.3, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
-  { t: 0.38, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
-  { t: 0.42, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.3, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.38, hold: true, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.42, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 0, low: 1 },
   { t: 0.58, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
   { t: 0.68, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
-  { t: 0.84, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
-  { t: 0.9, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.84, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.9, hold: true, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
 ]);
-const BUNDLE = V(0.42, 0.13, 0);
+const BUNDLE = V(0.34, 0.13, 0);
+// Setting a load down, as a pose a gait can wear: the set-down move's body at its lowest (the pelvis
+// down and back, the spine leaned, the head bowed) and its hands, which carry the load from the carry
+// hold to a point on the ground in front (metres at scale 1).
+export const SET_DOWN = Object.freeze({ drop: 0.56, back: 0.1, lean: 0.8, headPitch: 0.35, reach: 0.34, lift: 0.15, half: 0.17 });
+// The hands' grips with the load held (low 0) or set on the ground (low 1): from the carry hold over
+// the pelvis pel to the point reach forward of the foot point and lift above it; fw forward, rt right.
+export function setDownGrips(pel, low, fw, rt, foot, s = 1) {
+  const held = madd(madd(pel, UP, ARM_U * s), fw, ARM_F * s), ground = madd(madd(foot, fw, SET_DOWN.reach * s), UP, SET_DOWN.lift * s);
+  const c = lerpV(held, ground, low);
+  return { gL: madd(c, rt, -SET_DOWN.half * s), gR: madd(c, rt, SET_DOWN.half * s), c };
+}
+// On a pose a gait builds (gaitPose, then buildPose(s, P)): k 0 the load held in the arms, 1 set on the
+// ground in front of foot (the point on the ground under the figure). Moves P.pelvis down and back,
+// leans the spine, bows the head, bends the knees forward and puts both hands on the load. The host
+// shapes k over time (the move eases each way in about a second) and leaves the gait standing. Returns P.
+export function setDownArms(P, k, { fw, rt, s = 1, foot }) {
+  k = clamp01(k);
+  P.pelvis = madd(madd(P.pelvis, fw, -SET_DOWN.back * k * s), UP, -SET_DOWN.drop * k * s);
+  P.lean = lerp(P.lean || 0, SET_DOWN.lean, k); P.headPitch = lerp(P.headPitch || 0, SET_DOWN.headPitch, k);
+  const { gL, gR } = setDownGrips(P.pelvis, k, fw, rt, foot, s);
+  P.gripL = gL; P.gripR = gR; P.wL = 1; P.wR = 1;
+  P.poleL = norm(madd(mul(UP, -0.4), rt, -1)); P.poleR = norm(madd(mul(UP, -0.4), rt, 1)); P.poleWL = 1; P.poleWR = 1;
+  if (k > 0) { P.kneeL = norm(madd(fw, rt, -0.12)); P.kneeR = norm(madd(fw, rt, 0.12)); }
+  return P;
+}
 function setDownItems(J, ph, s, K) {
   // the bundle sits between the hands while held, on the ground while not
   const hands = lerpV(J[8], J[12], 0.5);
@@ -864,11 +930,11 @@ export const MOVES = {
     return cycle('set-down', t, s, { keys: () => K, feet: standFeet(V(0.02, ANK, -0.15), V(-0.02, ANK, 0.15), 0.3),
       hands: (B) => {
         B.kp = V(1, 0, 0);
-        const held = madd(madd(B.pel, UP, ARM_U), X, ARM_F), ground = V(BUNDLE.x, 0.1, 0);
-        const c = K.load > 0.5 ? lerpV(held, ground, K.low) : lerpV(madd(B.pel, UP, -0.4), ground, K.low);
+        const ground = V(SET_DOWN.reach, SET_DOWN.lift, 0);
+        const c = K.load > 0.5 ? setDownGrips(B.pel, K.low, X, Z, V(0, 0, 0)).c : lerpV(madd(B.pel, UP, -0.4), ground, K.low);
         const w = K.load > 0.5 ? 1 : K.low;
         B.wL = w; B.wR = w; B.gL = madd(c, Z, -0.17); B.gR = madd(c, Z, 0.17); B.cL = 0.6; B.cR = 0.6;
-        if (K.load > 0.5 && K.low < 0.5) { B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); }
+        B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1);   // the elbows down and out throughout (v3: a pole switched on mid-move flipped an elbow)
       },
       items: (J, p, sc) => setDownItems(J, p, sc, K) });
   } },
@@ -905,6 +971,69 @@ export function move(name, t, s = 1) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
   return M.fn(M.loop ? t : Math.min(Math.max(0, t), M.period), s);
+}
+
+/* ============================== HOSTING A PASS ============================== */
+// The placement contract for playing a pass in a host's world. The host knows where its walker meets
+// an obstruction: `at`, the point on the ground where the walker's line crosses the obstruction's near
+// face (a wall, a ledge, stairs) or, for a pole, its axis, and `yaw`, the way across it (along the
+// obstruction's normal, never along the walker's path: the passes are made square on). passPlace gives
+// where the pelvis stands when the pass starts (-START metres short of `at`, on the ground) and when it
+// ends (travel on from there), and passPose the whole pose at time t in the world, the pass's flat
+// ground laid at `at.y`. A host walks its figure to the start, plays the pass, then walks on from the
+// end; the pass's own walk-in and closing step are part of it (it starts and ends standing).
+export function passPlace(name, at, yaw, s = 1) {
+  const M = MOVES[name];
+  if (!M || M.loop) throw new Error(`passPlace: "${name}" is not a pass`);
+  const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-fw.z, 0, fw.x), T = M.travel;
+  const start = V(at.x + fw.x * START * s, at.y, at.z + fw.z * START * s);
+  const end = V(start.x + fw.x * T.x * s, at.y + T.y * s, start.z + fw.z * T.x * s);
+  // move space (the figure at the origin facing +x, the obstruction at x = 0) to the world
+  const dir = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
+  const point = (p) => { const q = dir(p); return V(at.x + q.x, at.y + q.y, at.z + q.z); };
+  return { name, start, end, yaw, period: M.period, dir, point };
+}
+// The pose of a placed pass (from passPlace) at t seconds: move()'s { J, items, contacts } in the world.
+export function passPose(place, t, s = 1) {
+  const r = move(place.name, t, s), W = place.point, D = place.dir;
+  const J = r.J.map(W);
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: D(x.dir), thumb: D(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  const pt = (k) => (v) => (v && v.x != null ? W(v) : v);
+  const items = r.items.map((it) => { const o = { ...it }; for (const k of ['a', 'b', 'c', 'to']) if (o[k]) o[k] = pt(k)(o[k]); return o; });
+  return { J, items, contacts: r.contacts };
+}
+// Which pass gets past an obstruction, from its heights over the ground at scale s (metres at scale 1,
+// for a 1.75 m figure): { under, top } for a thing across the way (under its underside, 0 for a thing
+// lying on the ground; top its highest point), { rise } for a step up in the ground (a ledge, a rock),
+// { stairs: true } for a flight. Returns the move's name, 'walk' for a thing the walk clears (a ledge
+// under a stride's clearance; a bar above the head), or null for one no move gets past (a wall over
+// the waist, a ledge over the waist; going down is not a move: a host walks down a step of up to
+// STEP_DOWN and treats a higher one as null). The thresholds sit between the passes' own props
+// (SHIN_WALL 0.30, WAIST_WALL 0.95, the poles at 0.5, 1.12 and 1.54): assumed, not measured on people.
+export const PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOver: 1.05, headroom: 1.8, duckHead: 1.42, duckChest: 1.0, crawl: 0.42, stepUp: 0.45, climbUp: 1.05 });
+export const STEP_DOWN = 0.45;
+export function passFor(o, s = 1) {
+  const L = PASS_LIMITS, h = (v) => v / s;
+  if (o.stairs) return 'stairs';
+  if (o.rise != null) {
+    const r = h(o.rise);
+    return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r <= L.climbUp ? 'climb-up' : null;
+  }
+  const under = h(o.under || 0), top = h(o.top);
+  if (under >= L.headroom) return 'walk';
+  if (under >= L.duckHead) return 'duck-head';
+  if (under >= L.duckChest) return 'duck-chest';
+  if (under >= L.crawl) return 'crawl-under';
+  return top <= L.stride ? 'walk' : top <= L.stepOver ? 'step-over' : top <= L.climbOver ? 'climb-over' : null;
+}
+// What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
+// pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
+// stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
+export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3 });
+export function passCost(name, speed = 1.4) {
+  const M = MOVES[name];
+  if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);
+  return Math.max(0, M.period - Math.abs(M.travel.x) / speed) + PASS_EFFORT[name];
 }
 
 // Capsules for checks: [a, b, r] per body part (scale s), close to the skinned mesh's surface; the

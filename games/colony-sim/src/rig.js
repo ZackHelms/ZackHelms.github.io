@@ -10,7 +10,7 @@ import { heightAt } from './island.js';
 import { buildPose } from './anim-rig.js';
 import { createGait, advanceGait, gaitPose, teleportGait, plantFoot } from './anim-gait.js';
 import { ACTS, toolUse } from './anim-tooluse.js';
-import { MOVES, move, SH_U, SH_R, ARM_U, ARM_F } from './anim-moves.js';
+import { MOVES, move, carryArms, setDownArms, passPlace, passPose } from './anim-moves.js';
 import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
@@ -88,7 +88,13 @@ export function viewOf(s, prev, a, mult, sim) {
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
-    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null };
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a) };
+}
+// A pass under way (sim.js s.pass), its clock carried between ticks like the position
+function passOf(s, prev, a) {
+  const P = s.pass; if (!P) return null;
+  const t0 = prev && prev.pass && prev.pass.name === P.name && prev.pass.t <= P.t ? prev.pass.t : P.t;
+  return { name: P.name, at: P.at, yaw: P.yaw, t: t0 + (P.t - t0) * a };
 }
 
 // What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
@@ -120,20 +126,22 @@ export function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  let act = st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
   rig.seat = st.seat;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
-  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
+  // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
+  // drop's crouch does not apply, and the load leaving the arms blends like a new act
+  const group = st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
     rig.snapV = rig.Jprev && rig.lastMdt > 1e-6 ? rig.J.map((p, i) => mul(sub(p, rig.Jprev[i]), 1 / rig.lastMdt)) : null;
     rig.blendT = 0; rig.blendM = 0; rig.epoch++;
   }
-  if (act !== rig.act) rig.workYaw = rig.yaw;                          // the way it faced as the act began
+  if (act !== rig.act) { rig.workYaw = rig.yaw; rig.actWt = rig.wt; }  // the way it faced, and the work clock, as the act began
   rig.act = act; rig.group = group;
   // a worker standing on the thing it works (a bush, the bench) keeps the way it walked in, rather
   // than the sim's facing of a point under its own feet
@@ -143,7 +151,7 @@ export function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = LOCO.has(act) ? 'move' : moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
   rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
@@ -222,6 +230,7 @@ function pose(rig, st, isl) {
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
+  if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
   const mv = moveOf(rig, act);
@@ -230,7 +239,7 @@ function pose(rig, st, isl) {
   if (LOCO.has(act)) {
     // walking and running: the gait's feet, pelvis, lean, sway, arm swing and twist
     gaitPose(rig, P, { mode: 'move', slide: rig.skate });
-    if (st.carry) carryArms(rig, P, fw, rt, st.carry);
+    if (st.carry) carryHands(rig, P, fw, rt, st.carry);
   } else {
     // standing still: the gait's feet (settle steps) and its sprung pelvis, then the work's arms
     gaitPose(rig, P, { mode: 'stand' });
@@ -288,6 +297,16 @@ function toolPose(rig, st, isl, fw, rt) {
 // plane there (groundFrame: tipped forward and rolled sideways, a rotation about the root), so a
 // sleeper's head and both feet rest on a slope. Each settler plays its cycle from its own phase (rig.vary), in
 // work time. The drawn ankles become the feet's plants, so walking off starts from where they are.
+// A pass (zmh-anim's passPose at the crossing the sim placed): the whole body from the kit, the feet
+// written back as the gait's plants and the body's place and facing following the pelvis, so the walk
+// goes on from where the pass leaves the figure. What is carried is drawn at the hands as ever.
+function passRig(rig, P) {
+  const place = passPlace(P.name, P.at, P.yaw, rig.s), J = passPose(place, P.t, rig.s).J;
+  rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   const r = move(name, rig.wt + rig.vary * M.period, s);
@@ -375,7 +394,15 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.gripR = front(0.4 + 0.08 * k, 0.98, 0.08); P.gripL = front(0.38, 0.97, -0.1); P.wL = 1; P.wR = 1; P.lean = 0.25; P.headPitch = 0.4;
       break;
     }
-    case 'pick': case 'forage': case 'trap': case 'drop': case 'cook': {
+    case 'drop':
+      if (carryStyle(st.carry) === 'arms') {
+        // an armful set down in front (zmh-anim setDownArms): down over about 0.8 s of work time, then held
+        // there until the sim takes the load (a drop lasts a game minute, 1.25 s at 1x)
+        setDownArms(P, smooth(clamp(((rig.wt - (rig.actWt || 0)) / 0.8), 0, 1)), { fw, rt, s, foot: V(rig.x, g0, rig.z) });
+        return;
+      }
+    // falls through: a drop with nothing in the arms (picking up the pieces) or a load the arms do not hold
+    case 'pick': case 'forage': case 'trap': case 'cook': {
       const k = Math.sin(t * (act === 'cook' ? 2.4 : 3.4));
       P.gripR = front(0.5 + 0.05 * k, act === 'cook' ? 0.42 : 0.12 + 0.06 * Math.max(0, k), 0.12); P.gripL = front(0.48, act === 'cook' ? 0.4 : 0.14, -0.14);
       P.wL = 0.9; P.wR = 1; P.lean = 0.55; P.kneePole = norm(add(fw, mul(UP, 0.3))); P.headPitch = 0.3;
@@ -391,18 +418,16 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.sideLean = 0.02 * k;
     }
   }
-  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
+  if (st.carry) carryHands(rig, P, fw, rt, st.carry);
 }
-function carryArms(rig, P, fw, rt, c) {
-  const s = rig.s, style = carryStyle(c);
-  if (style === 'shoulder') {
-    // the right hand up on the log in front of the shoulder; the left arm swings free
-    const top = carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0);
-    P.gripR = madd(madd(madd(P.pelvis, UP, (SH_U + Math.min(0.12, top) - 0.02) * s), rt, SH_R * s), fw, 0.24 * s); P.wR = 1;
-    return;
-  }
-  const h = madd(madd(P.pelvis, UP, ARM_U * s), fw, ARM_F * s);
-  P.gripL = madd(h, rt, -0.16 * s); P.gripR = madd(h, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+// The carry's arms are zmh-anim's (carryArms): a log on the shoulder, an armful or a stone in front, a
+// log too heavy to lift dragged behind by the right hand. This glue (carryHands) is only which carry a
+// load is (carryStyle) and where the shoulder pile lies (carryLayout), so the hand rests on its top.
+function carryHands(rig, P, fw, rt, c) {
+  const style = carryStyle(c);
+  if (style === 'none') return;
+  const load = style === 'shoulder' ? { f: 0.12, r: 0.03, top: Math.min(0.12, carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0)) } : undefined;
+  carryArms(P, style, { fw, rt, s: rig.s, load });
 }
 
 // What a settler carries, laid out in the body's own frame (CD, 2026-12-06: logs were drawn through the
@@ -413,8 +438,8 @@ function carryArms(rig, P, fw, rt, c) {
 // the load, never a hash of where it is in the world, so a carried thing cannot change shape as it moves
 // (it did: the old variant came from the world position and changed ~11 times a second at a walk).
 export const SHOULDER_LEN = 1.0;
-// SH_U, SH_R (the right shoulder joint from the pelvis: up, right) and ARM_U, ARM_F (the point between
-// the hands from the pelvis: up, forward) are zmh-anim's carry layout (anim-moves.js).
+// Where the hands go for each carry is zmh-anim's (anim-moves.js carryArms); the items are laid out
+// from the joints the pose put there (render.js).
 export function carryStyle(c) {
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';

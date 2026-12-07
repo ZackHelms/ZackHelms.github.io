@@ -54,17 +54,8 @@ type of element that comes from the ZMHSTUDIO plug-ins."
 - Vendored kits are updated by copying again (the `tools/vendor-*.mjs` scripts where they exist).
 - **Colony Sim's own blocks still to move upstream** (as of 2026-12-06; source: the files' own
   headers and `.claude/colony-sim.md` § Files):
-  - setting a load down and the arms while carrying, in `src/rig.js` - they ride the gait (zmh-anim's
-    `lib/gait.mjs`, vendored back on 2026-12-06), but zmh-anim has them only inside its carry passes
-    (the stationary poses moved to zmh-anim's `lib/moves.mjs` on 2026-12-06);
-  - `src/stones.js`, the rough-hewn stone mesh (drawn in zmh-materials' basalt) - belongs in
-    zmh-materials;
   - the island's terrain generator (`src/island.js`) and the water, sea-floor and far-water
     shading in `src/render.js` - no plugin yet (assumed homes: zmh-3d or zmh-materials);
-  - the campfire's firelight (`.claude/colony-sim.md` § The campfire says the light is Colony Sim's
-    own) - belongs in zmh-vfx;
-  - the ambient sounds in `src/audio.js` (surf, birds, crickets, the axe) - for zmh-synth, a stub
-    today.
   `src/structures.js` (which logs and stones make each building, and in what order) and
   `src/trees.js` (cutting a felled tree into logs) are inferred to be Colony Sim's layout and rules
   over zmh-materials and zmh-flora blocks; revisit if another game wants them.

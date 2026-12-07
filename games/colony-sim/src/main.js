@@ -177,7 +177,7 @@ function frame(now) {
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
   const shore = Math.max(0, 1 - (sd * 2) / 120) * Math.max(0, 1 - c.dist / 400);
-  audio.tick(out.night > 0.5, shore, dt);
+  audio.tick(out.night, shore, dt);
   perfTick(rawDt, out);
   chopT += dt;
   if (chopT > 0.7 && mult > 0) { chopT = 0; for (const s of sim.settlers) if ((s.act === 'chop' || s.act === 'mine' || s.act === 'build') && Math.hypot(s.x - c.tx, s.z - c.tz) < 40 && c.dist < 80) audio.thunk(0.25 * (1 - c.dist / 80)); }

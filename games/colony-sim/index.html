@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-06 22:28 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-07 01:47 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, FX, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, move, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, WATER_Y, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, MOVES, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, hewnMesh, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, makeRenderer, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, genIsland, heightAt, coverAt, slopeAt, walkCost, CELL, IW, IH, COVER, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, FX, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, carryGrips, carryArms, setDownGrips, setDownArms, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1743,6 +1743,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 
 
 
+
 TICK = 10;
 const HOUR = 3600, DAYS = 86400;
 DAY = DAYS;
@@ -1948,6 +1949,120 @@ function drain(sim, s, dt) {
 }
 
 /* ------------------------------ movement ------------------------------ */
+// Getting past what lies across the way (the CD, 2026-12-06: fallen logs to step or climb over, limbs
+// held up to duck under or crawl under): zmh-anim's passes, placed by its contract (passPlace). Walking
+// a path, a settler looks along the leg it is on for the nearest piece lying across it (setAcross, from
+// updateObstacles); passFor picks the pass for its height over the ground where the leg crosses it. The
+// settler walks to the pass's start (inserted into the path as a waypoint), turns square to the piece
+// and plays the pass (s.pass, in the save: the move, where it crosses, which way, its clock in real
+// seconds at 1x), moving from start to end as it plays; then it walks on. Assumed, not decided: a leg
+// that meets the piece at more than 50 degrees off square, a pass no move makes (too high), a settler
+// already inside the start, or one carrying a load for anything but a step-over, a duck at head height
+// or a step up, walks over as before (the gait climbs onto the log).
+PASS_COST_UNIT = WALK * 48 / NAV_CELL;
+// What lies across the ways (lying pieces and low limbs), kept beside the sim rather than on it (a
+// snapshot copies the sim's own fields), with a grid of the nav cells each piece crosses for the look
+// ahead. A test can hand its own list to setAcross.
+const ACROSS = new WeakMap();
+setAcross = function setAcross(sim, pieces) {
+  const grid = new Map();
+  for (const p of pieces) {
+    const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L * 2)), seen = new Set();
+    for (let i = 0; i <= n; i++) for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n + ox * p.r, p.a[2] + (p.b[2] - p.a[2]) * i / n + oz * p.r);
+      if (c < 0 || seen.has(c)) continue; seen.add(c);
+      (grid.get(c) || grid.set(c, []).get(c)).push(p);
+    }
+  }
+  ACROSS.set(sim, { pieces, grid });
+}
+acrossOf = (sim) => (ACROSS.get(sim) || { pieces: [] }).pieces;
+// The low limbs still on standing trees (the CD: low branches across a path), found near the walk when
+// it looks ahead rather than for the whole island (17,777 pieces on seed 1, 2.8 s to work out): the
+// trees by nav cell (once an island), each tree's limbs in reach not yet cut, thicker than a stick and
+// under 1.9 m somewhere, cached by how many are cut. Assumed, not decided: under a standing tree's limb
+// a settler ducks only at head height (duck-head); a lower limb stays part of the tree, walked through
+// as before, and none of them costs the router anything (a duck is about a step's time).
+const TREE_GRID = new WeakMap(), OVERHEAD = new Map();
+function treesNear(sim, c) {
+  let G = TREE_GRID.get(sim.isl);
+  if (!G) { G = new Map(); for (const t of sim.isl.trees) { const k = sim.nav.cellOf(t.x, t.z); if (k >= 0) (G.get(k) || G.set(k, []).get(k)).push(t); } TREE_GRID.set(sim.isl, G); }
+  const out = [], NW = sim.nav.NW, cx = c % NW, cz = (c - cx) / NW;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const g = G.get((cz + dz) * NW + cx + dx); if (g && cx + dx >= 0 && cx + dx < NW) out.push(...g); }
+  return out;
+}
+function overheadOf(sim, t) {
+  if (sim.world.felled[t.id] || sim.world.fallen[t.id]) return [];
+  const cut = sim.world.limbs[t.id] ? sim.world.limbs[t.id].n : 0, ck = sim.isl.seed + ':' + t.id + ':' + cut;
+  if (OVERHEAD.has(ck)) return OVERHEAD.get(ck);
+  const Ls = treeLimbs(sim.isl, t), out = [];
+  if (cut < Ls.length) {
+    const P = treePieces(sim.isl, t).pieces, g = heightAt(sim.isl, t.x, t.z);
+    for (const L of Ls.slice(cut)) for (const i of L.pieces) {
+      const q = P[i]; if (q.key[0] === 'K' || Math.min(q.a[1], q.b[1]) - q.dia / 2 > 1.9) continue;
+      out.push({ key: q.key, r: q.dia / 2, a: [q.a[0], g + q.a[1], q.a[2]], b: [q.b[0], g + q.b[1], q.b[2]], tree: t.id });
+    }
+  }
+  OVERHEAD.set(ck, out);
+  return out;
+}   // a nav cost per second lost (a cell's cost is its slowness)
+const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs']);
+const REAL_S = 48;                                     // game seconds per real second at 1x
+function crossingAhead(sim, s, q) {
+  const dx = q.x - s.x, dz = q.z - s.z, L = Math.hypot(dx, dz), A = ACROSS.get(sim);
+  if (L < 1e-6 || !A) return null;
+  const ux = dx / L, uz = dz / L, look = Math.min(L, PASS_LOOK), near = new Set();
+  const cells = new Set();
+  for (let d = 0; d <= look + 1; d += 0.5) { const c = sim.nav.cellOf(s.x + ux * Math.min(d, look), s.z + uz * Math.min(d, look)); if (c >= 0) cells.add(c); }
+  const trees = new Set();
+  for (const c of cells) { const g = A.grid.get(c); if (g) for (const p of g) near.add(p); for (const t of treesNear(sim, c)) trees.add(t); }
+  for (const t of trees) for (const p of overheadOf(sim, t)) near.add(p);
+  // the crossings along the leg, nearest first; a standing tree's limb counts only where it is ducked
+  // under at head height (above), so a lower one is passed by and the next crossing looked at
+  const hits = [];
+  for (const p of near) {
+    const ax = p.a[0], az = p.a[2], bx = p.b[0] - ax, bz = p.b[2] - az;
+    const den = ux * bz - uz * bx; if (Math.abs(den) < 1e-9) continue;
+    const ox = ax - s.x, oz = az - s.z, tl = (ox * bz - oz * bx) / den, tp = (ox * uz - oz * ux) / den;
+    if (tl < 0 || tl > look || tp < 0 || tp > 1) continue;
+    hits.push({ p, d: tl, tp });
+  }
+  hits.sort((u, v) => u.d - v.d);
+  for (const best of hits) {
+    const c = placeCrossing(sim, s, best, ux, uz);
+    if (c !== 'skip') return c;
+  }
+  return null;
+}
+function placeCrossing(sim, s, best, ux, uz) {
+  const p = best.p, bx = p.b[0] - p.a[0], bz = p.b[2] - p.a[2], bl = Math.hypot(bx, bz) || 1;
+  let nx = -bz / bl, nz = bx / bl; if (nx * ux + nz * uz < 0) { nx = -nx; nz = -nz; }
+  const cx = p.a[0] + bx * best.tp, cz = p.a[2] + bz * best.tp, g = heightAt(sim.isl, cx, cz), y = p.a[1] + (p.b[1] - p.a[1]) * best.tp - g;
+  const sc = (s.look && s.look.height) || 1, name = passFor({ under: Math.max(0, y - p.r), top: y + p.r }, sc);
+  if (p.tree != null && name !== 'duck-head') return 'skip';
+  if (!name || name === 'walk' || nx * ux + nz * uz < PASS_SQUARE || (s.carry && !CARRY_PASSES.has(name))) return null;
+  const wall = name === 'step-over' || name === 'climb-over', at = { x: cx - (wall ? nx * p.r : 0), y: g, z: cz - (wall ? nz * p.r : 0) };
+  const P = passPlace(name, at, Math.atan2(nz, nx), sc);
+  if ((P.start.x - s.x) * nx + (P.start.z - s.z) * nz < 0.2) return null;   // already inside the start
+  return { name, at, yaw: P.yaw, sc, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
+// One tick of a pass under way: the clock runs in real seconds at 1x, the settler moves from the start
+// to the end in step with it, and when it ends the walk goes on from the end (waypoints the pass has
+// carried the settler past, behind the line it crossed, are dropped).
+function advancePass(sim, s, dt) {
+  const P = s.pass;
+  P.t = Math.min(P.period, P.t + dt / REAL_S);
+  const k = P.t / P.period;
+  s.x = P.start.x + (P.end.x - P.start.x) * k; s.z = P.start.z + (P.end.z - P.start.z) * k;
+  s.yaw = P.yaw; s.speed = 0; s.act = 'pass';
+  if (P.t < P.period) return;
+  s.pass = null;
+  const st = s.task && s.task.steps[s.task.i];
+  if (st && st.do === 'go' && st.path) {
+    const nx = Math.cos(P.yaw), nz = Math.sin(P.yaw);
+    while (st.pi < st.path.length - 1 && (st.path[st.pi].x - P.at.x) * nx + (st.path[st.pi].z - P.at.z) * nz < 0.5) st.pi++;
+  }
+}
 function moveAlong(sim, s, step, dt) {
   if (!step.path && step.wade) {
     // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
@@ -1956,12 +2071,12 @@ function moveAlong(sim, s, step, dt) {
     // walkable cell
     const shore = sim.lay.bath, from = Math.hypot(s.x - shore.x, s.z - shore.z) < 2 || !Number.isFinite(sim.nav.costAt(s.x, s.z));
     step.path = from ? [] : (findPath(sim.nav, s, shore) || []);
-    step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0;
+    step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0; step.cross = null; step.look = null;
   }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
     step.path = findPath(sim.nav, s, to) || null;
-    step.pi = 0;
+    step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
   const terrain = sim.nav.costAt(s.x, s.z);
@@ -1969,8 +2084,27 @@ function moveAlong(sim, s, step, dt) {
   let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? (s.carry.drag ? DRAG_PACE : 0.85) : 1) * (s.persevere ? 0.5 : 1);
   if (isDark(sim)) sp *= 0.85;
   let left = sp * dt, moved = 0;
+  if (!step.cross && step.pi < step.path.length) {
+    // look again when the leg changes or every 3 m along it (the look reaches 8 m, a start lies 2 m
+    // short); where it last looked is kept in the step, so a loaded game looks when the unbroken one
+    // would have (a throttle held beside the sim made a restored run diverge)
+    const lk = step.look;
+    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) {
+      step.look = { pi: step.pi, x: s.x, z: s.z };
+      const c = crossingAhead(sim, s, step.path[step.pi]);
+      if (c) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
+    }
+  }
   while (left > 1e-6 && step.pi < step.path.length) {
     const q = step.path[step.pi], dx = q.x - s.x, dz = q.z - s.z, d = Math.hypot(dx, dz);
+    if (q.cross && step.cross && d <= left) {
+      // at the start of a pass: it takes over from here (execStep plays it)
+      s.x = q.x; s.z = q.z; moved += d; step.pi++;
+      const c = step.cross; step.cross = null; step.look = null;
+      s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: 0 };
+      s.speed = moved / dt; s.act = 'pass'; s.yaw = c.yaw;
+      return 'go';
+    }
     const x0 = s.x, z0 = s.z;
     if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; step.pi++; }
     else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
@@ -2014,6 +2148,7 @@ function workRate(sim, s, st) {
 function execStep(sim, s, dt) {
   const T = s.task, st = T.steps[T.i];
   if (!st) return 'done';
+  if (s.pass) { advancePass(sim, s, dt); return 'busy'; }
   if (st.do === 'go') {
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
@@ -2099,7 +2234,7 @@ preempt = function preempt(sim, s, T2) {
     // was left, so the walk to it comes first (without this, a chop resumed by the fire was chopped
     // at the fire: 18% of all chopping, traced 2026-12-05)
     if (T.steps[T.i] && T.steps[T.i].do === 'work' && T.i > 0 && T.steps[T.i - 1].do === 'go') T.i--;
-    const st = T.steps[T.i]; if (st && st.do === 'go') st.path = null;
+    const st = T.steps[T.i]; if (st && st.do === 'go') { st.path = null; st.cross = null; st.look = null; }
     if (!s.carry || T.keepCarry) s.plan.unshift(T); else { dropCarry(sim, s); }
   }
   s.task = T2; T2.started = sim.t;
@@ -2371,8 +2506,10 @@ takeFromStock = function takeFromStock(stock, k) {
   return true;
 }
 // What lies on the ground to be climbed: every piece of a felled tree's trunk and limbs not yet
-// carried off, thicker than a stick, makes the cells it crosses slower to walk (assumed: a cell
-// with a fallen limb in it costs one more, like scrub)
+// carried off, thicker than a stick, makes the cells it crosses slower to walk by what getting past it
+// costs (zmh-anim passCost of the pass its height calls for, at its middle: the CD, 2026-12-06, "the
+// router takes the quicker way, each obstacle costing its move's time plus a little effort"); one no
+// pass gets past (or a pass the walk clears) costs one more, like scrub, as before (assumed)
 limbDown = (sim, tree, j) => sim.world.limbs[tree]?.down.find((d) => d.j === j) || null;
 updateObstacles = function updateObstacles(sim) {
   const extra = new Map(), lying = [];
@@ -2384,13 +2521,17 @@ updateObstacles = function updateObstacles(sim) {
     if (p.key[0] === 'K') continue;
     lying.push(p);
     const L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), n = Math.max(1, Math.ceil(L));
+    const mx = (p.a[0] + p.b[0]) / 2, mz = (p.a[2] + p.b[2]) / 2, my = (p.a[1] + p.b[1]) / 2 - heightAt(sim.isl, mx, mz);
+    const name = passFor({ under: Math.max(0, my - p.r), top: my + p.r });
+    const add = name && name !== 'walk' ? passCost(name) * PASS_COST_UNIT : 1;
     for (let i = 0; i <= n; i++) {
       const c = sim.nav.cellOf(p.a[0] + (p.b[0] - p.a[0]) * i / n, p.a[2] + (p.b[2] - p.a[2]) * i / n);
-      if (c >= 0) extra.set(c, 1);
+      if (c >= 0) extra.set(c, Math.max(extra.get(c) || 0, add));
     }
   }
   setObstacles(sim.nav, extra);
   setFallen(lying);
+  setAcross(sim, lying);
 }
 
 completeSite = function completeSite(sim, x, s) {
@@ -2551,6 +2692,7 @@ validateSnap = function validateSnap(o) {
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
@@ -2583,7 +2725,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -2845,7 +2987,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3176,7 +3318,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3381,7 +3523,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3735,7 +3877,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4239,7 +4381,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4358,7 +4500,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4866,7 +5008,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4912,7 +5054,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 2;   // 2 (2026-12-06): bathe's scoop reaches the water (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 3;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -5268,32 +5410,73 @@ const batheKeys = track([
 // stone held in front at the forearms. Dragging: a log too heavy to lift drags behind on its butt, the
 // right hand back on its end. Each walks across the scene, as a pass with nothing in the way.
 SH_U = 0.427; SH_R = 0.18; ARM_U = 0.28; ARM_F = 0.3;
+// Where the passes' one shoulder log lies: its centre f forward and r right of the right shoulder joint,
+// its top this high above it (metres at scale 1).
+SHOULDER_LOAD = Object.freeze({ f: 0.12, r: 0, top: 0.13 + 0.06 });
+// The hands of a carry, in any frame: pel the pelvis, fw forward and rt right (unit vectors), s the
+// scale, and for 'shoulder' where the load lies (SHOULDER_LOAD's fields; a host passes its own pile).
+// Returns per side the grip (gL / gR, or null for a free arm), how firmly it is held (wL / wR, 0 or 1),
+// the finger curl (cL / cR) and the elbow's pole (poleL / poleR, a direction or null), and what the
+// carry adds to the trunk's lean (lean) and sets the head's pitch to (headPitch, or null). The carry
+// passes pose with it; carryArms puts it on a pose a gait builds.
+carryGrips = function carryGrips(kind, pel, fw, rt, s = 1, load = SHOULDER_LOAD) {
+  const G = { gL: null, gR: null, wL: 0, wR: 0, cL: 0, cR: 0, poleL: null, poleR: null, lean: 0, headPitch: null };
+  if (kind === 'shoulder') {
+    // the right hand up on the log ahead of the shoulder, on its inner side; the left arm swings free
+    const sh = madd(madd(pel, UP, SH_U * s), rt, SH_R * s);
+    G.wR = 1; G.gR = madd(madd(madd(sh, UP, (load.top - 0.02) * s), fw, (load.f + 0.12) * s), rt, (load.r - 0.03) * s); G.cR = 0.8;
+  } else if (kind === 'arms' || kind === 'stone') {
+    // both hands under the load in front of the chest, the elbows down and out
+    const h = madd(madd(pel, UP, ARM_U * s), fw, ARM_F * s);
+    G.wL = 1; G.wR = 1; G.gL = madd(h, rt, -0.16 * s); G.gR = madd(h, rt, 0.16 * s); G.cL = 0.6; G.cR = 0.6;
+    G.poleL = madd(mul(UP, -0.4), rt, -1); G.poleR = madd(mul(UP, -0.4), rt, 1); G.lean = -0.06;
+  } else if (kind === 'drag') {
+    // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
+    G.wR = 1; G.gR = madd(madd(madd(pel, fw, -0.32 * s), UP, -0.22 * s), rt, 0.24 * s); G.cR = 0.9; G.lean = 0.22; G.headPitch = 0.1;
+  } else throw new TypeError('carryGrips: no carry called ' + kind);
+  return G;
+}
+// A carry on a pose a gait builds (gait.mjs gaitPose, then buildPose(s, P)): the grips, weights and
+// elbow poles of carryGrips set on P, its lean added to P.lean, from P.pelvis and the figure's own
+// forward and right. The hands' curl is not set (P.handL / P.handR are the host's). Returns P.
+carryArms = function carryArms(P, kind, { fw, rt, s = 1, load } = {}) {
+  const G = carryGrips(kind, P.pelvis, fw, rt, s, load || SHOULDER_LOAD);
+  for (const side of ['L', 'R']) {
+    if (!G['w' + side]) continue;
+    P['grip' + side] = G['g' + side]; P['w' + side] = G['w' + side];
+    if (G['pole' + side]) { P['pole' + side] = norm(G['pole' + side]); P['poleW' + side] = 1; }
+  }
+  P.lean = (P.lean || 0) + G.lean;
+  if (G.headPitch != null) P.headPitch = G.headPitch;
+  return P;
+}
 function carryPass(name, t, s) {
   const A = MOVES[name], W = A.script();
   const B = { ...BODY, ...W.body(t) };
   const kind = A.carry, pel = B.pel;
   const fw = X, rt = Z;
   let items = [];
+  const G = carryGrips(kind, pel, fw, rt);
+  for (const side of ['L', 'R']) if (G['w' + side]) { B['w' + side] = G['w' + side]; B['g' + side] = G['g' + side]; B['c' + side] = G['c' + side]; if (G['pole' + side]) B['pole' + side] = G['pole' + side]; }
+  if (G.lean) B.lean = (B.lean || 0) + G.lean;
+  if (G.headPitch != null) B.headPitch = G.headPitch;
   if (kind === 'shoulder') {
     const sh = madd(madd(pel, UP, SH_U), rt, SH_R);
     const c = madd(madd(sh, UP, 0.07 + 0.06), fw, 0.12);
-    B.wR = 1; B.gR = madd(madd(madd(sh, UP, 0.13 + 0.06 - 0.02), fw, 0.24), rt, -0.03); B.cR = 0.8;
     items = [{ kind: 'log', a: madd(c, fw, -0.7), b: madd(c, fw, 0.6), r: 0.06 }];
   } else if (kind === 'arms' || kind === 'stone') {
     const h = madd(madd(pel, UP, ARM_U), fw, ARM_F);
-    B.wL = 1; B.wR = 1; B.gL = madd(h, rt, -0.16); B.gR = madd(h, rt, 0.16); B.cL = 0.6; B.cR = 0.6;
-    B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); B.lean = (B.lean || 0) - 0.06;
     if (kind === 'arms') items = [0, 1, 2].map((i) => { const c = madd(madd(h, UP, 0.04 + 0.045 + (i === 2 ? 0.078 : 0)), fw, -0.1 + 0.045 + (i === 2 ? 0.045 : i * 0.09)); return { kind: 'log', a: madd(c, rt, -0.3), b: madd(c, rt, 0.3), r: 0.045 }; });
     else items = [{ kind: 'stone', c: madd(madd(h, UP, 0.04 + 0.11), fw, 0.02), size: V(0.26, 0.2, 0.3) }];
-  } else if (kind === 'drag') {
-    // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
-    const g = madd(madd(madd(pel, fw, -0.32), UP, -0.22), rt, 0.24);
-    B.wR = 1; B.gR = g; B.cR = 0.9; B.lean = (B.lean || 0) + 0.22; B.headPitch = 0.1;
-    const end = madd(g, fw, -0.05), butt = V(end.x - 2.3, 0.1, end.z + 0.15);
-    items = [{ kind: 'log', a: butt, b: end, r: 0.1 }];
   }
   const { J, contacts } = poseOf(s, t, B, W.feet, null);
   if (s !== 1) items = items.map((it) => scaleItem(it, s));
+  if (kind === 'drag') {
+    // the log's end in the right hand where the pose put it (the grip is past the arm's reach on purpose,
+    // so the arm hangs straight back), its butt on the ground behind
+    const end = madd(J[12], fw, -0.03 * s), butt = V(end.x - 2.3 * s, 0.1 * s, end.z + 0.15 * s);
+    items = [{ kind: 'log', a: butt, b: end, r: 0.1 * s }];
+  }
   return { J, items, contacts };
 }
 function scaleItem(it, s) {
@@ -5691,15 +5874,40 @@ function pass(name, t, s) {
 const setDownKeys = track([
   { t: 0, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
   { t: 0.12, hold: true, pel: V(-0.02, 0.94, 0), lean: -0.04, headPitch: 0.15, load: 1, low: 0 },
-  { t: 0.3, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
-  { t: 0.38, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
-  { t: 0.42, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.3, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.38, hold: true, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.42, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 0, low: 1 },
   { t: 0.58, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
   { t: 0.68, hold: true, pel: V(-0.02, 0.94, 0), lean: 0.02, headPitch: 0.3, load: 0, low: 0 },
-  { t: 0.84, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 0, low: 1 },
-  { t: 0.9, hold: true, pel: V(-0.12, 0.5, 0), lean: 0.42, headPitch: 0.35, load: 1, low: 1 },
+  { t: 0.84, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 0, low: 1 },
+  { t: 0.9, hold: true, pel: V(-0.12, 0.38, 0), lean: 0.8, headPitch: 0.35, load: 1, low: 1 },
 ]);
-const BUNDLE = V(0.42, 0.13, 0);
+const BUNDLE = V(0.34, 0.13, 0);
+// Setting a load down, as a pose a gait can wear: the set-down move's body at its lowest (the pelvis
+// down and back, the spine leaned, the head bowed) and its hands, which carry the load from the carry
+// hold to a point on the ground in front (metres at scale 1).
+SET_DOWN = Object.freeze({ drop: 0.56, back: 0.1, lean: 0.8, headPitch: 0.35, reach: 0.34, lift: 0.15, half: 0.17 });
+// The hands' grips with the load held (low 0) or set on the ground (low 1): from the carry hold over
+// the pelvis pel to the point reach forward of the foot point and lift above it; fw forward, rt right.
+setDownGrips = function setDownGrips(pel, low, fw, rt, foot, s = 1) {
+  const held = madd(madd(pel, UP, ARM_U * s), fw, ARM_F * s), ground = madd(madd(foot, fw, SET_DOWN.reach * s), UP, SET_DOWN.lift * s);
+  const c = lerpV(held, ground, low);
+  return { gL: madd(c, rt, -SET_DOWN.half * s), gR: madd(c, rt, SET_DOWN.half * s), c };
+}
+// On a pose a gait builds (gaitPose, then buildPose(s, P)): k 0 the load held in the arms, 1 set on the
+// ground in front of foot (the point on the ground under the figure). Moves P.pelvis down and back,
+// leans the spine, bows the head, bends the knees forward and puts both hands on the load. The host
+// shapes k over time (the move eases each way in about a second) and leaves the gait standing. Returns P.
+setDownArms = function setDownArms(P, k, { fw, rt, s = 1, foot }) {
+  k = clamp01(k);
+  P.pelvis = madd(madd(P.pelvis, fw, -SET_DOWN.back * k * s), UP, -SET_DOWN.drop * k * s);
+  P.lean = lerp(P.lean || 0, SET_DOWN.lean, k); P.headPitch = lerp(P.headPitch || 0, SET_DOWN.headPitch, k);
+  const { gL, gR } = setDownGrips(P.pelvis, k, fw, rt, foot, s);
+  P.gripL = gL; P.gripR = gR; P.wL = 1; P.wR = 1;
+  P.poleL = norm(madd(mul(UP, -0.4), rt, -1)); P.poleR = norm(madd(mul(UP, -0.4), rt, 1)); P.poleWL = 1; P.poleWR = 1;
+  if (k > 0) { P.kneeL = norm(madd(fw, rt, -0.12)); P.kneeR = norm(madd(fw, rt, 0.12)); }
+  return P;
+}
 function setDownItems(J, ph, s, K) {
   // the bundle sits between the hands while held, on the ground while not
   const hands = lerpV(J[8], J[12], 0.5);
@@ -5730,11 +5938,11 @@ MOVES = {
     return cycle('set-down', t, s, { keys: () => K, feet: standFeet(V(0.02, ANK, -0.15), V(-0.02, ANK, 0.15), 0.3),
       hands: (B) => {
         B.kp = V(1, 0, 0);
-        const held = madd(madd(B.pel, UP, ARM_U), X, ARM_F), ground = V(BUNDLE.x, 0.1, 0);
-        const c = K.load > 0.5 ? lerpV(held, ground, K.low) : lerpV(madd(B.pel, UP, -0.4), ground, K.low);
+        const ground = V(SET_DOWN.reach, SET_DOWN.lift, 0);
+        const c = K.load > 0.5 ? setDownGrips(B.pel, K.low, X, Z, V(0, 0, 0)).c : lerpV(madd(B.pel, UP, -0.4), ground, K.low);
         const w = K.load > 0.5 ? 1 : K.low;
         B.wL = w; B.wR = w; B.gL = madd(c, Z, -0.17); B.gR = madd(c, Z, 0.17); B.cL = 0.6; B.cR = 0.6;
-        if (K.load > 0.5 && K.low < 0.5) { B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1); }
+        B.poleL = V(0, -0.4, -1); B.poleR = V(0, -0.4, 1);   // the elbows down and out throughout (v3: a pole switched on mid-move flipped an elbow)
       },
       items: (J, p, sc) => setDownItems(J, p, sc, K) });
   } },
@@ -5773,6 +5981,69 @@ move = function move(name, t, s = 1) {
   return M.fn(M.loop ? t : Math.min(Math.max(0, t), M.period), s);
 }
 
+/* ============================== HOSTING A PASS ============================== */
+// The placement contract for playing a pass in a host's world. The host knows where its walker meets
+// an obstruction: `at`, the point on the ground where the walker's line crosses the obstruction's near
+// face (a wall, a ledge, stairs) or, for a pole, its axis, and `yaw`, the way across it (along the
+// obstruction's normal, never along the walker's path: the passes are made square on). passPlace gives
+// where the pelvis stands when the pass starts (-START metres short of `at`, on the ground) and when it
+// ends (travel on from there), and passPose the whole pose at time t in the world, the pass's flat
+// ground laid at `at.y`. A host walks its figure to the start, plays the pass, then walks on from the
+// end; the pass's own walk-in and closing step are part of it (it starts and ends standing).
+passPlace = function passPlace(name, at, yaw, s = 1) {
+  const M = MOVES[name];
+  if (!M || M.loop) throw new Error(`passPlace: "${name}" is not a pass`);
+  const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-fw.z, 0, fw.x), T = M.travel;
+  const start = V(at.x + fw.x * START * s, at.y, at.z + fw.z * START * s);
+  const end = V(start.x + fw.x * T.x * s, at.y + T.y * s, start.z + fw.z * T.x * s);
+  // move space (the figure at the origin facing +x, the obstruction at x = 0) to the world
+  const dir = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
+  const point = (p) => { const q = dir(p); return V(at.x + q.x, at.y + q.y, at.z + q.z); };
+  return { name, start, end, yaw, period: M.period, dir, point };
+}
+// The pose of a placed pass (from passPlace) at t seconds: move()'s { J, items, contacts } in the world.
+passPose = function passPose(place, t, s = 1) {
+  const r = move(place.name, t, s), W = place.point, D = place.dir;
+  const J = r.J.map(W);
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: D(x.dir), thumb: D(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  const pt = (k) => (v) => (v && v.x != null ? W(v) : v);
+  const items = r.items.map((it) => { const o = { ...it }; for (const k of ['a', 'b', 'c', 'to']) if (o[k]) o[k] = pt(k)(o[k]); return o; });
+  return { J, items, contacts: r.contacts };
+}
+// Which pass gets past an obstruction, from its heights over the ground at scale s (metres at scale 1,
+// for a 1.75 m figure): { under, top } for a thing across the way (under its underside, 0 for a thing
+// lying on the ground; top its highest point), { rise } for a step up in the ground (a ledge, a rock),
+// { stairs: true } for a flight. Returns the move's name, 'walk' for a thing the walk clears (a ledge
+// under a stride's clearance; a bar above the head), or null for one no move gets past (a wall over
+// the waist, a ledge over the waist; going down is not a move: a host walks down a step of up to
+// STEP_DOWN and treats a higher one as null). The thresholds sit between the passes' own props
+// (SHIN_WALL 0.30, WAIST_WALL 0.95, the poles at 0.5, 1.12 and 1.54): assumed, not measured on people.
+PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOver: 1.05, headroom: 1.8, duckHead: 1.42, duckChest: 1.0, crawl: 0.42, stepUp: 0.45, climbUp: 1.05 });
+STEP_DOWN = 0.45;
+passFor = function passFor(o, s = 1) {
+  const L = PASS_LIMITS, h = (v) => v / s;
+  if (o.stairs) return 'stairs';
+  if (o.rise != null) {
+    const r = h(o.rise);
+    return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r <= L.climbUp ? 'climb-up' : null;
+  }
+  const under = h(o.under || 0), top = h(o.top);
+  if (under >= L.headroom) return 'walk';
+  if (under >= L.duckHead) return 'duck-head';
+  if (under >= L.duckChest) return 'duck-chest';
+  if (under >= L.crawl) return 'crawl-under';
+  return top <= L.stride ? 'walk' : top <= L.stepOver ? 'step-over' : top <= L.climbOver ? 'climb-over' : null;
+}
+// What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
+// pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
+// stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
+PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3 });
+passCost = function passCost(name, speed = 1.4) {
+  const M = MOVES[name];
+  if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);
+  return Math.max(0, M.period - Math.abs(M.travel.x) / speed) + PASS_EFFORT[name];
+}
+
 // Capsules for checks: [a, b, r] per body part (scale s), close to the skinned mesh's surface; the
 // head as a ball. Used by the tests to keep a body clear of the ground and of what it gets past.
 bodyCapsules = function bodyCapsules(J, s = 1) {
@@ -5793,7 +6064,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 59c5b96 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -6825,7 +7096,13 @@ viewOf = function viewOf(s, prev, a, mult, sim) {
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
-    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null };
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a) };
+}
+// A pass under way (sim.js s.pass), its clock carried between ticks like the position
+function passOf(s, prev, a) {
+  const P = s.pass; if (!P) return null;
+  const t0 = prev && prev.pass && prev.pass.name === P.name && prev.pass.t <= P.t ? prev.pass.t : P.t;
+  return { name: P.name, at: P.at, yaw: P.yaw, t: t0 + (P.t - t0) * a };
 }
 
 // What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
@@ -6857,20 +7134,22 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' ? 'idle' : st.act || 'idle');
+  let act = st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
   rig.seat = st.seat;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
-  const group = LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act;
+  // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
+  // drop's crouch does not apply, and the load leaving the arms blends like a new act
+  const group = st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
     rig.snapV = rig.Jprev && rig.lastMdt > 1e-6 ? rig.J.map((p, i) => mul(sub(p, rig.Jprev[i]), 1 / rig.lastMdt)) : null;
     rig.blendT = 0; rig.blendM = 0; rig.epoch++;
   }
-  if (act !== rig.act) rig.workYaw = rig.yaw;                          // the way it faced as the act began
+  if (act !== rig.act) { rig.workYaw = rig.yaw; rig.actWt = rig.wt; }  // the way it faced, and the work clock, as the act began
   rig.act = act; rig.group = group;
   // a worker standing on the thing it works (a bush, the bench) keeps the way it walked in, rather
   // than the sim's facing of a point under its own feet
@@ -6880,7 +7159,7 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = LOCO.has(act) ? 'move' : moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
   rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
@@ -6959,6 +7238,7 @@ function pose(rig, st, isl) {
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
+  if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
   const mv = moveOf(rig, act);
@@ -6967,7 +7247,7 @@ function pose(rig, st, isl) {
   if (LOCO.has(act)) {
     // walking and running: the gait's feet, pelvis, lean, sway, arm swing and twist
     gaitPose(rig, P, { mode: 'move', slide: rig.skate });
-    if (st.carry) carryArms(rig, P, fw, rt, st.carry);
+    if (st.carry) carryHands(rig, P, fw, rt, st.carry);
   } else {
     // standing still: the gait's feet (settle steps) and its sprung pelvis, then the work's arms
     gaitPose(rig, P, { mode: 'stand' });
@@ -7025,6 +7305,16 @@ function toolPose(rig, st, isl, fw, rt) {
 // plane there (groundFrame: tipped forward and rolled sideways, a rotation about the root), so a
 // sleeper's head and both feet rest on a slope. Each settler plays its cycle from its own phase (rig.vary), in
 // work time. The drawn ankles become the feet's plants, so walking off starts from where they are.
+// A pass (zmh-anim's passPose at the crossing the sim placed): the whole body from the kit, the feet
+// written back as the gait's plants and the body's place and facing following the pelvis, so the walk
+// goes on from where the pass leaves the figure. What is carried is drawn at the hands as ever.
+function passRig(rig, P) {
+  const place = passPlace(P.name, P.at, P.yaw, rig.s), J = passPose(place, P.t, rig.s).J;
+  rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   const r = move(name, rig.wt + rig.vary * M.period, s);
@@ -7112,7 +7402,15 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.gripR = front(0.4 + 0.08 * k, 0.98, 0.08); P.gripL = front(0.38, 0.97, -0.1); P.wL = 1; P.wR = 1; P.lean = 0.25; P.headPitch = 0.4;
       break;
     }
-    case 'pick': case 'forage': case 'trap': case 'drop': case 'cook': {
+    case 'drop':
+      if (carryStyle(st.carry) === 'arms') {
+        // an armful set down in front (zmh-anim setDownArms): down over about 0.8 s of work time, then held
+        // there until the sim takes the load (a drop lasts a game minute, 1.25 s at 1x)
+        setDownArms(P, smooth(clamp(((rig.wt - (rig.actWt || 0)) / 0.8), 0, 1)), { fw, rt, s, foot: V(rig.x, g0, rig.z) });
+        return;
+      }
+    // falls through: a drop with nothing in the arms (picking up the pieces) or a load the arms do not hold
+    case 'pick': case 'forage': case 'trap': case 'cook': {
       const k = Math.sin(t * (act === 'cook' ? 2.4 : 3.4));
       P.gripR = front(0.5 + 0.05 * k, act === 'cook' ? 0.42 : 0.12 + 0.06 * Math.max(0, k), 0.12); P.gripL = front(0.48, act === 'cook' ? 0.4 : 0.14, -0.14);
       P.wL = 0.9; P.wR = 1; P.lean = 0.55; P.kneePole = norm(add(fw, mul(UP, 0.3))); P.headPitch = 0.3;
@@ -7128,18 +7426,16 @@ function workPose(rig, st, isl, P, fw, rt, g0) {
       P.sideLean = 0.02 * k;
     }
   }
-  if (st.carry) carryArms(rig, P, fw, rt, st.carry);
+  if (st.carry) carryHands(rig, P, fw, rt, st.carry);
 }
-function carryArms(rig, P, fw, rt, c) {
-  const s = rig.s, style = carryStyle(c);
-  if (style === 'shoulder') {
-    // the right hand up on the log in front of the shoulder; the left arm swings free
-    const top = carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0);
-    P.gripR = madd(madd(madd(P.pelvis, UP, (SH_U + Math.min(0.12, top) - 0.02) * s), rt, SH_R * s), fw, 0.24 * s); P.wR = 1;
-    return;
-  }
-  const h = madd(madd(P.pelvis, UP, ARM_U * s), fw, ARM_F * s);
-  P.gripL = madd(h, rt, -0.16 * s); P.gripR = madd(h, rt, 0.16 * s); P.wL = 1; P.wR = 1;
+// The carry's arms are zmh-anim's (carryArms): a log on the shoulder, an armful or a stone in front, a
+// log too heavy to lift dragged behind by the right hand. This glue (carryHands) is only which carry a
+// load is (carryStyle) and where the shoulder pile lies (carryLayout), so the hand rests on its top.
+function carryHands(rig, P, fw, rt, c) {
+  const style = carryStyle(c);
+  if (style === 'none') return;
+  const load = style === 'shoulder' ? { f: 0.12, r: 0.03, top: Math.min(0.12, carryLayout(c).reduce((a, it) => Math.max(a, it.u), 0)) } : undefined;
+  carryArms(P, style, { fw, rt, s: rig.s, load });
 }
 
 // What a settler carries, laid out in the body's own frame (CD, 2026-12-06: logs were drawn through the
@@ -7150,8 +7446,8 @@ function carryArms(rig, P, fw, rt, c) {
 // the load, never a hash of where it is in the world, so a carried thing cannot change shape as it moves
 // (it did: the old variant came from the world position and changed ~11 times a second at a walk).
 SHOULDER_LEN = 1.0;
-// SH_U, SH_R (the right shoulder joint from the pelvis: up, right) and ARM_U, ARM_F (the point between
-// the hands from the pelvis: up, forward) are zmh-anim's carry layout (anim-moves.js).
+// Where the hands go for each carry is zmh-anim's (anim-moves.js carryArms); the items are laid out
+// from the joints the pose put there (render.js).
 carryStyle = function carryStyle(c) {
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';
@@ -9291,11 +9587,10 @@ return {
 /* ===== campfire-particles.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-vfx/lib/campfire-particles.mjs at commit c5a193a
- * (zmh-vfx library asset campfire.particles.embers). Do not edit here: change it upstream,
- * then copy it again and put the new commit in this line. Only the flame comes from it;
- * the hearth and the firelight are Colony Sim's own (render.js), which are the numbers
- * campfire-boxes.mjs was ported from.
+ * VENDORED from zmhstudio plugins/zmh-vfx/lib/campfire-particles.mjs at commit 504366b (the zmh-vfx kit, skill zmh-vfx:vfx-pipeline).
+ * Colony Sim uses the flame (library asset campfire.particles.embers).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Unchanged from upstream but for this header. Copied by tools/vendor-vfx.mjs.
  */
 /*
  * zmh-vfx / campfire, "particles" technique.
@@ -9614,6 +9909,442 @@ campfireParticlesShaders = function campfireParticlesShaders(params) {
   campfireParticlesResolve(params);
   return CAMPFIRE_PARTICLES_SHADERS;
 }
+
+}
+/* ===== campfire-boxes.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-vfx/lib/campfire-boxes.mjs at commit 504366b (the zmh-vfx kit, skill zmh-vfx:vfx-pipeline).
+ * Colony Sim uses the firelight only (campfireBoxesLight, CAMPFIRE_BOXES_GLSL.fireLight); the hearth is Colony Sim's campfire structure of hewn stones and split logs, src/structures.js.
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Unchanged from upstream but for this header. Copied by tools/vendor-vfx.mjs.
+ */
+/*
+ * zmh-vfx / campfire, "boxes" technique.
+ *
+ * A campfire built from instanced boxes: a ring of stones, two crossed logs,
+ * three flame boxes, plus the firelight as a JS function and a GLSL snippet.
+ * Dependency-free; every number from the source is a named parameter.
+ *
+ * Provenance: lifted from Colony Sim, ZackHelms.github.io
+ * games/colony-sim/src/render.js at commit 75aaca3 (read that commit, never the
+ * moved-on working tree):
+ *   :12-24    LIGHT glsl (ambient + sun + firelight term)
+ *   :29-40    VS_BOX (pitch in the x-y plane, then yaw about +y, then translate;
+ *             a negative red channel is the emissive flag)
+ *   :41-45    FS_BOX (emissive flames are unlit and NOT linearised)
+ *   :215-221  the unit cube (x, z in -0.5..0.5, y in 0..1: a box's y is its base)
+ *   :252      box(), the 11-float instance
+ *   :341-342  frame(): the fire light 0.8 m above the ground
+ *   :384-405  stone / log / flame placement in buildDynamic
+ *
+ * Bundler rules (Colony Sim build.mjs at 5a910f1, lines 24-41), enforced by
+ * tests/campfire.test.mjs by reading this very file:
+ *   - no module-loading statements at all
+ *   - exported declarations are single-name const / function only (no braced
+ *     lists, no default form)
+ *   - every exported name starts with campfireBoxes / CAMPFIRE_BOXES / zmhVfx /
+ *     ZMH_VFX so it cannot collide with a game's own names (light, box, frame)
+ *   - the text never contains a closing script tag
+ * Top-level helpers that are not exported carry the same prefixes, because a
+ * flat bundle puts every top-level name in one scope.
+ *
+ * Frame: boxes are in the FIRE-LOCAL frame, origin at the fire's ground
+ * centre, +y up, stones in the x-z plane. The host translates to its site.
+ *
+ * Determinism: only IEEE arithmetic and Math.sin/cos/pow/sqrt/round. No clock,
+ * no randomness.
+ */
+
+// ---------------------------------------------------------------------------
+// helpers (not exported)
+// ---------------------------------------------------------------------------
+
+function zmhVfxDeepFreeze(v) {
+  if (v !== null && typeof v === 'object') {
+    Object.freeze(v);
+    for (const k of Object.keys(v)) zmhVfxDeepFreeze(v[k]);
+  }
+  return v;
+}
+
+function zmhVfxIsPlain(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function zmhVfxClone(v) {
+  if (Array.isArray(v)) return v.map(zmhVfxClone);
+  if (zmhVfxIsPlain(v)) {
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = zmhVfxClone(v[k]);
+    return out;
+  }
+  return v;
+}
+
+// Deep partial merge: objects merge key by key, arrays and scalars replace.
+// An unknown key throws, so a typo in a host's override cannot pass silently.
+function zmhVfxMerge(base, over, path) {
+  const out = zmhVfxClone(base);
+  if (over === undefined || over === null) return out;
+  if (!zmhVfxIsPlain(over)) throw new TypeError('campfireBoxes params: ' + path + ' must be an object');
+  for (const k of Object.keys(over)) {
+    if (!Object.prototype.hasOwnProperty.call(base, k)) {
+      throw new TypeError('campfireBoxes params: unknown key ' + path + '.' + k);
+    }
+    if (over[k] === undefined) continue;
+    if (zmhVfxIsPlain(base[k])) out[k] = zmhVfxMerge(base[k], over[k], path + '.' + k);
+    else out[k] = zmhVfxClone(over[k]);
+  }
+  return out;
+}
+
+// A GLSL float literal: integers get a trailing ".0", everything else is String(n).
+function zmhVfxGlslFloat(n) {
+  return Number.isInteger(n) ? n + '.0' : String(n);
+}
+
+const zmhVfxResolved = new WeakSet();
+
+const TWO_PI_CAMPFIRE_BOXES = Math.PI * 2;
+
+// ---------------------------------------------------------------------------
+// parameters
+// ---------------------------------------------------------------------------
+
+CAMPFIRE_BOXES_DEFAULTS = zmhVfxDeepFreeze({
+  stones: { count: 8, ringRadius: 0.8, size: [0.32, 0.24, 0.32], color: [0.52, 0.51, 0.48] },
+  logs: {
+    size: [1.1, 0.16, 0.16],
+    color: [0.44, 0.3, 0.17],
+    baseY: [0.05, 0.12],
+    yaw: [0.5, -0.6],
+    showAbove: 0.5,
+  },
+  flames: {
+    count: 3,
+    baseY: 0.15,
+    height: { base: 0.5, amp: 0.25, rate: 7, rateStep: 1, phaseStep: 2, step: 0.1 },
+    width: { base: 0.35, step: -0.08 },
+    sway: { amp: 0.1, rateX: 3, rateZ: 2 },
+    spinRate: 1,
+    color: { r: 1.0, gBase: 0.45, gStep: 0.15, b: 0.08 },
+    emissive: { base: 0.8, amp: 0.2, rate: 17, ySpatial: 9 },
+    // Opacity of the flame boxes (1 = solid, as Colony Sim draws them). Below 1 the
+    // host draws them in a blended pass (campfireBoxesFadeUniform, the reference shader's uFade).
+    alpha: 0.8,
+  },
+  light: {
+    color: [1.0, 0.55, 0.22],
+    heightAbove: 0.8,
+    falloff: 0.09,
+    flicker: { base: 0.85, amp: 0.15, rateA: 13, rateB: 7.3 },
+    intensity: { base: 0.3, night: 2.2 },
+  },
+});
+zmhVfxResolved.add(CAMPFIRE_BOXES_DEFAULTS);
+
+// Merge a deep-partial override over the defaults; returns a new frozen object.
+campfireBoxesParams = function campfireBoxesParams(partial) {
+  const merged = zmhVfxDeepFreeze(zmhVfxMerge(CAMPFIRE_BOXES_DEFAULTS, partial, 'params'));
+  zmhVfxResolved.add(merged);
+  return merged;
+}
+
+function campfireBoxesResolve(params) {
+  if (params === undefined || params === null) return CAMPFIRE_BOXES_DEFAULTS;
+  if (zmhVfxResolved.has(params)) return params;
+  return campfireBoxesParams(params);
+}
+
+// ---------------------------------------------------------------------------
+// loop quantisation (preview only)
+// ---------------------------------------------------------------------------
+
+// omega' = max(1, round(omega * T / 2pi)) * 2pi / T: the nearest angular rate
+// that repeats exactly every T seconds. Hosts never use this; the GIF tool does.
+campfireBoxesLoopRate = function campfireBoxesLoopRate(omega, T) {
+  return (Math.max(1, Math.round((omega * T) / TWO_PI_CAMPFIRE_BOXES)) * TWO_PI_CAMPFIRE_BOXES) / T;
+}
+
+function campfireBoxesRateFn(loopPeriod) {
+  if (loopPeriod === undefined || loopPeriod === null) return (w) => w;
+  return (w) => campfireBoxesLoopRate(w, loopPeriod);
+}
+
+// ---------------------------------------------------------------------------
+// geometry and animation
+// ---------------------------------------------------------------------------
+
+function campfireBoxesBox(x, y, z, yaw, pitch, sx, sy, sz, c, emissive, a) {
+  return { x, y, z, yaw, pitch, sx, sy, sz, r: c[0], g: c[1], b: c[2], emissive, a };
+}
+
+// The campfire at time t as plain box objects, in stone / log / flame order.
+// Every box carries its opacity `a` (1 for stones and logs, flames.alpha for flames).
+// opts = { build = 1, lit = true, params, loopPeriod }.
+campfireBoxes = function campfireBoxes(t, opts = {}) {
+  const P = campfireBoxesResolve(opts.params);
+  const build = opts.build === undefined ? 1 : opts.build;
+  const lit = opts.lit === undefined ? true : opts.lit;
+  const q = campfireBoxesRateFn(opts.loopPeriod);
+  const boxes = [];
+  if (!(build > 0)) return boxes;
+
+  const S = P.stones;
+  const stoneH = S.size[1] * Math.min(1, 2 * build);
+  for (let i = 0; i < S.count; i++) {
+    const a = (i / S.count) * TWO_PI_CAMPFIRE_BOXES;
+    boxes.push(
+      campfireBoxesBox(
+        Math.cos(a) * S.ringRadius, 0, Math.sin(a) * S.ringRadius, 0, 0,
+        S.size[0], stoneH, S.size[2], S.color, false, 1,
+      ),
+    );
+  }
+
+  const L = P.logs;
+  if (build > L.showAbove) {
+    for (let j = 0; j < L.baseY.length; j++) {
+      boxes.push(
+        campfireBoxesBox(0, L.baseY[j], 0, L.yaw[j], 0, L.size[0], L.size[1], L.size[2], L.color, false, 1),
+      );
+    }
+  }
+
+  const F = P.flames;
+  if (lit && build >= 1) {
+    const H = F.height;
+    for (let i = 0; i < F.count; i++) {
+      const fl = H.base + H.amp * Math.sin(t * q(H.rate + H.rateStep * i) + H.phaseStep * i);
+      const w = F.width.base + F.width.step * i;
+      boxes.push(
+        campfireBoxesBox(
+          F.sway.amp * Math.sin(q(F.sway.rateX) * t + i),
+          F.baseY,
+          F.sway.amp * Math.cos(q(F.sway.rateZ) * t + i),
+          q(F.spinRate) * t + i,
+          0,
+          w, fl + H.step * i, w,
+          [F.color.r, F.color.gBase + F.color.gStep * i, F.color.b],
+          true,
+          F.alpha,
+        ),
+      );
+    }
+  }
+  return boxes;
+}
+
+// Colony Sim's 11-float instance per box: x, y, z, yaw, sx, sy, sz, r, g, b,
+// pitch, with red NEGATED for emissive boxes (the shader's emissive flag).
+campfireBoxesInstances = function campfireBoxesInstances(boxes, out = []) {
+  for (const b of boxes) {
+    if (b.emissive && !(b.r > 0)) {
+      throw new RangeError('campfireBoxesInstances: an emissive box needs r > 0 (negative red is the flag)');
+    }
+    out.push(b.x, b.y, b.z, b.yaw, b.sx, b.sy, b.sz, b.emissive ? -b.r : b.r, b.g, b.b, b.pitch);
+  }
+  return out;
+}
+
+// The reference shader's uFade uniform for this module's flames: (y0, y1, transparency
+// at y0, transparency at y1) over an emissive instance's base y. The flames have one
+// opacity, so both ends are 1 - flames.alpha. All-zero (an unset uniform) is opaque.
+campfireBoxesFadeUniform = function campfireBoxesFadeUniform(params) {
+  const tr = 1 - campfireBoxesResolve(params).flames.alpha;
+  return [0, 1, tr, tr];
+}
+
+// ---------------------------------------------------------------------------
+// light
+// ---------------------------------------------------------------------------
+
+// The fire light at time t, in the fire-local frame. flicker already carries
+// the loop quantisation when opts.loopPeriod is set; falloff rides along so
+// campfireBoxesFireLight needs nothing else. opts = { night = 1, lit = true,
+// params, loopPeriod }.
+campfireBoxesLight = function campfireBoxesLight(t, opts = {}) {
+  const P = campfireBoxesResolve(opts.params);
+  const night = opts.night === undefined ? 1 : opts.night;
+  const lit = opts.lit === undefined ? true : opts.lit;
+  const q = campfireBoxesRateFn(opts.loopPeriod);
+  const Lt = P.light;
+  const fk = Lt.flicker;
+  return {
+    position: [0, Lt.heightAbove, 0],
+    color: Lt.color.slice(),
+    intensity: lit ? Lt.intensity.base + Lt.intensity.night * night : 0,
+    flicker: fk.base + fk.amp * Math.sin(q(fk.rateA) * t) * Math.sin(q(fk.rateB) * t),
+    falloff: Lt.falloff,
+  };
+}
+
+// JS twin of the GLSL zmhVfxFireLight: the added [r, g, b] for a surface point
+// W with unit normal N and linear albedo alb. `light` comes from
+// campfireBoxesLight (it carries the flicker); t is accepted for call-site
+// symmetry with the GLSL and is not read.
+campfireBoxesFireLight = function campfireBoxesFireLight(W, N, alb, light, t) {
+  const fx = light.position[0] - W[0];
+  const fy = light.position[1] - W[1];
+  const fz = light.position[2] - W[2];
+  const fd = Math.sqrt(fx * fx + fy * fy + fz * fz);
+  const fi = (light.intensity * light.flicker) / (1 + fd * fd * light.falloff);
+  const inv = 1 / Math.max(fd, 0.01);
+  const k = Math.max(N[0] * fx * inv + N[1] * fy * inv + N[2] * fz * inv, 0);
+  const c = light.color;
+  return [alb[0] * c[0] * fi * k, alb[1] * c[1] * fi * k, alb[2] * c[2] * fi * k];
+}
+
+// JS twin of zmhVfxFlameEmissive: rgb * (base + amp * sin(rate*t + ySpatial*worldY)).
+// Unlit and NOT linearised, exactly as the source. opts = { params, loopPeriod }.
+campfireBoxesEmissive = function campfireBoxesEmissive(rgb, worldY, t, opts = {}) {
+  const E = campfireBoxesResolve(opts.params).flames.emissive;
+  const rate = campfireBoxesRateFn(opts.loopPeriod)(E.rate);
+  const m = E.base + E.amp * Math.sin(rate * t + E.ySpatial * worldY);
+  return [rgb[0] * m, rgb[1] * m, rgb[2] * m];
+}
+
+// ---------------------------------------------------------------------------
+// GLSL
+// ---------------------------------------------------------------------------
+
+// The two GLSL snippets with the parameter constants baked in. A host that
+// overrides params calls this with its params; CAMPFIRE_BOXES_GLSL is the
+// defaults. fireI already includes the night term; the function applies the
+// flicker and the falloff.
+campfireBoxesGlsl = function campfireBoxesGlsl(params) {
+  const P = campfireBoxesResolve(params);
+  const f = zmhVfxGlslFloat;
+  const Lt = P.light;
+  const E = P.flames.emissive;
+  const vec3 = (a) => 'vec3(' + f(a[0]) + ', ' + f(a[1]) + ', ' + f(a[2]) + ')';
+  const fireLight = `vec3 zmhVfxFireLight(vec3 W, vec3 N, vec3 alb, vec3 firePos, float fireI, float t) {
+  vec3 fl = firePos - W;
+  float fd = length(fl);
+  float fi = fireI * (${f(Lt.flicker.base)} + ${f(Lt.flicker.amp)}*sin(t*${f(Lt.flicker.rateA)})*sin(t*${f(Lt.flicker.rateB)})) / (1.0 + fd*fd*${f(Lt.falloff)});
+  return alb * ${vec3(Lt.color)} * fi * max(dot(N, fl/max(fd, 0.01)), 0.0);
+}
+`;
+  const emissive = `vec3 zmhVfxFlameEmissive(vec3 c, float worldY, float t) {
+  return c * (${f(E.base)} + ${f(E.amp)}*sin(t*${f(E.rate)} + worldY*${f(E.ySpatial)}));
+}
+`;
+  return { fireLight, emissive };
+}
+
+CAMPFIRE_BOXES_GLSL = campfireBoxesGlsl();
+
+// ---------------------------------------------------------------------------
+// reference WebGL2 shaders and cube
+// ---------------------------------------------------------------------------
+
+// A reference instanced-box program: Colony Sim's VS_BOX / FS_BOX with light()
+// reduced to ambient + one directional light + zmhVfxFireLight, and no fog.
+// Attribute locations: 0 position, 1 normal, 2 iP (x, y, z, yaw), 3 iS
+// (sx, sy, sz), 4 iC (r, g, b, pitch; negative r = emissive).
+// Uniforms: uVP, uTime, uSun, uSunCol, uAmbSky, uAmbGround, uFire, uFireI, and uFade
+// (y0, y1, transparency at y0, at y1): an emissive instance's opacity is
+// 1 - mix(z, w, clamp((base y - y0) / (y1 - y0))); unset (all zero) = opaque. Draw
+// emissive instances with opacity < 1 in a second pass: BLEND with
+// blendFuncSeparate(SRC_ALPHA, ONE_MINUS_SRC_ALPHA, ONE, ONE_MINUS_SRC_ALPHA),
+// depthMask(false), CULL_FACE (back), instances sorted farthest first.
+campfireBoxesShaders = function campfireBoxesShaders(params) {
+  const glsl = campfireBoxesGlsl(params);
+  const vertex = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNrm;
+layout(location=2) in vec4 iP;
+layout(location=3) in vec3 iS;
+layout(location=4) in vec4 iC;
+uniform mat4 uVP;
+uniform vec4 uFade;
+out vec3 vW;
+out vec3 vN;
+out vec3 vC;
+out float vE;
+out float vA;
+void main() {
+  vec3 p = aPos * iS;
+  vec3 n = aNrm;
+  float cp = cos(iC.a), sp = sin(iC.a);
+  p = vec3(p.x*cp - p.y*sp, p.x*sp + p.y*cp, p.z);
+  n = vec3(n.x*cp - n.y*sp, n.x*sp + n.y*cp, n.z);
+  float cy = cos(iP.w), sy = sin(iP.w);
+  p = vec3(p.x*cy - p.z*sy, p.y, p.x*sy + p.z*cy);
+  n = vec3(n.x*cy - n.z*sy, n.y, n.x*sy + n.z*cy);
+  vec3 W = p + iP.xyz;
+  vW = W;
+  vN = n;
+  vC = abs(iC.rgb);
+  vE = iC.r < 0.0 ? 1.0 : 0.0;
+  float fk = clamp((iP.y - uFade.x) / max(uFade.y - uFade.x, 1e-6), 0.0, 1.0);
+  vA = iC.r < 0.0 ? 1.0 - mix(uFade.z, uFade.w, fk) : 1.0;
+  gl_Position = uVP * vec4(W, 1.0);
+}
+`;
+  const fragment = `#version 300 es
+precision highp float;
+in vec3 vW;
+in vec3 vN;
+in vec3 vC;
+in float vE;
+in float vA;
+uniform float uTime;
+uniform vec3 uSun;
+uniform vec3 uSunCol;
+uniform vec3 uAmbSky;
+uniform vec3 uAmbGround;
+uniform vec3 uFire;
+uniform float uFireI;
+out vec4 o;
+${glsl.fireLight}${glsl.emissive}
+vec3 light(vec3 W, vec3 N, vec3 alb) {
+  vec3 c = (mix(uAmbGround, uAmbSky, N.y*0.5 + 0.5) + uSunCol*max(dot(N, uSun), 0.0)) * alb;
+  c += zmhVfxFireLight(W, N, alb, uFire, uFireI, uTime);
+  return c;
+}
+void main() {
+  vec3 c;
+  if (vE > 0.5) c = zmhVfxFlameEmissive(vC, vW.y, uTime);
+  else c = light(vW, normalize(vN), pow(vC, vec3(2.2)));
+  o = vec4(pow(c, vec3(1.0/2.2)), vA);
+}
+`;
+  return { vertex, fragment };
+}
+
+CAMPFIRE_BOXES_SHADERS = campfireBoxesShaders();
+
+// The unit cube: 36 vertices, each 6 floats (position xyz, normal xyz), flat
+// array. x, z in -0.5..0.5 and y in 0..1 (a box's y is its base). Faces are
+// +x, -x, +y, -y, +z, -z, two counter-clockwise triangles each.
+CAMPFIRE_BOXES_CUBE = zmhVfxDeepFreeze(
+  (() => {
+    const faces = [
+      [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+      [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+      [[0, 1, 0], [0, 0, 1], [1, 0, 0]],
+      [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+      [[0, 0, 1], [1, 0, 0], [0, 1, 0]],
+      [[0, 0, -1], [0, 1, 0], [1, 0, 0]],
+    ];
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+    const out = [];
+    for (const [n, u, v] of faces) {
+      for (const [s, r] of corners) {
+        out.push(
+          0.5 * n[0] + 0.5 * s * u[0] + 0.5 * r * v[0],
+          0.5 + 0.5 * n[1] + 0.5 * s * u[1] + 0.5 * r * v[1],
+          0.5 * n[2] + 0.5 * s * u[2] + 0.5 * r * v[2],
+          n[0], n[1], n[2],
+        );
+      }
+    }
+    return out;
+  })(),
+);
 
 }
 function FLORA_KIT() {
@@ -12713,77 +13444,12 @@ limbPieces = function limbPieces(isl, t, j) {
 }
 
 }
-/* ===== stones.js ===== */
-{
-// stones.js — a rough-hewn stone (CD, 2026-12-05): the large block "rough hewn cube shape", the
-// medium slab its half ("look like they could fit back together"), the small cube a quarter of the
-// slab. A box whose corners are knocked out of true, every face flat-shaded, drawn in zmh-materials'
-// basalt. The mesh is in the kit's format (lib/mesh.mjs: pos, nrm, tan, uv, ao, col, idx, groups)
-// and sits with its foot at y = 0. Corners are jittered by their place in the parent block, so a
-// slab's corners are the block's own where they share them. DOM-free.
-
-const hash = (a, b, c, d) => {
-  let h = 2166136261 >>> 0;
-  for (const v of [a, b, c, d]) { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619) >>> 0; h ^= h >>> 13; }
-  return (h % 100000) / 100000;
-};
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-
-// size [x, y, z] in metres; seed picks the parent block; rough is the corner jitter as a share of
-// the smallest side (assumed 0.12)
-hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12) {
-  const [sx, sy, sz] = size, j = Math.min(sx, sy, sz) * rough;
-  const corner = (i, k, l) => {
-    const x = (i - 0.5) * sx, y = k * sy, z = (l - 0.5) * sz;
-    const f = (n) => (hash(seed, x + n, y * 2 + n, z - n) - 0.5) * 2 * j;
-    return [x + f(1), Math.max(0, y + (k ? f(2) : 0)), z + f(3)];
-  };
-  const C = [];
-  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) C[i * 4 + k * 2 + l] = corner(i, k, l);
-  const c = (i, k, l) => C[i * 4 + k * 2 + l];
-  const faces = [
-    { P: [c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)], out: [1, 0, 0] },
-    { P: [c(0, 0, 1), c(0, 1, 1), c(0, 1, 0), c(0, 0, 0)], out: [-1, 0, 0] },
-    { P: [c(0, 1, 0), c(0, 1, 1), c(1, 1, 1), c(1, 1, 0)], out: [0, 1, 0] },
-    { P: [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)], out: [0, -1, 0] },
-    { P: [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], out: [0, 0, 1] },
-    { P: [c(1, 0, 0), c(0, 0, 0), c(0, 1, 0), c(1, 1, 0)], out: [0, 0, -1] },
-  ];
-  const pos = [], nrm = [], tan = [], uv = [], ao = [], col = [], idx = [];
-  const off = hash(seed, 7, 7, 7);
-  faces.forEach((F, fi) => {
-    let P = F.P, n = norm(cross(sub(P[1], P[0]), sub(P[3], P[0])));
-    if (n[0] * F.out[0] + n[1] * F.out[1] + n[2] * F.out[2] < 0) { P = [P[0], P[3], P[2], P[1]]; n = n.map((q) => -q); }
-    const t = norm(sub(P[1], P[0])), b = cross(n, t);
-    const base = pos.length / 3, tone = 0.9 + 0.2 * hash(seed, fi, 3, 1);
-    for (const p of P) {
-      pos.push(p[0], p[1], p[2]); nrm.push(n[0], n[1], n[2]); tan.push(t[0], t[1], t[2]);
-      // basalt's maps tile a metre: the face's own plane, offset per stone
-      uv.push(p[0] * t[0] + p[1] * t[1] + p[2] * t[2] + off, p[0] * b[0] + p[1] * b[1] + p[2] * b[2] + fi * 0.37);
-      ao.push(F.out[1] < 0 ? 0.5 : 0.75 + 0.25 * Math.min(1, p[1] / (sy || 1)));
-      col.push(tone, tone, tone);
-    }
-    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  });
-  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
-  return {
-    pos: new Float32Array(pos), nrm: new Float32Array(nrm), tan: new Float32Array(tan), uv: new Float32Array(uv),
-    ao: new Float32Array(ao), col: new Float32Array(col), idx: new Uint32Array(idx),
-    groups: [{ material: 'basalt', start: 0, count: idx.length }], vertexCount: pos.length / 3, triangleCount: idx.length / 3,
-    bounds: { min: lo, max: hi },
-  };
-}
-
-}
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -12823,7 +13489,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -12909,7 +13575,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -13275,7 +13941,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -13423,7 +14089,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -13583,7 +14249,7 @@ stumpMesh = function stumpMesh(o = {}) {
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -13737,10 +14403,94 @@ rockMesh = function rockMesh(o = {}) {
 }
 
 }
+/* ===== mat-hewn.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// hewn.mjs - rough-hewn stone: a box whose corners are knocked out of true, every face flat-shaded,
+// drawn in basalt (or any stone material). Made for Colony Sim's building stone (CD, 2026-12-05): the
+// large block "rough hewn cube shape", the medium slab its half ("look like they could fit back
+// together"), the small cube a quarter of the slab (HEWN). In the kit's mesh format (mesh.mjs: pos,
+// nrm, tan, uv, ao, col, idx, groups), its foot at y = 0, centred on x and z. Each corner is moved by
+// up to `rough` of the smallest side, by a hash of the seed and the corner's place in the stone, so a
+// slab is half a block in size and look but not cut from a particular block's corners.
+//
+// Provenance: Colony Sim's src/stones.js (ZackHelms/ZackHelms.github.io, 2026-12-05), MIT, moved here
+// with this header, the material option, HEWN, and one fix: its hash went negative (an xor of a
+// shift is a signed int), so corners moved from -3x to +1x the stated jitter and every stone came out
+// about 2.6 cm smaller a side than its size. Now each corner moves within +-rough of the smallest side,
+// so a stone is its size give or take a corner, and stones laid side by side meet. DOM-free; imports nothing.
+
+// The three pieces, metres [x, y, z]: a block, the slab that is half of it, the cube that is half the slab.
+HEWN = Object.freeze({
+  block: Object.freeze([0.22, 0.22, 0.22]),
+  slab: Object.freeze([0.22, 0.11, 0.22]),
+  cube: Object.freeze([0.11, 0.11, 0.11]),
+});
+
+const hash = (a, b, c, d) => {
+  let h = 2166136261 >>> 0;
+  for (const v of [a, b, c, d]) { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619) >>> 0; h = (h ^ (h >>> 13)) >>> 0; }
+  return (h % 100000) / 100000;
+};
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+// size [x, y, z] in metres; seed varies the stone; rough is the most a corner moves on each axis, as a
+// share of the smallest side (0.12, as Colony Sim meant it); material names the stone's maps (any of textures.mjs's MATERIALS)
+hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12, material = 'basalt') {
+  const [sx, sy, sz] = size, j = Math.min(sx, sy, sz) * rough;
+  const corner = (i, k, l) => {
+    const x = (i - 0.5) * sx, y = k * sy, z = (l - 0.5) * sz;
+    const f = (n) => (hash(seed, x + n, y * 2 + n, z - n) - 0.5) * 2 * j;
+    return [x + f(1), Math.max(0, y + (k ? f(2) : 0)), z + f(3)];
+  };
+  const C = [];
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) C[i * 4 + k * 2 + l] = corner(i, k, l);
+  const c = (i, k, l) => C[i * 4 + k * 2 + l];
+  const faces = [
+    { P: [c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)], out: [1, 0, 0] },
+    { P: [c(0, 0, 1), c(0, 1, 1), c(0, 1, 0), c(0, 0, 0)], out: [-1, 0, 0] },
+    { P: [c(0, 1, 0), c(0, 1, 1), c(1, 1, 1), c(1, 1, 0)], out: [0, 1, 0] },
+    { P: [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)], out: [0, -1, 0] },
+    { P: [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], out: [0, 0, 1] },
+    { P: [c(1, 0, 0), c(0, 0, 0), c(0, 1, 0), c(1, 1, 0)], out: [0, 0, -1] },
+  ];
+  const pos = [], nrm = [], tan = [], uv = [], ao = [], col = [], idx = [];
+  const off = hash(seed, 7, 7, 7);
+  faces.forEach((F, fi) => {
+    let P = F.P, n = norm(cross(sub(P[1], P[0]), sub(P[3], P[0])));
+    if (n[0] * F.out[0] + n[1] * F.out[1] + n[2] * F.out[2] < 0) { P = [P[0], P[3], P[2], P[1]]; n = n.map((q) => -q); }
+    const t = norm(sub(P[1], P[0])), b = cross(n, t);
+    const base = pos.length / 3, tone = 0.9 + 0.2 * hash(seed, fi, 3, 1);
+    for (const p of P) {
+      pos.push(p[0], p[1], p[2]); nrm.push(n[0], n[1], n[2]); tan.push(t[0], t[1], t[2]);
+      // the stone's maps tile a metre: the face's own plane, offset per stone
+      uv.push(p[0] * t[0] + p[1] * t[1] + p[2] * t[2] + off, p[0] * b[0] + p[1] * b[1] + p[2] * b[2] + fi * 0.37);
+      ao.push(F.out[1] < 0 ? 0.5 : 0.75 + 0.25 * Math.min(1, p[1] / (sy || 1)));
+      col.push(tone, tone, tone);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
+  return {
+    pos: new Float32Array(pos), nrm: new Float32Array(nrm), tan: new Float32Array(tan), uv: new Float32Array(uv),
+    ao: new Float32Array(ao), col: new Float32Array(col), idx: new Uint32Array(idx),
+    groups: [{ material, start: 0, count: idx.length }], vertexCount: pos.length / 3, triangleCount: idx.length / 3,
+    bounds: { min: lo, max: hi },
+  };
+}
+
+}
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -13802,7 +14552,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -14062,7 +14812,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -14251,7 +15001,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -14318,7 +15068,7 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 9eaa9e1 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -14446,9 +15196,9 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
 }
 
 }
-return { createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL };
+return { createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh };
 })();
-createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL;
+createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh;
 /* ===== render.js ===== */
 {
 // render.js — hand-written WebGL2. Terrain is the heightfield the settlers walk on, smooth-shaded
@@ -14460,6 +15210,7 @@ createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logM
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
+
 
 
 
@@ -14538,15 +15289,16 @@ const VS_TERRAIN = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aS;
 uniform mat4 uVP; out vec3 vW, vN; out vec4 vS;
 void main(){ vW = aPos; vN = aN; vS = aS; gl_Position = uVP * vec4(aPos, 1.0); }`;
+// the firelight is zmh-vfx's (campfire-boxes.js: zmhVfxFireLight, its flicker, falloff and colour);
+// uFire and uFireI come from campfireBoxesLight() at the campfire
 const LIGHT = `
 uniform vec3 uSun, uSunCol, uMoon, uMoonCol, uAmbSky, uAmbGround, uFog, uEye, uFire; uniform float uFogD, uFireI, uTime;
+${CAMPFIRE_BOXES_GLSL.fireLight}
 vec3 light(vec3 W, vec3 N, vec3 alb){
   float d = max(dot(N, uSun), 0.0);
   vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5);
   vec3 c = alb * (amb + uSunCol * d + uMoonCol * max(dot(N, uMoon), 0.0));
-  vec3 fl = uFire - W; float fd = length(fl);
-  float fi = uFireI * (0.85 + 0.15 * sin(uTime * 13.0) * sin(uTime * 7.3)) / (1.0 + fd * fd * 0.09);
-  c += alb * vec3(1.0, 0.55, 0.22) * fi * max(dot(N, fl / max(fd, 0.01)), 0.0);
+  c += zmhVfxFireLight(W, N, alb, uFire, uFireI, uTime);
   float f = 1.0 - exp(-length(W - uEye) / uFogD);
   return mix(c, uFog, clamp(f, 0.0, 0.8));
 }`;
@@ -15322,7 +16074,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const env = sceneLight(light);
     const night = 1 - Math.max(0, Math.min(1, (Math.sin(light.sun.altDeg * Math.PI / 180) + 0.08) / 0.35));
     const fireSite = sim.sites.find((x) => x.type === 'campfire' && x.done);
-    const fire = { p: fireSite ? [fireSite.x, heightAt(isl, fireSite.x, fireSite.z) + 0.8, fireSite.z] : [0, -999, 0], i: fireSite ? 0.3 + night * 2.2 : 0 };
+    // zmh-vfx's firelight: its height over the fire and its night-scaled intensity (the flicker is in the shader)
+    const fl = campfireBoxesLight(t, { night, lit: !!fireSite });
+    const fire = { p: fireSite ? [fireSite.x + fl.position[0], heightAt(isl, fireSite.x, fireSite.z) + fl.position[1], fireSite.z + fl.position[2]] : [0, -999, 0], i: fl.intensity };
 
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -15573,12 +16327,13 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {
         if (s.carry.drag) {
-          // one end in the hands at hip height, the other on the ground behind
+          // one end in the right hand, low behind the hip (zmh-anim's drag), the other on the ground behind
+          const h = r.J[12];
           let v = 0;
           for (const k of sortKeys(Object.keys(s.carry.load))) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
-            if (isStone(k)) { emit({ k, stone: true, v: v++, x: m.x + fx * 0.1, y: m.y - 0.25, z: m.z + fz * 0.1, yaw: r.yaw }); continue; }
-            const len = logLen(k), rr = logR(k), g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
-            emit({ k, v: v++, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
+            if (isStone(k)) { emit({ k, stone: true, v: v++, x: h.x - fx * 0.05, y: h.y - 0.2, z: h.z - fz * 0.05, yaw: r.yaw }); continue; }
+            const len = logLen(k), rr = logR(k), g = heightAt(isl, h.x, h.z), hy = Math.max(0, h.y - rr - g), run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
+            emit({ k, v: v++, x: h.x - fx * (run / 2 - 0.03), y: g + hy / 2, z: h.z - fz * (run / 2 - 0.03), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
           }
           return;
         }
@@ -15641,47 +16396,193 @@ makeRenderer = function makeRenderer(canvas, isl) {
 }
 
 }
+/* ===== synth-ambient.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-synth/lib/ambient.mjs at commit 84bb45c (the zmh-synth ambient kit,
+ * skill zmh-synth:score-authoring, library library/synth/). Do not edit here: change it upstream, then copy
+ * it again and put the new commit in this line. Unchanged but for this header. Copied by tools/vendor-synth.mjs.
+ */
+// ambient.mjs - a place's sound as data: a surf bed, birdsong by day, crickets at night and the
+// thunk of an axe, each baked to samples by plain JS DSP (deterministic: the same seed and sample
+// rate give the same bytes) and played by a small WebAudio player. Made for Colony Sim's island
+// (ZackHelms/ZackHelms.github.io games/colony-sim/src/audio.js, 2026-11-26), where the same
+// sounds were built live from oscillators and filter nodes; moved here (ADR 0001 there) as zmh-synth's
+// first runtime module. Dependency-free; imports nothing, so a host can vendor this one file.
+//
+// Three layers, each usable alone:
+//   ambientBake(sampleRate, { seed, params })  -> { surf, birds[], cricket, thunks[] } Float32Arrays
+//   ambientStep(state, { night, shore, dt })    -> what to start this frame (pure; seeded rng in state)
+//   createAmbient(ctx, out, { seed, params })   -> { tick(night, shore, dt), thunk(vol), stop() }
+//
+// The rules a host must keep (house rules of the repo it came from): never hand an AudioParam a value
+// that is not finite (setTargetAtTime(NaN) throws, and in a frame loop that stops the loop), so tick()
+// ignores a frame whose inputs are not finite; and create the context on a user gesture (iOS).
+
+AMBIENT_VERSION = 1;
+
+// Every number of the sounds, named. Times in seconds, frequencies in Hz, gains linear.
+AMBIENT_DEFAULTS = Object.freeze({
+  // the sea: brown-ish noise (a leaky integrator of white noise) low-passed, as a seamless loop
+  surf: Object.freeze({ seconds: 4, leak: 0.98, gain: 6, lowpass: 700, q: Math.SQRT1_2, crossfade: 0.25,
+    level: Object.freeze({ base: 0.05, shore: 0.12 }), smooth: 0.5 }),
+  // birdsong by day: a short rising sine chirp at random, about one every two seconds
+  birds: Object.freeze({ variants: 8, f0: Object.freeze([2400, 4000]), f1: Object.freeze([3800, 4700]),
+    dur: Object.freeze([0.09, 0.17]), attack: 0.01, vol: 0.05, rate: 0.5 }),
+  // crickets at night: a 40 ms falling chirp, about six a second
+  cricket: Object.freeze({ f0: 4300, f1: 4250, dur: 0.04, attack: 0.01, vol: 0.012, rate: 6 }),
+  // an axe biting wood: band-passed noise with a fast exponential decay
+  thunk: Object.freeze({ variants: 4, centre: 420, q: 2, decay: 0.18, length: 0.2 }),
+  master: 0.6,
+});
+
+// ---- helpers ----
+ambientRng = function ambientRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function ambientMerge(base, over, path) {
+  if (over == null) return base;
+  const out = {};
+  for (const k of Object.keys(over)) if (!(k in base)) throw new TypeError(`ambient: unknown parameter ${path}.${k}`);
+  for (const k of Object.keys(base)) {
+    const b = base[k], o = over[k];
+    out[k] = o === undefined ? b : b && typeof b === 'object' && !Array.isArray(b) && o && typeof o === 'object' && !Array.isArray(o) ? ambientMerge(b, o, path + '.' + k) : o;
+  }
+  return out;
+}
+ambientParams = (over) => ambientMerge(AMBIENT_DEFAULTS, over, 'params');
+// RBJ biquad (cookbook): 'lowpass' or 'bandpass' (constant 0 dB peak gain), run in place
+function ambientBiquad(x, sr, type, f, q) {
+  const w = 2 * Math.PI * f / sr, cw = Math.cos(w), al = Math.sin(w) / (2 * q);
+  let b0, b1, b2;
+  if (type === 'lowpass') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; } else { b0 = al; b1 = 0; b2 = -al; }
+  const a0 = 1 + al, a1 = -2 * cw, a2 = 1 - al;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const x0 = x[i], y0 = (b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    x2 = x1; x1 = x0; y2 = y1; y1 = y0; x[i] = y0;
+  }
+  return x;
+}
+// an exponential envelope 0.0001 -> vol over `attack`, then -> 0.0001 at `dur` (WebAudio's
+// exponentialRampToValueAtTime, as the live chirps used), clamped so a short dur still ends at the floor
+function ambientEnv(t, attack, dur, vol) {
+  const lo = 0.0001, a = Math.min(attack, dur / 2);
+  if (t <= 0) return lo;
+  if (t < a) return lo * Math.pow(vol / lo, t / a);
+  if (t < dur) return vol * Math.pow(lo / vol, (t - a) / (dur - a));
+  return 0;
+}
+// a sine swept exponentially from f0 to f1 over dur (the phase is the integral of the frequency)
+ambientChirp = function ambientChirp(sr, f0, f1, dur, attack, vol) {
+  const n = Math.ceil((dur + 0.02) * sr), out = new Float32Array(n), k = Math.log(f1 / f0) / dur;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, ph = Math.abs(k) < 1e-12 ? 2 * Math.PI * f0 * t : 2 * Math.PI * f0 * (Math.exp(k * Math.min(t, dur)) - 1) / k + (t > dur ? 2 * Math.PI * f1 * (t - dur) : 0);
+    out[i] = Math.sin(ph) * ambientEnv(t, attack, dur, vol);
+  }
+  return out;
+}
+
+// ---- the bake ----
+ambientBake = function ambientBake(sr, opts = {}) {
+  if (!(sr >= 8000 && sr <= 192000)) throw new RangeError('ambient: sample rate ' + sr);
+  const P = ambientParams(opts.params), rnd = ambientRng(opts.seed ?? 1);
+  // surf: a run of brown-ish noise, low-passed (a warm-up second dropped, so the filter and the
+  // integrator have settled), then made a seamless loop: the `crossfade` seconds that follow the loop's
+  // end are faded (equal power, uncorrelated noise) into its head, so the sample after the last is the
+  // one the run itself would have played next
+  const S = P.surf, n = Math.round(S.seconds * sr), m = Math.round(S.crossfade * sr), w = sr, raw = new Float32Array(w + n + m);
+  let b = 0;
+  for (let i = 0; i < raw.length; i++) { b = S.leak * b + (1 - S.leak) * (rnd() * 2 - 1); raw[i] = b * S.gain; }
+  ambientBiquad(raw, sr, 'lowpass', S.lowpass, S.q);
+  const surf = raw.slice(w, w + n);
+  for (let i = 0; i < m; i++) { const u = i / m; surf[i] = raw[w + n + i] * Math.cos(u * Math.PI / 2) + raw[w + i] * Math.sin(u * Math.PI / 2); }
+  const B = P.birds, birds = [];
+  for (let v = 0; v < B.variants; v++) {
+    const f0 = B.f0[0] + rnd() * (B.f0[1] - B.f0[0]), f1 = B.f1[0] + rnd() * (B.f1[1] - B.f1[0]), dur = B.dur[0] + rnd() * (B.dur[1] - B.dur[0]);
+    birds.push(ambientChirp(sr, f0, f1, dur, B.attack, B.vol));
+  }
+  const C = P.cricket, cricket = ambientChirp(sr, C.f0, C.f1, C.dur, C.attack, C.vol);
+  const T = P.thunk, thunks = [];
+  for (let v = 0; v < T.variants; v++) {
+    const len = Math.round(T.length * sr), x = new Float32Array(len);
+    let bb = 0; for (let i = 0; i < len; i++) { bb = S.leak * bb + (1 - S.leak) * (rnd() * 2 - 1); x[i] = bb * S.gain; }
+    ambientBiquad(x, sr, 'bandpass', T.centre, T.q);
+    for (let i = 0; i < len; i++) x[i] *= Math.pow(0.0001, (i / sr) / T.decay);   // 1 -> 0.0001 over `decay`
+    thunks.push(x);
+  }
+  return { sampleRate: sr, surf, birds, cricket, thunks, params: P };
+}
+
+// ---- the scheduler (pure) ----
+// state = ambientState(seed); each frame ambientStep(state, { night, shore, dt }) returns
+// { surf: target level or null, starts: [{ voice: 'bird' | 'cricket', i }] }. night is 0..1 (birds when
+// it is under 0.5, crickets over), shore 0..1 (how close the listener is to the sea). A frame whose
+// inputs are not finite returns { surf: null, starts: [] } and draws nothing from the rng.
+ambientState = (seed = 1) => ({ rnd: ambientRng(seed ^ 0x5eed) });
+ambientStep = function ambientStep(state, { night, shore, dt }, params = AMBIENT_DEFAULTS) {
+  if (!Number.isFinite(night) || !Number.isFinite(shore) || !Number.isFinite(dt) || dt < 0) return { surf: null, starts: [] };
+  const P = params, starts = [], dark = night >= 0.5, r = state.rnd;
+  const sh = Math.min(1, Math.max(0, shore));
+  if (!dark && r() < dt * P.birds.rate) starts.push({ voice: 'bird', i: Math.floor(r() * P.birds.variants) });
+  if (dark && r() < dt * P.cricket.rate) starts.push({ voice: 'cricket', i: 0 });
+  return { surf: P.surf.level.base + P.surf.level.shore * sh, starts };
+}
+
+// ---- the WebAudio player ----
+// ctx: an AudioContext (or OfflineAudioContext); out: the node to play into (the host's own master,
+// so its mute stays the host's). Returns { tick(night, shore, dt), thunk(vol), stop(), bake, gains }.
+createAmbient = function createAmbient(ctx, out, opts = {}) {
+  const bake = ambientBake(ctx.sampleRate, opts), P = bake.params, state = ambientState(opts.seed ?? 1);
+  const buf = (x) => { const b = ctx.createBuffer(1, x.length, ctx.sampleRate); b.getChannelData(0).set(x); return b; };
+  const surfBuf = buf(bake.surf), birdBufs = bake.birds.map(buf), cricketBuf = buf(bake.cricket), thunkBufs = bake.thunks.map(buf);
+  const surf = ctx.createGain(); surf.gain.value = 0; surf.connect(out);
+  const birds = ctx.createGain(); birds.gain.value = 1; birds.connect(out);
+  const crickets = ctx.createGain(); crickets.gain.value = 1; crickets.connect(out);
+  const src = ctx.createBufferSource(); src.buffer = surfBuf; src.loop = true; src.connect(surf); src.start();
+  let thunkI = 0;
+  const play = (b, g, vol = 1) => {
+    const s = ctx.createBufferSource(); s.buffer = b;
+    if (vol === 1) s.connect(g); else { const e = ctx.createGain(); e.gain.value = vol; s.connect(e); e.connect(g); }
+    s.start();
+  };
+  return {
+    bake, gains: { surf, birds, crickets },
+    tick(night, shore, dt) {
+      const st = ambientStep(state, { night, shore, dt }, P);
+      if (st.surf != null) surf.gain.setTargetAtTime(st.surf, ctx.currentTime, P.surf.smooth);
+      for (const e of st.starts) play(e.voice === 'bird' ? birdBufs[e.i] : cricketBuf, e.voice === 'bird' ? birds : crickets);
+      return st;
+    },
+    thunk(vol) { if (!Number.isFinite(vol) || vol <= 0) return; play(thunkBufs[thunkI++ % thunkBufs.length], out, vol); },
+    stop() { try { src.stop(); } catch (e) { /* already stopped */ } },
+  };
+}
+
+}
 /* ===== audio.js ===== */
 {
-// audio.js — synthesized only (house rule): surf, birds by day, crickets at night, and the
-// thunk of an axe when the camera is close to someone chopping. Lazy context; mute persisted.
+// audio.js — the island's sound is zmh-synth's ambient kit (src/synth-ambient.js: surf, birds by day,
+// crickets at night, the thunk of an axe, baked to samples and played by its small WebAudio player).
+// Colony Sim keeps only the glue: a lazy context made on the first gesture (iOS), the master gain and
+// its persisted mute, and suspending the context while the page is hidden.
+
+
 makeAudio = function makeAudio() {
-  const A = { ctx: null, muted: localStorage.getItem('colonySim.mute') === '1' };
-  let master, surf, birds, crickets, noise;
+  const A = { ctx: null, amb: null, muted: localStorage.getItem('colonySim.mute') === '1' };
+  let master;
   A.init = () => {
     if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const ctx = A.ctx = new AC();
     master = ctx.createGain(); master.gain.value = A.muted ? 0 : 0.6; master.connect(ctx.destination);
-    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = 0.98 * b + 0.02 * (Math.random() * 2 - 1); d[i] = b * 6; }
-    const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
-    surf = ctx.createGain(); surf.gain.value = 0; src.connect(lp); lp.connect(surf); surf.connect(master); src.start();
-    birds = ctx.createGain(); birds.gain.value = 0; birds.connect(master);
-    crickets = ctx.createGain(); crickets.gain.value = 0; crickets.connect(master);
+    A.amb = createAmbient(ctx, master, { seed: 1 });
   };
   A.setMuted = (m) => { A.muted = m; localStorage.setItem('colonySim.mute', m ? '1' : '0'); if (master) master.gain.value = m ? 0 : 0.6; };
-  const chirp = (g, f0, f1, dur, vol) => {
-    const ctx = A.ctx, o = ctx.createOscillator(), e = ctx.createGain(), t = ctx.currentTime;
-    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(vol, t + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(e); e.connect(g); o.start(t); o.stop(t + dur + 0.02);
-  };
-  A.thunk = (vol) => {
-    if (!A.ctx || A.muted) return;
-    const ctx = A.ctx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain(), t = ctx.currentTime;
-    s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 2;
-    e.gain.setValueAtTime(vol, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    s.connect(f); f.connect(e); e.connect(master); s.start(t, Math.random()); s.stop(t + 0.2);
-  };
-  A.tick = (night, shore, dt) => {
-    if (!A.ctx || A.muted || !Number.isFinite(shore)) return;
-    surf.gain.setTargetAtTime(0.05 + 0.12 * shore, A.ctx.currentTime, 0.5);
-    if (!night && Math.random() < dt * 0.5) chirp(birds, 2400 + Math.random() * 1600, 3800 + Math.random() * 900, 0.09 + Math.random() * 0.08, 0.05);
-    if (night && Math.random() < dt * 6) chirp(crickets, 4300, 4250, 0.04, 0.012);
-    birds.gain.value = 1; crickets.gain.value = 1;
-  };
+  A.thunk = (vol) => { if (A.amb && !A.muted) A.amb.thunk(vol); };
+  // night 0..1 (crickets from 0.5), shore 0..1, dt real seconds; the kit ignores a frame that is not finite
+  A.tick = (night, shore, dt) => { if (A.amb && !A.muted) A.amb.tick(night, shore, dt); };
   document.addEventListener('visibilitychange', () => { if (!A.ctx) return; if (document.hidden) A.ctx.suspend(); else A.ctx.resume(); });
   return A;
 }
@@ -16098,7 +16999,7 @@ function frame(now) {
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
   const shore = Math.max(0, 1 - (sd * 2) / 120) * Math.max(0, 1 - c.dist / 400);
-  audio.tick(out.night > 0.5, shore, dt);
+  audio.tick(out.night, shore, dt);
   perfTick(rawDt, out);
   chopT += dt;
   if (chopT > 0.7 && mult > 0) { chopT = 0; for (const s of sim.settlers) if ((s.act === 'chop' || s.act === 'mine' || s.act === 'build') && Math.hypot(s.x - c.tx, s.z - c.tz) < 40 && c.dist < 80) audio.thunk(0.25 * (1 - c.dist / 80)); }

@@ -212,14 +212,23 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
           const i = (y * im.width + x) * 4, r = im.data[i], g = im.data[i + 1], b = im.data[i + 2];
           if (r >= 200 && r > g && g > b) n++;
         } return n; };
+      // the firelight (zmh-vfx's zmhVfxFireLight): the ground 1.6-2.6 m in front of the hearth, on the
+      // camera's side so no flame sprite is drawn over it, summed r+g+b in a 5x5 css px box per point
+      const ring = []; for (const d of [1.6, 2.1, 2.6]) for (const a of [-0.5, 0, 0.5]) ring.push([site.x + Math.cos(k.yaw + a) * d, site.z + Math.sin(k.yaw + a) * d]);
+      const lit = () => { const im = T.px(); let sum = 0, n = 0;
+        for (const [x, z] of ring) { const q = G.R.project(x, gy, z); if (!q) continue;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const px = Math.round((q.sx + dx) * s), py = Math.round((q.sy + dy) * s); if (px < 0 || py < 0 || px >= im.width || py >= im.height) continue;
+            const i = (py * im.width + px) * 4; sum += im.data[i] + im.data[i + 1] + im.data[i + 2]; n++; } }
+        return n ? sum / n : -1; };
       site.done = true; site.prog = hours;
       const on = T.draw(t, cam), p = G.R.project(site.x, gy + 0.6, site.z);   // the screen point 0.6 m over the hearth
+      const groundOn = lit();
       if (!p) return { why: 'the fire is behind the camera' };
       const cx = p.sx * s, cy = p.sy * s;
       const doneHot = hot(cx, cy), url = window.__fireShot ? cv.toDataURL('image/png') : null;
       site.done = false; site.prog = hours * 0.99;
-      const off = T.draw(t, cam), undoneHot = hot(cx, cy);
-      return { flames: on.flames, boxes: on.emissiveBoxes, doneHot, undoneHot, offFlames: off.flames, offBoxes: off.emissiveBoxes, url };
+      const off = T.draw(t, cam), undoneHot = hot(cx, cy), groundOff = lit();
+      return { flames: on.flames, boxes: on.emissiveBoxes, doneHot, undoneHot, offFlames: off.flames, offBoxes: off.emissiveBoxes, groundOn: +groundOn.toFixed(1), groundOff: +groundOff.toFixed(1), url };
     } finally {
       if (pushed) sites.splice(sites.indexOf(pushed), 1); else if (was) { site.done = was.done; site.prog = was.prog; }
     }
@@ -230,6 +239,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     !fire.err && !fire.why && fire.flames === 144 && fire.boxes === 0, JSON.stringify(fire), true);
   check('the fire glows at night (warm pixels over the hearth, built vs unbuilt)',
     !fire.err && !fire.why && fire.doneHot - fire.undoneHot >= FIRE_FLOOR && fire.doneHot > fire.undoneHot, JSON.stringify(fire), true);
+  check('the firelight lights the ground in front of a built fire at night (zmh-vfx zmhVfxFireLight)',
+    !fire.err && !fire.why && fire.groundOff >= 0 && fire.groundOn >= fire.groundOff * 2 + 20, JSON.stringify(fire), true);
   check('an unbuilt campfire draws no flame', !fire.err && !fire.why && fire.offFlames === 0 && fire.offBoxes === 0, JSON.stringify(fire), true);
 
   // 8. the settlers' bodies are zmh-anim skinned meshes posed on the GPU (bodies.js, anim-skin-gpu.js).
@@ -689,6 +700,24 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     return { advanced: G.sim.t - t0, clock: c0 !== document.getElementById('clock').textContent };
   });
   check('panned off the island with sound on: no errors and the clock still runs', errs.length === 0 && edge.advanced > 0 && edge.clock, JSON.stringify(edge) + ' ' + errs.join('|'));
+
+  // the sound is zmh-synth's ambient kit (src/synth-ambient.js): the page hands it numbers every frame
+  // (night 0..1, shore 0..1, real dt) and it answers with a surf level; a boolean night, as the old
+  // glue passed, would be refused by the kit's finite check and silence the island
+  const snd = await page.evaluate(async () => {
+    const G = window.__CS.G, A = window.__CS.audio; A.init(); if (A.muted) A.setMuted(false); if (!A.amb) return { noAudio: !A.ctx, noKit: true };
+    G.speedIdx = 1; G.R.cam.tx = G.sim.isl.camp.x; G.R.cam.tz = G.sim.isl.camp.z; G.R.cam.dist = 30;
+    const calls = [], tick = A.amb.tick;
+    A.amb.tick = (n, sh, dt) => { const r = tick(n, sh, dt); calls.push({ n, sh, dt, surf: r.surf }); return r; };
+    // wait in frames, not milliseconds: inside gates.sh a frame can take 700 ms (1.5 s once gave 2 calls)
+    for (let w = 0; w < 200 && calls.length < 8; w++) await new Promise((r) => setTimeout(r, 100));
+    A.amb.tick = tick;
+    const num = (v) => typeof v === 'number' && Number.isFinite(v);
+    return { calls: calls.length, numbers: calls.every((c) => num(c.n) && c.n >= 0 && c.n <= 1 && num(c.sh) && num(c.dt)), levels: calls.filter((c) => num(c.surf)).length,
+      surfSamples: A.amb.bake.surf.length / A.ctx.sampleRate, first: calls[0] };
+  });
+  check('the island sounds through zmh-synth ambient kit, which gets a number for night, shore and dt each frame and sets the surf',
+    !snd.noKit && snd.calls > 5 && snd.numbers && snd.levels === snd.calls && snd.surfSamples === 4, JSON.stringify(snd));
 
   // a new island draws none of the old island's buildings, logs or stones: the materials meshes are
   // the page's, so the new renderer must empty them (CD, 2026-12-05: "structures from the previous game were left over")

@@ -21,8 +21,8 @@ const FLORA = ['rng', 'vec', 'species', 'wind', 'grass', 'raster', 'tree', 'palm
 // zmh-materials' modules (vendored, tools/vendor-materials.mjs), in load order. Their exported names
 // (MeshBuilder, hash32, MATERIALS...) collide with flora's and the game's, so the kit is SCOPED: it
 // runs in its own closure, and only the names some module outside it imports come out (MAT_KIT).
-const MAT = ['rng', 'noise', 'textures', 'mesh', 'lumber', 'rocks', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
-const ORDER = ['rng.js', 'island.js', 'nav.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'anim-gait.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', ...FLORA, 'flora-host.js', 'trees.js', 'stones.js', ...MAT, 'render.js', 'audio.js', 'ui.js', 'main.js'];
+const MAT = ['rng', 'noise', 'textures', 'mesh', 'lumber', 'rocks', 'hewn', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
+const ORDER = ['rng.js', 'island.js', 'nav.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'anim-gait.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'campfire-boxes.js', ...FLORA, 'flora-host.js', 'trees.js', ...MAT, 'render.js', 'synth-ambient.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 
 // Each module becomes its own block, so private helpers (HOUR, clamp, lerp...) never collide.
@@ -34,13 +34,20 @@ function claim(name, f) {
   if (exported.has(name)) throw new Error(name + ' is exported by both ' + exported.get(name) + ' and ' + f);
   exported.set(name, f);
 }
-// Names each module imports from a sibling (`a as b` counts as `a`), checked against `exported`
-// once every block is wrapped: a name no module exports would only fail at run time in the page.
+// Names each module imports from a sibling, checked against `exported` once every block is wrapped:
+// a name no module exports would only fail at run time in the page. An import renamed with `as` is
+// refused: imports are removed, so the new name would be bound to nothing (rig.js imported
+// `carryArms as wearCarry` on 2026-12-06 and the page threw `wearCarry is not defined` while the
+// Node suites, which import the modules themselves, passed).
 const imported = [];
 const wrap = (f) => {
   const text = src(f);
   for (const m of text.matchAll(/^\s*import\s*\{([^}]*)\}\s*from\s*(['"])\.\/[^'"]*\2/gm)) {
-    for (const part of m[1].split(',')) { const name = part.trim().split(/\s+as\s+/)[0]; if (name) imported.push({ name, f }); }
+    for (const part of m[1].split(',')) {
+      const [name, alias] = part.trim().split(/\s+as\s+/);
+      if (alias && alias !== name) throw new Error(f + ' imports ' + name + ' as ' + alias + ': the bundle cannot rename an import; use the name it is exported as');
+      if (name) imported.push({ name, f });
+    }
   }
   let code = text.replace(/^\s*import\s+[^;]*?\s+from\s*(['"])[^'"]*\1\s*;?/gm, '');
   // `export { a, b };` (names only) re-exports bindings the module already declares; drop the line.

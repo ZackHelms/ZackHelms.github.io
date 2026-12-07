@@ -1,9 +1,8 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-vfx/lib/campfire-particles.mjs at commit c5a193a
- * (zmh-vfx library asset campfire.particles.embers). Do not edit here: change it upstream,
- * then copy it again and put the new commit in this line. Only the flame comes from it;
- * the hearth and the firelight are Colony Sim's own (render.js), which are the numbers
- * campfire-boxes.mjs was ported from.
+ * VENDORED from zmhstudio plugins/zmh-vfx/lib/campfire-particles.mjs at commit 504366b (the zmh-vfx kit, skill zmh-vfx:vfx-pipeline).
+ * Colony Sim uses the flame (library asset campfire.particles.embers).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Unchanged from upstream but for this header. Copied by tools/vendor-vfx.mjs.
  */
 /*
  * zmh-vfx / campfire, "particles" technique.

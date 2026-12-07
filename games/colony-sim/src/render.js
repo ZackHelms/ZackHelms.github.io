@@ -16,6 +16,7 @@ import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.j
 import { TOOL_MATERIALS, toolMesh } from './handtools.js';
 import { workBoxes, workTools, carryLayout } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
+import { campfireBoxesLight, CAMPFIRE_BOXES_GLSL } from './campfire-boxes.js';
 import { createFloraGL } from './flora-gl.js';
 import { makeWind } from './flora-wind.js';
 import { grassPatch } from './flora-grass.js';
@@ -29,7 +30,7 @@ import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks } from './materials.js';
 import { STRUCTURES, partsAt, DECK_TOP } from './structures.js';
 import { fallenPieces, treePieces, treeLimbs, limbPieces } from './trees.js';
-import { hewnMesh } from './stones.js';
+import { hewnMesh } from './mat-hewn.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -85,15 +86,16 @@ const VS_TERRAIN = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec4 aS;
 uniform mat4 uVP; out vec3 vW, vN; out vec4 vS;
 void main(){ vW = aPos; vN = aN; vS = aS; gl_Position = uVP * vec4(aPos, 1.0); }`;
+// the firelight is zmh-vfx's (campfire-boxes.js: zmhVfxFireLight, its flicker, falloff and colour);
+// uFire and uFireI come from campfireBoxesLight() at the campfire
 const LIGHT = `
 uniform vec3 uSun, uSunCol, uMoon, uMoonCol, uAmbSky, uAmbGround, uFog, uEye, uFire; uniform float uFogD, uFireI, uTime;
+${CAMPFIRE_BOXES_GLSL.fireLight}
 vec3 light(vec3 W, vec3 N, vec3 alb){
   float d = max(dot(N, uSun), 0.0);
   vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5);
   vec3 c = alb * (amb + uSunCol * d + uMoonCol * max(dot(N, uMoon), 0.0));
-  vec3 fl = uFire - W; float fd = length(fl);
-  float fi = uFireI * (0.85 + 0.15 * sin(uTime * 13.0) * sin(uTime * 7.3)) / (1.0 + fd * fd * 0.09);
-  c += alb * vec3(1.0, 0.55, 0.22) * fi * max(dot(N, fl / max(fd, 0.01)), 0.0);
+  c += zmhVfxFireLight(W, N, alb, uFire, uFireI, uTime);
   float f = 1.0 - exp(-length(W - uEye) / uFogD);
   return mix(c, uFog, clamp(f, 0.0, 0.8));
 }`;
@@ -869,7 +871,9 @@ export function makeRenderer(canvas, isl) {
     const env = sceneLight(light);
     const night = 1 - Math.max(0, Math.min(1, (Math.sin(light.sun.altDeg * Math.PI / 180) + 0.08) / 0.35));
     const fireSite = sim.sites.find((x) => x.type === 'campfire' && x.done);
-    const fire = { p: fireSite ? [fireSite.x, heightAt(isl, fireSite.x, fireSite.z) + 0.8, fireSite.z] : [0, -999, 0], i: fireSite ? 0.3 + night * 2.2 : 0 };
+    // zmh-vfx's firelight: its height over the fire and its night-scaled intensity (the flicker is in the shader)
+    const fl = campfireBoxesLight(t, { night, lit: !!fireSite });
+    const fire = { p: fireSite ? [fireSite.x + fl.position[0], heightAt(isl, fireSite.x, fireSite.z) + fl.position[1], fireSite.z + fl.position[2]] : [0, -999, 0], i: fl.intensity };
 
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1120,12 +1124,13 @@ export function makeRenderer(canvas, isl) {
       const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {
         if (s.carry.drag) {
-          // one end in the hands at hip height, the other on the ground behind
+          // one end in the right hand, low behind the hip (zmh-anim's drag), the other on the ground behind
+          const h = r.J[12];
           let v = 0;
           for (const k of sortKeys(Object.keys(s.carry.load))) for (let n = 0; n < Math.min(s.carry.load[k], 6); n++) {
-            if (isStone(k)) { emit({ k, stone: true, v: v++, x: m.x + fx * 0.1, y: m.y - 0.25, z: m.z + fz * 0.1, yaw: r.yaw }); continue; }
-            const len = logLen(k), rr = logR(k), g = heightAt(isl, m.x, m.z), hy = m.y - 0.45 - g, run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
-            emit({ k, v: v++, x: m.x - fx * (run / 2 - 0.25), y: g + hy / 2 + rr, z: m.z - fz * (run / 2 - 0.25), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
+            if (isStone(k)) { emit({ k, stone: true, v: v++, x: h.x - fx * 0.05, y: h.y - 0.2, z: h.z - fz * 0.05, yaw: r.yaw }); continue; }
+            const len = logLen(k), rr = logR(k), g = heightAt(isl, h.x, h.z), hy = Math.max(0, h.y - rr - g), run = Math.sqrt(Math.max(0.01, len * len - hy * hy));
+            emit({ k, v: v++, x: h.x - fx * (run / 2 - 0.03), y: g + hy / 2, z: h.z - fz * (run / 2 - 0.03), yaw: r.yaw + Math.PI, tilt: -Math.asin(Math.min(1, hy / len)) });
           }
           return;
         }

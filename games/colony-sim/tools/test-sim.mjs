@@ -377,7 +377,8 @@ section('materials', async () => {
   check('…and the stack holds only real logs and stones', Object.keys(f.stock).every((k) => (M.isLog(k) && M.logFt(k) >= 1 && M.logFt(k) <= 8) || M.isStone(k)) && fell > 0, JSON.stringify(f.stock));
 
   // stone splits down: a quarry yields large blocks or slabs, and the cubes the seats stand on come of splitting
-  const q = S.createSim(1); S.runFor(q, 6 * 86400);
+  // (a check of the splitting, not of the pace: it waits for the seats, up to 12 days)
+  const q = S.createSim(1); for (let d = 0; d < 12 * 24 && !q.sites.some((x) => x.type === 'seats' && x.done); d++) S.runFor(q, 3600);
   const seats = q.sites.find((x) => x.type === 'seats' && x.done), fire = q.sites.find((x) => x.type === 'campfire' && x.done);
   check('the campfire\'s 10 slabs and the seats\' 8 small cubes arrive, split from quarried blocks', !!fire && fire.have.sM === 10 && !!seats && seats.have.sS === 8, JSON.stringify([fire && fire.have, seats && seats.have]));
 
@@ -534,6 +535,123 @@ section('carry', async () => {
   check('carry: logs 4 ft and longer go on the shoulder, shorter ones, sticks and stone in the arms', styles['{"S8":1}'] === 'shoulder' && styles['{"K4":12}'] === 'shoulder' && styles['{"S3":2}'] === 'arms' && styles['{"K2":12}'] === 'arms' && styles['{"sS":4}'] === 'arms' && R.carryStyle({ load: { M8: 1 }, drag: true }) === 'drag', JSON.stringify(styles));
   const lay = R.carryLayout({ load: { S2: 3, sS: 2 } });
   check('carry: every carried thing has its own mesh variant, its place in the load (not where it is)', lay.length === 5 && lay.every((it, i) => it.v === i), JSON.stringify(lay.map((it) => it.v)));
+  // the arms are zmh-anim's (carryArms, setDownArms), worn on the gait: walking with an armful the wrists
+  // hold it in front at the kit's grips, a dragged log hangs from a straight right arm behind the hip, and
+  // a settler setting an armful down squats until the hands are at the ground in front
+  const A = await import('../src/anim-moves.js'), { heightAt } = await import('../src/island.js');
+  const walkRig = (c, act = 'walk', n = 120) => {
+    const st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.7, speed: act === 'walk' ? 1.6 : 0, act, look, carry: c };
+    const rig = R.makeRig(st, isl);
+    for (let i = 0; i < n; i++) { if (act === 'walk') { st.x += Math.cos(st.yaw) * 1.6 / 60; st.z += Math.sin(st.yaw) * 1.6 / 60; } R.updateRig(rig, st, 1 / 60, isl); }
+    return rig;
+  };
+  const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const fr = (rig) => ({ fw: { x: Math.cos(rig.yaw), y: 0, z: Math.sin(rig.yaw) }, rt: { x: -Math.sin(rig.yaw), y: 0, z: Math.cos(rig.yaw) } });
+  const ar = walkRig({ load: { S2: 3 } }), F = fr(ar), G = A.carryGrips('arms', ar.J[0], F.fw, F.rt, ar.s);
+  const eArms = Math.max(d3(ar.J[7], G.gL), d3(ar.J[11], G.gR));
+  const dr = walkRig({ load: { M8: 1 }, drag: true }), FD = fr(dr), behind = (dr.J[12].x - dr.J[0].x) * FD.fw.x + (dr.J[12].z - dr.J[0].z) * FD.fw.z, armLen = d3(dr.J[9], dr.J[11]);
+  check('carry: the arms are zmh-anim carryArms on the gait (an armful at the kit grips, a drag from a straight right arm behind the hip)',
+    eArms < 0.03 && behind < -0.1 && armLen > 0.5, `armful wrists ${(eArms * 100).toFixed(1)} cm off; drag hand ${(behind * 100).toFixed(0)} cm ahead of the pelvis, arm ${(armLen * 100).toFixed(0)} cm`);
+  const sd = walkRig({ load: { S2: 3 } }, 'drop', 75), g = heightAt(isl, sd.x, sd.z), handY = (sd.J[7].y + sd.J[11].y) / 2 - g;
+  const held = walkRig({ load: { S2: 3 } }, 'idle', 75), heldY = (held.J[7].y + held.J[11].y) / 2 - g;
+  check('carry: setting an armful down (drop) squats until the hands are at the ground in front (zmh-anim setDownArms)', handY < 0.25 && heldY > 0.8, `hands ${handY.toFixed(2)} m over the ground setting down, ${heldY.toFixed(2)} m holding`);
+});
+
+/* ---------------- crossings ---------------- */
+// Getting past what lies across the way (the CD, 2026-12-06): a settler whose walk crosses a fallen
+// log stops square to it, plays zmh-anim's pass at the crossing (passPlace / passPose), and walks on
+// from the far side; the router pays the pass's time for the cells the log lies in; a save taken
+// half way over finishes the same.
+section('crossings', async () => {
+  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
+  const { heightAt } = await import('../src/island.js');
+  const sim = S.createSim(3);
+  while (!Object.keys(sim.world.fallen).length) S.step(sim);
+  const id = Object.keys(sim.world.fallen)[0], fa = sim.world.fallen[id];
+  const p = T.fallenPieces(sim.isl, sim.isl.trees[id], fa.dir).filter((q) => q.key[0] !== 'K' && !fa.taken.includes(q.i)).sort((u, v) => v.r - u.r)[0];
+  const mx = (p.a[0] + p.b[0]) / 2, mz = (p.a[2] + p.b[2]) / 2, ax = p.b[0] - p.a[0], az = p.b[2] - p.a[2], Ln = Math.hypot(ax, az), nx = -az / Ln, nz = ax / Ln;
+  const s = sim.settlers[0];
+  // a walk straight across the middle of the log, 7 m each side, on a path of its own (no router)
+  const send = (o) => {
+    const t = o.settlers[0]; t.x = mx - nx * 7; t.z = mz - nz * 7; t.carry = null; t.pass = null; t.plan = [];
+    const to = { x: mx + nx * 7, z: mz + nz * 7 };
+    t.task = { kind: 'wander', label: 'cross', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t };
+  };
+  send(sim);
+  const side = (o) => (o.x - mx) * nx + (o.z - mz) * nz;
+  let seen = null, ticks = 0, snap = null, snapTick = 0, rig = null, prev = null, worst = 9;
+  const segD = (q) => { const L2 = ax * ax + az * az, t = Math.max(0, Math.min(1, ((q.x - p.a[0]) * ax + (q.z - p.a[2]) * az) / L2)); const y = p.a[1] + (p.b[1] - p.a[1]) * t; return Math.hypot(q.x - p.a[0] - ax * t, q.y - y, q.z - p.a[2] - az * t); };
+  for (let i = 0; i < 400 && side(s) < 6.5; i++) {
+    for (const o of sim.settlers) for (const k in o.m) o.m[k] = 100;
+    S.step(sim);
+    if (s.pass) {
+      seen = seen || { name: s.pass.name, from: side(s) }; ticks++;
+      if (!snap && s.pass.t > s.pass.period / 2) { snap = JSON.parse(JSON.stringify(S.snapshot(sim))); snapTick = sim.tick; }
+      const v = R.viewOf(s, prev, 1, 1, sim); if (!rig) rig = R.makeRig(v, sim.isl);
+      R.updateRig(rig, v, S.TICK / 48, sim.isl);
+      if (rig.blendT >= 1) for (const j of [15, 16, 19, 20]) worst = Math.min(worst, segD(rig.J[j]) - p.r);
+    }
+    prev = { x: s.x, z: s.z, pass: s.pass && { ...s.pass } };
+  }
+  const y = (p.a[1] + p.b[1]) / 2 - heightAt(sim.isl, mx, mz), want = A.passFor({ under: Math.max(0, y - p.r), top: y + p.r }, s.look.height || 1);
+  check('a walk across a fallen ' + p.key + ' plays the zmh-anim pass ' + want + ' at it, square on, and goes on beyond', seen && seen.name === want && ticks > 5 && side(s) > 6.5,
+    JSON.stringify({ seen, ticks, side: +side(s).toFixed(2) }));
+  check('…the feet stay out of the log all the way over (the pass placed where the log is)', worst > -0.03, (worst * 100).toFixed(1) + ' cm');
+  // a save half way over loads still in the pass and finishes exactly where the unbroken run did
+  let same = false, why = 'no snapshot taken mid-pass';
+  if (snap) {
+    const r2 = S.restore(snap), s2 = r2.settlers[0], still = !!s2.pass;
+    while (r2.tick < sim.tick) { for (const o of r2.settlers) for (const k in o.m) o.m[k] = 100; S.step(r2); }
+    same = still && s2.x === s.x && s2.z === s.z;
+    why = JSON.stringify({ still, snapTick, end: sim.tick, d: Math.hypot(s2.x - s.x, s2.z - s.z) });
+  }
+  check('…and a save taken half way over loads still in the pass and ends where the unbroken run did', same, why);
+  // the router pays for it: a cell the log lies in costs the pass's time over its plain ground
+  const c = sim.nav.cellOf(mx, mz), extra = sim.nav.cost[c] - sim.nav.base[c], cost = A.passCost(want) * S.PASS_COST_UNIT;
+  check('the router pays a log cells the pass time (' + A.passCost(want).toFixed(1) + ' s)', Math.abs(extra - cost) < 1e-6, extra.toFixed(3) + ' vs ' + cost.toFixed(3));
+  // a load in the arms gets over a log only where the pass is a step: across a log held waist high (a
+  // climb-over), a settler with empty hands climbs it and one with an armful does not try
+  const gm = heightAt(sim.isl, mx, mz), bar = { key: 'L8', r: 0.25, a: [mx - ax / Ln * 3, gm + 0.45, mz - az / Ln * 3], b: [mx + ax / Ln * 3, gm + 0.45, mz + az / Ln * 3] };
+  const over = (load) => {
+    const o = S.createSim(3); while (!Object.keys(o.world.fallen).length) S.step(o);
+    send(o); if (load) o.settlers[0].carry = { load };
+    let name = null;
+    for (let i = 0; i < 400 && side(o.settlers[0]) < 6.5; i++) { for (const q of o.settlers) for (const k in q.m) q.m[k] = 100; S.setAcross(o, [bar]); S.step(o); if (o.settlers[0].pass) name = o.settlers[0].pass.name; }
+    return name;
+  };
+  const bare = over(null), laden = over({ S2: 3 });
+  check('over a log held waist high empty hands climb (climb-over), an armful does not try', bare === 'climb-over' && laden === null, JSON.stringify({ bare, laden }));
+  // a standing tree's low limb: ducked under at head height, a lower one walked through as before
+  // (assumed, not decided: a limb below head height is part of the tree)
+  const lim = S.createSim(1), I2 = await import('../src/island.js');
+  const find = (want) => {
+    for (const t of lim.isl.trees) {
+      const P = T.treePieces(lim.isl, t).pieces, g = I2.heightAt(lim.isl, t.x, t.z);
+      for (const L of T.treeLimbs(lim.isl, t)) for (const i of L.pieces) {
+        const q = P[i], hl = Math.hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]);
+        if (q.key[0] === 'K' || hl < 0.5 || Math.abs(q.b[1] - q.a[1]) > 0.8 * hl) continue;
+        const my = (q.a[1] + q.b[1]) / 2, mx3 = (q.a[0] + q.b[0]) / 2, mz3 = (q.a[2] + q.b[2]) / 2, n3x = -(q.b[2] - q.a[2]) / hl, n3z = (q.b[0] - q.a[0]) / hl;
+        // on open walkable ground all the way across, clear of the trunk
+        if (Math.hypot(mx3 - t.x, mz3 - t.z) < 0.8 || [-6, -3, 0, 3, 6].some((d) => !Number.isFinite(lim.nav.costAt(mx3 + n3x * d, mz3 + n3z * d)))) continue;
+        if (A.passFor({ under: my - q.dia / 2, top: my + q.dia / 2 }) === want) return { t, q, g };
+      }
+    }
+    return null;
+  };
+  const under = (hit) => {
+    if (!hit) return 'no such limb';
+    const { q } = hit, mx2 = (q.a[0] + q.b[0]) / 2, mz2 = (q.a[2] + q.b[2]) / 2, bx = q.b[0] - q.a[0], bz = q.b[2] - q.a[2], bl = Math.hypot(bx, bz), nx2 = -bz / bl, nz2 = bx / bl;
+    const o = S.createSim(1), t0 = o.settlers[0];
+    t0.x = mx2 - nx2 * 6; t0.z = mz2 - nz2 * 6; t0.carry = null; t0.plan = [];
+    const to = { x: mx2 + nx2 * 6, z: mz2 + nz2 * 6 };
+    t0.task = { kind: 'wander', label: 'under', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t };
+    S.setAcross(o, []);
+    let name = null;
+    for (let i = 0; i < 300 && (t0.x - mx2) * nx2 + (t0.z - mz2) * nz2 < 5.5; i++) { for (const w of o.settlers) for (const k in w.m) w.m[k] = 100; S.step(o); if (t0.pass) name = t0.pass.name; }
+    return name;
+  };
+  const head = under(find('duck-head')), chest = under(find('duck-chest'));
+  check('under a standing tree limb at head height a settler ducks (duck-head); under one at chest height walks through as before', head === 'duck-head' && chest === null, JSON.stringify({ head, chest }));
 });
 
 /* ---------------- tools ---------------- */

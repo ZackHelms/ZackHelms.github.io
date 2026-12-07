@@ -448,22 +448,25 @@ listed under § Calls made while building.
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
-| `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); Colony Sim's own poses are left only for setting a load down and work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
+| `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
-| `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), copied byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: copy it again, change the commit in the header, rebuild |
+| `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
+| `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (ace70e4), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/anim-gait.js` | **vendored, do not edit**: zmh-anim's `gait.mjs` (59c5b96), the locomotion (`createGait`, `advanceGait`, `gaitPose`, `teleportGait`, `plantFoot`): the drawn root, facing, gait clock, feet, pelvis and lean, in motion time with the sliding cycle above 4x. Transcribed from this game's own `rig.js` at f99d1b6 and put back 2026-12-06. Same update rule; after `anim-moves.js` in ORDER |
-| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 2, 386cc26), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the carry layout's `SH_U` / `SH_R` / `ARM_U` / `ARM_F`. After `anim-tooluse.js` in ORDER (it imports `track` from it) |
+| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 3, e57ad85), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (11 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (9eaa9e1), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/mat-*.js` (12 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (9eaa9e1; `hewn.mjs` 504366b), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
 | `src/ui.js` | top bar, goals board (A), settler panel with Now/Next (B), speech bubbles, info/settings/phase 1/continue overlays; panels rebuilt by part from signatures |
-| `src/audio.js` | surf, birds, crickets, axe thunks; mute persisted |
+| `src/audio.js` | the glue round zmh-synth's ambient kit: a lazy AudioContext on the first gesture, the master gain and its persisted mute, suspend while hidden; `tick(night 0..1, shore 0..1, dt)` and `thunk(vol)` go to the kit |
+| `src/synth-ambient.js` | **vendored, do not edit**: zmh-synth's `lib/ambient.mjs` (surf, birds by day, crickets at night, axe thunks, baked to samples by plain JS and played by its small WebAudio player; library `library/synth/` in zmhstudio). Copied by `tools/vendor-synth.mjs` (since 2026-12-06; before then these sounds were built live here from oscillators) |
+| `tools/vendor-synth.mjs` | copies zmh-synth's `lib/ambient.mjs` into `src/synth-ambient.js` |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 600 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports; an `export const a = 1, b = 2;` becomes one assignment per name, each declared (`splitExports`; zmh-anim's moves writes them so) |
 | `tools/test-sim.mjs` | 80 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait) |
@@ -471,6 +474,7 @@ listed under § Calls made while building.
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
 | `tools/vendor-materials.mjs` | copies zmh-materials' `lib` into `src/mat-*.js` (above) |
+| `tools/vendor-vfx.mjs` | copies zmh-vfx's `campfire-particles.mjs` and `campfire-boxes.mjs` into `src/` (above) |
 | `tools/vendor-anim.mjs` | copies zmh-anim's `lib` into `src/anim-*.js` and `tools/anim-snaps.mjs` (above); a new module is a row in its `FILES` and a name in `build.mjs`'s ORDER |
 | `tools/run.mjs` | the tuning runner: `--seeds N --from S --days D [--bad]` |
 
@@ -575,7 +579,7 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
 
 - **Which acts.** Every act in the vendored `ACTS` (chop, mine, pick, build, fish, forage, trap,
   cook, maintain) is drawn by `toolUse`, unless the settler carries a load (then the old work pose
-  with carrying arms). Squat, eat/sit, lie, bathe, look and talk are zmh-anim's moves (§ Motion); drop keeps Colony Sim's pose.
+  with carrying arms). Squat, eat/sit, lie, bathe, look and talk are zmh-anim's moves (§ Motion); setting an armful down (drop) is zmh-anim's `setDownArms` on the standing gait (§ Limbing and carrying); a drop with nothing in the arms, or a shoulder or dragged load, keeps the crouch it had.
 - **Bare hands.** `viewOf(s, prev, a, mult, sim)` reads the settler's current work step: `bare` is a
   step with no tool, which only matters for the acts whose tool is optional (build, forage, trap,
   cook: the hammer or knife was taken). Chop, mine and fish never run bare (their step fails).
@@ -627,8 +631,16 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   `V[1], V[5], V[9]`).
 - One particle fire per built campfire, 144 sprites each, at the site's ground point; the clock
   is the frame's real seconds, so the flame keeps its pace at any game speed and while paused.
-- The stones, the logs and the firelight are still Colony Sim's own code. They are not vendored
-  because zmh-vfx's `campfire-boxes.mjs` was ported from them and has the same numbers.
+- **The firelight is zmh-vfx's** (2026-12-06, ADR 0001 item 4): `src/campfire-boxes.js`, vendored by
+  `tools/vendor-vfx.mjs`, gives `campfireBoxesLight(t, { night, lit })` (0.8 m over the fire,
+  intensity 0.3 + 2.2 x night) and `CAMPFIRE_BOXES_GLSL.fireLight`, the GLSL `zmhVfxFireLight()` that
+  `LIGHT`'s `light()` adds (flicker 0.85 + 0.15 sin 13t sin 7.3t, falloff 1 / (1 + 0.09 d^2), colour
+  (1, 0.55, 0.22)). The module was ported from this game's own firelight, so the numbers and the
+  expression are the ones it replaced, term for term: the swap changes no pixel. Only the light is
+  used from that module; the hearth (a ring of ten hewn slabs and a cone of split logs) is Colony
+  Sim's campfire structure (`src/structures.js`), drawn in zmh-materials. The drive suite's row
+  "the firelight lights the ground in front of a built fire" sums the ground 1.6-2.6 m in front of
+  the hearth at 23:00, built against unbuilt.
 - `frame()` also returns `flames` (sprites drawn) and `emissiveBoxes` (box instances with the
   emissive flag) for the drive suite's three campfire rows.
 
@@ -845,7 +857,7 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   0.62 m), on the storage deck once it stands and behind it when full; stones in courses of six;
   site materials stack at the site, dropped loads where they fell. A carried log rides the shoulder,
   a dragged one trails from the hands, sticks are a bundle, stone is held in front. Stones are a
-  rough-hewn box (`stones.js`) in the kit's basalt. Pulling any log from a pile is fine (the CD).
+  rough-hewn box (zmh-materials' `hewnMesh`, `mat-hewn.js`, moved there from `stones.js` on 2026-12-06; a fix there made every stone its stated size, 2.6 cm a side bigger than before) in the kit's basalt. Pulling any log from a pile is fine (the CD).
 - **The call.** Once phase 1 is done a gold phone blinks first in the top bar; it opens the status
   report (what is built, logs in storage, each founder's lessons and lowest meter) with **Not yet**
   and **Make the call** (input `call`, replayable). The boat lands `ARRIVAL_HOURS` (3) later, shown
@@ -884,6 +896,20 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   render.js only places them. Stone with a shoulder load hangs from the left hand. Sim § carry checks
   that nothing passes through the trunk, neck or head capsules for 12 loads while walking (and that
   the old layout fails it).
+- **The arms are zmh-anim's** (2026-12-06, moves version 3 at e57ad85): `rig.js` `carryArms` is glue
+  round the kit's `carryArms(P, style, { fw, rt, s, load })`, worn after `gaitPose` (walking) or the
+  work pose (standing). Its only Colony Sim part is `load` for a shoulder carry: the pile lies 0.12 m
+  forward and 0.03 m right of the shoulder joint with its top at the highest item (capped at 0.12 m),
+  so the right hand rests on what `carryLayout` draws. The kit puts the elbows down and out under an
+  armful and leans the trunk back 0.06; a **dragged log** now hangs from a straight right arm behind
+  the hip with the body leaning into it (before, it was held at the armful's grips in front), and
+  render.js lays it from the right hand (`J[12]`) to the ground behind. **Setting an armful down**
+  (the `drop` act with an `arms` load) is the kit's `setDownArms`: its own group `drop:set`, so the
+  drop's crouch (0.3 m) does not stack on the kit's own 0.56 m, with `k` a smoothstep over 0.8 s of
+  work time from the act's start (`rig.actWt`), then held until the sim takes the load (a drop lasts a
+  game minute, 1.25 s at 1x). A shoulder or dragged load keeps its carry through the drop (**assumed,
+  not decided**: the kit has no shoulder set-down), and so does a drop with nothing in the arms
+  (picking up the pieces of a limb).
 - **Limbs in reach** (`trees.js`): `treeLimbs(isl, t)` is a tree's order-1 limbs whose cut, where the
   limb meets the trunk, is at `REACH` (2.0 m, assumed) or lower, a run from the lowest (a limb above
   one with no wood waits its turn), each with its cut, diameter, `cutMins`, lowest point and pieces.
@@ -918,8 +944,8 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   again (`buildable`'s margin), so seeds 28 and 44 sat at 99% of a lean-to for 20 days and never
   finished phase 1; a site with all its parts there is now always buildable. And `build.mjs` turns
   `export const a = 1, b = 2` into a declaration of `a` only, so the page threw `SH_U is not defined`
-  while the Node suites passed; the build now refuses a multi-name export statement.
-- **Checks.** Sim § carry (4 rows) and § limbing (6 rows: reach and order with a taller oak, pieces
+  while the Node suites passed; the build now refuses a multi-name export statement. The same shape bit again on 2026-12-06: `import { carryArms as wearCarry }` left `wearCarry` bound to nothing in the page (imports are removed, so a renamed one has no binding), so the build now refuses an import renamed with `as` too.
+- **Checks.** Sim § carry (6 rows: the last two that the arms are the kit's, an armful at its grips and a drag from a straight arm behind the hip, and that setting an armful down brings the hands to the ground) and § limbing (6 rows: reach and order with a taller oak, pieces
   on the ground, the effects in turn, the fell keeping none of a cut limb's wood, 3 days of seed 7,
   saves), § materials' buildable row; each negative-tested through `negtest.sh`. Drive suite: a
   carried load keeps its meshes as it moves; a limb falls leafy, then dust, gone within 2.5 s; the
@@ -957,7 +983,7 @@ pixels, is the evidence; the phone's own frame rate is not measured. Drive suite
 ### Motion
 
 Settlers walk on the zmh-anim kit's rules (plan colonysime, 2026-11-28). IK and the pose come from
-`anim-rig.js` and the locomotion from `anim-gait.js` (below). Work with tools is zmh-anim's tool use (§ Tools in hand); the stationary acts are zmh-anim's moves (below); drop and work while carrying are still Colony Sim's own poses.
+`anim-rig.js` and the locomotion from `anim-gait.js` (below). Work with tools is zmh-anim's tool use (§ Tools in hand); the stationary acts are zmh-anim's moves (below); carrying and setting an armful down are zmh-anim's `carryArms` and `setDownArms` worn on the gait (§ Limbing and carrying); only the work poses while carrying (a standing act with a load) are still Colony Sim's own.
 
 **The locomotion is zmh-anim's gait** (2026-12-06, ADR 0001 item 2; `anim-gait.js`, vendored by
 `tools/vendor-anim.mjs`). The kit's `gait.mjs` was transcribed from this file at f99d1b6; putting it
@@ -1101,6 +1127,58 @@ cycle with no planted feet, so the two are not comparable. Read the worst and th
 - G5 also requires natural step length and cadence at 2x and 4x: capping the tempo at 1 does not slide
   planted feet, it makes the body outrun them, which the slide rows alone cannot see. With that, the
   cap at 1 reds G5 (2x step 0.986 / 0.961 m); so does making the sliding cycle play from 2x.
+
+### Crossings: getting past a fallen log (2026-12-06)
+
+The CD's answers (2026-12-06): fallen logs, low branches, rocks and ledges, and steps the settlers
+build, all four; the router takes the quicker way, each obstacle costing its move's time plus a little
+effort. **This step does the first two as far as they exist on the island today**: the pieces of a
+fallen tree and of limbs cut off standing trees, lying on the ground or held up off it by a limb, and
+the low limbs still on standing trees. Rocks and ledges and built steps are next (TODO.md).
+
+- **The kit's contract** (zmh-anim 7c23281, `passFor` / `passPlace` / `passPose` / `passCost`; the
+  procedural-animation skill, "Hosting a pass: the placement contract"). sim.js asks `passFor` which
+  pass a piece calls for from its underside and top over the ground where the walk crosses it
+  (step-over to 0.45 m, climb-over to 1.05 m; a bar held up: duck at head height from 1.42 m, at chest
+  from 1.0 m, crawl from 0.42 m; nothing over 1.8 m), `passPlace` where it starts and ends, and rig.js
+  draws `passPose` there.
+- **sim.js** `crossingAhead` looks 8 m along the leg a settler is walking for the crossings on it,
+  nearest first: the pieces lying (`setAcross`, from `updateObstacles`, in a grid of nav cells and kept
+  beside the sim, not on it: a snapshot copies the sim's own fields) and the low limbs of standing trees
+  near the leg (`overheadOf`, worked out lazily per tree and cached by how many limbs are cut: the whole
+  island is 17,777 pieces and 2.8 s on seed 1). It looks again when the leg changes or every 3 m
+  (`step.look`, **in the save**: a throttle kept beside the sim made a restored run look sooner than
+  the unbroken one and diverge, which the replay row caught once passes were frequent). It inserts the pass's start into the path as a waypoint
+  (`cross: true`, with `step.cross`), and at the waypoint sets `s.pass` (`name`, `at`, `yaw`, `start`,
+  `end`, `period`, `t`; in the save, checked by `validateSnap`). `execStep` plays a pass before
+  anything else (`advancePass`): its clock in real seconds at 1x (48 game seconds each), the settler
+  moved from start to end with it, `act` `'pass'`; at the end the walk goes on, dropping waypoints
+  behind the line crossed. A task changed mid-pass waits for the pass to end.
+- **Assumed, not decided:** under a standing tree's limb a settler ducks only at head height
+  (`duck-head`); a lower limb is part of the tree, walked through as before, and standing limbs cost the
+  router nothing. Taking chest-high ducks and crawls under standing limbs too broke the day's rhythm
+  (12 suite rows red, 10 game days in 11 s): a settler going to a tree passes under its lowest limbs.
+  A leg more than 50 degrees off square to the piece, a piece no pass gets
+  past, a settler already inside the start, or one carrying a load for anything but a step-over, a duck
+  at head height or a step up, walks over as before (the gait climbs onto the log). A pass is played on
+  flat ground at the crossing's height (slopes are not tipped). A settler walks to the start, stops,
+  turns square and goes, as the passes start and end standing.
+- **The router** pays each cell a piece lies in the pass's time (`passCost` at its middle, times
+  `PASS_COST_UNIT`, the nav cost of a second lost), in place of the flat 1 it paid before; a piece no
+  pass suits still costs 1.
+- **rig.js** `viewOf` hands the pass over (`passOf`, its clock carried between ticks); `updateRig`
+  makes it its own group (`pass:<name>`, blended in and out like an act) in the gait's `held` mode;
+  `passRig` writes the ankles back as plants and follows the pelvis with the rig's place and facing.
+- **Checks.** Sim § crossings (6 rows; the sixth: under a standing tree's limb at head height a settler
+  ducks, under one at chest height walks through): the walk across seed 3's first fallen log plays the pass
+  `passFor` names and goes on beyond; the feet stay out of the log; a save taken half way over loads
+  still in the pass and ends where the unbroken run did; the router pays the pass's time; over a thick
+  log empty hands climb and an armful does not. Each negative-tested through `negtest.sh`.
+- **Measured** (run.mjs, 30 days): seeds 1-30 finished 30/30, median day 14.3 (range 10-20.3),
+  against 12.4 (10-19) with crossings switched off on the same build; seeds 31-60 30/30, median 12.8
+  (9-20.3) against 13 (8.3-18). Seed 1 over two days: about 9 head-height ducks a settler a day and a few
+  step-overs and climbs. The suite's stone-splitting row now waits for the seats (up to 12 days) rather
+  than looking at day 6, since seed 1 finishes them later.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
