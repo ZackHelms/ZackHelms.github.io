@@ -484,6 +484,14 @@ and every call made for them: `.claude/colony-sim.md`.
   > having to travel back-and-forth to the original base camp in order to save travel time at the
   > expense of discomfort.
 
+  The CD's addition (2026-12-07), verbatim:
+  > Phase 3 should also include upgrading the sleep lean-tos into cabins at the shore (build 2 cabins
+  > first and then deconstruct/ reclaim materials from the lean-tos). The beach camp will still be used
+  > as a main camp site focused on fishing and ocean related activities (gathering salt water for use in
+  > certain things, first will be to extract salt for food improvements, preserving meat, and more
+  > (later)). Also it makes sense to have a nice camp or small village or something near the shore. to
+  > welcome and train new settlers with lessons on the ways of the island.
+
   Where it meets the game as it is (2026-12-07): the founders start on the beach (no boat yet); phase 1
   ends with the call, and a boat (unmodelled) lands four newcomers, rations and the phase 2 tool crate
   3 hours later; the hunter already explores for the pond in phase 1 and the settlers swim there, and
@@ -495,9 +503,9 @@ and every call made for them: `.claude/colony-sim.md`.
   each of raspberries, blueberries and bananas ("I miscounted... 4 pois is fine"); **huts and beds
   become phase 3's cabins** (no separate huts). Proposed steps, each one shippable, every new block
   plugin-first (ADR 0001):
-  1. **The rowboat and its rower**: zmh-3d boat mesh, zmh-anim rowing and stepping out over the
-     gunwale, the island kit guaranteeing a landing beach; the founders row in on day 1 and every
-     delivery (the call's included) comes the same way, the rower rowing off once it is unloaded.
+  1. **The rowboat and its rower** (*done 2026-12-07*): zmh-3d's boats kit and island v3's beach,
+     zmh-anim's `row` and `sit-boat`; the founders row in on day 1 and the call's newcomers the same
+     way, walking up the boat and over its bow; the crate is set on the sand; the boatman rows off.
   2. **Rope from plant fibres** (phase 1): gathering fibre, twisting rope, rope binding logs where a
      build needs it.
   3. **The phase 2 boat's tools**, retroactive for started games: hand drill, hand tiller, rake,
@@ -512,6 +520,18 @@ and every call made for them: `.claude/colony-sim.md`.
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
      reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
      the walk.
+  9. **Phase 3, the beach camp grows** (the CD's addition): two cabins at the shore first, then the
+     lean-tos taken down and their logs and stone reclaimed; the beach camp stays a main camp for
+     fishing and the sea, where salt water is gathered and salt is made from it (first use: better
+     food and preserved meat; more later); and a small village by the shore that welcomes newcomers and
+     teaches them the island's ways (their lessons).
+  **Open questions for phase 3, to ask before it is built** (not blocking phases 1-2):
+  - Are there cabins at both camps (the shore's two replacing the lean-tos, and the fresh-water camp's
+    own), or are the shore's cabins the phase 3 cabins and the fresh-water camp only for rough sleeping?
+  - "Welcome and train new settlers": do newcomers arrive knowing no lessons and learn them faster at
+    the village (from a teacher, from the lessons the camp already knows), or something else?
+  - Salt: boiling sea water over a fire, or evaporation pans in the sun (or both, by phase)?
+  - More newcomers in phase 3: how many, and on what call?
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

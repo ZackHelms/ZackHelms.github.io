@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/water.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/water.mjs at commit 5d604e4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */

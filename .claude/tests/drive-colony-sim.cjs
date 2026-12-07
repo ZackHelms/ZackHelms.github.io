@@ -243,6 +243,39 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     !fire.err && !fire.why && fire.groundOff >= 0 && fire.groundOn >= fire.groundOff * 2 + 20, JSON.stringify(fire), true);
   check('an unbuilt campfire draws no flame', !fire.err && !fire.why && fire.offFlames === 0 && fire.offBoxes === 0, JSON.stringify(fire), true);
 
+  // 7b. the rowboat (the CD, 2026-12-07: "a row boat that brings them ... in from ocean to base camp
+  // landing area"): a new game opens with the four founders seated in it and its rower at the oars. On
+  // the boat at 07:00 (the clock only lights it), drawing it (hull, oars, rower and passengers) changes
+  // pixels round it; each passenger's pelvis is over their seat and the rower's hands close on the oar
+  // handles (zmh-anim's row move against main.js's oar grips). Then the trip is run out: the founders
+  // step ashore, the crate is on the sand, the boat goes, and the rows below see the camp as before.
+  const boat = await sky((T) => {
+    const G = window.__CS.G, sim = G.sim, B = G.boat;
+    if (!sim.boat || !B || !G.rower) return { why: 'no boat at load: ' + !!sim.boat + ' ' + !!B + ' ' + !!G.rower };
+    const k = G.R.cam, P = B.P;
+    Object.assign(k, { fly: null, tx: P.x, ty: 0.5, tz: P.z, dist: 8, pitch: 0.35, yaw: P.yaw + 2.2 });
+    const n = G.sim.settlers.length, rigs = [...G.rigs, G.rower], skins = [...G.sim.settlers.map((s) => window.__CS.skinOf(s.look)), window.__CS.skinOf(G.rower && window.__CS.ROWER.look)];
+    const colors = [...G.colors, G.rowerColors], all = new Set([...Array(n + 1).keys()]);
+    const draw = (boat, rg) => { G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 7 * 3600; G.R.frame(G.sim, rg, () => [], 1, { colors, selected: null, skins, boat, inBoat: all }); return T.px().data; };
+    const a = draw(B, rigs), b = draw(null, []);
+    let changed = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) changed++;
+    const seat = Object.entries(B.seats).map(([i, q]) => { const p = G.rigs[i].J[0]; return Math.hypot(p.x - q.o[0], p.z - q.o[2]) + Math.abs(p.y - (q.o[1] + 0.35)); });
+    const J = G.rower.J, hands = [Math.hypot(J[8].x - B.oars[0].grip[0], J[8].y - B.oars[0].grip[1], J[8].z - B.oars[0].grip[2]), Math.hypot(J[12].x - B.oars[1].grip[0], J[12].y - B.oars[1].grip[1], J[12].z - B.oars[1].grip[2])];
+    return { changed, seats: Object.keys(B.seats).length, seat: Math.max(...seat), hands: Math.max(...hands), move: G.rower.act };
+  });
+  check('a new game opens on the rowboat: the four founders seated, pelvis over the seat (within 12 cm), the rower at the oars with both hands on the handles (within 6 cm), and the boat drawn (3,000+ pixels change)',
+    boat && !boat.why && boat.seats === 4 && boat.seat < 0.12 && boat.hands < 0.06 && boat.move === 'row' && boat.changed > 3000, JSON.stringify(f2(boat)));
+  const ashore = await page.evaluate(() => {
+    const G = window.__CS.G, sim = G.sim, t0 = sim.t; G.speedIdx = 0;
+    while (sim.boat && sim.t - t0 < 4 * 3600) window.__CS.step(sim);
+    G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); G.prevBoat = null;
+    return { gone: !sim.boat, mins: Math.round((sim.t - t0) / 60), aboard: sim.settlers.filter((s) => s.aboard).length, crates: sim.crates.length };
+  });
+  await frames(6);
+  const boatAfter = await page.evaluate(() => ({ rower: !!window.__CS.G.rower, boat: !!window.__CS.G.boat }));
+  check('…the founders step ashore, their crate is set on the sand and the boat rows away (and is no longer drawn)', ashore.gone && ashore.aboard === 0 && ashore.crates === 1 && !boatAfter.rower && !boatAfter.boat, JSON.stringify({ ...ashore, ...boatAfter }));
+  await page.evaluate(() => { window.__CS.G.speedIdx = 1; });
+
   // 8. the settlers' bodies are zmh-anim skinned meshes posed on the GPU (bodies.js, anim-skin-gpu.js).
   // Every founder's skin is built within a few seconds of load (one per frame, capsules standing in),
   // after which a frame draws four skinned bodies and no capsules. Each body is drawn where its rig is:

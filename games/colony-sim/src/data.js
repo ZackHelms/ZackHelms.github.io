@@ -119,7 +119,10 @@ export const NEWCOMERS = [
   },
 ];
 export const ARRIVAL_RATIONS = 24;           // dried meals the boat brings (assumed)
-export const ARRIVAL_HOURS = 3;              // game hours from the call to the boat landing (assumed)
+export const ARRIVAL_HOURS = 3;              // game hours from the call to the rowboat setting out (assumed)
+// The rowboat's rower (the CD, 2026-12-07: "one person always on the boat rowing"), not a settler: a
+// boatman from the mainland who rows every trip. The look is assumed.
+export const ROWER = { name: 'The boatman', look: { body: 'workwear', skin: '#a8774f', hair: '#7a7a74', hairStyle: 'short', beard: true, shirt: '#2c3e57', pants: '#3b3a36', boots: '#2a1f17', hat: '#23344a', height: 1.0, width: 1.04 } };
 
 // Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
 // brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.

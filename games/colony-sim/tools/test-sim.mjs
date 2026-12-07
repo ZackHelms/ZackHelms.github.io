@@ -10,6 +10,13 @@ export function check(name, cond, detail) {
 }
 const sections = [];
 const section = (name, fn) => sections.push({ name, fn });
+// The sim as the scenario tests use it: a new game starts with everyone ashore and no boat in (the
+// founders' rowboat trip over), so a scene set on the first tick plays. The trip itself is tested in
+// section 'boat', and the whole-game runs (determinism, round trips, ten days of five seeds) keep it.
+async function simAshore() {
+  const M = await import('../src/sim.js');
+  return { ...M, createSim: (seed, o = {}) => M.createSim(seed, { ashore: true, ...o }) };
+}
 
 /* ---------------- rng ---------------- */
 section('rng', async () => {
@@ -137,8 +144,8 @@ section('nav', async () => {
 /* ---------------- sim core ---------------- */
 const DAY = 86400;
 section('sim', async () => {
-  const S = await import('../src/sim.js');
-  const { createSim, step, runFor, snapshot, restore, simHash, eff, clockOf } = S;
+  const S = await simAshore();
+  const { step, runFor, snapshot, restore, simHash, eff, clockOf } = S, { createSim } = await import('../src/sim.js');
   const e = [0, 25, 50, 65, 80, 90, 100].map(eff), want = [0, 0.5, 1, 1, 1, 1.1, 1.2];
   check('eff at 0/25/50/65/80/90/100', e.every((v, i) => Math.abs(v - want[i]) < 1e-9), e.join(','));
   check('clock starts day 1 06:00', (() => { const c = clockOf(createSim(1)); return c.day === 1 && c.hour === 6 && c.minute === 0; })());
@@ -177,13 +184,13 @@ section('sim', async () => {
   check('no task runs longer than 12 game hours', !longT.length, longT.join(' '));
 
   // ocean bath caps at 70
-  const sb = createSim(2), sbs = sb.settlers[1];
+  const sb = S.createSim(2), sbs = sb.settlers[1];
   sbs.m.clean = 10; S.assignTask(sb, sbs, 'bathe', { pinned: true });
   let maxClean = 0; for (let i = 0; i < 6 * 3600 / S.TICK; i++) { step(sb); maxClean = Math.max(maxClean, sbs.m.clean); if (sbs.stats.baths) break; }
   check('ocean bath happened and cleanliness stayed ≤ 70', sbs.stats.baths >= 1 && maxClean <= 70.0001, 'baths ' + sbs.stats.baths + ' max ' + maxClean.toFixed(1));
 
   // collapse from exhaustion in the forest: sleeps there, wakes at ≤ 50
-  const sc = createSim(3), sct = sc.settlers[2];
+  const sc = S.createSim(3), sct = sc.settlers[2];
   const far = sc.isl.trees.find(t => Math.hypot(t.x - sc.isl.camp.x, t.z - sc.isl.camp.z) > 150);
   sct.x = far.x + 1.5; sct.z = far.z; sct.m.energy = 0.5; sct.m.hunger = 90; sct.task = null; sct.plan = [];
   let slept = false, woke = null;
@@ -194,7 +201,7 @@ section('sim', async () => {
 
 /* ---------------- minds ---------------- */
 section('minds', async () => {
-  const S = await import('../src/sim.js'), B = await import('../src/brain.js');
+  const S = await simAshore(), B = await import('../src/brain.js');
   const { LESSONS } = await import('../src/data.js');
   const sim = S.createSim(3), bram = sim.settlers[1];
   let tries = 0; while (!bram.lessons.overwork && tries < 40) { B.learnEvent(sim, bram, 'overwork'); tries++; }
@@ -230,7 +237,7 @@ section('minds', async () => {
   check('the leader follows the goals board (tool bench moved first: built before the lean-to)', order.indexOf('toolbench') >= 0 && order.indexOf('toolbench') < order.indexOf('leanto'), order.join(','));
 
   // replay: seed + recorded inputs reproduce the run
-  const live = S.createSim(9), R = (await import('../src/rng.js')).makeRng(77);
+  const live = (await import('../src/sim.js')).createSim(9), R = (await import('../src/rng.js')).makeRng(77);   // with the founders' boat, as replay makes it
   for (let k = 0; k < 20; k++) {
     S.runFor(live, R.range(600, 12000));
     const s = live.settlers[R.int(0, 3)];
@@ -243,7 +250,7 @@ section('minds', async () => {
 
 /* ---------------- review fixes (2026-11-26 final review) ---------------- */
 section('review', async () => {
-  const S = await import('../src/sim.js'), B = await import('../src/brain.js');
+  const S = await simAshore(), B = await import('../src/brain.js');
   const at = (sim, hour) => { while (Math.abs((sim.t % 86400) / 3600 - hour) > 1e-6) S.step(sim); };
   // "Later" on sleep after the late-night lesson: refused, even when an earlier Later is still running
   const a = S.createSim(4), k = a.settlers[2];
@@ -310,7 +317,7 @@ section('review', async () => {
 
 /* ---------------- economy ---------------- */
 section('economy', async () => {
-  const S = await import('../src/sim.js'), D = await import('../src/data.js');
+  const S = await simAshore(), D = await import('../src/data.js');
   const forceBuilt = (sim, type, goal) => {
     const pos = sim.lay.slots[type];
     const B = D.BUILDINGS[type];
@@ -348,7 +355,7 @@ section('economy', async () => {
 
 /* ---------------- materials (CD, 2026-12-05: real trees, logs by size, stones by size, seats, the call) ---------------- */
 section('materials', async () => {
-  const S = await import('../src/sim.js'), B = await import('../src/brain.js'), T = await import('../src/trees.js');
+  const S = await simAshore(), B = await import('../src/brain.js'), T = await import('../src/trees.js');
   const M = await import('../src/materials.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
   const R = await import('../src/rig.js'), ST = await import('../src/structures.js');
   // a tree's yield is what it looks like: whole feet, 8 ft at most, and 8 ft the commonest length
@@ -413,7 +420,9 @@ section('materials', async () => {
   const ok = S.callMainland(k), again = S.callMainland(k);
   S.runFor(k, (D.ARRIVAL_HOURS + 0.1) * 3600);
   check('the call is refused before phase 1 and once made', early === false && ok === true && again === false, [early, ok, again].join(','));
-  check('…and the boat lands four with ' + D.ARRIVAL_RATIONS + ' dried rations and a sledgehammer, hand planer and large saws', k.settlers.length === 8 && S.foodCount(k, 'dried') >= before + D.ARRIVAL_RATIONS - 4 && D.CRATE_TOOLS.every((t) => k.tools[t] && k.tools[t].cond === 100), k.settlers.length + ' settlers, ' + S.foodCount(k, 'dried') + ' dried');
+  const rowing = k.boat && k.boat.trip === 'call' && k.boat.leg === 'in' && k.settlers.slice(4).every((s) => s.aboard && s.aboard.m == null) && !D.CRATE_TOOLS.some((t) => k.tools[t]);
+  S.runFor(k, 2 * 3600);
+  check('…and the rowboat brings four, who step ashore, with ' + D.ARRIVAL_RATIONS + ' dried rations and a sledgehammer, hand planer and large saws in its crate', rowing && !k.boat && k.call.landed != null && k.settlers.length === 8 && k.settlers.every((s) => !s.aboard) && k.crates.length === 1 && S.foodCount(k, 'dried') >= before + D.ARRIVAL_RATIONS - 4 && D.CRATE_TOOLS.every((t) => k.tools[t] && k.tools[t].cond === 100), JSON.stringify({ rowing, boat: k.boat && k.boat.leg, n: k.settlers.length, dried: S.foodCount(k, 'dried'), crates: k.crates.length }));
   const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(k))));
   check('…and a save with eight settlers restores, the newcomers with their own looks', back.settlers.length === 8 && back.settlers[5].look === D.NEWCOMERS[1].look);
   const v1 = JSON.parse(JSON.stringify(S.snapshot(S.createSim(5)))); v1.v = 1;
@@ -563,7 +572,7 @@ section('carry', async () => {
 // from the far side; the router pays the pass's time for the cells the log lies in; a save taken
 // half way over finishes the same.
 section('crossings', async () => {
-  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
+  const S = await simAshore(), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
   const { heightAt } = await import('../src/island-terrain.js');
   const sim = S.createSim(3);
   while (!Object.keys(sim.world.fallen).length) S.step(sim);
@@ -676,15 +685,15 @@ section('crossings', async () => {
 // (turning round on the top first), and goes round one too high to climb or one it cannot climb with
 // a load; the router pays the climbs' time for the cells under it; a save taken mid-turn ends the same.
 section('ledges', async () => {
-  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
+  const S = await simAshore(), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
   const I = await import('../src/island-terrain.js');
-  const sim0 = S.createSim(1);
+  const sim0 = S.createSim(1), sim2 = S.createSim(1, { islandV: 2 });
   const old = JSON.parse(JSON.stringify(S.snapshot(sim0))); delete old.islandV;
-  const r1 = S.restore(old), r2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim0))));
-  check('a new game is on the island kit\'s version 2 with its ledges; a save from before them loads on version 1, a new save on 2',
-    sim0.islandV === 2 && sim0.isl.version === 2 && sim0.isl.ledges.length >= 16 && r1.isl.version === 1 && r1.isl.ledges.length === 0 && r1.islandV === 1 && r2.isl.version === 2 && r2.isl.ledges.length === sim0.isl.ledges.length,
-    JSON.stringify({ v: sim0.isl.version, n: sim0.isl.ledges.length, old: [r1.isl.version, r1.islandV, r1.isl.ledges.length], now: [r2.isl.version, r2.isl.ledges.length] }));
-  check('…and version 1 is the same ground and trees under them', Buffer.from(r1.isl.h.buffer).equals(Buffer.from(sim0.isl.h.buffer)) && JSON.stringify(r1.isl.trees) === JSON.stringify(sim0.isl.trees));
+  const r1 = S.restore(old), r2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim0)))), r3 = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim2))));
+  check('a new game is on the island kit\'s version 3 with its ledges and its beach; a save from before the ledges loads on version 1, one from before the beach on 2, a new save on 3',
+    sim0.islandV === 3 && sim0.isl.version === 3 && sim0.isl.ledges.length >= 16 && !!sim0.isl.beach && r1.isl.version === 1 && r1.isl.ledges.length === 0 && r1.islandV === 1 && r3.isl.version === 2 && !r3.isl.beach && r3.isl.ledges.length === sim0.isl.ledges.length && r2.isl.version === 3 && r2.isl.ledges.length === sim0.isl.ledges.length,
+    JSON.stringify({ v: sim0.isl.version, n: sim0.isl.ledges.length, old: [r1.isl.version, r1.islandV, r1.isl.ledges.length], v2: r3.isl.version, now: [r2.isl.version, r2.isl.ledges.length] }));
+  check('…and version 1 is the same ground and trees under them as version 2', Buffer.from(r1.isl.h.buffer).equals(Buffer.from(sim2.isl.h.buffer)) && JSON.stringify(r1.isl.trees) === JSON.stringify(sim2.isl.trees));
   // a test ledge 5 m long and 4 deep on open level grass near the camp (none of the island's own: those
   // keep 62 m off), crossed along its depth from 7 m before it to 7 m beyond
   const isl = sim0.isl, clear = (x, z) => isl.trees.every((t) => Math.hypot(t.x - x, t.z - z) > 4) && isl.rocks.every((r) => Math.hypot(r.x - x, r.z - z) > 4) && isl.bushes.every((b) => Math.hypot(b.x - x, b.z - z) > 3);
@@ -763,7 +772,7 @@ section('ledges', async () => {
 // and down it with stairs-down, feet on the treads; a save taken on the flight ends where the unbroken
 // run did. Each check has a negative row (unbuilt steps are never taken).
 section('steps', async () => {
-  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), St = await import('../src/steps.js'), N = await import('../src/nav.js');
+  const S = await simAshore(), R = await import('../src/rig.js'), St = await import('../src/steps.js'), N = await import('../src/nav.js');
   const I = await import('../src/island-terrain.js'), A = await import('../src/anim-moves.js'), B = await import('../src/brain.js');
   // where: seeds 1-10, each searched once
   const bad = [], found = {}; let worstMs = 0;
@@ -916,7 +925,7 @@ section('steps', async () => {
 section('limbing', async () => {
   // CD, 2026-12-06: the limbs in reach come off a standing tree first, each cut up where it fell and
   // carried home; then on to another tree with limbs in reach, or the tree felled
-  const T = await import('../src/trees.js'), S = await import('../src/sim.js'), I = await import('../src/island-terrain.js');
+  const T = await import('../src/trees.js'), S = await simAshore(), I = await import('../src/island-terrain.js');
   const isl = await island(1);
   let bad = 0, limbed = 0, kinds = {};
   for (const t of isl.trees) {
@@ -1153,7 +1162,7 @@ section('moves', async () => {
 // WATER_Y times their height under the surface; they walk to the beach, wade straight in past the
 // walking map (the sea is not walkable) and back out. Each row has a negative test in negtest.sh.
 section('bathing', async () => {
-  const S = await import('../src/sim.js'), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
+  const S = await simAshore(), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
   const R = await import('../src/rig.js'), I = await import('../src/island-terrain.js');
   const LOOKS = [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => f.look), depth = (look) => D.BATH_DEPTH * (look.height || 1);
   // where the sea is deep enough for each body, on ten islands
@@ -1162,10 +1171,10 @@ section('bathing', async () => {
     const sim = S.createSim(seed), b = sim.lay.bath;
     for (const look of LOOKS) {
       const w = sim.lay.wadeFor(depth(look)), h = w ? I.heightAt(sim.isl, w.x, w.z) : NaN, d = w ? Math.hypot(w.x - b.x, w.z - b.z) : NaN;
-      if (!(Math.abs(h + depth(look)) < 0.01 && d < 10)) off.push(seed + '/' + look.height + ':' + h.toFixed(3) + '@' + d.toFixed(1)); else seen.push(d);
+      if (!(Math.abs(h + depth(look)) < 0.01 && d < 14)) off.push(seed + '/' + look.height + ':' + h.toFixed(3) + '@' + d.toFixed(1)); else seen.push(d);
     }
   }
-  check('each settler\'s bath spot is zmh-anim\'s water depth times their height under the sea (BATH_DEPTH = WATER_Y; within 1 cm, 8 bodies on 10 islands), under 10 m out from the beach',
+  check('each settler\'s bath spot is zmh-anim\'s water depth times their height under the sea (BATH_DEPTH = WATER_Y; within 1 cm, 8 bodies on 10 islands), under 14 m out from the beach (version 3 runs out at 1 in 12)',
     D.BATH_DEPTH === MV.WATER_Y && !off.length, off.length ? off.slice(0, 6).join(' ') : 'out ' + Math.min(...seen).toFixed(1) + '-' + Math.max(...seen).toFixed(1) + ' m', true);
 
   // a bath played through: washes at their spot, then walks out of the water and up to camp
@@ -1261,7 +1270,7 @@ section('gait', async () => {
 
 /* ---------------- trodden ground ---------------- */
 section('wear', async () => {
-  const S = await import('../src/sim.js'), { TUNE } = await import('../src/data.js');
+  const S = await simAshore(), { TUNE } = await import('../src/data.js');
   const sim = S.createSim(1), isl = sim.isl, C = isl.CELL, near = new Set(), walked = new Set();
   const far = (() => { for (let i = isl.W * isl.H - 1; i >= 0; i--) if (isl.cover[i] === 0) return i; })();   // a sea cell nobody treads
   sim.world.wear[far] = 1;
@@ -1288,6 +1297,78 @@ section('wear', async () => {
   const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim))));
   const old = JSON.parse(JSON.stringify(S.snapshot(sim))); delete old.world.wear;
   check('wear: kept in the save, and a save from before it loads with none', JSON.stringify(back.world.wear) === JSON.stringify(sim.world.wear) && JSON.stringify(S.restore(old).world.wear) === '{}');
+});
+
+/* ---------------- the rowboat ---------------- */
+// One rowboat makes every trip (the CD, 2026-12-07): a new game's founders row in from the sea, beach
+// at the landing, walk up the boat and over its bow onto the sand one by one, their crate is set on
+// the sand, and the rower backs the boat off, turns it and rows away; the call's newcomers come the
+// same way (section 'minds'). Its keel stays off the ground on the way in and out and comes to the
+// ground at the shore; a save mid-trip plays on the same; a save from before the boat has none.
+section('boat', async () => {
+  const S = await import('../src/sim.js'), Bt = await import('../src/boat.js'), RB = await import('../src/boat-rowboat.js');
+  const I = await import('../src/island-terrain.js'), T = await import('../src/trees.js'), N = await import('../src/nav.js');
+  // the keel's least clearance over the ground at a pose (sampled every 10 cm stem to stern)
+  const clear = (isl, P) => { let c = Infinity; for (let bx = RB.ROWBOAT.stern; bx <= RB.ROWBOAT.stem; bx += 0.1) { const w = Bt.toWorld(P, bx, RB.hullAt(bx).keel, 0); c = Math.min(c, w[1] - I.heightAt(isl, w[0], w[2])); } return c; };
+  const trip = (sim) => {
+    const q = { legs: [], minClear: Infinity, beachClear: null, aboardRan: 0, ashoreBy: null, goneBy: null, passable: true, onDeck: 0, deckOK: true, crateDry: null };
+    for (let i = 0; i < 2000 && sim.boat; i++) {
+      S.step(sim);
+      if (!sim.boat) { q.goneBy = sim.t; break; }
+      const B = sim.boat, P = Bt.boatPose(B, S.pathOf(sim));
+      if (!q.legs.length || q.legs[q.legs.length - 1] !== B.leg) q.legs.push(B.leg);
+      if (B.leg === 'ashore') { if (q.beachClear == null) q.beachClear = clear(sim.isl, P); } else q.minClear = Math.min(q.minClear, clear(sim.isl, P));
+      for (const s of sim.settlers) {
+        if (s.aboard && s.task) q.aboardRan++;
+        // walking out inside the hull (short of the stem), a walker stands on the boat's deck, over the sea floor
+        if (s.aboard && s.aboard.m != null) { const lp = Bt.toBoat(P, s.x, s.z); if (lp[0] < RB.ROWBOAT.stem - 0.3) { q.onDeck++; if (!(T.surfaceAt(sim.isl, s.x, s.z) > I.heightAt(sim.isl, s.x, s.z) + 0.02)) q.deckOK = false; } }
+      }
+      if (q.ashoreBy == null && sim.settlers.every((s) => !s.aboard)) {
+        q.ashoreBy = sim.t;
+        q.passable = sim.settlers.every((s) => { const p = N.nearestPassable(sim.nav, { x: s.x, z: s.z }); return Math.hypot(p.x - s.x, p.z - s.z) < 1e-6; });
+      }
+    }
+    q.crateDry = sim.crates.length ? I.heightAt(sim.isl, sim.crates[0].x, sim.crates[0].z) : null;
+    return q;
+  };
+  const okTrip = (q, t0) => q.legs.join() === 'in,ashore,back,turn,out' && q.minClear >= 0 && q.beachClear >= 0 && q.beachClear < 0.08 && q.aboardRan === 0
+    && q.ashoreBy != null && q.ashoreBy - t0 < 1.2 * 3600 && q.goneBy != null && q.goneBy - t0 < 2.2 * 3600 && q.passable && q.onDeck > 0 && q.deckOK && q.crateDry > 0.05;
+  const bad = [], seen = [];
+  for (const seed of [1, 2, 3, 7, 11, 44, 1234]) {
+    const sim = S.createSim(seed), t0 = sim.t;
+    const seated = sim.settlers.every((s) => s.aboard && s.aboard.m == null && s.act === 'sit-boat') && sim.boat.trip === 'founders' && sim.boat.leg === 'in';
+    const q = trip(sim);
+    if (!seated || !okTrip(q, t0)) bad.push(seed + ':' + JSON.stringify({ seated, ...q, minClear: +q.minClear.toFixed(3), beachClear: q.beachClear && +q.beachClear.toFixed(3) }));
+    else seen.push(((q.ashoreBy - t0) / 60).toFixed(0) + '/' + ((q.goneBy - t0) / 60).toFixed(0) + ' min');
+  }
+  check('the founders row in seated (doing nothing else), beach with the keel touching the beach (under 8 cm clear, never through it on the way in or out), walk up the boat on its deck and step onto open ground within 72 game minutes; their crate is on dry sand and the boat gone within 132 (7 seeds)', !bad.length, bad.length ? bad.slice(0, 2).join(' ') : seen.join(' '));
+  // an island made before the beach: the old landing's bank
+  const ob = [];
+  for (const seed of [1, 44]) { const sim = S.createSim(seed, { islandV: 2 }), t0 = sim.t, q = trip(sim); if (!okTrip({ ...q, crateDry: q.crateDry > 0.05 ? q.crateDry : 1 }, t0)) ob.push(seed + ':' + JSON.stringify({ ...q, minClear: +q.minClear.toFixed(3) })); }
+  check('…and on an island made before the beach (version 2) the boat comes in to the old landing\'s bank the same way', !ob.length, ob.join(' '));
+  // a save mid-trip: at each leg's middle, a round trip plays on identically
+  const mid = [];
+  // (run one after the other, as the page would: the nav's obstacles and the boat's deck are one per page)
+  for (const ticks of [120, 266, 320, 355, 400]) {
+    const a = S.createSim(5); for (let i = 0; i < ticks; i++) S.step(a);
+    const leg = a.boat && a.boat.leg, walking = !!(a.boat && a.boat.aboard.some((id) => a.settlers[id].aboard.m != null)), snap = JSON.parse(JSON.stringify(S.snapshot(a)));
+    S.runFor(a, 2 * 3600 + 600 * S.TICK);
+    const b = S.restore(snap); S.runFor(b, 2 * 3600 + 600 * S.TICK);
+    mid.push(S.simHash(a) === S.simHash(b) ? leg + (leg === 'ashore' && walking ? '+walk' : '') : ticks + ':' + leg + ' differs');
+  }
+  check('a save taken on each leg (in, ashore with someone walking out, back, turn, out) plays on as the unbroken run did', mid.join() === 'in,ashore+walk,back,turn,out', mid.join());
+  // a save from before the boat: everyone ashore, no boat, no crate
+  const pre = JSON.parse(JSON.stringify(S.snapshot(S.createSim(6, { ashore: true })))); delete pre.boat; delete pre.crates;
+  const r = S.restore(pre);
+  check('a save from before the rowboat loads with everyone ashore, no boat and no crate', r.boat === null && r.crates.length === 0 && r.settlers.every((s) => !s.aboard));
+  // the deck: a walker in the hull stands on its floor, a thwart's top where they cross it, the stem's top over the bow
+  const P = { x: 0, z: 0, yaw: 0.7 }, at = (bx, bz) => { const w = Bt.toWorld(P, bx, 0, bz); return Bt.deckAt(P, w[0], w[2]); };
+  const fl = at(-0.8, 0.1), th = at(Bt.SEATS[2].x, 0), st = at(2.0, 0), off = at(0, 0.9);
+  check('the boat\'s deck: the floorboards, a thwart\'s top, the stem\'s top, and nothing outside the hull', Math.abs(fl - (Bt.BOAT.lift + RB.ROWBOAT.floor)) < 1e-9 && Math.abs(th - (Bt.BOAT.lift + Bt.SEATS[2].top)) < 1e-9 && st > th && off === null, [fl, th, st, off].map((v) => v == null ? v : v.toFixed(3)).join(' '));
+  // the oars: in the rower's hands they pivot in the locks, each hand on the oar on its own side
+  const G = Bt.oarGrips(P, 0.2, 1), L = RB.ROWBOAT.rowing.locks, ls = Bt.toWorld(P, ...L.starboard), lp = Bt.toWorld(P, ...L.port);
+  const reach = G.map((g) => Math.hypot(g.grip[0] - g.lock[0], g.grip[1] - g.lock[1], g.grip[2] - g.lock[2]));
+  check('the oars: the left hand on the starboard oar and the right on the port, each grip the oar\'s reach from its lock', Math.hypot(G[0].lock[0] - ls[0], G[0].lock[2] - ls[2]) < 1e-9 && Math.hypot(G[1].lock[0] - lp[0], G[1].lock[2] - lp[2]) < 1e-9 && reach.every((d) => Math.abs(d - (RB.ROWBOAT.oar.inboard - RB.ROWBOAT.oar.grip)) < 0.01), reach.map((d) => d.toFixed(3)).join(' '));
 });
 
 for (const s of sections) {

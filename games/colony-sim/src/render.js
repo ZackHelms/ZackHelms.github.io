@@ -16,6 +16,8 @@ import { DAY, built } from './sim.js';
 import { lookColors } from './anim-figure.js';
 import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.js';
 import { TOOL_MATERIALS, toolMesh } from './handtools.js';
+import { BOAT_MATERIALS, boatMesh, oarMesh, oarFrame } from './boat-rowboat.js';
+import { BOAT, CRATE } from './boat.js';
 import { workBoxes, workTools, carryLayout } from './rig.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 import { campfireBoxesLight, CAMPFIRE_BOXES_GLSL } from './campfire-boxes.js';
@@ -446,11 +448,14 @@ export function makeRenderer(canvas, isl) {
     o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
   }
   // hand tools: one VAO per tool, built the first time it is drawn; colours by material, linear
+  // (and zmh-3d's rowboat and its oars, drawn the same way: 'boat:hull', 'boat:oar')
   const toolVAOs = new Map(), toolCols = TOOL_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
+  const boatCols = BOAT_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
   function toolVAO(name) {
     let o = toolVAOs.get(name); if (o) return o;
-    const m = toolMesh(name), n = m.pos.length / 3, C = new Float32Array(n * 3);
-    for (let v = 0; v < n; v++) C.set(toolCols[m.mat[v]], v * 3);
+    const m = name === 'boat:hull' ? boatMesh() : name === 'boat:oar' ? oarMesh() : toolMesh(name), cols = name.startsWith('boat:') ? boatCols : toolCols;
+    const n = m.pos.length / 3, C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(cols[m.mat[v]], v * 3);
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     buf(m.pos, 0, 3, gl.FLOAT, false); buf(m.nrm, 1, 3, gl.FLOAT, false); buf(C, 2, 3, gl.FLOAT, false);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
@@ -853,6 +858,9 @@ export function makeRenderer(canvas, isl) {
       gl.useProgram(P.box.p);
     }
     dyn.length = 0; buildDynamic(sim, rigs, t); fallLogs(rt);
+    // the crate: in the boat until it is set on the sand, and every crate set there since
+    if (opts.boat && opts.boat.crate) { const q = opts.boat.crate; box(dyn, q[0], q[1], q[2], CRATE.half[0] * 2, CRATE.half[1] * 2, CRATE.half[2] * 2, opts.boat.crateYaw, CRATE_C); }
+    for (const q of sim.crates || []) box(dyn, q.x, heightAt(isl, q.x, q.z) - 0.02, q.z, CRATE.half[0] * 2, CRATE.half[1] * 2, CRATE.half[2] * 2, q.yaw, CRATE_C);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
@@ -887,7 +895,17 @@ export function makeRenderer(canvas, isl) {
     }
     // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
     let tools = 0;
-    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) {
+    const drawn = [];
+    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) drawn.push({ tool, frame: F });
+    // the rowboat and its oars (main.js boatScene): the hull in the boat's frame, the oars between
+    // their locks and the rower's hands
+    const BS = opts.boat;
+    if (BS) {
+      const c = Math.cos(BS.P.yaw), sn = Math.sin(BS.P.yaw);
+      drawn.push({ tool: 'boat:hull', frame: { o: [BS.P.x, BOAT.lift + BS.P.y0, BS.P.z], x: [c, 0, sn], y: [0, 1, 0], z: [-sn, 0, c] } });
+      for (const q of BS.oars) drawn.push({ tool: 'boat:oar', frame: oarFrame(q.lock, q.grip) });
+    }
+    for (const { tool, frame: F } of drawn) {
       if (!tools++) { gl.useProgram(P.tool.p); setCommon(P.tool, P.tool.U, env, t, fire); }
       const o = toolVAO(tool), U = P.tool.U;
       gl.uniform3fv(U.uO, F.o); gl.uniform3fv(U.uX, F.x); gl.uniform3fv(U.uY, F.y); gl.uniform3fv(U.uZ, F.z);
@@ -915,7 +933,7 @@ export function makeRenderer(canvas, isl) {
     gl.bindVertexArray(wVAO); gl.drawArrays(gl.TRIANGLES, 0, wCount);
     // shadows and the selection ring
     discs.length = 0;
-    for (let i = 0; i < rigs.length; i++) { const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
+    for (let i = 0; i < rigs.length; i++) { if (opts.inBoat && opts.inBoat.has(i)) continue; const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
     gl.useProgram(P.disc.p); gl.uniformMatrix4fv(P.disc.U.uVP, false, VP);
     gl.bindBuffer(gl.ARRAY_BUFFER, discI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(discs), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(discI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, discs.length / 8);
@@ -953,7 +971,7 @@ export function makeRenderer(canvas, isl) {
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
-  const STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  const CRATE_C = [0.62, 0.47, 0.3], STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
   // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
   // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
   // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).

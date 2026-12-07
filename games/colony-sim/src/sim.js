@@ -9,7 +9,8 @@ import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAUL
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
-import { fallenPieces, setFallen, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
+import { fallenPieces, setFallen, setDeck, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
+import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace } from './anim-moves.js';
 
 export const TICK = 10;
@@ -72,6 +73,8 @@ export function layoutOf(isl) {
 }
 
 /* ------------------------------ creation ------------------------------ */
+// opts.ashore: everyone starts on the landing with no boat in (the founders' trip already over), for
+// tests that set a scene on the first tick.
 // opts.islandV: the island kit's version to make the island with (a new game the newest; a save the
 // one it was started on, so a game begun before the ledges keeps its island: the CD, 2026-12-07).
 export function createSim(seed, opts = {}) {
@@ -83,14 +86,18 @@ export function createSim(seed, opts = {}) {
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
-    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
+    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
   FOUNDERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, true)));
   for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21);
-  event(sim, null, 'landed', 'The four come ashore with one crate of rations and one set of tools.');
-  setFallen([]);   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page)
+  // what a walker stands on starts as bare ground (trees.js keeps it one-per-page), and the router
+  // knows the ledges' costs from the start (a restored game sets both in restore(); a new one left
+  // them until the first tree fell, so a save taken before then routed differently when loaded)
+  updateObstacles(sim); setDeck(null);
+  // they come in by rowboat (the CD, 2026-12-07), and step ashore when it beaches
+  if (!opts.ashore) launchBoat(sim, 'founders', sim.settlers.map((s) => s.id), { crate: true });
   return sim;
 }
 
@@ -590,6 +597,7 @@ function releaseTask(sim, s, T) {
 }
 
 function runSettler(sim, s, dt) {
+  if (s.aboard) return;   // in the boat: the trip moves them (stepBoat)
   if (!s.task) { think(sim, s); if (!s.task) return; }
   if (sim.tick % 30 === s.id % 30) checkInterrupts(sim, s);
   const r = execStep(sim, s, dt);
@@ -1051,16 +1059,97 @@ export function callMainland(sim) {
   event(sim, lead, 'call', (lead ? lead.name : 'The leader') + ' called the mainland: the camp is ready for four more. A boat is on its way.');
   return true;
 }
+// The call's boat sets out when it is due (and the last one has gone): the newcomers come in on it and
+// step ashore as the founders did; their rations and tools come off it in a crate.
 function arrivals(sim) {
-  if (!sim.call || sim.call.landed != null || sim.t < sim.call.arrive) return;
-  sim.call.landed = sim.t;
+  if (!sim.call || sim.call.landed != null || sim.call.boat != null || sim.boat || sim.t < sim.call.arrive) return;
+  sim.call.boat = sim.t;
   const k0 = sim.settlers.length;
   NEWCOMERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, false)));
   const S = sim.settlers;
   for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(sim.R.social.next() * 21); }
-  addFood(sim, 'dried', ARRIVAL_RATIONS);
-  for (const k of CRATE_TOOLS) sim.tools[k] = { cond: 100, by: null };
-  event(sim, null, 'arrive', 'The boat landed: ' + NEWCOMERS.map((f) => f.name).join(', ') + ' came ashore with ' + ARRIVAL_RATIONS + ' dried rations and a crate of tools: a sledgehammer, a hand planer and large saws.');
+  launchBoat(sim, 'call', S.slice(k0).map((x) => x.id), { crate: true, rations: ARRIVAL_RATIONS, tools: CRATE_TOOLS.slice() });
+  event(sim, null, 'boat', 'A rowboat is coming in from the mainland with ' + NEWCOMERS.map((f) => f.name).join(', ') + '.');
+}
+
+/* ------------------------------ the rowboat ------------------------------ */
+// One rowboat makes every trip (the CD, 2026-12-07): it rows in from 70 m out, beaches, its
+// passengers walk up it and over the bow one by one, its crate is set on the sand, and its rower
+// backs it off, turns it and rows away. Its passengers are aboard (s.aboard: their seat, and once
+// they stand, how far along their way out they are) and do nothing else until they are ashore.
+// Where it goes is boat.js's; the path is the island's, so it is kept beside the nav, not saved.
+const PATHS = new WeakMap();
+export function pathOf(sim) { let p = PATHS.get(sim.isl); if (!p) { p = boatPath(sim.isl, sim.lay); PATHS.set(sim.isl, p); } return p; }
+function launchBoat(sim, trip, ids, cargo) {
+  sim.boat = { trip, leg: 'in', d: 0, row: 0, aboard: ids.slice(), cargo, next: null };
+  ids.forEach((id, i) => { const s = sim.settlers.find((x) => x.id === id); s.aboard = { seat: i, m: null }; s.act = 'sit-boat'; s.speed = 0; s.task = null; });
+  placeAboard(sim);
+}
+// Seated passengers ride with the boat; one walking out goes along their way at the boat's floor.
+function placeAboard(sim) {
+  const B = sim.boat, P = boatPose(B, pathOf(sim));
+  setDeck(P);
+  for (const id of B.aboard) {
+    const s = sim.settlers.find((x) => x.id === id); if (!s || !s.aboard) continue;
+    const q = SEATS[s.aboard.seat];
+    if (s.aboard.m == null) { const w = toWorld(P, q.x, 0, q.z); s.x = w[0]; s.z = w[2]; s.yaw = q.face > 0 ? P.yaw : P.yaw + Math.PI; continue; }
+    const W = wayOut(s.aboard.seat), a = along(W, [q.x, q.z], s.aboard.m), b = along(W, [q.x, q.z], s.aboard.m + 0.2);
+    const w = toWorld(P, a[0], 0, a[1]), v = toWorld(P, b[0], 0, b[1]);
+    s.x = w[0]; s.z = w[2]; if (Math.hypot(v[0] - w[0], v[2] - w[2]) > 1e-6) s.yaw = Math.atan2(v[2] - w[2], v[0] - w[0]);
+  }
+}
+function stepBoat(sim) {
+  const B = sim.boat; if (!B) return;
+  const v = BOAT.pace * TICK;
+  if (B.leg === 'in') {
+    B.d += v; B.row += v;
+    if (B.d >= BOAT.far) { B.leg = 'ashore'; B.d = 0; B.next = sim.t + BOAT.gap; beached(sim); }
+  } else if (B.leg === 'ashore') {
+    for (const id of B.aboard.slice()) {
+      const s = sim.settlers.find((x) => x.id === id), A = s && s.aboard; if (!A) { B.aboard.splice(B.aboard.indexOf(id), 1); continue; }
+      if (A.m == null) continue;
+      A.m += BOAT.walk * TICK;
+      if (A.m >= wayLength(wayOut(A.seat), [SEATS[A.seat].x, SEATS[A.seat].z])) stepAshore(sim, s);
+    }
+    if (sim.t >= B.next) {
+      const sit = B.aboard.map((id) => sim.settlers.find((x) => x.id === id)).find((s) => s && s.aboard && s.aboard.m == null);
+      if (sit) { sit.aboard.m = 0; sit.act = 'walk'; sit.speed = BOAT.walk; B.next = sim.t + BOAT.gap; }
+      else if (!B.aboard.length && B.cargo.crate && !B.cargo.ashore) { unload(sim); B.next = sim.t + BOAT.wait; }
+      else if (!B.aboard.length) { B.leg = 'back'; B.d = 0; }
+    }
+  } else if (B.leg === 'back') {
+    B.d += v * 0.6; B.row -= v * 0.6;
+    if (B.d >= BOAT.back) { B.leg = 'turn'; B.d = 0; }
+  } else if (B.leg === 'turn') {
+    B.d += TICK; B.row += v * 0.5;
+    if (B.d >= BOAT.turn) { B.leg = 'out'; B.d = 0; }
+  } else {
+    B.d += v; B.row += v;
+    if (B.d >= BOAT.far) { sim.boat = null; setDeck(null); event(sim, null, 'boat', 'The rowboat went back to the mainland.'); return; }
+  }
+  placeAboard(sim);
+}
+function beached(sim) {
+  const B = sim.boat;
+  if (B.trip === 'founders') event(sim, null, 'landed', 'The rowboat beached at the landing: the four come ashore with one crate of rations and one set of tools.');
+  else { if (sim.call) sim.call.landed = sim.t; event(sim, null, 'arrive', 'The rowboat beached at the landing with ' + NEWCOMERS.map((f) => f.name).join(', ') + '.'); }
+}
+function stepAshore(sim, s) {
+  const B = sim.boat;
+  B.aboard.splice(B.aboard.indexOf(s.id), 1);
+  const p = nearestPassable(sim.nav, { x: s.x, z: s.z });
+  s.x = p.x; s.z = p.z; s.aboard = null; s.act = 'idle'; s.speed = 0;
+  s.yaw = Math.atan2(sim.isl.camp.z - s.z, sim.isl.camp.x - s.x);
+}
+// The crate onto the sand beside the bow (it stays there: the landing's own crate); what it holds
+// is the camp's from then on.
+function unload(sim) {
+  const B = sim.boat, P = boatPose(B, pathOf(sim)), a = CRATE.ashore[sim.crates.length % CRATE.ashore.length], w = toWorld(P, a[0], 0, a[1]);
+  sim.crates.push({ x: w[0], z: w[2], yaw: P.yaw + 0.3 * (sim.crates.length - 0.5) });
+  B.cargo.ashore = sim.t;
+  if (B.cargo.rations) addFood(sim, 'dried', B.cargo.rations);
+  for (const k of B.cargo.tools || []) sim.tools[k] = { cond: 100, by: null };
+  if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: a sledgehammer, a hand planer and large saws.');
 }
 
 /* ------------------------------ the tick ------------------------------ */
@@ -1072,6 +1161,7 @@ export function step(sim) {
   if (sim.tick % 60 === 0) leaderTick(sim);
   if (sim.tick % 360 === 0) { worldHourly(sim); phase1Check(sim); }
   if (sim.call) arrivals(sim);
+  if (sim.boat) stepBoat(sim);
   // the hour as ticks: pin any player input to the tick it arrived on
 }
 export function runFor(sim, secs) { const n = Math.round(secs / TICK); for (let i = 0; i < n; i++) step(sim); }
@@ -1116,7 +1206,13 @@ export function validateSnap(o) {
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
   for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
   if (o.v !== SAVE_V) bad('version ' + o.v);
-  if (o.islandV != null && o.islandV !== 1 && o.islandV !== 2) bad('island version ' + o.islandV);
+  if (o.islandV != null && ![1, 2, 3].includes(o.islandV)) bad('island version ' + o.islandV);
+  if (o.boat != null) {
+    const B = o.boat;
+    if (!['in', 'ashore', 'back', 'turn', 'out'].includes(B.leg) || !Number.isFinite(B.d) || !Number.isFinite(B.row) || !Array.isArray(B.aboard) || !B.cargo) bad('boat');
+    for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
+  }
+  if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
@@ -1147,6 +1243,9 @@ export function restore(snap) {
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
+  if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
+  if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updateObstacles(sim);
   updateLinks(sim);
   return sim;

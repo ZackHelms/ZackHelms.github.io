@@ -128,7 +128,7 @@ export function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
+  let act = st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
   rig.seat = st.seat;
@@ -136,7 +136,7 @@ export function updateRig(rig, st, dt, isl) {
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
   // drop's crouch does not apply, and the load leaving the arms blends like a new act
-  const group = st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
+  const group = st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
@@ -153,7 +153,7 @@ export function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = st.boat ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
   rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
@@ -232,6 +232,7 @@ function pose(rig, st, isl) {
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
+  if (st.boat) return boatRig(rig, st.boat);
   if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
@@ -305,6 +306,21 @@ function toolPose(rig, st, isl, fw, rt) {
 function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), J = passPose(place, P.t, rig.s).J;
   rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
+// In the rowboat (boat.js): zmh-anim's `row` or `sit-boat`, its floor the boat's floor under the seat
+// (B.o) and its +x the way the figure faces (B.yaw). The rower's stroke runs on the boat's own clock
+// (B.t: the distance rowed, so the oars bite as fast as the boat goes, and backwards when it backs
+// off); a passenger sits on the settler's own phase in work time.
+function boatRig(rig, B) {
+  const name = B.move, r = move(name, B.t != null ? B.t : rig.wt + rig.vary * MOVES[name].period, rig.s);
+  const c = Math.cos(B.yaw), sn = Math.sin(B.yaw);
+  const Wd = (d) => V(c * d.x - sn * d.z, d.y, sn * d.x + c * d.z);
+  const J = r.J.map((p) => { const q = Wd(p); return V(B.o[0] + q.x, B.o[1] + q.y, B.o[2] + q.z); });
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  rig.yaw = B.yaw; rig.x = B.o[0]; rig.z = B.o[2];
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
   return J;

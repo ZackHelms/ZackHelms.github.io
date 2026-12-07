@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit 5d604e4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */
@@ -17,6 +17,18 @@
 // clear of everything else, so the ground, the cover and every tree, rock and bush are version 1's
 // bit for bit. genIsland(seed, { version: 1 }) makes the island an older save was started on.
 //
+// Version 3 (2026-12-07, the CD: a rowboat lands everyone, so "this beach must always be suitable as a
+// place where the boat can easily park from the water onto the land"; assumed, not decided: the
+// grade and the widths below) gives the landing a beach. Versions 1 and 2 drop 1.8 m into the sea
+// everywhere (land is never below 0.6 m, the sea floor never above -1.2 m), so the landing was a bank.
+// Version 3 lays a sand slope of 1 in 12 there, 28 m wide at full grade and blended out to 52 m, from
+// 8 m inland of the old shore (blending into the bank behind by 16 m, short of the camp) to 16 m out (1.3 m deep), after everything else is placed: outside
+// that lane the ground, the cover and every tree, rock, bush and ledge are version 2's bit for bit.
+// beach: { x, z, dir, grade, half }: where the slope meets the sea (height 0), dir the unit vector
+//   out to sea along its middle, grade its rise over run, half the half-width at full grade.
+// beachPoint(isl, depth): the point on the beach's middle line where the sea is `depth` deep
+//   (negative: that high above the sea); null on an island without a beach (versions 1 and 2).
+//
 // genIsland(seed, { version }) -> { seed, version, CELL, W, H, h, cover, seaD, landing, camp, pond,
 //   falls, river, trees, rocks, bushes, ledges }: h heights in metres (sea level 0) and cover a COVER value per cell, row-major
 //   (x across, z down; cell i's centre at ((i % W) + 0.5) * CELL, (floor(i / W) + 0.5) * CELL);
@@ -28,7 +40,7 @@
 // ledgeAt / standAt(isl, x, z): the ledge whose top is over a point (or null), and the height a
 //   walker stands at there (the ledge's top, else the ground). ledgeCrossings(isl, a, b): where the
 //   segment a -> b goes up onto or down off a ledge, nearest a first (see below).
-export const ISLAND_VERSION = 2;
+export const ISLAND_VERSION = 3;
 import { seededRng } from './island-rng.js';
 
 export const CELL = 2;           // 1000 m x 700 m
@@ -60,7 +72,7 @@ function makeNoise(rng) {
 }
 
 export function genIsland(seed, { version = ISLAND_VERSION } = {}) {
-  if (version !== 1 && version !== 2) throw new Error(`genIsland: no island version ${version}`);
+  if (version !== 1 && version !== 2 && version !== 3) throw new Error(`genIsland: no island version ${version}`);
   const rng = seededRng(seed), R = rng.stream('island');
   const fbm = makeNoise(rng.stream('noise'));
   const W = IW, H = IH, N = W * H;
@@ -232,8 +244,44 @@ export function genIsland(seed, { version = ISLAND_VERSION } = {}) {
     if (O.chance(p)) isl.bushes.push({ id: isl.bushes.length, x: px, z: pz, berries: 6 });
   }
   isl.version = version; isl.ledges = version >= 2 ? placeLedges(isl, rng.stream('ledges'), { scarpAt, north, HS }) : [];
+  isl.beach = version >= 3 ? layBeach(isl, shore, dir) : null;
   return isl;
 }
+
+// The landing's beach (version 3): see the header. Cells of the river are left alone. Where the old
+// coast wanders across the lane's blended edges the waterline moves a cell or two, so the sea's
+// distance grid is worked out again.
+export const BEACH = { grade: 1 / 12, half: 14, fade: 26, inland: 8, inlandFade: 16, out: 16, outFade: 30 };
+function layBeach(isl, shore, dir) {
+  const { W, H, h, cover, seaD } = isl, N = W * H, B = BEACH;
+  for (let i = 0; i < N; i++) {
+    const x = (i % W + 0.5) * CELL - shore.x, z = (Math.floor(i / W) + 0.5) * CELL - shore.z;
+    const s = x * dir.x + z * dir.z, t = Math.abs(-x * dir.z + z * dir.x);
+    if (t >= B.fade || s <= -B.inlandFade || s >= B.outFade || cover[i] === COVER.RIVER || cover[i] === COVER.POND) continue;
+    const wa = s < -B.inland ? 1 - sstep(-B.inland, -B.inlandFade, s) : s > B.out ? 1 - sstep(B.out, B.outFade, s) : 1;
+    const w = wa * (1 - sstep(B.half, B.fade, t));
+    if (w <= 0) continue;
+    h[i] = lerp(h[i], -s * B.grade, w);
+    cover[i] = h[i] < 0 ? COVER.SEA : (cover[i] === COVER.SEA || cover[i] === COVER.CLIFF ? COVER.SAND : cover[i]);
+  }
+  seaD.fill(65535); const q = new Int32Array(N); let qh = 0, qt = 0;
+  for (let i = 0; i < N; i++) if (h[i] < 0 && cover[i] === COVER.SEA) { seaD[i] = 0; q[qt++] = i; }
+  while (qh < qt) {
+    const i = q[qh++], cx = i % W, cz = (i - cx) / W, nd = seaD[i] + 1;
+    for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) {
+      const x = cx + ox, z = cz + oz; if (x < 0 || z < 0 || x >= W || z >= H) continue;
+      const j = z * W + x; if (seaD[j] > nd) { seaD[j] = nd; q[qt++] = j; }
+    }
+  }
+  return { x: shore.x, z: shore.z, dir: { x: dir.x, z: dir.z }, grade: B.grade, half: B.half };
+}
+export function beachPoint(isl, depth) {
+  const b = isl.beach; if (!b) return null;
+  let lo = -B_SPAN, hi = B_SPAN;   // ground falls along dir: find where it is -depth
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (heightAt(isl, b.x + b.dir.x * m, b.z + b.dir.z * m) > -depth) lo = m; else hi = m; }
+  const m = (lo + hi) / 2; return { x: b.x + b.dir.x * m, z: b.z + b.dir.z * m, s: m };
+}
+const B_SPAN = 14;
 
 // Rock ledges (version 2). Assumed, not decided: about 10 at the scarp's foot (within 14 m of where it
 // starts to rise), all high, and 12 on the rocky shore (6-16 m from the sea), four of each band, each

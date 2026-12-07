@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 5;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 6;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -337,6 +337,57 @@ function seatHands(B, eat, ph, h) {
   const k = biteOf(ph);
   B.wR = 1; B.gR = lerpV(add(knee, V(0.02, 0.06, 0.1)), V(0.15, h + 0.06 + 0.52 + 0.4, 0.06), k); B.cR = 0.7;
   B.headPitch = lerp(B.headPitch, 0.2, k); B.headYaw *= 1 - k;
+}
+
+// Rowing (made for zmh-3d's rowboat, boats/lib/rowboat.mjs, whose ROWBOAT.rowing gives the same
+// numbers in the boat's frame): seated on a thwart ROW.seat above the boards the feet are braced on,
+// facing the stern (+x here: a rower faces backwards), a hand round each oar's handle. The oars pivot
+// in locks at ROW.lock from the point of the seat's top under the pelvis (x ahead of the rower, y up,
+// z either side), and a hand grips the handle ROW.r from its lock, so each hand rides on a sphere
+// round its lock: rowHands(ph) gives both grips at phase ph. phi sweeps the oar from the catch
+// (handles far forward, blades far back) to the finish (handles in at the ribs) through the drive, and
+// back through the recovery; psi lifts the handles for the drive (the blades down in the water) and
+// lowers them for the recovery (the blades clear). The trunk swings with the stroke, forward at the
+// catch and back at the finish. A stroke every ROW.rate seconds, about 23 a minute: a steady pull.
+// The wrist is placed ROW.palm short of the grip, the handle lying across the palm.
+export const ROW = Object.freeze({ seat: 0.28, lock: Object.freeze({ x: 0.3, y: 0.23, z: 0.7 }), r: 0.58, catch: 0.7, finish: -0.32, drive: 0.36, recover: 0.08, rate: 2.6, palm: 0.06 });
+const rowPhi = (ph) => ph < 0.42 ? lerp(ROW.catch, ROW.finish, mjerk(ph / 0.42)) : ph < 0.5 ? ROW.finish
+  : ph < 0.92 ? lerp(ROW.finish, ROW.catch, mjerk((ph - 0.5) / 0.42)) : ROW.catch;
+const rowPsi = (ph) => ph < 0.42 ? ROW.drive : ph < 0.5 ? lerp(ROW.drive, ROW.recover, smooth((ph - 0.42) / 0.08))
+  : ph < 0.92 ? ROW.recover : lerp(ROW.recover, ROW.drive, smooth((ph - 0.92) / 0.08));
+// The oar's angles at phase ph: { phi (its sweep, + toward the bow's side of square), psi (the
+// handle's lift above the lock) }; and the two grips, in the figure's frame at scale s.
+export function rowAngles(ph) { ph = frac(ph); return { phi: rowPhi(ph), psi: rowPsi(ph) }; }
+export function rowHands(ph, s = 1) {
+  const { phi, psi } = rowAngles(ph), out = {};
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    const lock = V(ROW.lock.x, ROW.seat + ROW.lock.y, sg * ROW.lock.z);
+    out[side] = mul(add(lock, mul(V(Math.sin(phi) * Math.cos(psi), Math.sin(psi), -sg * Math.cos(phi) * Math.cos(psi)), ROW.r)), s);
+  }
+  return out;
+}
+const ROW_FEET = { ankL: V(0.6, ANK, -0.13), ankR: V(0.6, ANK, 0.13), toeL: norm(V(0.6, 0.5, -0.1)), toeR: norm(V(0.6, 0.5, 0.1)) };
+function rowKeys(ph) {
+  const k = (rowPhi(frac(ph)) - ROW.finish) / (ROW.catch - ROW.finish);   // 1 at the catch, 0 at the finish
+  return { pel: V(-0.02, ROW.seat + 0.07, 0), lean: lerp(-0.18, 0.46, k), chestLean: lerp(-0.02, 0.1, k), headPitch: lerp(0.02, -0.12, k), headYaw: 0 };
+}
+// The IK puts the wrist on its target and the hand runs on along the forearm, and the handle lies
+// across the palm ROW.palm beyond the wrist, so a wrist aims ROW.palm short of the grip back along the
+// forearm. Where the forearm lies depends on where the wrist goes, so the pose is solved three times,
+// each time aiming along the forearm the last solve found (from a guess of shoulder to grip).
+function rowPose(t, s) {
+  const ph = frac(t / ROW.rate), G = rowHands(ph);
+  const B = { ...BODY, ...ROW_FEET, ...rowKeys(ph), kp: V(1, 1.3, 0), wL: 1, wR: 1, cL: 0.85, cR: 0.85 };
+  B.breath = breathOf(t, ROW.rate, s);
+  const sh = (sg) => V(0.1 + 0.25 * B.lean, ROW.seat + 0.55, sg * 0.18);
+  let fa = { L: norm(sub(G.L, sh(-1))), R: norm(sub(G.R, sh(1))) }, out;
+  for (let it = 0; it < 3; it++) {
+    B.gL = madd(G.L, fa.L, -ROW.palm); B.gR = madd(G.R, fa.R, -ROW.palm);
+    out = poseOf(s, t, B, {}, null);
+    fa = { L: norm(sub(out.J[7], out.J[6])), R: norm(sub(out.J[11], out.J[10])) };
+  }
+  const items = ['L', 'R'].map((side, i) => ({ kind: 'oar', grip: mul(G[side], s), lock: mul(V(ROW.lock.x, ROW.seat + ROW.lock.y, (i ? 1 : -1) * ROW.lock.z), s) }));
+  return { J: out.J, items, contacts: out.contacts };
 }
 
 // Lying on the back, head toward +x (Colony Sim's sleep: arms by the sides, toes up), breathing slowly;
@@ -1009,6 +1060,8 @@ export const MOVES = {
   'sit-cross': { period: 6, loop: true, fn: (t, s) => cycle('sit-cross', t, s, { keys: sitCrossKeys, feet: SIT_X,
     hands: (B) => { B.kL = V(0.15, 0.3, -1); B.kR = V(0.15, 0.3, 1); B.wL = 1; B.wR = 1; B.gL = V(0.33, 0.29, -0.35); B.gR = V(0.33, 0.29, 0.34); B.cL = 0.3; B.cR = 0.3; } }) },
   'sit-chair': { period: 6, loop: true, seat: CHAIR_H, fn: (t, s) => cycle('sit-chair', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, CHAIR_H + 0.07, 0) }), feet: seatFeet(CHAIR_H), hands: (B, ph) => seatHands(B, false, ph, CHAIR_H) }) },
+  'sit-boat': { period: 6, loop: true, seat: ROW.seat, boat: true, fn: (t, s) => cycle('sit-boat', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, ROW.seat + 0.07, 0) }), feet: seatFeet(ROW.seat), hands: (B, ph) => seatHands(B, false, ph, ROW.seat) }) },
+  row: { period: ROW.rate, loop: true, seat: ROW.seat, boat: true, oars: true, fn: (t, s) => rowPose(t, s) },
   'sit-log': { period: 6, loop: true, seat: LOG_H, fn: (t, s) => cycle('sit-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, false, ph, LOG_H) }) },
   'eat-log': { period: 5, loop: true, seat: LOG_H, fn: (t, s) => cycle('eat-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, true, ph, LOG_H) }) },
   sleep: { period: 8, loop: true, fn: (t, s) => lie(t, s, 8, false) },

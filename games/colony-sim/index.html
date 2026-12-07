@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-07 15:16 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-07 18:39 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updateLinks, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -155,7 +155,7 @@ hashState = function hashState(obj) { return fnv1a(JSON.stringify(obj)).toString
 /* ===== island-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/rng.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/rng.mjs at commit 5d604e4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */
@@ -202,7 +202,7 @@ seededRng = function seededRng(seed) { return gen(seed >>> 0, 'root'); }
 /* ===== island-terrain.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit 5d604e4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */
@@ -220,6 +220,18 @@ seededRng = function seededRng(seed) { return gen(seed >>> 0, 'root'); }
 // clear of everything else, so the ground, the cover and every tree, rock and bush are version 1's
 // bit for bit. genIsland(seed, { version: 1 }) makes the island an older save was started on.
 //
+// Version 3 (2026-12-07, the CD: a rowboat lands everyone, so "this beach must always be suitable as a
+// place where the boat can easily park from the water onto the land"; assumed, not decided: the
+// grade and the widths below) gives the landing a beach. Versions 1 and 2 drop 1.8 m into the sea
+// everywhere (land is never below 0.6 m, the sea floor never above -1.2 m), so the landing was a bank.
+// Version 3 lays a sand slope of 1 in 12 there, 28 m wide at full grade and blended out to 52 m, from
+// 8 m inland of the old shore (blending into the bank behind by 16 m, short of the camp) to 16 m out (1.3 m deep), after everything else is placed: outside
+// that lane the ground, the cover and every tree, rock, bush and ledge are version 2's bit for bit.
+// beach: { x, z, dir, grade, half }: where the slope meets the sea (height 0), dir the unit vector
+//   out to sea along its middle, grade its rise over run, half the half-width at full grade.
+// beachPoint(isl, depth): the point on the beach's middle line where the sea is `depth` deep
+//   (negative: that high above the sea); null on an island without a beach (versions 1 and 2).
+//
 // genIsland(seed, { version }) -> { seed, version, CELL, W, H, h, cover, seaD, landing, camp, pond,
 //   falls, river, trees, rocks, bushes, ledges }: h heights in metres (sea level 0) and cover a COVER value per cell, row-major
 //   (x across, z down; cell i's centre at ((i % W) + 0.5) * CELL, (floor(i / W) + 0.5) * CELL);
@@ -231,7 +243,7 @@ seededRng = function seededRng(seed) { return gen(seed >>> 0, 'root'); }
 // ledgeAt / standAt(isl, x, z): the ledge whose top is over a point (or null), and the height a
 //   walker stands at there (the ledge's top, else the ground). ledgeCrossings(isl, a, b): where the
 //   segment a -> b goes up onto or down off a ledge, nearest a first (see below).
-ISLAND_VERSION = 2;
+ISLAND_VERSION = 3;
 
 
 CELL = 2;           // 1000 m x 700 m
@@ -263,7 +275,7 @@ function makeNoise(rng) {
 }
 
 genIsland = function genIsland(seed, { version = ISLAND_VERSION } = {}) {
-  if (version !== 1 && version !== 2) throw new Error(`genIsland: no island version ${version}`);
+  if (version !== 1 && version !== 2 && version !== 3) throw new Error(`genIsland: no island version ${version}`);
   const rng = seededRng(seed), R = rng.stream('island');
   const fbm = makeNoise(rng.stream('noise'));
   const W = IW, H = IH, N = W * H;
@@ -435,8 +447,44 @@ genIsland = function genIsland(seed, { version = ISLAND_VERSION } = {}) {
     if (O.chance(p)) isl.bushes.push({ id: isl.bushes.length, x: px, z: pz, berries: 6 });
   }
   isl.version = version; isl.ledges = version >= 2 ? placeLedges(isl, rng.stream('ledges'), { scarpAt, north, HS }) : [];
+  isl.beach = version >= 3 ? layBeach(isl, shore, dir) : null;
   return isl;
 }
+
+// The landing's beach (version 3): see the header. Cells of the river are left alone. Where the old
+// coast wanders across the lane's blended edges the waterline moves a cell or two, so the sea's
+// distance grid is worked out again.
+BEACH = { grade: 1 / 12, half: 14, fade: 26, inland: 8, inlandFade: 16, out: 16, outFade: 30 };
+function layBeach(isl, shore, dir) {
+  const { W, H, h, cover, seaD } = isl, N = W * H, B = BEACH;
+  for (let i = 0; i < N; i++) {
+    const x = (i % W + 0.5) * CELL - shore.x, z = (Math.floor(i / W) + 0.5) * CELL - shore.z;
+    const s = x * dir.x + z * dir.z, t = Math.abs(-x * dir.z + z * dir.x);
+    if (t >= B.fade || s <= -B.inlandFade || s >= B.outFade || cover[i] === COVER.RIVER || cover[i] === COVER.POND) continue;
+    const wa = s < -B.inland ? 1 - sstep(-B.inland, -B.inlandFade, s) : s > B.out ? 1 - sstep(B.out, B.outFade, s) : 1;
+    const w = wa * (1 - sstep(B.half, B.fade, t));
+    if (w <= 0) continue;
+    h[i] = lerp(h[i], -s * B.grade, w);
+    cover[i] = h[i] < 0 ? COVER.SEA : (cover[i] === COVER.SEA || cover[i] === COVER.CLIFF ? COVER.SAND : cover[i]);
+  }
+  seaD.fill(65535); const q = new Int32Array(N); let qh = 0, qt = 0;
+  for (let i = 0; i < N; i++) if (h[i] < 0 && cover[i] === COVER.SEA) { seaD[i] = 0; q[qt++] = i; }
+  while (qh < qt) {
+    const i = q[qh++], cx = i % W, cz = (i - cx) / W, nd = seaD[i] + 1;
+    for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) {
+      const x = cx + ox, z = cz + oz; if (x < 0 || z < 0 || x >= W || z >= H) continue;
+      const j = z * W + x; if (seaD[j] > nd) { seaD[j] = nd; q[qt++] = j; }
+    }
+  }
+  return { x: shore.x, z: shore.z, dir: { x: dir.x, z: dir.z }, grade: B.grade, half: B.half };
+}
+beachPoint = function beachPoint(isl, depth) {
+  const b = isl.beach; if (!b) return null;
+  let lo = -B_SPAN, hi = B_SPAN;   // ground falls along dir: find where it is -depth
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (heightAt(isl, b.x + b.dir.x * m, b.z + b.dir.z * m) > -depth) lo = m; else hi = m; }
+  const m = (lo + hi) / 2; return { x: b.x + b.dir.x * m, z: b.z + b.dir.z * m, s: m };
+}
+const B_SPAN = 14;
 
 // Rock ledges (version 2). Assumed, not decided: about 10 at the scarp's foot (within 14 m of where it
 // starts to rise), all high, and 12 on the rocky shore (6-16 m from the sea), four of each band, each
@@ -579,7 +627,7 @@ walkCost = function walkCost(isl, x, z) {
 /* ===== island-water.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/water.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/water.mjs at commit 5d604e4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */
@@ -1308,6 +1356,329 @@ costOf = function costOf(type) {
 partsAt = (type, k) => Math.floor(STRUCTURES[type].length * Math.min(1, Math.max(0, k)) + 1e-9);
 
 }
+/* ===== boat-rowboat.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-3d/boats/lib/rowboat.mjs at commit 5d604e4 (the zmh-3d boats kit, skill zmh-3d:boats).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import path differs from upstream (../../handtools/lib/mesh.mjs -> ./handtools-mesh.js). Copied by tools/vendor-boats.mjs.
+ */
+// rowboat.mjs - zmh-3d's rowboat: a 14 ft wooden rowboat (a skiff with a transom stern) and its pair
+// of oars as triangle meshes at real size, with the seats, the oarlocks, the hull's lines and a frame
+// that puts an oar between its lock and the rower's hand. Made for Colony Sim (ZackHelms.github.io),
+// whose settlers and their gear come ashore in it (the CD, 2026-12-07), and rowed with zmh-anim's `row`
+// move, whose numbers (ROW: the seat over the boards, the locks from the seat, a handle's grip from
+// its lock) are this boat's `rowing` seen from the rower (tests/rowboat.test.mjs checks they agree).
+//
+// The boat's frame, metres: the origin on the centre line amidships at the waterline (the boat as it
+// floats with a rower and a load), +x toward the bow, +y up, +z to starboard (z = cross(x, y)). The
+// rower sits on the middle thwart facing the stern (-x), as a rower does.
+// The oar's frame: the origin at the end of the handle, +y along the oar to the blade's tip, +x square
+// to the blade's face, z = cross(x, y) across the blade.
+//
+// ROWBOAT: { title, length, beam, depth, mass, draft, stern, stem, floor, seats, rowing, oar, sources }
+// hullAt(x) -> { half, keel, sheer }: the half-beam at the gunwale, the keel's underside and the
+//   gunwale's top at station x (between ROWBOAT.stern and ROWBOAT.stem; 0 width at the stem).
+// hullSection(x, t) -> [x, y, z]: the outside of the hull at station x, t from -1 (the port gunwale)
+//   through 0 (the keel) to 1 (the starboard gunwale).
+// boatMesh() / oarMesh(): the meshes (cached; read-only), { pos, nrm, mat, idx } as the hand tools'.
+// oarFrame(lock, grip, up): the frame an oar is drawn in (placeTool from handtools.mjs places it) so
+//   that it pivots at `lock` and its handle runs through `grip` (both in one space, up its up), its
+//   blade square to the water. The grip is ROWBOAT.oar.grip from the handle's end.
+// Deterministic; imports only the hand tools' mesh builder. MIT License, Copyright (c) 2026 Zack Helms.
+
+
+ROWBOAT_VERSION = 1;
+BOAT_MATERIALS = Object.freeze([
+  { name: 'hull paint', color: [0.84, 0.82, 0.76], spec: [18, 0.12] },
+  { name: 'bottom paint', color: [0.42, 0.2, 0.15], spec: [10, 0.06] },
+  { name: 'oak', color: [0.6, 0.44, 0.28], spec: [16, 0.12] },
+  { name: 'pine boards', color: [0.72, 0.6, 0.42], spec: [8, 0.05] },
+  { name: 'brass', color: [0.8, 0.63, 0.3], spec: [40, 0.6] },
+  { name: 'ash', color: [0.8, 0.7, 0.52], spec: [12, 0.08] },
+  { name: 'leather', color: [0.42, 0.27, 0.16], spec: [10, 0.1] },
+  { name: 'green trim', color: [0.2, 0.36, 0.3], spec: [20, 0.15] },
+].map((m) => Object.freeze(m)));
+const M = Object.freeze(Object.fromEntries(BOAT_MATERIALS.map((m, i) => [m.name.replace(' ', '_'), i])));
+BOAT_MATERIAL = M;
+
+const STERN = -2.0, STEM = 2.27, WIDE = -0.3, HALF = 0.71;
+const sq = (x) => x * x;
+hullAt = function hullAt(x) {
+  x = Math.min(STEM, Math.max(STERN, x));
+  const half = x <= WIDE ? HALF - 0.21 * sq((WIDE - x) / (WIDE - STERN)) : HALF * (1 - Math.pow((x - WIDE) / (STEM - WIDE), 1.8));
+  const sheer = 0.41 + 0.2 * sq(Math.max(0, (x - 0.3) / (STEM - 0.3))) + 0.05 * sq(Math.max(0, (-0.3 - x) / (-0.3 - STERN)));
+  const keel = x > 0.9 ? -0.17 + 0.36 * sq((x - 0.9) / (STEM - 0.9)) : x < -1.2 ? -0.17 + 0.07 * sq((-1.2 - x) / (-1.2 - STERN)) : -0.17;
+  return { half, keel, sheer };
+}
+// The section: a flat floor turning up through a round bilge to the gunwale, flaring a little.
+hullSection = function hullSection(x, t) {
+  const { half, keel, sheer } = hullAt(x), a = Math.abs(t) * Math.PI / 2;
+  return [x, keel + (sheer - keel) * Math.pow(1 - Math.cos(a), 1.1), Math.sign(t) * half * Math.pow(Math.sin(a), 0.8)];
+}
+// The inside of the planking: where the hull is at height y at station x (the half-width there).
+function halfAt(x, y) {
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (hullSection(x, m)[1] < y) lo = m; else hi = m; }
+  return hullSection(x, (lo + hi) / 2)[2] - PLANK;
+}
+const PLANK = 0.014;
+// The inside of the planking under a point: its height at station x, z out from the centre line.
+function floorAt(x, z) {
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (hullSection(x, m)[2] < Math.abs(z)) lo = m; else hi = m; }
+  return hullSection(x, (lo + hi) / 2)[1] + PLANK;
+}
+
+const FLOOR = -0.1, ROW_X = 0, ROW_TOP = FLOOR + 0.28;
+ROWBOAT = Object.freeze({
+  title: 'Rowboat, 14 ft', length: STEM - STERN, beam: 2 * HALF, depth: hullAt(0).sheer - hullAt(0).keel, mass: 95, draft: -hullAt(0).keel,
+  stern: STERN, stem: STEM, floor: FLOOR,
+  // the thwarts: x the middle, top the seat's height (the boat's frame)
+  seats: Object.freeze({ stern: Object.freeze({ x: -1.6, top: FLOOR + 0.3 }), row: Object.freeze({ x: ROW_X, top: ROW_TOP }), bow: Object.freeze({ x: 1.16, top: FLOOR + 0.3 }) }),
+  // the rower: the point of the thwart's top under the pelvis, facing -x; the oarlocks' pivots
+  rowing: Object.freeze({ seat: Object.freeze([ROW_X, ROW_TOP, 0]), faces: -1,
+    locks: Object.freeze({ port: Object.freeze([ROW_X - 0.3, ROW_TOP + 0.23, -0.7]), starboard: Object.freeze([ROW_X - 0.3, ROW_TOP + 0.23, 0.7]) }) }),
+  oar: Object.freeze({ length: 2.3, inboard: 0.64, grip: 0.06, blade: Object.freeze([1.75, 2.3]) }),
+  sources: Object.freeze(['Small wooden rowboats and skiffs: 12-16 ft, beam 4-5 ft, 60-120 kg; oarlocks 9-12 in aft of the rowing thwart and about 9 in above it, the span between them about twice the oar\'s inboard length; oars 7-7.5 ft for a 4.5 ft span, inboard about 0.28 of the length (rowing guides: Chapelle, Boat Building; Gardner, The Dory Book; Shaw and Tenney oar length tables)']),
+});
+
+/* ============================== THE MESHES ============================== */
+
+// A box with flat faces, its corners x0..x1, y0..y1, z0..z1.
+function box(m, x0, x1, y0, y1, z0, z1, mat) {
+  const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  const F = [
+    [[x1, y0, z0], [x1, y1, z0], [x1, y0, z1], [x1, y1, z1]], [[x0, y0, z0], [x0, y1, z0], [x0, y0, z1], [x0, y1, z1]],
+    [[x0, y1, z0], [x1, y1, z0], [x0, y1, z1], [x1, y1, z1]], [[x0, y0, z0], [x1, y0, z0], [x0, y0, z1], [x1, y0, z1]],
+    [[x0, y0, z1], [x1, y0, z1], [x0, y1, z1], [x1, y1, z1]], [[x0, y0, z0], [x1, y0, z0], [x0, y1, z0], [x1, y1, z0]],
+  ];
+  for (const q of F) patch(m, 2, 2, (i, j) => q[i * 2 + j], mat, () => c);
+}
+
+function buildBoat() {
+  const m = newMesh(), NU = 56, NV = 29;
+  const X = (i) => STERN + (STEM - 0.012 - STERN) * (i / (NU - 1));   // short of the stem's zero width: no triangle without area
+  const T = (j) => -1 + 2 * (j / (NV - 1));
+  // the planking, outside and in (the inside PLANK in from the outside, toward the boat's middle),
+  // painted below the waterline on the outside
+  const inner = (x, t) => { const p = hullSection(x, t), c = [x, hullAt(x).sheer, 0], d = v3.norm(v3.sub(c, p)); return v3.madd(p, d, PLANK); };
+  // one smooth patch each (rows across the hull, columns along it), the outside painted below the
+  // waterline amidships (|t| under tw) and the colour band carried fore and aft at that t
+  let tw = 0; while (hullSection(0, tw)[1] < 0.03) tw += 0.005;
+  const bottom = (i) => (Math.abs((T(i) + T(i + 1)) / 2) < tw ? M.bottom_paint : M.hull_paint);
+  patch(m, NV, NU, (i, j) => hullSection(X(j), T(i)), bottom, (i, j) => [X(j), 0.25, 0]);
+  patch(m, NV, NU, (i, j) => inner(X(j), T(i)), M.hull_paint, (i, j) => [X(j), -2, 0]);
+  // the transom: a board across the stern, outside and in
+  // (filled from its outline to a line down its middle, so no triangle closes on a single point)
+  const hs = hullAt(STERN), tr = (j) => hullSection(STERN, T(j));
+  const tc = (j) => [STERN, hs.sheer - (hs.sheer - hs.keel) * 0.5 * (1 - Math.abs(T(j))), 0], my = (hs.keel + hs.sheer) / 2;
+  patch(m, 2, NV, (i, j) => (i ? tc(j) : tr(j)), M.hull_paint, () => [STERN + 0.5, my, 0]);
+  patch(m, 2, NV, (i, j) => v3.add(i ? tc(j) : tr(j), [0.03, 0, 0]), M.hull_paint, () => [STERN - 0.5, my, 0]);
+  // the gunwales: a rounded rail along each sheer, a trim strip under it
+  for (const sg of [-1, 1]) {
+    const rings = [];
+    for (let i = 0; i < NU; i++) { const p = hullSection(Math.min(X(i), STEM - 0.03), sg); rings.push({ c: v3.add(p, [0, 0.008, -sg * 0.006]), X: [0, 1, 0], Y: [0, 0, 1], a: 0.024, b: 0.028, e: 3 }); }
+    loft(m, rings, 10, M.oak);
+    const strip = [];
+    for (let i = 0; i < NU; i++) { const p = hullSection(Math.min(X(i), STEM - 0.03), sg * 0.97); strip.push({ c: v3.add(p, [0, 0, sg * 0.004]), X: [0, 1, 0], Y: [0, 0, 1], a: 0.02, b: 0.008, e: 3 }); }
+    loft(m, strip, 8, M.green_trim);
+  }
+  // the stem: an oak post up the bow
+  box(m, STEM - 0.05, STEM + 0.02, hullAt(STEM).keel - 0.02, hullAt(STEM).sheer + 0.04, -0.03, 0.03, M.oak);
+  // the floorboards, between the stern sheets and the bow thwart
+  const fx0 = -1.45, fx1 = 1.0, fw = Math.min(halfAt(fx0, FLOOR), halfAt(fx1, FLOOR)) - 0.02;
+  for (let k = -3; k <= 3; k++) { const z = k * fw / 3.5; box(m, fx0, fx1, FLOOR - 0.02, FLOOR, z - fw / 7.6, z + fw / 7.6, M.pine_boards); }
+  // the thwarts, end to end across the hull at their height, each on a pair of knees
+  for (const s of Object.values(ROWBOAT.seats)) {
+    const w = s.x < -1 ? 0.3 : 0.22, half = halfAt(s.x, s.top - 0.03);
+    box(m, s.x - w / 2, s.x + w / 2, s.top - 0.03, s.top, -half, half, M.oak);
+    for (const sg of [-1, 1]) { const z = sg * (half - 0.1); box(m, s.x - 0.03, s.x + 0.03, Math.max(FLOOR, floorAt(s.x, Math.abs(z) + 0.02)), s.top - 0.03, z - 0.02, z + 0.02, M.oak); }
+  }
+  // the oarlocks: a brass socket on the rail and a horned fork the oar turns in
+  for (const L of Object.values(ROWBOAT.rowing.locks)) {
+    const [x, y, z] = L;
+    box(m, x - 0.025, x + 0.025, y - 0.045, y - 0.015, z - 0.025, z + 0.025, M.brass);
+    box(m, x - 0.035, x - 0.022, y - 0.015, y + 0.045, z - 0.008, z + 0.008, M.brass);
+    box(m, x + 0.022, x + 0.035, y - 0.015, y + 0.045, z - 0.008, z + 0.008, M.brass);
+    box(m, x - 0.035, x + 0.035, y - 0.03, y - 0.015, z - 0.008, z + 0.008, M.brass);
+  }
+  return m;
+}
+
+function buildOar() {
+  const m = newMesh(), O = ROWBOAT.oar, seg = 12;
+  const ring = (y, r, rb = r) => ({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: r, b: rb });
+  // the handle, the loom with a leather collar where it sits in the lock, the throat
+  loft(m, [ring(0, 0.0001), ring(0.004, 0.012), ring(0.012, 0.016), ring(0.13, 0.016)], seg, M.ash);
+  loft(m, [ring(0.13, 0.016), ring(0.16, 0.021), ring(O.inboard - 0.08, 0.022)], seg, M.ash);
+  loft(m, [ring(O.inboard - 0.08, 0.025), ring(O.inboard + 0.08, 0.025)], seg, M.leather);
+  loft(m, [ring(O.inboard + 0.08, 0.022), ring(O.blade[0] - 0.1, 0.02), ring(O.blade[0], 0.016, 0.03)], seg, M.ash);
+  // the blade: flat, widening to 15 cm and rounded at the tip, thinning to its edges
+  const B0 = O.blade[0], B1 = O.blade[1], NB = 12, NW = 7;
+  const W = (u) => 0.03 + 0.045 * Math.sin(Math.min(1, u / 0.35) * Math.PI / 2) - 0.03 * Math.max(0, (u - 0.85) / 0.15) ** 2;
+  const P = (sg) => (i, j) => { const u = i / (NB - 1), w = (j / (NW - 1)) * 2 - 1, y = B0 + (B1 - B0) * u; return [sg * 0.007 * (1 - w * w * 0.7), y, w * W(u)]; };
+  patch(m, NB, NW, P(1), M.ash, () => [-1, (B0 + B1) / 2, 0]);
+  patch(m, NB, NW, P(-1), M.ash, () => [1, (B0 + B1) / 2, 0]);
+  patch(m, 2, NW, (i, j) => P(i ? -1 : 1)(NB - 1, j), M.ash, () => [0, B0, 0]);
+  return m;
+}
+
+const cache = new Map();
+boatMesh = function boatMesh() { if (!cache.has('boat')) cache.set('boat', Object.freeze(packMesh(buildBoat()))); return cache.get('boat'); }
+oarMesh = function oarMesh() { if (!cache.has('oar')) cache.set('oar', Object.freeze(packMesh(buildOar()))); return cache.get('oar'); }
+
+// The frame an oar is drawn in: pivoting at `lock`, its handle through `grip` (O.grip from its end),
+// its blade's face square to the water (x horizontal, across the oar).
+oarFrame = function oarFrame(lock, grip, up = [0, 1, 0]) {
+  const y = v3.norm(v3.sub(lock, grip)), o = v3.madd(grip, y, -ROWBOAT.oar.grip);
+  let x = v3.cross(up, y); if (Math.hypot(...x) < 1e-6) x = [1, 0, 0];
+  x = v3.norm(x);
+  return { o, x, y, z: v3.cross(x, y) };
+}
+
+}
+/* ===== boat.js ===== */
+{
+// boat.js - every trip to the island in one rowboat (the CD, 2026-12-07: "a row boat that brings them
+// (any settlers and their equipment) in from ocean to base camp landing area ... There can be one person
+// always on the boat rowing, and that person can take the boat away when they are done unloading";
+// asked, "One rowboat, every trip": the founders on day 1, the call's newcomers and every later
+// delivery). zmh-3d's rowboat (boat-rowboat.js) and zmh-anim's `row` and `sit-boat` (anim-moves.js),
+// placed in the island's world: where the boat comes in and beaches, where each seat is, the boat's
+// floor for a walker, and the frames the rower, the passengers and the oars are drawn in. DOM-free:
+// the sim (sim.js) runs a trip with these, the page (main.js, render.js) draws it.
+//
+// A boat pose is { x, z, yaw }: the boat's origin (amidships on the centre line) and the way its bow
+// points (yaw as a settler's: forward is (cos yaw, sin yaw), right is (-sin yaw, cos yaw)), which is
+// the boat kit's frame (+x the bow, +z starboard) laid on the world.
+
+
+
+
+// Assumed, not decided (the CD asked for the boat, not its numbers).
+BOAT = Object.freeze({
+  lift: 0.16,          // the boat's waterline over the sea's: it rides light, so the floorboards stay
+                       // over the water's waves (+-5 cm) and no water is drawn inside it
+  pace: 1.3 / 48,      // metres a game second: 1.3 m/s at 1x, a steady pull
+  far: 70,             // a trip starts and ends this far out to sea from where it beaches
+  back: 8,             // backed off the beach stern first before turning round
+  turn: 150,           // game seconds to turn round
+  stroke: 2.4,         // metres the boat runs a stroke (2.6 s a stroke at 1.3 m/s, about 23 a minute)
+  walk: (1 / 30) * 0.6,  // a passenger going up the boat and over the bow: 0.6 of a walk, metres a game second
+  gap: 30,             // game seconds between one passenger standing up and the next
+  wait: 60,            // game seconds the rower waits after the last of it is ashore
+});
+
+// The passengers' places (the boat's frame): two on the bow thwart facing aft, two on the stern sheets
+// facing forward, all looking at the rower; the rower on the rowing thwart facing the stern. A seat's
+// move stands on the floor `ROW.seat` under the seat's top (zmh-anim's sit-boat sits that high).
+const S = ROWBOAT.seats;
+SEATS = Object.freeze([
+  { x: S.bow.x, z: -0.21, top: S.bow.top, face: -1 }, { x: S.bow.x, z: 0.21, top: S.bow.top, face: -1 },
+  { x: S.stern.x, z: -0.25, top: S.stern.top, face: 1 }, { x: S.stern.x, z: 0.25, top: S.stern.top, face: 1 },
+].map((q) => Object.freeze(q)));
+ROWER_SEAT = Object.freeze({ x: S.row.x, z: 0, top: S.row.top, face: -1 });
+// The crate: on the floor forward of the bow thwart, where the bow narrows (boat frame, centre and
+// half sizes), and where it is set down ashore (beside the stem, on the sand).
+CRATE = Object.freeze({ x: 1.66, y: 0.12, half: [0.2, 0.14, 0.17], ashore: [[3.3, 0.9], [3.3, -0.9], [3.9, 0]] });
+
+// Boat frame -> world, for a pose P and a rise y0 (the bob of the water under it; the sim has none).
+toWorld = function toWorld(P, bx, by, bz, y0 = 0) {
+  const c = Math.cos(P.yaw), s = Math.sin(P.yaw);
+  return [P.x + c * bx - s * bz, BOAT.lift + by + y0, P.z + s * bx + c * bz];
+}
+toBoat = function toBoat(P, x, z) {
+  const c = Math.cos(P.yaw), s = Math.sin(P.yaw), dx = x - P.x, dz = z - P.z;
+  return [c * dx + s * dz, -s * dx + c * dz];
+}
+
+// Where trips go: seaward along the beach (the island kit's version 3) or, on an island made before
+// the beach, straight out from the landing away from the camp. The boat beaches where its keel comes
+// within 2 cm of the ground with the bow at the shore (the keel sampled every 10 cm, its line rising
+// to the stem), searched in from 60 m out a quarter metre at a time: the beach on a new island, the
+// foot of the old landing's 1.8 m bank on an old one.
+boatPath = function boatPath(isl, lay) {
+  const dir = isl.beach ? { x: isl.beach.dir.x, z: isl.beach.dir.z } : { x: -lay.fwd.x, z: -lay.fwd.z };
+  const L = isl.beach || isl.landing, yaw = Math.atan2(-dir.z, -dir.x);
+  const clear = (u) => {
+    let c = Infinity;
+    for (let bx = ROWBOAT.stern; bx <= ROWBOAT.stem; bx += 0.1) c = Math.min(c, hullAt(bx).keel + BOAT.lift - heightAt(isl, L.x + dir.x * (u - bx), L.z + dir.z * (u - bx)));
+    return c;
+  };
+  let u = 60; while (u > -20 && clear(u - 0.25) >= 0.02) u -= 0.25;
+  return { dir, yaw, u, beached: { x: L.x + dir.x * u, z: L.z + dir.z * u, yaw } };
+}
+
+// The boat's pose on a trip (sim.boat: its leg and how far along it), from the path.
+boatPose = function boatPose(B, path) {
+  const p = path.beached, d = path.dir, at = (u, yaw) => ({ x: p.x + d.x * u, z: p.z + d.z * u, yaw });
+  switch (B.leg) {
+    case 'in': return at(BOAT.far - B.d, path.yaw);
+    case 'back': return at(B.d, path.yaw);
+    case 'turn': return at(BOAT.back, path.yaw + Math.PI * Math.min(1, B.d / BOAT.turn));
+    case 'out': return at(BOAT.back + B.d, path.yaw + Math.PI);
+    default: return at(0, path.yaw);   // 'ashore'
+  }
+}
+// Is the boat pulling (its rower at the oars) on this leg?
+rowing = (B) => B.leg !== 'ashore';
+
+// A passenger's way out: up the boat on their own side (past the rower, wide of the oars) and over
+// the bow onto the sand (boat frame points; the last is ashore, 0.6 m past the stem).
+wayOut = function wayOut(seat) {
+  const q = SEATS[seat], out = [[ROWBOAT.stem + 0.6, 0]];
+  if (q.x < 0) return [[q.x + 0.35, q.z * 1.6], [0.7, q.z * 1.6], [1.8, 0], ...out];
+  return [[q.x + 0.4, q.z], [1.8, 0], ...out];
+}
+wayLength = function wayLength(W, from) {
+  let n = 0, p = from;
+  for (const q of W) { n += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; }
+  return n;
+}
+// The point `m` metres along a way from `from` (boat frame).
+along = function along(W, from, m) {
+  let p = from;
+  for (const q of W) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (m <= L) { const k = L ? m / L : 0; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; } m -= L; p = q; }
+  return p;
+}
+
+// What a walker stands on inside the hull (trees.js surfaceAt asks, while a boat is in): the
+// floorboards, the thwarts where they cross, and the stem's top over the bow (stepped up onto and
+// off, like a log lying on the ground); null outside the hull.
+deckAt = function deckAt(P, x, z) {
+  const [bx, bz] = toBoat(P, x, z);
+  if (bx < ROWBOAT.stern || bx > ROWBOAT.stem) return null;
+  const h = hullAt(bx); if (Math.abs(bz) > h.half - 0.04) return null;
+  if (bx > 1.85) return BOAT.lift + h.sheer;
+  for (const k in S) if (Math.abs(bx - S[k].x) < 0.12) return BOAT.lift + S[k].top;
+  return BOAT.lift + Math.max(ROWBOAT.floor, h.keel + 0.04);
+}
+
+// The frame a seated move is drawn in: its origin on the floor under the seat (the seat's top less
+// ROW.seat) and its facing (the move faces +x). `P` the pose, y0 the water's rise.
+seatFrame = function seatFrame(P, q, y0 = 0) {
+  const o = toWorld(P, q.x, q.top - ROW.seat, q.z, y0);
+  return { o, yaw: q.face > 0 ? P.yaw : P.yaw + Math.PI };
+}
+// The oars: in the rower's hands at stroke phase `ph` (zmh-anim's rowHands, turned into the boat:
+// the rower faces the stern, so the left hand works the starboard oar), or shipped, lying along the
+// gunwales with the blades aft, while the boat is beached.
+oarGrips = function oarGrips(P, ph, s, y0 = 0) {
+  const R = ROWBOAT.rowing, out = [];
+  for (const [side, L] of [['L', R.locks.starboard], ['R', R.locks.port]]) {
+    let g;
+    if (ph == null) g = [L[0] + ROW.r, L[1] - 0.06, L[2] * 0.8];
+    else { const h = rowHands(ph, s)[side]; g = [R.seat[0] - h.x, R.seat[1] + (h.y - ROW.seat), -h.z]; }
+    out.push({ lock: toWorld(P, L[0], L[1], L[2], y0), grip: toWorld(P, g[0], g[1], g[2], y0) });
+  }
+  return out;
+}
+// The water's rise at (x, z), time t (seconds): the island kit's water shader moves its open sea by
+// this, so a boat afloat rides it.
+swell = (x, z, t) => 0.05 * Math.sin(x * 0.11 + t * 0.9) * Math.cos(z * 0.13 + t * 0.7);
+
+}
 /* ===== data.js ===== */
 {
 // data.js — every number and every written thing the simulation reads.
@@ -1431,7 +1802,10 @@ NEWCOMERS = [
   },
 ];
 ARRIVAL_RATIONS = 24;           // dried meals the boat brings (assumed)
-ARRIVAL_HOURS = 3;              // game hours from the call to the boat landing (assumed)
+ARRIVAL_HOURS = 3;              // game hours from the call to the rowboat setting out (assumed)
+// The rowboat's rower (the CD, 2026-12-07: "one person always on the boat rowing"), not a settler: a
+// boatman from the mainland who rows every trip. The look is assumed.
+ROWER = { name: 'The boatman', look: { body: 'workwear', skin: '#a8774f', hair: '#7a7a74', hairStyle: 'short', beard: true, shirt: '#2c3e57', pants: '#3b3a36', boots: '#2a1f17', hat: '#23344a', height: 1.0, width: 1.04 } };
 
 // Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
 // brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.
@@ -2294,6 +2668,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 
 
 
+
 TICK = 10;
 const HOUR = 3600, DAYS = 86400;
 DAY = DAYS;
@@ -2354,6 +2729,8 @@ layoutOf = function layoutOf(isl) {
 }
 
 /* ------------------------------ creation ------------------------------ */
+// opts.ashore: everyone starts on the landing with no boat in (the founders' trip already over), for
+// tests that set a scene on the first tick.
 // opts.islandV: the island kit's version to make the island with (a new game the newest; a save the
 // one it was started on, so a game begun before the ledges keeps its island: the CD, 2026-12-07).
 createSim = function createSim(seed, opts = {}) {
@@ -2365,14 +2742,18 @@ createSim = function createSim(seed, opts = {}) {
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
-    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1,
+    phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
   FOUNDERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, true)));
   for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21);
-  event(sim, null, 'landed', 'The four come ashore with one crate of rations and one set of tools.');
-  setFallen([]);   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page)
+  // what a walker stands on starts as bare ground (trees.js keeps it one-per-page), and the router
+  // knows the ledges' costs from the start (a restored game sets both in restore(); a new one left
+  // them until the first tree fell, so a save taken before then routed differently when loaded)
+  updateObstacles(sim); setDeck(null);
+  // they come in by rowboat (the CD, 2026-12-07), and step ashore when it beaches
+  if (!opts.ashore) launchBoat(sim, 'founders', sim.settlers.map((s) => s.id), { crate: true });
   return sim;
 }
 
@@ -2872,6 +3253,7 @@ function releaseTask(sim, s, T) {
 }
 
 function runSettler(sim, s, dt) {
+  if (s.aboard) return;   // in the boat: the trip moves them (stepBoat)
   if (!s.task) { think(sim, s); if (!s.task) return; }
   if (sim.tick % 30 === s.id % 30) checkInterrupts(sim, s);
   const r = execStep(sim, s, dt);
@@ -3333,16 +3715,97 @@ callMainland = function callMainland(sim) {
   event(sim, lead, 'call', (lead ? lead.name : 'The leader') + ' called the mainland: the camp is ready for four more. A boat is on its way.');
   return true;
 }
+// The call's boat sets out when it is due (and the last one has gone): the newcomers come in on it and
+// step ashore as the founders did; their rations and tools come off it in a crate.
 function arrivals(sim) {
-  if (!sim.call || sim.call.landed != null || sim.t < sim.call.arrive) return;
-  sim.call.landed = sim.t;
+  if (!sim.call || sim.call.landed != null || sim.call.boat != null || sim.boat || sim.t < sim.call.arrive) return;
+  sim.call.boat = sim.t;
   const k0 = sim.settlers.length;
   NEWCOMERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, false)));
   const S = sim.settlers;
   for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(sim.R.social.next() * 21); }
-  addFood(sim, 'dried', ARRIVAL_RATIONS);
-  for (const k of CRATE_TOOLS) sim.tools[k] = { cond: 100, by: null };
-  event(sim, null, 'arrive', 'The boat landed: ' + NEWCOMERS.map((f) => f.name).join(', ') + ' came ashore with ' + ARRIVAL_RATIONS + ' dried rations and a crate of tools: a sledgehammer, a hand planer and large saws.');
+  launchBoat(sim, 'call', S.slice(k0).map((x) => x.id), { crate: true, rations: ARRIVAL_RATIONS, tools: CRATE_TOOLS.slice() });
+  event(sim, null, 'boat', 'A rowboat is coming in from the mainland with ' + NEWCOMERS.map((f) => f.name).join(', ') + '.');
+}
+
+/* ------------------------------ the rowboat ------------------------------ */
+// One rowboat makes every trip (the CD, 2026-12-07): it rows in from 70 m out, beaches, its
+// passengers walk up it and over the bow one by one, its crate is set on the sand, and its rower
+// backs it off, turns it and rows away. Its passengers are aboard (s.aboard: their seat, and once
+// they stand, how far along their way out they are) and do nothing else until they are ashore.
+// Where it goes is boat.js's; the path is the island's, so it is kept beside the nav, not saved.
+const PATHS = new WeakMap();
+pathOf = function pathOf(sim) { let p = PATHS.get(sim.isl); if (!p) { p = boatPath(sim.isl, sim.lay); PATHS.set(sim.isl, p); } return p; }
+function launchBoat(sim, trip, ids, cargo) {
+  sim.boat = { trip, leg: 'in', d: 0, row: 0, aboard: ids.slice(), cargo, next: null };
+  ids.forEach((id, i) => { const s = sim.settlers.find((x) => x.id === id); s.aboard = { seat: i, m: null }; s.act = 'sit-boat'; s.speed = 0; s.task = null; });
+  placeAboard(sim);
+}
+// Seated passengers ride with the boat; one walking out goes along their way at the boat's floor.
+function placeAboard(sim) {
+  const B = sim.boat, P = boatPose(B, pathOf(sim));
+  setDeck(P);
+  for (const id of B.aboard) {
+    const s = sim.settlers.find((x) => x.id === id); if (!s || !s.aboard) continue;
+    const q = SEATS[s.aboard.seat];
+    if (s.aboard.m == null) { const w = toWorld(P, q.x, 0, q.z); s.x = w[0]; s.z = w[2]; s.yaw = q.face > 0 ? P.yaw : P.yaw + Math.PI; continue; }
+    const W = wayOut(s.aboard.seat), a = along(W, [q.x, q.z], s.aboard.m), b = along(W, [q.x, q.z], s.aboard.m + 0.2);
+    const w = toWorld(P, a[0], 0, a[1]), v = toWorld(P, b[0], 0, b[1]);
+    s.x = w[0]; s.z = w[2]; if (Math.hypot(v[0] - w[0], v[2] - w[2]) > 1e-6) s.yaw = Math.atan2(v[2] - w[2], v[0] - w[0]);
+  }
+}
+function stepBoat(sim) {
+  const B = sim.boat; if (!B) return;
+  const v = BOAT.pace * TICK;
+  if (B.leg === 'in') {
+    B.d += v; B.row += v;
+    if (B.d >= BOAT.far) { B.leg = 'ashore'; B.d = 0; B.next = sim.t + BOAT.gap; beached(sim); }
+  } else if (B.leg === 'ashore') {
+    for (const id of B.aboard.slice()) {
+      const s = sim.settlers.find((x) => x.id === id), A = s && s.aboard; if (!A) { B.aboard.splice(B.aboard.indexOf(id), 1); continue; }
+      if (A.m == null) continue;
+      A.m += BOAT.walk * TICK;
+      if (A.m >= wayLength(wayOut(A.seat), [SEATS[A.seat].x, SEATS[A.seat].z])) stepAshore(sim, s);
+    }
+    if (sim.t >= B.next) {
+      const sit = B.aboard.map((id) => sim.settlers.find((x) => x.id === id)).find((s) => s && s.aboard && s.aboard.m == null);
+      if (sit) { sit.aboard.m = 0; sit.act = 'walk'; sit.speed = BOAT.walk; B.next = sim.t + BOAT.gap; }
+      else if (!B.aboard.length && B.cargo.crate && !B.cargo.ashore) { unload(sim); B.next = sim.t + BOAT.wait; }
+      else if (!B.aboard.length) { B.leg = 'back'; B.d = 0; }
+    }
+  } else if (B.leg === 'back') {
+    B.d += v * 0.6; B.row -= v * 0.6;
+    if (B.d >= BOAT.back) { B.leg = 'turn'; B.d = 0; }
+  } else if (B.leg === 'turn') {
+    B.d += TICK; B.row += v * 0.5;
+    if (B.d >= BOAT.turn) { B.leg = 'out'; B.d = 0; }
+  } else {
+    B.d += v; B.row += v;
+    if (B.d >= BOAT.far) { sim.boat = null; setDeck(null); event(sim, null, 'boat', 'The rowboat went back to the mainland.'); return; }
+  }
+  placeAboard(sim);
+}
+function beached(sim) {
+  const B = sim.boat;
+  if (B.trip === 'founders') event(sim, null, 'landed', 'The rowboat beached at the landing: the four come ashore with one crate of rations and one set of tools.');
+  else { if (sim.call) sim.call.landed = sim.t; event(sim, null, 'arrive', 'The rowboat beached at the landing with ' + NEWCOMERS.map((f) => f.name).join(', ') + '.'); }
+}
+function stepAshore(sim, s) {
+  const B = sim.boat;
+  B.aboard.splice(B.aboard.indexOf(s.id), 1);
+  const p = nearestPassable(sim.nav, { x: s.x, z: s.z });
+  s.x = p.x; s.z = p.z; s.aboard = null; s.act = 'idle'; s.speed = 0;
+  s.yaw = Math.atan2(sim.isl.camp.z - s.z, sim.isl.camp.x - s.x);
+}
+// The crate onto the sand beside the bow (it stays there: the landing's own crate); what it holds
+// is the camp's from then on.
+function unload(sim) {
+  const B = sim.boat, P = boatPose(B, pathOf(sim)), a = CRATE.ashore[sim.crates.length % CRATE.ashore.length], w = toWorld(P, a[0], 0, a[1]);
+  sim.crates.push({ x: w[0], z: w[2], yaw: P.yaw + 0.3 * (sim.crates.length - 0.5) });
+  B.cargo.ashore = sim.t;
+  if (B.cargo.rations) addFood(sim, 'dried', B.cargo.rations);
+  for (const k of B.cargo.tools || []) sim.tools[k] = { cond: 100, by: null };
+  if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: a sledgehammer, a hand planer and large saws.');
 }
 
 /* ------------------------------ the tick ------------------------------ */
@@ -3354,6 +3817,7 @@ step = function step(sim) {
   if (sim.tick % 60 === 0) leaderTick(sim);
   if (sim.tick % 360 === 0) { worldHourly(sim); phase1Check(sim); }
   if (sim.call) arrivals(sim);
+  if (sim.boat) stepBoat(sim);
   // the hour as ticks: pin any player input to the tick it arrived on
 }
 runFor = function runFor(sim, secs) { const n = Math.round(secs / TICK); for (let i = 0; i < n; i++) step(sim); }
@@ -3398,7 +3862,13 @@ validateSnap = function validateSnap(o) {
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
   for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
   if (o.v !== SAVE_V) bad('version ' + o.v);
-  if (o.islandV != null && o.islandV !== 1 && o.islandV !== 2) bad('island version ' + o.islandV);
+  if (o.islandV != null && ![1, 2, 3].includes(o.islandV)) bad('island version ' + o.islandV);
+  if (o.boat != null) {
+    const B = o.boat;
+    if (!['in', 'ashore', 'back', 'turn', 'out'].includes(B.leg) || !Number.isFinite(B.d) || !Number.isFinite(B.row) || !Array.isArray(B.aboard) || !B.cargo) bad('boat');
+    for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
+  }
+  if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
@@ -3429,6 +3899,9 @@ restore = function restore(snap) {
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
+  if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
+  if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updateObstacles(sim);
   updateLinks(sim);
   return sim;
@@ -3439,7 +3912,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3701,7 +4174,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4032,7 +4505,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4237,7 +4710,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4591,7 +5064,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5095,7 +5568,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5214,7 +5687,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5722,7 +6195,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5768,7 +6241,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 5;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 6;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -6059,6 +6532,57 @@ function seatHands(B, eat, ph, h) {
   const k = biteOf(ph);
   B.wR = 1; B.gR = lerpV(add(knee, V(0.02, 0.06, 0.1)), V(0.15, h + 0.06 + 0.52 + 0.4, 0.06), k); B.cR = 0.7;
   B.headPitch = lerp(B.headPitch, 0.2, k); B.headYaw *= 1 - k;
+}
+
+// Rowing (made for zmh-3d's rowboat, boats/lib/rowboat.mjs, whose ROWBOAT.rowing gives the same
+// numbers in the boat's frame): seated on a thwart ROW.seat above the boards the feet are braced on,
+// facing the stern (+x here: a rower faces backwards), a hand round each oar's handle. The oars pivot
+// in locks at ROW.lock from the point of the seat's top under the pelvis (x ahead of the rower, y up,
+// z either side), and a hand grips the handle ROW.r from its lock, so each hand rides on a sphere
+// round its lock: rowHands(ph) gives both grips at phase ph. phi sweeps the oar from the catch
+// (handles far forward, blades far back) to the finish (handles in at the ribs) through the drive, and
+// back through the recovery; psi lifts the handles for the drive (the blades down in the water) and
+// lowers them for the recovery (the blades clear). The trunk swings with the stroke, forward at the
+// catch and back at the finish. A stroke every ROW.rate seconds, about 23 a minute: a steady pull.
+// The wrist is placed ROW.palm short of the grip, the handle lying across the palm.
+ROW = Object.freeze({ seat: 0.28, lock: Object.freeze({ x: 0.3, y: 0.23, z: 0.7 }), r: 0.58, catch: 0.7, finish: -0.32, drive: 0.36, recover: 0.08, rate: 2.6, palm: 0.06 });
+const rowPhi = (ph) => ph < 0.42 ? lerp(ROW.catch, ROW.finish, mjerk(ph / 0.42)) : ph < 0.5 ? ROW.finish
+  : ph < 0.92 ? lerp(ROW.finish, ROW.catch, mjerk((ph - 0.5) / 0.42)) : ROW.catch;
+const rowPsi = (ph) => ph < 0.42 ? ROW.drive : ph < 0.5 ? lerp(ROW.drive, ROW.recover, smooth((ph - 0.42) / 0.08))
+  : ph < 0.92 ? ROW.recover : lerp(ROW.recover, ROW.drive, smooth((ph - 0.92) / 0.08));
+// The oar's angles at phase ph: { phi (its sweep, + toward the bow's side of square), psi (the
+// handle's lift above the lock) }; and the two grips, in the figure's frame at scale s.
+rowAngles = function rowAngles(ph) { ph = frac(ph); return { phi: rowPhi(ph), psi: rowPsi(ph) }; }
+rowHands = function rowHands(ph, s = 1) {
+  const { phi, psi } = rowAngles(ph), out = {};
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    const lock = V(ROW.lock.x, ROW.seat + ROW.lock.y, sg * ROW.lock.z);
+    out[side] = mul(add(lock, mul(V(Math.sin(phi) * Math.cos(psi), Math.sin(psi), -sg * Math.cos(phi) * Math.cos(psi)), ROW.r)), s);
+  }
+  return out;
+}
+const ROW_FEET = { ankL: V(0.6, ANK, -0.13), ankR: V(0.6, ANK, 0.13), toeL: norm(V(0.6, 0.5, -0.1)), toeR: norm(V(0.6, 0.5, 0.1)) };
+function rowKeys(ph) {
+  const k = (rowPhi(frac(ph)) - ROW.finish) / (ROW.catch - ROW.finish);   // 1 at the catch, 0 at the finish
+  return { pel: V(-0.02, ROW.seat + 0.07, 0), lean: lerp(-0.18, 0.46, k), chestLean: lerp(-0.02, 0.1, k), headPitch: lerp(0.02, -0.12, k), headYaw: 0 };
+}
+// The IK puts the wrist on its target and the hand runs on along the forearm, and the handle lies
+// across the palm ROW.palm beyond the wrist, so a wrist aims ROW.palm short of the grip back along the
+// forearm. Where the forearm lies depends on where the wrist goes, so the pose is solved three times,
+// each time aiming along the forearm the last solve found (from a guess of shoulder to grip).
+function rowPose(t, s) {
+  const ph = frac(t / ROW.rate), G = rowHands(ph);
+  const B = { ...BODY, ...ROW_FEET, ...rowKeys(ph), kp: V(1, 1.3, 0), wL: 1, wR: 1, cL: 0.85, cR: 0.85 };
+  B.breath = breathOf(t, ROW.rate, s);
+  const sh = (sg) => V(0.1 + 0.25 * B.lean, ROW.seat + 0.55, sg * 0.18);
+  let fa = { L: norm(sub(G.L, sh(-1))), R: norm(sub(G.R, sh(1))) }, out;
+  for (let it = 0; it < 3; it++) {
+    B.gL = madd(G.L, fa.L, -ROW.palm); B.gR = madd(G.R, fa.R, -ROW.palm);
+    out = poseOf(s, t, B, {}, null);
+    fa = { L: norm(sub(out.J[7], out.J[6])), R: norm(sub(out.J[11], out.J[10])) };
+  }
+  const items = ['L', 'R'].map((side, i) => ({ kind: 'oar', grip: mul(G[side], s), lock: mul(V(ROW.lock.x, ROW.seat + ROW.lock.y, (i ? 1 : -1) * ROW.lock.z), s) }));
+  return { J: out.J, items, contacts: out.contacts };
 }
 
 // Lying on the back, head toward +x (Colony Sim's sleep: arms by the sides, toes up), breathing slowly;
@@ -6731,6 +7255,8 @@ MOVES = {
   'sit-cross': { period: 6, loop: true, fn: (t, s) => cycle('sit-cross', t, s, { keys: sitCrossKeys, feet: SIT_X,
     hands: (B) => { B.kL = V(0.15, 0.3, -1); B.kR = V(0.15, 0.3, 1); B.wL = 1; B.wR = 1; B.gL = V(0.33, 0.29, -0.35); B.gR = V(0.33, 0.29, 0.34); B.cL = 0.3; B.cR = 0.3; } }) },
   'sit-chair': { period: 6, loop: true, seat: CHAIR_H, fn: (t, s) => cycle('sit-chair', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, CHAIR_H + 0.07, 0) }), feet: seatFeet(CHAIR_H), hands: (B, ph) => seatHands(B, false, ph, CHAIR_H) }) },
+  'sit-boat': { period: 6, loop: true, seat: ROW.seat, boat: true, fn: (t, s) => cycle('sit-boat', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, ROW.seat + 0.07, 0) }), feet: seatFeet(ROW.seat), hands: (B, ph) => seatHands(B, false, ph, ROW.seat) }) },
+  row: { period: ROW.rate, loop: true, seat: ROW.seat, boat: true, oars: true, fn: (t, s) => rowPose(t, s) },
   'sit-log': { period: 6, loop: true, seat: LOG_H, fn: (t, s) => cycle('sit-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, false, ph, LOG_H) }) },
   'eat-log': { period: 5, loop: true, seat: LOG_H, fn: (t, s) => cycle('eat-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, true, ph, LOG_H) }) },
   sleep: { period: 8, loop: true, fn: (t, s) => lie(t, s, 8, false) },
@@ -6904,7 +7430,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7976,7 +8502,7 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
+  let act = st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
   rig.seat = st.seat;
@@ -7984,7 +8510,7 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
   // drop's crouch does not apply, and the load leaving the arms blends like a new act
-  const group = st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
+  const group = st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
@@ -8001,7 +8527,7 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = st.boat ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
   rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
@@ -8080,6 +8606,7 @@ function pose(rig, st, isl) {
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
+  if (st.boat) return boatRig(rig, st.boat);
   if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
@@ -8153,6 +8680,21 @@ function toolPose(rig, st, isl, fw, rt) {
 function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), J = passPose(place, P.t, rig.s).J;
   rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
+// In the rowboat (boat.js): zmh-anim's `row` or `sit-boat`, its floor the boat's floor under the seat
+// (B.o) and its +x the way the figure faces (B.yaw). The rower's stroke runs on the boat's own clock
+// (B.t: the distance rowed, so the oars bite as fast as the boat goes, and backwards when it backs
+// off); a passenger sits on the settler's own phase in work time.
+function boatRig(rig, B) {
+  const name = B.move, r = move(name, B.t != null ? B.t : rig.wt + rig.vary * MOVES[name].period, rig.s);
+  const c = Math.cos(B.yaw), sn = Math.sin(B.yaw);
+  const Wd = (d) => V(c * d.x - sn * d.z, d.y, sn * d.x + c * d.z);
+  const J = r.J.map((p) => { const q = Wd(p); return V(B.o[0] + q.x, B.o[1] + q.y, B.o[2] + q.z); });
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  rig.yaw = B.yaw; rig.x = B.o[0]; rig.z = B.o[2];
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
   return J;
@@ -14110,6 +14652,7 @@ startFlora = function startFlora(onPlant, onError, jobs = FLORA_JOBS) {
 
 
 
+
 STUMP_H = 0.4;
 // The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush
 const MIN_FT = { L: 2, M: 2, S: 2, K: 4 };            // the felling cut, above the ground (assumed)
@@ -14220,8 +14763,13 @@ setFallen = function setFallen(pieces) {
     }
   }
 }
+// The rowboat while it is in (sim.js setDeck, from its pose each tick; null when it has gone): inside
+// its hull a walker stands on its floor, its thwarts and the top of its stem (boat.js deckAt).
+let DECK = null;
+setDeck = function setDeck(P) { DECK = P; }
 // A rock ledge's flat top counts too (the island kit's version 2): a walker on one stands on it.
 surfaceAt = function surfaceAt(isl, x, z) {
+  if (DECK) { const d = deckAt(DECK, x, z); if (d != null) return d; }
   const Lg = ledgeAt(isl, x, z), g = Lg ? Math.max(Lg.top, heightAt(isl, x, z)) : heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
   if (!list) return g;
   let top = g;
@@ -16080,6 +16628,8 @@ createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logM
 
 
 
+
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -16492,11 +17042,14 @@ makeRenderer = function makeRenderer(canvas, isl) {
     o = { vao, count: skin.rest.idx.length }; skinVAOs.set(skin, o); return o;
   }
   // hand tools: one VAO per tool, built the first time it is drawn; colours by material, linear
+  // (and zmh-3d's rowboat and its oars, drawn the same way: 'boat:hull', 'boat:oar')
   const toolVAOs = new Map(), toolCols = TOOL_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
+  const boatCols = BOAT_MATERIALS.map((m) => m.color.map((v) => Math.pow(v, 2.2)));
   function toolVAO(name) {
     let o = toolVAOs.get(name); if (o) return o;
-    const m = toolMesh(name), n = m.pos.length / 3, C = new Float32Array(n * 3);
-    for (let v = 0; v < n; v++) C.set(toolCols[m.mat[v]], v * 3);
+    const m = name === 'boat:hull' ? boatMesh() : name === 'boat:oar' ? oarMesh() : toolMesh(name), cols = name.startsWith('boat:') ? boatCols : toolCols;
+    const n = m.pos.length / 3, C = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) C.set(cols[m.mat[v]], v * 3);
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     buf(m.pos, 0, 3, gl.FLOAT, false); buf(m.nrm, 1, 3, gl.FLOAT, false); buf(C, 2, 3, gl.FLOAT, false);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
@@ -16899,6 +17452,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
       gl.useProgram(P.box.p);
     }
     dyn.length = 0; buildDynamic(sim, rigs, t); fallLogs(rt);
+    // the crate: in the boat until it is set on the sand, and every crate set there since
+    if (opts.boat && opts.boat.crate) { const q = opts.boat.crate; box(dyn, q[0], q[1], q[2], CRATE.half[0] * 2, CRATE.half[1] * 2, CRATE.half[2] * 2, opts.boat.crateYaw, CRATE_C); }
+    for (const q of sim.crates || []) box(dyn, q.x, heightAt(isl, q.x, q.z) - 0.02, q.z, CRATE.half[0] * 2, CRATE.half[1] * 2, CRATE.half[2] * 2, q.yaw, CRATE_C);
     let emissiveBoxes = 0;   // box instances carrying the emissive flag (negative red); the drive suite checks none are left
     for (let i = 7; i < dyn.length; i += 11) if (dyn[i] < 0) emissiveBoxes++;
     gl.bindBuffer(gl.ARRAY_BUFFER, boxDyn.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
@@ -16933,7 +17489,17 @@ makeRenderer = function makeRenderer(canvas, isl) {
     }
     // the hand tools at work: zmh-3d's meshes where toolUse puts them (in hand, and an axe on the bench)
     let tools = 0;
-    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) {
+    const drawn = [];
+    for (let i = 0; i < rigs.length; i++) for (const { tool, frame: F } of workTools(rigs[i])) drawn.push({ tool, frame: F });
+    // the rowboat and its oars (main.js boatScene): the hull in the boat's frame, the oars between
+    // their locks and the rower's hands
+    const BS = opts.boat;
+    if (BS) {
+      const c = Math.cos(BS.P.yaw), sn = Math.sin(BS.P.yaw);
+      drawn.push({ tool: 'boat:hull', frame: { o: [BS.P.x, BOAT.lift + BS.P.y0, BS.P.z], x: [c, 0, sn], y: [0, 1, 0], z: [-sn, 0, c] } });
+      for (const q of BS.oars) drawn.push({ tool: 'boat:oar', frame: oarFrame(q.lock, q.grip) });
+    }
+    for (const { tool, frame: F } of drawn) {
       if (!tools++) { gl.useProgram(P.tool.p); setCommon(P.tool, P.tool.U, env, t, fire); }
       const o = toolVAO(tool), U = P.tool.U;
       gl.uniform3fv(U.uO, F.o); gl.uniform3fv(U.uX, F.x); gl.uniform3fv(U.uY, F.y); gl.uniform3fv(U.uZ, F.z);
@@ -16961,7 +17527,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     gl.bindVertexArray(wVAO); gl.drawArrays(gl.TRIANGLES, 0, wCount);
     // shadows and the selection ring
     discs.length = 0;
-    for (let i = 0; i < rigs.length; i++) { const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
+    for (let i = 0; i < rigs.length; i++) { if (opts.inBoat && opts.inBoat.has(i)) continue; const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
     gl.useProgram(P.disc.p); gl.uniformMatrix4fv(P.disc.U.uVP, false, VP);
     gl.bindBuffer(gl.ARRAY_BUFFER, discI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(discs), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(discI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, discs.length / 8);
@@ -16999,7 +17565,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
-  const STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  const CRATE_C = [0.62, 0.47, 0.3], STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
   // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
   // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
   // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).
@@ -17407,7 +17973,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
 const METERS = [['health', 'Health'], ['energy', 'Energy'], ['hunger', 'Fed'], ['mood', 'Mood'], ['clean', 'Clean'], ['bladder', 'Bladder'], ['bowel', 'Bowel']];
-const ACT_WORD = { walk: 'walking', run: 'running', chop: 'chopping', mine: 'breaking stone', pick: 'picking up', build: 'building', cook: 'cooking', eat: 'eating', sleep: 'asleep', collapsed: 'collapsed', sit: 'resting', talk: 'talking', bathe: 'washing', forage: 'foraging', trap: 'setting snares', fish: 'fishing', squat: 'in private', maintain: 'sharpening tools', look: 'looking around', drop: 'setting down', idle: 'idle' };
+const ACT_WORD = { walk: 'walking', run: 'running', chop: 'chopping', mine: 'breaking stone', pick: 'picking up', build: 'building', cook: 'cooking', eat: 'eating', sleep: 'asleep', collapsed: 'collapsed', sit: 'resting', talk: 'talking', bathe: 'washing', forage: 'foraging', trap: 'setting snares', fish: 'fishing', squat: 'in private', maintain: 'sharpening tools', look: 'looking around', drop: 'setting down', idle: 'idle', 'sit-boat': 'in the boat' };
 
 makeUI = function makeUI(api) {
   const ui = { held: false, parts: {}, bubbleEls: new Map(), shown: new Set() };
@@ -17505,8 +18071,8 @@ makeUI = function makeUI(api) {
     }
     // what they are doing now, and the plan
     const T = s.task;
-    const nowSig = T ? T.id + ':' + T.i + ':' + s.act : 'none';
-    part('sNow', nowSig, $('#s-now'), T ? `<div class="task now"><div class="tl"><b>${esc(T.label)}</b>${T.pinned ? ' <span class="role">(your order)</span>' : ''} <span class="role">· ${esc(ACT_WORD[s.act] || s.act)}</span><div class="steps">${T.steps.map((st, j) => `<span class="${j === T.i ? 'cur' : ''}">${j < T.i ? '✓ ' : j === T.i ? '▸ ' : '· '}${esc(st.label || st.act || st.do)}</span>`).join('<br>')}</div></div></div>` : '<div class="log">thinking…</div>');
+    const nowSig = s.aboard ? 'boat:' + (s.aboard.m == null) : T ? T.id + ':' + T.i + ':' + s.act : 'none';
+    part('sNow', nowSig, $('#s-now'), s.aboard ? `<div class="log">${s.aboard.m == null ? 'In the rowboat, coming ashore' : 'Stepping ashore'}</div>` : T ? `<div class="task now"><div class="tl"><b>${esc(T.label)}</b>${T.pinned ? ' <span class="role">(your order)</span>' : ''} <span class="role">· ${esc(ACT_WORD[s.act] || s.act)}</span><div class="steps">${T.steps.map((st, j) => `<span class="${j === T.i ? 'cur' : ''}">${j < T.i ? '✓ ' : j === T.i ? '▸ ' : '· '}${esc(st.label || st.act || st.do)}</span>`).join('<br>')}</div></div></div>` : '<div class="log">thinking…</div>');
     const fc = forecastNeeds(sim, s);
     const planSig = s.plan.map((it) => it.id + it.kind + (it.owner || '')).join() + '|' + fc.map((f) => f.label).join() + '|' + (s.delay ? JSON.stringify(s.delay) : '');
     part('sPlan', planSig, $('#s-next'), s.plan.map((it, i) => `<div class="task"><span class="tl">${esc(it.label || it.kind)}${it.owner === 'player' ? ' <span class="role">(moved by you)</span>' : it.steps ? ' <span class="role">(paused)</span>' : ''}</span><button class="mini" data-a="up" data-i="${i}" data-id="${it.id}" ${i ? '' : 'disabled'} aria-label="Earlier">▲</button><button class="mini" data-a="now" data-i="${i}" data-id="${it.id}">Do now</button></div>`).join('') +
@@ -17636,6 +18202,9 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 
 
 
+
+
+
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
 const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], skinsPending: true, frames: 0, capsules: false, speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
@@ -17654,6 +18223,9 @@ function boot(sim) {
   G.skinsPending = true;
   G.R.cam.tx = sim.isl.camp.x; G.R.cam.tz = sim.isl.camp.z; G.R.cam.ty = heightAt(sim.isl, sim.isl.camp.x, sim.isl.camp.z);
   G.R.cam.dist = 70; G.R.cam.pitch = 0.6;
+  // a boat coming in: look at the landing it is making for
+  if (sim.boat) { const b = pathOf(sim).beached; G.R.cam.tx = b.x; G.R.cam.tz = b.z; G.R.cam.ty = 0; G.R.cam.dist = 55; }
+  G.rower = null; G.prevBoat = boatNow(sim);
   G.acc = 0; G.selected = null; G.following = false; G.lastSave = sim.t;
   return true;
 }
@@ -17755,6 +18327,29 @@ window.addEventListener('keyup', (e) => keys.delete(e.code));
 document.getElementById('mute-btn').addEventListener('click', (e) => { audio.init(); audio.setMuted(!audio.muted); e.currentTarget.textContent = audio.muted ? '🔇' : '🔊'; });
 document.getElementById('mute-btn').textContent = audio.muted ? '🔇' : '🔊';
 
+/* ------------------------------ the rowboat ------------------------------ */
+// The boat as the last tick left it ({ x, z, yaw, row }), so a frame can draw it between ticks.
+function boatNow(sim) { if (!sim.boat) return null; const P = boatPose(sim.boat, pathOf(sim)); return { ...P, row: sim.boat.row, beached: pathOf(sim).beached }; }
+// The boat as drawn this frame: between the last two ticks (a), riding the water's swell away from
+// the beach (time t, the water shader's); the rower at the oars (zmh-anim's row on the distance
+// rowed) or resting with the oars shipped while it is beached; the passengers on their seats.
+function boatScene(sim, a, t, mult, dt) {
+  const B = sim.boat; if (!B) { G.rower = null; return null; }
+  const n = boatNow(sim), p = G.prevBoat || n;
+  let dy = n.yaw - p.yaw; dy -= Math.round(dy / (2 * Math.PI)) * 2 * Math.PI;
+  const P = { x: p.x + (n.x - p.x) * a, z: p.z + (n.z - p.z) * a, yaw: p.yaw + dy * a }, row = p.row + (n.row - p.row) * a;
+  const y0 = swell(P.x, P.z, t) * Math.min(1, Math.hypot(P.x - n.beached.x, P.z - n.beached.z) / 3);
+  const pull = rowing(B), f = seatFrame(P, ROWER_SEAT, y0);
+  const rv = { x: f.o[0], z: f.o[2], yaw: f.yaw, speed: 0, mult, act: 'idle', look: ROWER.look, carry: null, face: null, bare: false, anchor: null, seat: null, pass: null,
+    boat: { move: pull ? 'row' : 'sit-boat', o: f.o, yaw: f.yaw, t: pull ? (row / BOAT.stroke) * ROW.rate : null } };
+  if (!G.rower) { G.rower = makeRig(rv, sim.isl); G.rowerColors = G.R.colorsFor(ROWER.look); G.skinsPending = true; }
+  updateRig(G.rower, rv, dt, sim.isl);
+  const seats = {};
+  for (const id of B.aboard) { const s = sim.settlers.find((x) => x.id === id); if (s.aboard.m == null) seats[sim.settlers.indexOf(s)] = { move: 'sit-boat', ...seatFrame(P, SEATS[s.aboard.seat], y0) }; }
+  const crate = B.cargo.crate && !B.cargo.ashore ? toWorld(P, CRATE.x, CRATE.y - CRATE.half[1], 0, y0) : null;
+  return { P: { ...P, y0 }, oars: oarGrips(P, pull ? row / BOAT.stroke : null, 1, y0), crate, crateYaw: P.yaw, seats, rowerView: rv };
+}
+
 /* ------------------------------ the loop ------------------------------ */
 let last = null, uiT = 0, chopT = 0;
 function frame(now) {
@@ -17780,10 +18375,10 @@ function frame(now) {
   // 1000x is 4,800 ticks a real second: 480 in a frame at the 0.1 s step cap (a tick costs ~6 us in
   // node); a backlog past 600 (a hidden tab) is dropped
   while (G.acc >= TICK && n < 600) {
-    if (G.acc < 2 * TICK) G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
+    if (G.acc < 2 * TICK) { G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); G.prevBoat = boatNow(sim); }
     step(sim); G.acc -= TICK; n++;
   }
-  if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
+  if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); G.prevBoat = boatNow(sim); }
   const a = Math.min(1, G.acc / TICK);
   // the boat landed: bodies for the newcomers
   for (let i = G.rigs.length; i < sim.settlers.length; i++) {
@@ -17792,15 +18387,24 @@ function frame(now) {
   }
   // bodies
   // the view carries the game speed: the rig plays its gait and its work at min(mult, 4) tempo, and freezes at 0
-  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
+  const boat = G.boat = boatScene(sim, a, now / 1000, mult, dt);
+  sim.settlers.forEach((s, i) => {
+    const v = viewOf(s, G.prev[i] || s, a, mult, sim), q = boat && boat.seats[i];
+    if (q) { v.boat = q; v.x = q.o[0]; v.z = q.o[2]; }   // seated in the boat: the move on its seat
+    G.views[i] = v; updateRig(G.rigs[i], v, dt, sim.isl);
+  });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;
   }
   // skinned bodies: one built per frame once the scene is up; capsules stand in until then
-  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(sim.settlers.map((s) => s.look));
-  const skins = sim.settlers.map((s) => (G.capsules ? null : skinOf(s.look)));   // G.capsules: the old bodies, for checks
-  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected, skins });
+  const looks = sim.settlers.map((s) => s.look); if (G.rower) looks.push(ROWER.look);
+  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(looks);
+  const skins = looks.map((l) => (G.capsules ? null : skinOf(l)));   // G.capsules: the old bodies, for checks
+  // the rower is drawn as one more figure after the settlers (not one: never followed or picked)
+  const rigs = G.rower ? [...G.rigs, G.rower] : G.rigs, views = G.rower ? [...G.views, boat.rowerView] : G.views;
+  const inBoat = new Set(boat ? Object.keys(boat.seats).map(Number) : []); if (G.rower) inBoat.add(G.rigs.length);
+  const out = G.R.frame(sim, rigs, (i) => rigCapsules(rigs[i], views[i]), now / 1000, { colors: G.rower ? [...G.colors, G.rowerColors] : G.colors, selected: G.selected, skins, boat, inBoat });
   // sound: the shore is loud when the camera is near the sea
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
@@ -17827,7 +18431,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER };
 requestAnimationFrame(frame);
 
 }

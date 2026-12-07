@@ -1116,7 +1116,9 @@ their mistakes: each lesson is a written type whose number (when to stop work, w
 bed, when to wash) moves with experience, and a settler who has learned one refuses an order
 that repeats the mistake, in a speech bubble. A settler's plan can be reordered or ordered
 "Do now". Phase 1 ends when the camp could take four more; a blinking phone then calls the mainland,
-and a boat lands four newcomers, rations and a crate of tools. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
+and the rowboat lands four newcomers, rations and a crate of tools. Every trip comes by one rowboat
+(zmh-3d's boats kit, zmh-anim's `row`): a new game opens with the founders seated in it at sea, and
+they walk up the boat and over its bow onto the beach. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
 buildings (going up part by part) are zmh-materials meshes and maps; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
 (capsules until each skin is built); trees, berry bushes and grass are zmh-flora plants with levels of
 detail and wind, grown in a Web Worker in the first seconds (boxes until then). `index.html` is

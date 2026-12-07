@@ -5,6 +5,7 @@
 // and every limb thick enough to keep, cut from the butt into whole feet, 8 ft wherever the wood
 // allows, each piece classed by its small end (materials.js). DOM-free and deterministic; nothing
 // here is saved (the save keeps which tree fell which way and which pieces are gone).
+import { deckAt } from './boat.js';
 import { growTree } from './flora-tree.js';
 import { growPalm } from './flora-palm.js';
 import { limbsOf } from './flora-flora.js';
@@ -122,8 +123,13 @@ export function setFallen(pieces) {
     }
   }
 }
+// The rowboat while it is in (sim.js setDeck, from its pose each tick; null when it has gone): inside
+// its hull a walker stands on its floor, its thwarts and the top of its stem (boat.js deckAt).
+let DECK = null;
+export function setDeck(P) { DECK = P; }
 // A rock ledge's flat top counts too (the island kit's version 2): a walker on one stands on it.
 export function surfaceAt(isl, x, z) {
+  if (DECK) { const d = deckAt(DECK, x, z); if (d != null) return d; }
   const Lg = ledgeAt(isl, x, z), g = Lg ? Math.max(Lg.top, heightAt(isl, x, z)) : heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
   if (!list) return g;
   let top = g;

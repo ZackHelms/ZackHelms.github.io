@@ -1,5 +1,8 @@
 // main.js — boot, the frame loop, camera input, follow, save/load.
-import { createSim, step, applyInput, snapshot, restore, TICK, clockOf } from './sim.js';
+import { createSim, step, applyInput, snapshot, restore, TICK, clockOf, pathOf } from './sim.js';
+import { BOAT, SEATS, ROWER_SEAT, CRATE, boatPose, rowing, seatFrame, oarGrips, toWorld, swell } from './boat.js';
+import { ROW } from './anim-moves.js';
+import { ROWER } from './data.js';
 import { heightAt, COVER } from './island-terrain.js';
 import { makeRig, updateRig, rigCapsules, viewOf } from './rig.js';
 import { makeRenderer } from './render.js';
@@ -27,6 +30,9 @@ function boot(sim) {
   G.skinsPending = true;
   G.R.cam.tx = sim.isl.camp.x; G.R.cam.tz = sim.isl.camp.z; G.R.cam.ty = heightAt(sim.isl, sim.isl.camp.x, sim.isl.camp.z);
   G.R.cam.dist = 70; G.R.cam.pitch = 0.6;
+  // a boat coming in: look at the landing it is making for
+  if (sim.boat) { const b = pathOf(sim).beached; G.R.cam.tx = b.x; G.R.cam.tz = b.z; G.R.cam.ty = 0; G.R.cam.dist = 55; }
+  G.rower = null; G.prevBoat = boatNow(sim);
   G.acc = 0; G.selected = null; G.following = false; G.lastSave = sim.t;
   return true;
 }
@@ -128,6 +134,29 @@ window.addEventListener('keyup', (e) => keys.delete(e.code));
 document.getElementById('mute-btn').addEventListener('click', (e) => { audio.init(); audio.setMuted(!audio.muted); e.currentTarget.textContent = audio.muted ? '🔇' : '🔊'; });
 document.getElementById('mute-btn').textContent = audio.muted ? '🔇' : '🔊';
 
+/* ------------------------------ the rowboat ------------------------------ */
+// The boat as the last tick left it ({ x, z, yaw, row }), so a frame can draw it between ticks.
+function boatNow(sim) { if (!sim.boat) return null; const P = boatPose(sim.boat, pathOf(sim)); return { ...P, row: sim.boat.row, beached: pathOf(sim).beached }; }
+// The boat as drawn this frame: between the last two ticks (a), riding the water's swell away from
+// the beach (time t, the water shader's); the rower at the oars (zmh-anim's row on the distance
+// rowed) or resting with the oars shipped while it is beached; the passengers on their seats.
+function boatScene(sim, a, t, mult, dt) {
+  const B = sim.boat; if (!B) { G.rower = null; return null; }
+  const n = boatNow(sim), p = G.prevBoat || n;
+  let dy = n.yaw - p.yaw; dy -= Math.round(dy / (2 * Math.PI)) * 2 * Math.PI;
+  const P = { x: p.x + (n.x - p.x) * a, z: p.z + (n.z - p.z) * a, yaw: p.yaw + dy * a }, row = p.row + (n.row - p.row) * a;
+  const y0 = swell(P.x, P.z, t) * Math.min(1, Math.hypot(P.x - n.beached.x, P.z - n.beached.z) / 3);
+  const pull = rowing(B), f = seatFrame(P, ROWER_SEAT, y0);
+  const rv = { x: f.o[0], z: f.o[2], yaw: f.yaw, speed: 0, mult, act: 'idle', look: ROWER.look, carry: null, face: null, bare: false, anchor: null, seat: null, pass: null,
+    boat: { move: pull ? 'row' : 'sit-boat', o: f.o, yaw: f.yaw, t: pull ? (row / BOAT.stroke) * ROW.rate : null } };
+  if (!G.rower) { G.rower = makeRig(rv, sim.isl); G.rowerColors = G.R.colorsFor(ROWER.look); G.skinsPending = true; }
+  updateRig(G.rower, rv, dt, sim.isl);
+  const seats = {};
+  for (const id of B.aboard) { const s = sim.settlers.find((x) => x.id === id); if (s.aboard.m == null) seats[sim.settlers.indexOf(s)] = { move: 'sit-boat', ...seatFrame(P, SEATS[s.aboard.seat], y0) }; }
+  const crate = B.cargo.crate && !B.cargo.ashore ? toWorld(P, CRATE.x, CRATE.y - CRATE.half[1], 0, y0) : null;
+  return { P: { ...P, y0 }, oars: oarGrips(P, pull ? row / BOAT.stroke : null, 1, y0), crate, crateYaw: P.yaw, seats, rowerView: rv };
+}
+
 /* ------------------------------ the loop ------------------------------ */
 let last = null, uiT = 0, chopT = 0;
 function frame(now) {
@@ -153,10 +182,10 @@ function frame(now) {
   // 1000x is 4,800 ticks a real second: 480 in a frame at the 0.1 s step cap (a tick costs ~6 us in
   // node); a backlog past 600 (a hidden tab) is dropped
   while (G.acc >= TICK && n < 600) {
-    if (G.acc < 2 * TICK) G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
+    if (G.acc < 2 * TICK) { G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); G.prevBoat = boatNow(sim); }
     step(sim); G.acc -= TICK; n++;
   }
-  if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); }
+  if (n >= 600) { G.acc = 0; G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z })); G.prevBoat = boatNow(sim); }
   const a = Math.min(1, G.acc / TICK);
   // the boat landed: bodies for the newcomers
   for (let i = G.rigs.length; i < sim.settlers.length; i++) {
@@ -165,15 +194,24 @@ function frame(now) {
   }
   // bodies
   // the view carries the game speed: the rig plays its gait and its work at min(mult, 4) tempo, and freezes at 0
-  sim.settlers.forEach((s, i) => { G.views[i] = viewOf(s, G.prev[i] || s, a, mult, sim); updateRig(G.rigs[i], G.views[i], dt, sim.isl); });
+  const boat = G.boat = boatScene(sim, a, now / 1000, mult, dt);
+  sim.settlers.forEach((s, i) => {
+    const v = viewOf(s, G.prev[i] || s, a, mult, sim), q = boat && boat.seats[i];
+    if (q) { v.boat = q; v.x = q.o[0]; v.z = q.o[2]; }   // seated in the boat: the move on its seat
+    G.views[i] = v; updateRig(G.rigs[i], v, dt, sim.isl);
+  });
   if (G.following && G.selected != null && !G.R.cam.fly) {
     const p = G.rigs[G.selected].J[0], k = 1 - Math.exp(-dt * 6);
     G.R.cam.tx += (p.x - G.R.cam.tx) * k; G.R.cam.ty += (p.y - G.R.cam.ty) * k; G.R.cam.tz += (p.z - G.R.cam.tz) * k;
   }
   // skinned bodies: one built per frame once the scene is up; capsules stand in until then
-  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(sim.settlers.map((s) => s.look));
-  const skins = sim.settlers.map((s) => (G.capsules ? null : skinOf(s.look)));   // G.capsules: the old bodies, for checks
-  const out = G.R.frame(sim, G.rigs, (i) => rigCapsules(G.rigs[i], G.views[i]), now / 1000, { colors: G.colors, selected: G.selected, skins });
+  const looks = sim.settlers.map((s) => s.look); if (G.rower) looks.push(ROWER.look);
+  if (G.skinsPending && ++G.frames > 2) G.skinsPending = buildNextSkin(looks);
+  const skins = looks.map((l) => (G.capsules ? null : skinOf(l)));   // G.capsules: the old bodies, for checks
+  // the rower is drawn as one more figure after the settlers (not one: never followed or picked)
+  const rigs = G.rower ? [...G.rigs, G.rower] : G.rigs, views = G.rower ? [...G.views, boat.rowerView] : G.views;
+  const inBoat = new Set(boat ? Object.keys(boat.seats).map(Number) : []); if (G.rower) inBoat.add(G.rigs.length);
+  const out = G.R.frame(sim, rigs, (i) => rigCapsules(rigs[i], views[i]), now / 1000, { colors: G.rower ? [...G.colors, G.rowerColors] : G.colors, selected: G.selected, skins, boat, inBoat });
   // sound: the shore is loud when the camera is near the sea
   const c = G.R.cam, cx = Math.floor(c.tx / 2), cz = Math.floor(c.tz / 2);
   const sd = cx >= 0 && cz >= 0 && cx < sim.isl.W && cz < sim.isl.H ? sim.isl.seaD[cz * sim.isl.W + cx] : 0;   // off the map is open sea
@@ -200,5 +238,5 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER };
 requestAnimationFrame(frame);

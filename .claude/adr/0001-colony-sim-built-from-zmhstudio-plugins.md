@@ -61,6 +61,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   (2026-12-07: where a flight of steps goes up this island's scarp, and the two links it adds to the
   walking map) is inferred the same way: Colony Sim's placement of zmh-anim's stairs and zmh-materials'
   hewn stone. If another game wants the profile search, it would move to the island kit.
+  `src/boat.js` (2026-12-07: where the rowboat beaches on this island, its legs, the seats and the
+  passengers' way out over the bow) is the same kind of placement over zmh-3d's boats kit, island v3's
+  beach and zmh-anim's `row` and `sit-boat`, all built upstream first.
 
 ## Future considerations
 

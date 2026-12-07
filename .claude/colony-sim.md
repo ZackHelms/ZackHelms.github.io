@@ -448,6 +448,9 @@ listed under § Calls made while building.
 | `src/island-rng.js` | **vendored, do not edit**: the island kit's `rng.mjs`, `seededRng` (the same sfc32 generator as `src/rng.js`, which the sim keeps for its own streams) |
 | `tools/vendor-island.mjs` | copies the island kit's three modules into `src/island-*.js` |
 | `src/nav.js` | 4 m A* grid (cost = slowest ground in the cell), connected regions (`comp`/`main`), string-pulling, `pathTime`; `WALK` = 1/30 m per game second |
+| `src/boat.js` | the rowboat in the island's world (§ The rowboat): where trips go and beach (`boatPath`), the boat's pose on each leg (`boatPose`), the seats, the passengers' way out, the boat's deck for a walker (`deckAt`), the frames the rower, passengers and oars are drawn in, the swell |
+| `src/boat-rowboat.js` | **vendored, do not edit**: zmh-3d's boats kit `boats/lib/rowboat.mjs` (skill `zmh-3d:boats`, library `library/3d/rowboat.md`): the 14 ft rowboat and its oars as meshes, `ROWBOAT` (seats, oarlocks, oar), `hullAt`, `oarFrame`. Its one import is the hand tools' mesh builder (`handtools-mesh.js`) |
+| `tools/vendor-boats.mjs` | copies the boats kit into `src/boat-rowboat.js` |
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
@@ -1315,6 +1318,67 @@ settlers bathe and fish from the landing beach, with a pier for deeper water in 
   steps row draws in its own evaluate.
 - Measured with it (run.mjs, 30 days; the steps come after phase 1, so unchanged): seeds 1-30 30/30,
   median day 13 (9-19.8); seeds 31-60 30/30, median 12.4 (10-17.5).
+
+### The rowboat (2026-12-07)
+
+- **The CD's brief:** "a row boat that brings them (any settlers and their equipment) in from ocean to
+  base camp landing area. This beach must always be suitable as a place where the boat can easily park
+  from the water onto the land ... There can be one person always on the boat rowing, and that person
+  can take the boat away when they are done unloading." Asked, the CD chose **one rowboat for every
+  trip**: the founders on day 1, the call's newcomers, and every later delivery.
+- **Plugin first (ADR 0001):** the beach is the island kit's version 3 (zmhstudio 9d4a8d2: sand at 1
+  in 12 at the landing), the boat zmh-3d's boats kit v1 (b495d2d: a 14 ft rowboat and its oars), the
+  rowing and the passengers' seat zmh-anim's moves v6 (84d6730: `row`, whose numbers are the boat's
+  rowing seen from the thwart, and `sit-boat`). All three vendored at 5d604e4. New games are on island
+  version 3; a save keeps the version it began on.
+- **The trip (`sim.js` § the rowboat, `boat.js`).** `sim.boat` is `{ trip, leg, d, row, aboard, cargo,
+  next }`, saved. Legs: `in` (70 m from the sea at 1.3 m/s, 43 game minutes), `ashore` (beached; a
+  passenger stands every 30 game seconds, bow seats first, walks up the boat on their own side, past the
+  rower, and over the bow 0.6 m past the stem; then the crate is set on the sand; a minute later)
+  `back` (8 m stern first), `turn` (150 game seconds) and `out` (70 m), then `sim.boat` is null.
+  `row` is the distance rowed (backwards while backing), so the rower's stroke phase is the boat's own
+  and the oars bite as fast as it goes. A passenger is `s.aboard = { seat, m }` (`m` null seated, else
+  metres along the way out) and does nothing else: `runSettler` returns at once.
+- **Where it beaches (`boatPath`).** Along the beach's own direction (island v3), or on an older island
+  straight out from the landing away from camp; the boat comes in from 60 m out a quarter metre at a time
+  until its keel (sampled every 10 cm stem to stern, its line rising to the stem) would come within 2 cm
+  of the ground. On v3 that is the water's edge (1.5 m out); on v1 and v2 the foot of the old landing's
+  bank, where the stem's top is about level with the bank.
+- **The deck.** While a boat is in, `surfaceAt` (trees.js) asks `deckAt`: inside the hull a walker stands
+  on the floorboards, a thwart's top where they cross it, and the stem's top over the bow, so a passenger
+  steps up onto the bow and down onto the sand as onto a log. `setDeck` is one per page, like
+  `setFallen`, and is set by the sim from the boat's pose each tick and by `restore`.
+- **Founders day 1.** A new game opens with them seated at sea at 06:00; they are ashore by about 06:45
+  and the boat gone by about 07:45. `createSim(seed, { ashore: true })` starts them on the landing with
+  no boat (the scenario tests use it). The call's boat sets out `ARRIVAL_HOURS` after the call (and once
+  no other boat is in); `call.landed` is when it beaches; the rations and the phase 2 tools come when its
+  crate is set on the sand.
+- **Drawing (`main.js` `boatScene`, `render.js`).** The boat between ticks like a settler, riding the
+  water shader's own swell (`swell`, faded out within 3 m of the beach). It floats 16 cm high
+  (`BOAT.lift`), so its floorboards stay above the waves and no water is drawn inside it. The hull and
+  oars are drawn by the tool program (`toolVAO('boat:hull' | 'boat:oar')`), the crate a box. The rower
+  (`ROWER` in data.js) is one more rig drawn after the settlers, never followed or picked; seated
+  passengers play `sit-boat` on their seat (`rig.js` `boatRig`), the rower `row` on the distance rowed,
+  or `sit-boat` with the oars shipped along the gunwales while beached. Figures in the boat cast no
+  ground disc.
+- **Assumed, not decided:** 1.3 m/s; 70 m out; two passengers on the bow thwart facing aft and two on
+  the stern sheets facing forward; a boatman from the mainland as the rower, with his own look; the boat
+  riding light (16 cm high); the crate staying on the sand at the landing; the founders landing at about
+  06:45 rather than 06:00; the newcomers' rations and tools arriving with the crate.
+- **Rows.** Sim (`boat`, 6): the founders' trip on seven seeds (seated and idle, the keel never
+  through the ground and under 8 cm clear when beached, walking on the deck, ashore on open ground within
+  72 minutes, the crate on dry sand, gone within 132); the same on a version 2 island; a save on each
+  leg plays on the same; a save from before the boat has none; the deck; the oars on the right hands. The
+  call's row (`materials`) now waits for the boat and its crate. Page: a new game opens on the boat
+  (founders seated, the rower's hands on the handles, the boat drawn), and the trip runs out. Each
+  negative-tested (beaching into the sand, passengers working, no deck, an old save given a boat,
+  nobody stepping out, no tools in the crate).
+- **Found on the way:** a new game did not set the router's obstacles (`updateObstacles`) until the
+  first tree fell, so the ledges' costs (2026-12-07) were missing until then while a restored game had
+  them at once, and a save taken before the first fall walked differently when loaded. `createSim` now
+  calls it; the mid-trip save row found it.
+- Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13 (10.3-25.3); seeds 31-60 30/30,
+  median 12.7 (9-19.9).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
