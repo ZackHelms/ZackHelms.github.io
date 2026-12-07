@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-07 07:26 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-07 14:23 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, FX, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, carryGrips, carryArms, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, BATH_DEPTH, TOOLS, CRATE_TOOLS, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updateLinks, completeSite, discover, callMainland, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, patch, sePoint, loft, capRing, plate, stationRings, dome, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, REACH, freedByCut, createMaterialsGL, rockMesh, logMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -740,7 +740,33 @@ makeNav = function makeNav(isl) {
   };
   nav.costAt = (x, z) => { const c = nav.cellOf(x, z); return c < 0 ? Infinity : cost[c]; };
   nav.base = Float32Array.from(cost);
+  nav.links = []; nav.linkAt = new Map(); nav.via = new Int32Array(N);
   return nav;
+}
+
+// Ways the grid does not have (a flight of steps up the scarp, steps.js): each { id, from, to, g }
+// taken from the point `from` to the point `to` only, at the cost g (metres at cost 1). A path that
+// takes one has `from` as a waypoint marked { link: id } and `to` marked { linkEnd: id }, and is never
+// pulled straight across it. Set whenever what is built changes, and after a load.
+const LINK_SNAP = 8, GRID_OVER = 1.08;
+setLinks = function setLinks(nav, links) {
+  nav.links = links.slice(); nav.linkAt = new Map();
+  // each end joins the walking map at the nearest cell of the main region within LINK_SNAP (an end
+  // by a cliff lies in a cell the 4 m map calls impassable); the walk from that cell to the end is
+  // straight
+  for (const L of nav.links) {
+    const cellNear = (p) => { const q = nearestPassable(nav, p); return q && Math.hypot(q.x - p.x, q.z - p.z) <= LINK_SNAP ? nav.cellOf(q.x, q.z) : -1; };
+    const a = cellNear(L.from), b = cellNear(L.to);
+    if (a < 0 || b < 0) continue;
+    // its price: the link itself and the walks between its ends and those cells, times the grid's own
+    // overstatement of a straight walk (eight ways round a 4 m grid, about 8% on average), so that a
+    // way the router takes for the link is one that is quicker once both are walked straight
+    const A = centre(nav, a), Bc = centre(nav, b);
+    const g = (L.g + Math.hypot(A.x - L.from.x, A.z - L.from.z) * nav.cost[a] + Math.hypot(Bc.x - L.to.x, Bc.z - L.to.z) * nav.cost[b]) * GRID_OVER;
+    if (!nav.linkAt.has(a)) nav.linkAt.set(a, []);
+    nav.linkAt.get(a).push({ L, to: b, g });
+    L.a = a; L.b = b;
+  }
 }
 
 // What lies on the ground and has to be climbed over or ducked under (a felled tree's limbs and
@@ -811,20 +837,44 @@ findPath = function findPath(nav, from, to) {
       const n = z * NW + x, cn = cost[n]; if (!Number.isFinite(cn) || shut[n] === gen) continue;
       if (ox && oz && (!Number.isFinite(cost[cz * NW + x]) || !Number.isFinite(cost[z * NW + cx]))) continue;   // no corner cutting
       const ng = g[c] + (ox && oz ? 1.4142 : 1) * NAV_CELL * (cn + cost[c]) * 0.5;
-      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; push(n, ng + hfun(n)); }
+      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; nav.via[n] = 0; push(n, ng + hfun(n)); }
       if (hn >= heap.length - 8) return null;
+    }
+    const ways = nav.linkAt.get(c);
+    if (ways) for (const { L, to: n, g: lg } of ways) {
+      if (shut[n] === gen) continue;
+      const ng = g[c] + lg;
+      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; nav.via[n] = L.id + 1; push(n, ng + hfun(n)); }
     }
   }
   if (!found) return null;
   const cells = []; for (let c = T; c >= 0; c = fr[c]) cells.push(c);
   cells.reverse();
-  const pts = cells.map((c) => centre(nav, c));
-  pts[0] = s0; pts[pts.length - 1] = t0;
-  // string-pull: skip ahead while the straight line is no slower than the slowest cell it replaces
+  // the way as runs of points between the links it takes: a link's two ends close one run and open
+  // the next, and each run is string-pulled on its own
+  const byId = new Map(nav.links.map((L) => [L.id, L]));
+  const runs = [[s0]];
+  for (let k = 1; k < cells.length; k++) {
+    const L = nav.via[cells[k]] ? byId.get(nav.via[cells[k]] - 1) : null;
+    if (L) { runs[runs.length - 1].push({ x: L.from.x, z: L.from.z, link: L.id }); runs.push([centre(nav, L.b), { x: L.to.x, z: L.to.z, linkEnd: L.id }].reverse()); }
+    else runs[runs.length - 1].push(centre(nav, cells[k]));
+  }
+  const tail = runs[runs.length - 1];
+  if (tail.length > 1 && !tail[tail.length - 1].linkEnd) tail[tail.length - 1] = t0; else tail.push(t0);
+  const out = [];
+  runs.forEach((pts, r) => { if (r > 0) out.push(pts[0]); out.push(...pull(nav, pts)); });
+  return out;
+}
+// string-pull: skip ahead while the straight line is no slower than the slowest cell it replaces (the
+// points after the first). A link's end is reached, and left, only from the cell it joins the map at
+// (its own cell may be one the map calls impassable): no line to or from it is pulled
+function pull(nav, pts) {
   const out = []; let i = 0;
+  const end = (p) => p.link != null || p.linkEnd != null;
   while (i < pts.length - 1) {
     let j = pts.length - 1;
     for (; j > i + 1; j--) {
+      if (end(pts[i]) || end(pts[j])) continue;
       let mx = 0; for (let k = i; k <= j; k++) mx = Math.max(mx, nav.costAt(pts[k].x, pts[k].z));
       if (lineCost(nav, pts[i], pts[j]) <= mx) break;
     }
@@ -834,16 +884,160 @@ findPath = function findPath(nav, from, to) {
 }
 
 // Game seconds to walk a polyline at walking pace over its ground.
-pathTime = function pathTime(nav, pts) {
+pathTime = function pathTime(nav, pts) {   // (a leg along a link: the link's cost)
   let t = 0;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / 2));
+    if (b.linkEnd != null) { const W = nav.links.find((k) => k.id === b.linkEnd); if (W) { t += W.g / WALK; continue; } }   // a flight: its pass
     for (let k = 0; k < n; k++) {
       const c = nav.costAt(a.x + (b.x - a.x) * (k + 0.5) / n, a.z + (b.z - a.z) * (k + 0.5) / n);
       t += (L / n) * (Number.isFinite(c) ? c : 3) / WALK;
     }
   }
   return t;
+}
+
+}
+/* ===== steps.js ===== */
+{
+// steps.js - the steps the settlers build up the scarp (the CD, 2026-12-07: "Both": the scarp
+// staircase first, a goals-board job, climbed with zmh-anim's stairs and used by the router when it
+// is quicker; the shore steps next). Colony Sim's glue: where the flight goes on this island, the
+// treads it is made of, and the two ways it adds to the walking map. The climbing is zmh-anim's
+// (`stairs` and `stairs-down`, made for the flight that is there: moves version 5).
+//
+// Where (assumed, not decided): the scarp is 20-26 m of near-vertical rock (2 m cells), so a flight
+// laid straight up it would stand 9-13 m off the face. The flight runs across the face instead, near
+// the falls: a straight line in plan along which the ground climbs, its treads 0.28 m deep, each a step
+// of 0.12-0.18 m or a landing where the ground runs level, as low as it can be and never below the
+// ground under the walker (the treads are built out from the face, each a block of the scarp's own
+// rock from its top down to the ground). Of the lines across the face within 90 m of the falls, the
+// one with the least fill (how far a tread stands over the ground beside it), a little for length and
+// distance from the pond, that saves a walk at least three times its own length.
+
+
+
+
+STAIR = Object.freeze({ tread: 0.28, rise: [0.12, 0.18], width: 1.2, clear: 0.45 });
+const REAL_S = 48;   // game seconds per real second at 1x (sim.js)
+
+const ok = (isl, x, z) => Number.isFinite(walkCost(isl, x, z));
+const wet = (isl, x, z) => { const k = coverAt(isl, x, z); return k === COVER.POND || k === COVER.RIVER || k === COVER.SEA; };
+
+// A line through (cx, cz) along (ux, uz): the profile a flight would take across the scarp there, or
+// null. Samples a tread apart; fb the highest ground across the walker's width, fl the lowest across
+// the flight's; s the lowest profile over fb that climbs at most a step a tread and never comes down.
+function profile(isl, cx, cz, ux, uz, half = 70) {
+  const T = STAIR.tread, G = STAIR.rise[1], nx = -uz, nz = ux, n = Math.round(2 * half / T);
+  const P = [], fb = [], fl = [], walk = [], water = [];
+  for (let i = 0; i <= n; i++) {
+    const d = -half + i * T, x = cx + ux * d, z = cz + uz * d;
+    water.push(wet(isl, x, z));
+    let hi = -1e9, lo = 1e9;
+    for (const o of [-STAIR.clear, 0, STAIR.clear]) hi = Math.max(hi, heightAt(isl, x + nx * o, z + nz * o));
+    for (const o of [-STAIR.width / 2, STAIR.width / 2]) lo = Math.min(lo, heightAt(isl, x + nx * o, z + nz * o));
+    fb.push(hi); fl.push(lo); walk.push(ok(isl, x, z)); P.push({ x, z });
+  }
+  const B = fb.slice(); for (let i = n - 1; i >= 0; i--) B[i] = Math.max(fb[i], B[i + 1] - G);
+  // the run of face the line was drawn through (its middle), the foot below it where the climbing
+  // envelope meets the ground, and the top where the profile from the foot meets it again (within a
+  // step: the brim's walkable ground can lie a little under the rock beside it)
+  const mid = n >> 1; if (walk[mid]) return null;
+  let c0 = mid, c1 = mid; while (c0 > 0 && !walk[c0 - 1]) c0--; while (c1 < n && !walk[c1 + 1]) c1++;
+  let a = c0; while (a > 0 && B[a] - fb[a] > 0.02) a--;
+  const s = []; let rm = -1e9; for (let i = 0; i <= n; i++) { if (i >= a) rm = Math.max(rm, fb[i]); s.push(i < a ? fb[i] : Math.max(rm, B[i])); }
+  let b = c1; while (b < n && (s[b] - fb[b] > STAIR.rise[0] || !walk[b])) b++;
+  if (a <= 0 || b >= n || !walk[a]) return null;
+  for (let i = Math.max(0, a - 4); i <= Math.min(n, b + 4); i++) if (water[i]) return null;   // no water on or by the flight
+  let fill = 0; for (let i = a; i <= b; i++) fill = Math.max(fill, s[i] - fl[i]);
+  return { P, s, a, b, fill, len: (b - a) * T, rise: s[b] - s[a] };
+}
+
+// The flight on a profile: riser 0 where the ground is left, a rise per tread (0 a landing), and the
+// top floor where the ground is met again. Null if the top does not meet the ground.
+function flightOn(isl, L, ux, uz) {
+  const { s, P } = L, T = STAIR.tread, [lo, hi] = STAIR.rise;
+  let a = L.a;
+  const rises = [];
+  let c = s[a];
+  for (let i = a; i < L.b; i++) {
+    const need = Math.max(s[i], s[i + 1]) - c, r = need <= 0.003 ? 0 : Math.min(hi, Math.max(lo, need));
+    rises.push(r); c += r;
+  }
+  while (rises.length && rises[0] === 0) { rises.shift(); a++; }
+  while (rises.length && rises[rises.length - 1] === 0) rises.pop();
+  if (rises.length < 8) return null;
+  const foot = P[a], y = s[a], top = y + rises.reduce((u, r) => u + r, 0);
+  // the top floor goes on onto the ground ahead, within a stride of the top tread
+  const ahead = { x: foot.x + ux * (rises.length + 1) * T, z: foot.z + uz * (rises.length + 1) * T };
+  const g = heightAt(isl, ahead.x, ahead.z);
+  if (!ok(isl, ahead.x, ahead.z) || g > top + 0.05 || g < top - 0.3) return null;
+  if (Math.abs(heightAt(isl, foot.x - ux, foot.z - uz) - y) > 0.3) return null;
+  return { x: foot.x, z: foot.z, y, yaw: Math.atan2(uz, ux), rises: rises.map((r) => Math.round(r * 1e4) / 1e4), tread: T, top };
+}
+
+// How far a point is from the falls' sheet of water (the line from its top to its foot, in plan): the
+// flight keeps FALLS_CLEAR from it, so no tread is drawn behind the water
+const FALLS_CLEAR = 8;
+function fallsGap(falls, p) {
+  const ax = falls.top.x, az = falls.top.z, bx = falls.bottom.x - ax, bz = falls.bottom.z - az, L2 = bx * bx + bz * bz || 1;
+  const k = Math.max(0, Math.min(1, ((p.x - ax) * bx + (p.z - az) * bz) / L2));
+  return Math.hypot(p.x - ax - bx * k, p.z - az - bz * k);
+}
+// The flight up the scarp on this island (null if there is none), searched once per island.
+const FOUND = new WeakMap();
+scarpStairs = function scarpStairs(isl, nav) {
+  if (FOUND.has(isl)) return FOUND.get(isl);
+  const { falls, pond } = isl, fx = falls.top.x, fz = falls.top.z, cands = [], rise = Math.max(8, 0.8 * (falls.top.y - falls.bottom.y));
+  for (let r = 16; r <= 90; r += 3) for (let k = 0; k < 64; k++) {
+    const ang = k / 64 * 2 * Math.PI, px = fx + Math.cos(ang) * r, pz = fz + Math.sin(ang) * r;
+    if (ok(isl, px, pz)) continue;   // a point on the face
+    const gx = heightAt(isl, px + 1, pz) - heightAt(isl, px - 1, pz), gz = heightAt(isl, px, pz + 1) - heightAt(isl, px, pz - 1);
+    if (Math.hypot(gx, gz) < 1) continue;
+    const ga = Math.atan2(gz, gx);
+    for (let off = 30; off <= 88; off += 4) for (const sg of [-1, 1]) {
+      const a = ga + sg * off * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), L = profile(isl, px, pz, ux, uz);
+      if (!L || L.rise < rise) continue;
+      const F = flightOn(isl, L, ux, uz);
+      if (!F || F.rises.length > 400 || stairTreads(F).some((t) => fallsGap(falls, t) < FALLS_CLEAR)) continue;
+      cands.push({ F, score: L.fill + 0.04 * L.len + 0.01 * Math.hypot(F.x - pond.x, F.z - pond.z) });
+    }
+  }
+  cands.sort((p, q) => p.score - q.score);
+  let found = null;
+  for (const { F } of cands.slice(0, 40)) {
+    const [up] = stairLinks(F);
+    const foot = up.from, top = up.to;
+    const near = (p) => { const q = nearestPassable(nav, p); return q && Math.hypot(q.x - p.x, q.z - p.z) <= 8 ? q : null; };
+    const a = near(foot), b = near(top);
+    if (!a || !b) continue;
+    const path = findPath(nav, a, b);
+    if (!path) continue;
+    let walked = 0, p0 = a; for (const p of path) { walked += Math.hypot(p.x - p0.x, p.z - p0.z); p0 = p; }
+    if (walked >= 3 * F.rises.length * F.tread) { found = F; break; }
+  }
+  FOUND.set(isl, found);
+  return found;
+}
+
+// The treads of a flight as blocks: { x, z (centre), along (its middle's distance from riser 0), top
+// (the tread's height) } per tread, the last the top tread.
+stairTreads = function stairTreads(F) {
+  const ux = Math.cos(F.yaw), uz = Math.sin(F.yaw), out = [];
+  let y = F.y;
+  F.rises.forEach((r, i) => { y += r; const d = (i + 0.5) * F.tread; out.push({ x: F.x + ux * d, z: F.z + uz * d, along: d, top: y }); });
+  return out;
+}
+
+// The two ways the flight adds to the walking map, at scale 1: up (from the stairs pass's start
+// before riser 0 to its end on the top) and down (the stairs-down's start on the top to its end before
+// riser 0), each costing its pass's time and effort in walking metres (nav.js: a metre at cost 1).
+stairLinks = function stairLinks(F, id = 0) {
+  const at = { x: F.x, y: F.y, z: F.z }, flight = { rises: F.rises, tread: F.tread }, m = WALK * REAL_S;
+  return ['stairs', 'stairs-down'].map((name, k) => {
+    const P = passPlace(name, at, F.yaw, 1, flight);
+    return { id: id * 2 + k, site: id, name, from: { x: P.start.x, z: P.start.z }, to: { x: P.end.x, z: P.end.z }, g: (P.period + PASS_EFFORT[name]) * m };
+  });
 }
 
 }
@@ -1101,6 +1295,8 @@ function dryrack() {
 STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
+  // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
+  steps: [],
 };
 // What a building costs: its parts counted by key
 costOf = function costOf(type) {
@@ -1149,6 +1345,7 @@ TUNE = {
   // sitting on bare ground (before the log seats): cleanliness lost per hour, soreness gained per
   // minute sat and lost per hour up, and the minutes a day that make it a lesson
   groundDirty: 2.5, soreFade: 40, groundLesson: 60,
+  stepHours: 0.08,   // working hours a tread of the steps up the scarp (assumed, not decided)
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
@@ -1259,6 +1456,8 @@ BUILDINGS = {
   latrine: B({ label: 'Latrine', hours: 3.0, f: 24, r: 18, size: [1.6, 1.6, 1.8] }, 'latrine'),
   toolbench: B({ label: 'Tool bench', hours: 4.0, f: -5, r: -9, size: [2.4, 0.6, 0.82] }, 'toolbench'),
   dryrack: B({ label: 'Drying rack', hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.7] }, 'dryrack'),
+  // far from camp, where steps.js finds the flight: no slot; its hours go by its treads (TUNE.stepHours)
+  steps: B({ label: 'Steps up the scarp', hours: 0, size: [1.2, 40, 20] }, 'steps'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -1279,6 +1478,9 @@ GOALS = {
   dryrack: { label: 'Drying rack', builds: ['dryrack'], prereq: ['campfire'] },
   // not on the board at first: the leader puts it there once someone learns not to sit on the ground
   seats: { label: 'Log seats', builds: ['seats'], prereq: ['campfire'] },
+  // not on the board at first: the leader puts it there once phase 1 is done and the scarp has been
+  // seen (the CD, 2026-12-07: steps the settlers build, up the scarp first); the CD can add it sooner
+  steps: { label: 'Steps up the scarp', builds: ['steps'], prereq: ['campfire'] },
 };
 DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
@@ -1323,6 +1525,7 @@ LEARNED = {
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
 
 
 
@@ -1469,8 +1672,15 @@ function ensureSites(sim) {
     for (const b in want) {
       let n = have.filter((x) => x.type === b).length;
       while (n < want[b]) {
-        const B = BUILDINGS[b], pos = sim.lay.slots[b];
-        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        const B = BUILDINGS[b];
+        if (b === 'steps') {
+          // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
+          const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
+        } else {
+          const pos = sim.lay.slots[b];
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        }
         n++;
       }
     }
@@ -1516,14 +1726,27 @@ function woodWanted(sim, sh) {
 }
 const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 leaderTick = function leaderTick(sim) {
+  offerSteps(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
+// Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
+// once (taken off, it stays off; the CD can put it back), if this island has a flight there.
+function offerSteps(sim) {
+  if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
+  sim.stepsOffered = sim.t;
+  if (!scarpStairs(sim.isl, sim.nav)) return;
+  sim.goals.push('steps');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put steps up the scarp on the goals board.');
+}
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
 buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
-const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
+const LOOKOUT_DAYS = 3;
+const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
@@ -1568,8 +1791,13 @@ nextWork = function nextWork(sim, s, o = {}) {
   }
   if (s.role === 'hunter') {
     const explore = !sim.discovered.pond && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= 2;
+    // once the steps are built, a morning up them every few days to look out over the island (assumed,
+    // not decided: the hunter, every LOOKOUT_DAYS, with food in hand)
+    const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
+    const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
     return pick(
       [explore, 'explore'],
+      [lookout, 'lookout'],
       [food < target + 4, foodJob()],
       [sh.stone > 0, 'gather'],
       [D, 'deliver'],
@@ -1609,7 +1837,7 @@ LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', explore: 'Scout inland', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -1819,7 +2047,9 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
-      S.push(go(nearestPassable(sim.nav, { x: x.x + 1.5, z: x.z + 1.5 }), 'walk to the site'),
+      // the steps are built from their foot, up as they go (assumed, not decided: the builder works at the foot)
+      const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
+      S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
         work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'siteDone', site: x.id, face: x, heavy: true, role: 'architect' }));
       break;
     }
@@ -1833,6 +2063,15 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
     case 'maintain': {
       const b = sim.sites.find((x) => x.type === 'toolbench' && x.done); if (!b) return null;
       S.push(go(b, 'walk to the tool bench'), work('maintain', 90, 'sharpen and oil the tools', { each: 'fixEach', until: 'fixed', attr: 'DEX', outdoor: false, face: b }));
+      break;
+    }
+    case 'lookout': {
+      // up the steps (the router takes them from their foot: steps.js makes sure that is quicker),
+      // a look from the top, and home the quickest way
+      const x = sim.sites.find((q) => q.type === 'steps' && q.done); if (!x) return null;
+      const F = x.stair, ux = Math.cos(F.yaw), uz = Math.sin(F.yaw), n = F.rises.length * F.tread;
+      const foot = nearestPassable(sim.nav, { x: F.x - ux * 6, z: F.z - uz * 6 }), top = nearestPassable(sim.nav, { x: F.x + ux * (n + 4), z: F.z + uz * (n + 4) });
+      S.push(go(foot, 'walk to the foot of the steps'), go(top, 'climb the steps'), work('look', 20, 'look out over the island', { fx: 'lookout', outdoor: true, meters: [] }), go(fire, 'walk back to camp'));
       break;
     }
     case 'explore': {
@@ -2044,6 +2283,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 // sim.js — the colony simulation. DOM-free, render-free, seeded: the same seed and the
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
+
 
 
 
@@ -2358,7 +2598,7 @@ function overheadOf(sim, t) {
   OVERHEAD.set(ck, out);
   return out;
 }   // a nav cost per second lost (a cell's cost is its slowness)
-const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs']);
+const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs', 'stairs-down']);
 const REAL_S = 48;                                     // game seconds per real second at 1x
 function crossingAhead(sim, s, q) {
   const dx = q.x - s.x, dz = q.z - s.z, L = Math.hypot(dx, dz), A = ACROSS.get(sim);
@@ -2430,6 +2670,18 @@ function ledgeAhead(sim, s, q) {
   const P = passPlace(name, at, yaw, sc, k);
   return { d: h.d, name, at, yaw, sc, h: k, turn: true, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
 }
+// Up or down the steps the settlers built (steps.js): the path takes the flight as a link from its
+// pass's start to its end; within the look of the start the walker plays zmh-anim's stairs (or
+// stairs-down) made for the flight as built, scaled to the walker (the kit's flight is at scale 1), at
+// riser 0 and up the flight, turning first to face the way it goes.
+facing = (name, yaw) => (name === 'stairs-down' ? yaw + Math.PI : yaw);
+function stairAhead(sim, s, q) {
+  const L = sim.nav.links.find((k) => k.id === q.link), x = L && site(sim, L.site);
+  if (!x || !x.done) return null;
+  const F = x.stair, sc = (s.look && s.look.height) || 1, h = { rises: F.rises.map((r) => r / sc), tread: F.tread / sc }, at = { x: F.x, y: F.y, z: F.z };
+  const P = passPlace(L.name, at, F.yaw, sc, h);
+  return { d: Math.hypot(P.start.x - s.x, P.start.z - s.z), name: L.name, at, yaw: F.yaw, sc, h, turn: true, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
 // Round a ledge: the corner (LEDGE_SIDE out from it) that the walker can see and that makes the way on
 // shortest; the next look takes it on from there.
 function roundLedge(sim, s, q, Lg) {
@@ -2449,10 +2701,10 @@ function roundLedge(sim, s, q, Lg) {
 function advancePass(sim, s, dt) {
   const P = s.pass;
   P.t = Math.min(P.period, P.t + dt / REAL_S);
-  if (P.t < 0) { s.x = P.start.x; s.z = P.start.z; s.yaw = P.yaw; s.speed = 0; s.act = 'pass'; return; }   // turning to face it
+  if (P.t < 0) { s.x = P.start.x; s.z = P.start.z; s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass'; return; }   // turning to face it
   const k = P.t / P.period;
   s.x = P.start.x + (P.end.x - P.start.x) * k; s.z = P.start.z + (P.end.z - P.start.z) * k;
-  s.yaw = P.yaw; s.speed = 0; s.act = 'pass';
+  s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass';
   if (P.t < P.period) return;
   s.pass = null;
   const st = s.task && s.task.steps[s.task.i];
@@ -2479,6 +2731,9 @@ function moveAlong(sim, s, step, dt) {
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
+  // a way up or down steps that are no longer there (a load from before they were): plan again
+  const nq = step.path[step.pi];
+  if (nq && nq.link != null && !sim.nav.links.some((k) => k.id === nq.link)) { step.path = null; return 'go'; }
   // the pace of the ground itself (nav.base): what a log or a ledge adds to a cell (setObstacles) is
   // the router's price for its pass, paid in the pass's own time, not a slower walk round it
   const c0 = sim.nav.cellOf(s.x, s.z), terrain = c0 < 0 ? Infinity : sim.nav.base[c0];
@@ -2495,10 +2750,15 @@ function moveAlong(sim, s, step, dt) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
       const w = detourAhead(sim, s, step.path[step.pi]);
       if (w) step.path.splice(step.pi, 0, w);
-      const c0 = crossingAhead(sim, s, step.path[step.pi]), g = ledgeAhead(sim, s, step.path[step.pi]);
+      const q = step.path[step.pi], c0 = crossingAhead(sim, s, q), g = ledgeAhead(sim, s, q);
       const c = g && (!c0 || g.d < c0.d) ? g : c0;
       if (c && c.way) step.path.splice(step.pi, 0, c.way);
       else if (c && c.name) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
+      else if (q.link != null && Math.hypot(q.x - s.x, q.z - s.z) <= PASS_LOOK) {
+        // the start of a flight of steps: the walker's own start for it, then the flight
+        const f = stairAhead(sim, s, q);
+        if (f) { step.path[step.pi] = { x: f.start.x, z: f.start.z, cross: true, link: q.link }; step.cross = f; }
+      }
     }
   }
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -2507,10 +2767,10 @@ function moveAlong(sim, s, step, dt) {
       // at the start of a pass: it takes over from here (execStep plays it)
       s.x = q.x; s.z = q.z; moved += d; step.pi++;
       const c = step.cross; step.cross = null; step.look = null;
-      const turn = c.turn ? -TURN_S * Math.abs(Math.atan2(Math.sin(c.yaw - s.yaw), Math.cos(c.yaw - s.yaw))) / Math.PI : 0;
+      const face = facing(c.name, c.yaw), turn = c.turn ? -TURN_S * Math.abs(Math.atan2(Math.sin(face - s.yaw), Math.cos(face - s.yaw))) / Math.PI : 0;
       s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: turn };
       if (c.h != null) s.pass.h = c.h;
-      s.speed = moved / dt; s.act = 'pass'; s.yaw = c.yaw;
+      s.speed = moved / dt; s.act = 'pass'; s.yaw = face;
       return 'go';
     }
     const x0 = s.x, z0 = s.z;
@@ -2860,7 +3120,7 @@ FX = {
   },
   buildEach(sim, s, st, T, dt, rate) {
     const x = site(sim, st.site); if (!x || x.done) return;
-    const allowed = readyParts(x) / STRUCTURES[x.type].length * x.hours + 1e-9;
+    const allowed = readyParts(x) / partCount(x) * x.hours + 1e-9;
     if (x.prog >= allowed) { st.done = st.mins * 60; return; }
     x.prog = Math.min(allowed, x.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
@@ -2879,13 +3139,24 @@ FX = {
     if (k) sim.tools[k].cond = Math.min(100, sim.tools[k].cond + TUNE.toolFix * rate * dt / HOUR);
   },
   look(sim, s) { discover(sim, s); },
+  // the view from above the falls, once a few days (brain.js 'lookout')
+  lookout(sim, s) {
+    sim.lookoutDay = dayOf(sim);
+    s.m.mood = Math.min(100, s.m.mood + 8);
+    say(sim, s, 'You can see the whole island from up here.', 'say');
+    event(sim, s, 'lookout', s.name + ' climbed the steps and looked out over the island from above the falls.');
+  },
   idle() {},
 };
 
 /* ------------------------------ materials ------------------------------ */
 // How many of a building's parts can go up with what has been delivered: its parts in order, up to
 // the first one whose log or stone is not there yet (thatch needs nothing counted)
+// How many parts a site has: its building's, or a flight's treads (cut from the scarp on the spot, so
+// nothing is brought: assumed, not decided)
+partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : STRUCTURES[x.type].length);
 readyParts = function readyParts(x) {
+  if (x.type === 'steps') return partCount(x);
   const used = {}; let n = 0;
   for (const p of STRUCTURES[x.type]) {
     if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
@@ -2895,6 +3166,7 @@ readyParts = function readyParts(x) {
 }
 // What a site still wants, one key per missing part, in the order the parts go up
 wanted = function wanted(x) {
+  if (x.type === 'steps') return [];
   const used = {}, out = [];
   for (const p of STRUCTURES[x.type]) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
   return out;
@@ -2967,10 +3239,15 @@ function ledgeCosts(sim) {
   return out;
 }
 
+// The ways up and down the flights that are built (steps.js), in the walking map.
+updateLinks = function updateLinks(sim) {
+  setLinks(sim.nav, sim.sites.filter((x) => x.type === 'steps' && x.done && x.stair).flatMap((x) => stairLinks(x.stair, x.id)));
+}
 completeSite = function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
   event(sim, s, 'built', (BUILDINGS[x.type].label) + ' finished.');
   say(sim, s, BUILDINGS[x.type].label + ' is done!', 'say');
+  if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
   for (const o of sim.settlers) o.m.mood = Math.min(100, o.m.mood + 2);
 }
@@ -3126,7 +3403,7 @@ validateSnap = function validateSnap(o) {
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h)))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
@@ -3134,6 +3411,7 @@ validateSnap = function validateSnap(o) {
   const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k)) && Number.isInteger(m[k]) && m[k] >= 0);
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
+  for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
@@ -3152,6 +3430,7 @@ restore = function restore(snap) {
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   updateObstacles(sim);
+  updateLinks(sim);
   return sim;
 }
 simHash = function simHash(sim) { return hashState(snapshot(sim)); }
@@ -3160,7 +3439,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3422,7 +3701,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3753,7 +4032,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -3958,7 +4237,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4312,7 +4591,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4816,7 +5095,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -4935,7 +5214,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5443,7 +5722,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -5489,7 +5768,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 4;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 5;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -5942,6 +6221,36 @@ WAIST_WALL = { kind: 'wall', x0: 0, x1: 0.24, h: 0.95 };
 SHIN_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.3 };
 WAIST_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.95 };
 STAIRS = { kind: 'stairs', x0: 0, rise: 0.18, tread: 0.28, n: 4, top: 2.2 };
+// A flight of stairs a host builds: { rises, tread }, tread i (0 to n - 1) running from x0 + i tread to
+// the next, rises[i] its step up from the one before (the first from the ground before x0), the last
+// tread the top floor. A rise of 0 is a landing tread, walked level; any other is FLIGHT.rise[0]-[1] m,
+// the rises the stairs and stairs-down passes were measured clean on (tests/moves.test.mjs); the
+// first and last rises are steps (a flight starts and ends on a riser). FLIGHT.tread: the treads.
+FLIGHT = Object.freeze({ rise: Object.freeze([0.1, 0.2]), tread: Object.freeze([0.25, 0.32]), most: 400 });
+// A flight of even steps for a height: round(h / rise) steps (at least two), each h / n high.
+stairFlight = function stairFlight(h, { rise = 0.18, tread = 0.28 } = {}) {
+  const n = Math.max(2, Math.round(h / rise));
+  return { rises: Array.from({ length: n }, () => h / n), tread };
+}
+// A flight checked and as a prop (scale 1): { kind: 'stairs', x0: 0, tread, rises, top, n, height };
+// a number is stairFlight's flight for that height. Throws for a flight no stairs pass is made for.
+flightOf = function flightOf(F) {
+  if (typeof F === 'number') F = stairFlight(F);
+  const rises = F && Array.isArray(F.rises) ? F.rises : null, tread = F && F.tread;
+  const bad = (why) => { throw new Error(`move: no stairs are made for that flight (${why})`); };
+  if (!rises || !rises.length) bad('no rises');
+  if (rises.length > FLIGHT.most) bad(`${rises.length} treads, at most ${FLIGHT.most}`);
+  if (!(tread >= FLIGHT.tread[0] - 1e-9 && tread <= FLIGHT.tread[1] + 1e-9)) bad(`tread ${tread}, not ${FLIGHT.tread[0]}-${FLIGHT.tread[1]} m`);
+  rises.forEach((r, i) => {
+    const step = r >= FLIGHT.rise[0] - 1e-9 && r <= FLIGHT.rise[1] + 1e-9;
+    if (!(step || (r === 0 && i > 0 && i < rises.length - 1))) bad(`rise ${i} is ${r}, not 0 (a landing, inside) or ${FLIGHT.rise[0]}-${FLIGHT.rise[1]} m`);
+  });
+  const height = rises.reduce((a, r) => a + r, 0);
+  return { kind: 'stairs', x0: 0, tread, rises: rises.slice(), top: 2.2, n: rises.length, height };
+}
+// The heights of a flight's treads, from the first up (a prop with rise and n: even steps).
+const treadsOf = (S) => { const r = S.rises || Array.from({ length: S.n }, () => S.rise); let y = 0; return r.map((v) => (y += v)); };
+const flightKey = (S) => `${S.tread.toFixed(4)}:${(S.rises || []).map((r) => r.toFixed(4)).join(',')}`;
 
 // Duck under a pole at head height: walking up, the knees soften and the pelvis drops a little, the
 // trunk tips forward a little and the upper back and neck round so the head goes down and forward;
@@ -6195,7 +6504,7 @@ function climbOverScript(W) {
 // step, the body brought up over it by that leg (the trunk leaning a little forward), the trail foot
 // passing up to the next step - step over step - and the last step closing beside the other.
 function stepUpScript(S) {
-  const steps = S.kind === 'stairs' ? Array.from({ length: S.n }, (_, i) => ({ x: S.x0 + i * S.tread + S.tread * 0.45, y: (i + 1) * S.rise })) : [{ x: S.x0 + 0.25, y: S.h }];
+  const steps = S.kind === 'stairs' ? treadsOf(S).map((y, i) => ({ x: S.x0 + i * S.tread + S.tread * 0.45, y })) : [{ x: S.x0 + 0.25, y: S.h }];
   const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
   const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.5], first: 'R', T: 0.56 });
   const keys = [...wa.keys];
@@ -6222,6 +6531,43 @@ function stepUpScript(S) {
   keys.push(...wb.keys.slice(1));
   const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
   return { feet: { L, R }, body: c, end: wb.t, x: wb.x, y: last.y };
+}
+
+// Walk down a flight of stairs, facing down it: written in its own frame (the figure walking along +x
+// from the top floor at the flight's height down to the ground, the top riser at x = 0), turned end
+// for end onto the flight by the pass (turnedPass). One foot to each tread, step over step: the swing
+// foot passes over the nose of the tread the other stands on and reaches down to the next while the
+// standing knee bends to lower the body (the hips come down during the swing, not after the foot
+// lands); the weight goes over the new foot; the eyes on the steps. A landing tread is a level step.
+function stepDownScript(S) {
+  const ys = treadsOf(S), n = ys.length, top = ys[n - 1], T = S.tread;
+  // the treads met going down: the top floor's next tread first, the ground last
+  const steps = [];
+  for (let j = 1; j <= n; j++) steps.push({ x: (j - 1) * T + T * 0.45, y: j < n ? ys[n - 1 - j] : 0, nose: (j - 1) * T });
+  const L = [{ at: V(START, top + ANK, -0.1) }], R = [{ at: V(START, top + ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.45], first: 'R', T: 0.56, y: top });
+  const keys = [...wa.keys], plans = { L, R };
+  let t = wa.t, side = wa.next, stand = { x: -0.35, y: top };
+  const P = 0.56, SW = 0.42;   // a step every P seconds, the foot's swing SW of it
+  for (const st of steps) {
+    const pl = plans[side], z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at;
+    pl.push({ at: V(st.x, st.y + ANK, z), t0: t, t1: t + SW, via: V(st.nose - 0.03, Math.max(from.y, stand.y + ANK) + 0.06, z), roll: 0.15 });
+    const sg = side === 'L' ? 1 : -1;
+    // landing: the hips part way to the new foot and already down near its level
+    keys.push({ t: t + SW, pel: V(lerp(stand.x, st.x, 0.45), st.y + 0.86, 0.015 * sg), lean: 0.06, headPitch: 0.38, aL: V(-0.08 * sg, 0.52, 0.1), aR: V(0.08 * sg, 0.52, 0.1) });
+    // then over it
+    keys.push({ t: t + P, pel: V(st.x - 0.02, st.y + 0.88, 0), lean: 0.05, headPitch: 0.36, aL: V(0.02, 0.52, 0.1), aR: V(0.02, 0.52, 0.1) });
+    stand = st; t += P; side = side === 'L' ? 'R' : 'L';
+  }
+  const last = steps[n - 1];
+  const pl = plans[side], z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at;
+  pl.push({ at: V(last.x + 0.02, ANK, z), t0: t, t1: t + 0.45, via: V((from.x + last.x) / 2, Math.max(from.y, ANK) + 0.08, z) });
+  keys.push({ t: t + 0.7, pel: V(last.x, 0.94, 0), lean: 0.03, headPitch: 0.1, aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07) });
+  const wb = walk({ x0: last.x + 0.01, L, R, first: side === 'L' ? 'R' : 'L', t0: t + 0.8, steps: [0.6, 0.62, 0.0], T: 0.56, y: 0 });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
+  // the frame it is written in, end for end onto the flight's: x -> C - x, z -> -z (C: the top riser)
+  return { feet: { L, R }, body: c, end: wb.t, x: wb.x, y: 0, top, turn: (n - 1) * T };
 }
 
 // Climb up onto a waist-high ledge (a mantle): both hands on the top edge, a dip and a spring, the
@@ -6294,7 +6640,7 @@ function walkScript() {
 // (held at the end once it is over).
 const scripts = new Map();
 function scriptOf(name, h) {
-  const key = h == null ? name : `${name}@${h.toFixed(4)}`;
+  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : `${name}@${flightKey(h)}`;
   if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
   return scripts.get(key);
 }
@@ -6302,10 +6648,21 @@ function scriptOf(name, h) {
 // lies in its fit (the heights it was measured clean at, tests/moves.test.mjs), else an error.
 function fitted(name, h) {
   if (h == null) return null;
+  if (MOVES[name].flight) return flightOf(h);
   const F = MOVES[name].fit;
   if (!F) throw new Error(`move: "${name}" is not made for a height`);
   if (!(h >= F[0] - 1e-9 && h <= F[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it fits ${F[0]}-${F[1]} m)`);
   return h;
+}
+// A pass written facing the other way (stairs-down), turned end for end onto its flight's frame.
+function turnedPass(name, t, s, h) {
+  const W = scriptOf(name, h), r = pass(name, t, s, h), C = W.turn * s;
+  const P = (p) => p && V(C - p.x, p.y, -p.z), D = (d) => d && V(-d.x, d.y, -d.z);
+  const J = r.J.map(P);
+  if (r.J.hands) { const hh = (x) => x && Object.freeze({ ...x, dir: D(x.dir), thumb: D(x.thumb) }); J.hands = { L: hh(r.J.hands.L), R: hh(r.J.hands.R) }; }
+  const contacts = {};
+  for (const k in r.contacts) { const c = r.contacts[k]; contacts[k] = c && { ...c, p: P(c.p), dir: D(c.dir) }; }
+  return { J, items: r.items, contacts };
 }
 function pass(name, t, s, h = null) {
   const W = scriptOf(name, h), B = { ...BODY, ...W.body(t) };
@@ -6409,7 +6766,10 @@ MOVES = {
   'step-over': { loop: false, obstacle: SHIN_WALL, script: () => stepOverScript(SHIN_WALL), fn: (t, s) => pass('step-over', t, s) },
   'climb-over': { loop: false, obstacle: WAIST_WALL, script: () => climbOverScript(WAIST_WALL), fn: (t, s) => pass('climb-over', t, s) },
   'step-up': { loop: false, obstacle: SHIN_LEDGE, fit: [0.12, 0.32], script: () => stepUpScript(SHIN_LEDGE), made: (h) => stepUpScript({ ...SHIN_LEDGE, h }), fn: (t, s, h) => pass('step-up', t, s, fitted('step-up', h)) },
-  stairs: { loop: false, obstacle: STAIRS, script: () => stepUpScript(STAIRS), fn: (t, s) => pass('stairs', t, s) },
+  // stairs and stairs-down are made for a flight (h: a flight, FLIGHT; null: their prop, STAIRS); the
+  // stairs-down takes the at and yaw of the stairs up the same flight and walks down it facing down
+  stairs: { loop: false, obstacle: STAIRS, flight: true, script: () => stepUpScript(STAIRS), made: (F) => stepUpScript(F), fn: (t, s, F) => pass('stairs', t, s, fitted('stairs', F)) },
+  'stairs-down': { loop: false, obstacle: STAIRS, flight: true, turned: true, script: () => stepDownScript(STAIRS), made: (F) => stepDownScript(F), fn: (t, s, F) => turnedPass('stairs-down', t, s, fitted('stairs-down', F)) },
   'climb-up': { loop: false, obstacle: WAIST_LEDGE, fit: [0.95, 1.02], script: () => climbUpScript(WAIST_LEDGE), made: (h) => climbUpScript({ ...WAIST_LEDGE, h }), fn: (t, s, h) => pass('climb-up', t, s, fitted('climb-up', h)) },
   // Climbing down a waist-high ledge is the climb-up backwards, from standing on the top to standing
   // before the face (its walks on and off left out): facing the face all the way, as people climb down
@@ -6424,7 +6784,8 @@ MOVES = {
 passSpan = function passSpan(name, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
-  const k = M.fit ? fitted(name, h) : null;
+  const k = M.fit || M.flight ? fitted(name, h) : null;
+  if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   if (!M.reverse) { const W = scriptOf(name, k); return { period: W.end, from: V(START, 0, 0), travel: V(W.x - START, W.y || 0, 0) }; }
   const W = scriptOf(M.reverse, k), [a, b] = W.mount, top = W.y;
   const xa = pass(M.reverse, a, 1, k).J[0].x, xb = pass(M.reverse, b, 1, k).J[0].x;
@@ -6444,7 +6805,7 @@ void poleItems;
 move = function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) return M.fn(t, s);
   return M.fn(Math.min(Math.max(0, t), passSpan(name, h).period), s, h);
 }
@@ -6496,7 +6857,7 @@ PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOver: 1.05, hea
 STEP_DOWN = 0.45;
 passFor = function passFor(o, s = 1) {
   const L = PASS_LIMITS, h = (v) => v / s;
-  if (o.stairs) return 'stairs';
+  if (o.stairs) return o.down ? 'stairs-down' : 'stairs';
   if (o.rise != null) {
     const r = h(o.rise);
     return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r >= L.climbFrom && r <= L.climbUp ? 'climb-up' : null;
@@ -6515,7 +6876,7 @@ passFor = function passFor(o, s = 1) {
 // What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
 // pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
 // stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
-PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3, 'climb-down': 2 });
+PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'stairs-down': 0.3, 'climb-up': 3, 'climb-down': 2 });
 passCost = function passCost(name, speed = 1.4, h = null) {
   const M = MOVES[name];
   if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);
@@ -6543,7 +6904,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -15718,6 +16079,7 @@ createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logM
 
 
 
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -16200,9 +16562,13 @@ makeRenderer = function makeRenderer(canvas, isl) {
     return Lg.top - lo + 0.25;
   };
   const ledgeId = (Lg, H) => matId('ledge:' + isl.seed + ':' + isl.version + ':' + Lg.id, () => hewnMesh([Lg.len, H, Lg.depth], Lg.id + 101, Math.min(0.12, 0.04 / Math.min(Lg.len, H, Lg.depth))));
+  // a tread of the steps up the scarp (steps.js): zmh-materials' hewn basalt a tread deep and the flight
+  // wide, as tall as its band (0.25 m bands, its top at the tread's, its foot in the ground), one mesh a
+  // band shared by every tread in it
+  const stepId = (k) => matId('step:' + k, () => hewnMesh([STAIR.tread + 0.01, k * 0.25, STAIR.width], k + 301, Math.min(0.12, 0.04 / Math.min(STAIR.tread, k * 0.25))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -16547,7 +16913,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -16633,7 +16999,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
-  const WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  const STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
   // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
   // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
   // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).
@@ -16716,20 +17082,32 @@ makeRenderer = function makeRenderer(canvas, isl) {
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
-    MI.dyn.clear(); matCount.loose = 0;
+    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0;
     if (kit) buildParts(sim);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      const P = STRUCTURES[x.type]; if (!P || x.done) continue;
+      const P = STRUCTURES[x.type]; if (!P || x.done || x.type === 'steps') continue;
       // what has been brought and not yet put up, stacked in front of the site (its -z side)
       const n = shown(x), wait = { ...x.have };
       for (let i = 0; i < n; i++) if (P[i].k) addTo(wait, P[i].k, -1);
       const d = BUILDINGS[x.type].size[1], F = frameOf(L, x, heightAt(isl, x.x, x.z));
       for (const p of stacked('site' + x.id, F, wait, { x0: -0.6, z0: -d / 2 - 0.9, dz: -1, stoneX: 1.0, max: 60 })) emit(p);
       if (!kit && n === 0) { local({ ...x, yaw: L.yaw }, 0, -1, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); }
+    }
+    // the steps up the scarp (steps.js): a block of hewn rock a tread, from the lowest ground under it
+    // to its top, laid from the foot up as the work goes on; the slight shade per tread shows the courses
+    for (const x of sim.sites) if (x.type === 'steps' && x.stair) {
+      const T = stairTreads(x.stair), n = x.done ? T.length : Math.floor(T.length * Math.min(1, x.prog / x.hours) + 1e-9);
+      const nx = -Math.sin(x.stair.yaw), nz = Math.cos(x.stair.yaw), w = STAIR.width / 2;
+      for (let i = 0; i < n; i++) {
+        const t = T[i], lo = Math.min(heightAt(isl, t.x + nx * w, t.z + nz * w), heightAt(isl, t.x - nx * w, t.z - nz * w), heightAt(isl, t.x, t.z)) - 0.15;
+        if (MT.gl) { const k = Math.max(1, Math.ceil((t.top - lo) / 0.25)); push(MI.dyn, stepId(k), { x: t.x, y: t.top - k * 0.25, z: t.z, yaw: x.stair.yaw, tilt: 0, scale: 1 }); matCount.steps++; continue; }
+        const k = 0.94 + 0.06 * ((i * 7) % 5) / 4;
+        box(dyn, t.x, lo, t.z, x.stair.tread + 0.01, t.top - lo, STAIR.width, x.stair.yaw, [STEP_ROCK[0] * k, STEP_ROCK[1] * k, STEP_ROCK[2] * k]);
+      }
     }
     // the bench's sharpened tools lie on its top (0.82 m, zmh-anim tool use's bench)
     for (const x of sim.sites) if (x.type === 'toolbench' && x.done) { const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) }; local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }
@@ -17257,6 +17635,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 
 
 
+
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
 const G = { sim: null, R: null, rigs: [], views: [], prev: [], colors: [], skinsPending: true, frames: 0, capsules: false, speedIdx: 1, selected: null, following: false, acc: 0, overlay: false, lastSave: 0, loadedAt: 0, shownP1: false, nightSkip: false };
@@ -17448,7 +17827,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs };
 requestAnimationFrame(frame);
 
 }

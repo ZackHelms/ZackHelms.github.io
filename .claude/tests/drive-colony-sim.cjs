@@ -393,6 +393,19 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, ledges: plants.ledges, mat: plants.mat }), true);
   check('a building goes up part by part: a lean-to half built draws some of its parts, built all of them',
     plants.hutHalf >= 8 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
+  // the steps up the scarp (steps.js) at half and at full progress: a hewn basalt mesh a tread laid so
+  // far, from the foot up (its own evaluate: a frame's stats object is the renderer's, reused by every
+  // frame, so drawing the scarp inside the one above changed what its earlier rows read)
+  const stp = await page.evaluate(() => {
+    const G = window.__CS.G, R = G.R, sim = G.sim, k = R.cam, was = { ...k, fly: null };
+    const draw = (cam) => { Object.assign(k, cam, { fly: null }); let o; for (let i = 0; i < 2; i++) o = R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); return o.mat.steps; };
+    const Fl = window.__CS.scarpStairs(sim.isl, sim.nav), st = { id: 999, type: 'steps', goal: 'steps', x: Fl.x, z: Fl.z, yaw: Fl.yaw, stair: Fl, need: {}, have: {}, prog: 5, hours: 10, done: false };
+    sim.sites.push(st); const half = draw({ tx: Fl.x, tz: Fl.z, dist: 40 }); st.done = true; const full = draw({}); sim.sites.pop(); const gone = draw({});
+    Object.assign(k, was); draw({});
+    return { treads: Fl.rises.length, half, full, gone };
+  });
+  check('the steps up the scarp are laid from the foot up, a hewn basalt mesh a tread (half the treads at half the work, all of them done, none once gone)',
+    stp.treads > 50 && stp.half === Math.floor(stp.treads / 2) && stp.full === stp.treads && stp.gone === 0, JSON.stringify(stp), true);
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
   // trodden ground: the terrain under a cell the sim has worn turns from turf to soil, and back when the
   // wear is gone; no wear is painted where the sim has none (the camp's old fixed ring of soil is gone)
@@ -659,9 +672,12 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   // save and reload
   const at = await page.evaluate(() => { const S = window.__CS.G.sim; return { t: S.t, seed: S.seed }; });
   await page.reload(); await frames(5);
-  const cont = await page.evaluate(() => { const b = document.getElementById('ov-go'); if (!b) return null; b.click(); return true; });
+  // read the clock in the same task as the click: the load screen holds it, and from Continue on it runs
+  // at 1x, so three frames afterwards (1.7 s each under SwiftShader, 2026-12-07) had moved it 300 game
+  // seconds and the row measured frame speed, not the restore
+  const after = await page.evaluate(() => { const b = document.getElementById('ov-go'); if (!b) return null; b.click(); const S = window.__CS.G.sim; return { t: S.t, seed: S.seed }; });
+  const cont = !!after;
   await frames(3);
-  const after = await page.evaluate(() => { const S = window.__CS.G.sim; return { t: S.t, seed: S.seed }; });
   check('a reload offers Continue and restores the same island and minute', cont && after.seed === at.seed && Math.abs(after.t - at.t) < 60, JSON.stringify({ at, after }));
 
   // a corrupt save
@@ -729,7 +745,7 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const was = G.speedIdx; G.speedIdx = 0;
     const t1 = G.sim.t + 3 * 86400; while (G.sim.t < t1) C.step(G.sim);
     const a = fr(); C.api.newGame(4243); const b = fr(); G.speedIdx = was;
-    const drawn = (m) => m.rocks + m.stumps + m.ledges + m.scatter + m.parts + m.loose;
+    const drawn = (m) => m.rocks + m.stumps + m.ledges + m.scatter + m.parts + m.loose + m.steps;
     return { partsBefore: a.parts, after: { instances: b.instances, drawn: drawn(b), parts: b.parts, sites: G.sim.sites.length } };
   });
   check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps, ledges and stones)',

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 76225ed (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 4;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 5;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -499,6 +499,36 @@ export const WAIST_WALL = { kind: 'wall', x0: 0, x1: 0.24, h: 0.95 };
 export const SHIN_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.3 };
 export const WAIST_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.95 };
 export const STAIRS = { kind: 'stairs', x0: 0, rise: 0.18, tread: 0.28, n: 4, top: 2.2 };
+// A flight of stairs a host builds: { rises, tread }, tread i (0 to n - 1) running from x0 + i tread to
+// the next, rises[i] its step up from the one before (the first from the ground before x0), the last
+// tread the top floor. A rise of 0 is a landing tread, walked level; any other is FLIGHT.rise[0]-[1] m,
+// the rises the stairs and stairs-down passes were measured clean on (tests/moves.test.mjs); the
+// first and last rises are steps (a flight starts and ends on a riser). FLIGHT.tread: the treads.
+export const FLIGHT = Object.freeze({ rise: Object.freeze([0.1, 0.2]), tread: Object.freeze([0.25, 0.32]), most: 400 });
+// A flight of even steps for a height: round(h / rise) steps (at least two), each h / n high.
+export function stairFlight(h, { rise = 0.18, tread = 0.28 } = {}) {
+  const n = Math.max(2, Math.round(h / rise));
+  return { rises: Array.from({ length: n }, () => h / n), tread };
+}
+// A flight checked and as a prop (scale 1): { kind: 'stairs', x0: 0, tread, rises, top, n, height };
+// a number is stairFlight's flight for that height. Throws for a flight no stairs pass is made for.
+export function flightOf(F) {
+  if (typeof F === 'number') F = stairFlight(F);
+  const rises = F && Array.isArray(F.rises) ? F.rises : null, tread = F && F.tread;
+  const bad = (why) => { throw new Error(`move: no stairs are made for that flight (${why})`); };
+  if (!rises || !rises.length) bad('no rises');
+  if (rises.length > FLIGHT.most) bad(`${rises.length} treads, at most ${FLIGHT.most}`);
+  if (!(tread >= FLIGHT.tread[0] - 1e-9 && tread <= FLIGHT.tread[1] + 1e-9)) bad(`tread ${tread}, not ${FLIGHT.tread[0]}-${FLIGHT.tread[1]} m`);
+  rises.forEach((r, i) => {
+    const step = r >= FLIGHT.rise[0] - 1e-9 && r <= FLIGHT.rise[1] + 1e-9;
+    if (!(step || (r === 0 && i > 0 && i < rises.length - 1))) bad(`rise ${i} is ${r}, not 0 (a landing, inside) or ${FLIGHT.rise[0]}-${FLIGHT.rise[1]} m`);
+  });
+  const height = rises.reduce((a, r) => a + r, 0);
+  return { kind: 'stairs', x0: 0, tread, rises: rises.slice(), top: 2.2, n: rises.length, height };
+}
+// The heights of a flight's treads, from the first up (a prop with rise and n: even steps).
+const treadsOf = (S) => { const r = S.rises || Array.from({ length: S.n }, () => S.rise); let y = 0; return r.map((v) => (y += v)); };
+const flightKey = (S) => `${S.tread.toFixed(4)}:${(S.rises || []).map((r) => r.toFixed(4)).join(',')}`;
 
 // Duck under a pole at head height: walking up, the knees soften and the pelvis drops a little, the
 // trunk tips forward a little and the upper back and neck round so the head goes down and forward;
@@ -752,7 +782,7 @@ function climbOverScript(W) {
 // step, the body brought up over it by that leg (the trunk leaning a little forward), the trail foot
 // passing up to the next step - step over step - and the last step closing beside the other.
 function stepUpScript(S) {
-  const steps = S.kind === 'stairs' ? Array.from({ length: S.n }, (_, i) => ({ x: S.x0 + i * S.tread + S.tread * 0.45, y: (i + 1) * S.rise })) : [{ x: S.x0 + 0.25, y: S.h }];
+  const steps = S.kind === 'stairs' ? treadsOf(S).map((y, i) => ({ x: S.x0 + i * S.tread + S.tread * 0.45, y })) : [{ x: S.x0 + 0.25, y: S.h }];
   const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
   const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.5], first: 'R', T: 0.56 });
   const keys = [...wa.keys];
@@ -779,6 +809,43 @@ function stepUpScript(S) {
   keys.push(...wb.keys.slice(1));
   const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
   return { feet: { L, R }, body: c, end: wb.t, x: wb.x, y: last.y };
+}
+
+// Walk down a flight of stairs, facing down it: written in its own frame (the figure walking along +x
+// from the top floor at the flight's height down to the ground, the top riser at x = 0), turned end
+// for end onto the flight by the pass (turnedPass). One foot to each tread, step over step: the swing
+// foot passes over the nose of the tread the other stands on and reaches down to the next while the
+// standing knee bends to lower the body (the hips come down during the swing, not after the foot
+// lands); the weight goes over the new foot; the eyes on the steps. A landing tread is a level step.
+function stepDownScript(S) {
+  const ys = treadsOf(S), n = ys.length, top = ys[n - 1], T = S.tread;
+  // the treads met going down: the top floor's next tread first, the ground last
+  const steps = [];
+  for (let j = 1; j <= n; j++) steps.push({ x: (j - 1) * T + T * 0.45, y: j < n ? ys[n - 1 - j] : 0, nose: (j - 1) * T });
+  const L = [{ at: V(START, top + ANK, -0.1) }], R = [{ at: V(START, top + ANK, 0.1) }];
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, 0.45], first: 'R', T: 0.56, y: top });
+  const keys = [...wa.keys], plans = { L, R };
+  let t = wa.t, side = wa.next, stand = { x: -0.35, y: top };
+  const P = 0.56, SW = 0.42;   // a step every P seconds, the foot's swing SW of it
+  for (const st of steps) {
+    const pl = plans[side], z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at;
+    pl.push({ at: V(st.x, st.y + ANK, z), t0: t, t1: t + SW, via: V(st.nose - 0.03, Math.max(from.y, stand.y + ANK) + 0.06, z), roll: 0.15 });
+    const sg = side === 'L' ? 1 : -1;
+    // landing: the hips part way to the new foot and already down near its level
+    keys.push({ t: t + SW, pel: V(lerp(stand.x, st.x, 0.45), st.y + 0.86, 0.015 * sg), lean: 0.06, headPitch: 0.38, aL: V(-0.08 * sg, 0.52, 0.1), aR: V(0.08 * sg, 0.52, 0.1) });
+    // then over it
+    keys.push({ t: t + P, pel: V(st.x - 0.02, st.y + 0.88, 0), lean: 0.05, headPitch: 0.36, aL: V(0.02, 0.52, 0.1), aR: V(0.02, 0.52, 0.1) });
+    stand = st; t += P; side = side === 'L' ? 'R' : 'L';
+  }
+  const last = steps[n - 1];
+  const pl = plans[side], z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at;
+  pl.push({ at: V(last.x + 0.02, ANK, z), t0: t, t1: t + 0.45, via: V((from.x + last.x) / 2, Math.max(from.y, ANK) + 0.08, z) });
+  keys.push({ t: t + 0.7, pel: V(last.x, 0.94, 0), lean: 0.03, headPitch: 0.1, aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07) });
+  const wb = walk({ x0: last.x + 0.01, L, R, first: side === 'L' ? 'R' : 'L', t0: t + 0.8, steps: [0.6, 0.62, 0.0], T: 0.56, y: 0 });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, headPitch: 0.1, ...k }))));
+  // the frame it is written in, end for end onto the flight's: x -> C - x, z -> -z (C: the top riser)
+  return { feet: { L, R }, body: c, end: wb.t, x: wb.x, y: 0, top, turn: (n - 1) * T };
 }
 
 // Climb up onto a waist-high ledge (a mantle): both hands on the top edge, a dip and a spring, the
@@ -851,7 +918,7 @@ function walkScript() {
 // (held at the end once it is over).
 const scripts = new Map();
 function scriptOf(name, h) {
-  const key = h == null ? name : `${name}@${h.toFixed(4)}`;
+  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : `${name}@${flightKey(h)}`;
   if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
   return scripts.get(key);
 }
@@ -859,10 +926,21 @@ function scriptOf(name, h) {
 // lies in its fit (the heights it was measured clean at, tests/moves.test.mjs), else an error.
 function fitted(name, h) {
   if (h == null) return null;
+  if (MOVES[name].flight) return flightOf(h);
   const F = MOVES[name].fit;
   if (!F) throw new Error(`move: "${name}" is not made for a height`);
   if (!(h >= F[0] - 1e-9 && h <= F[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it fits ${F[0]}-${F[1]} m)`);
   return h;
+}
+// A pass written facing the other way (stairs-down), turned end for end onto its flight's frame.
+function turnedPass(name, t, s, h) {
+  const W = scriptOf(name, h), r = pass(name, t, s, h), C = W.turn * s;
+  const P = (p) => p && V(C - p.x, p.y, -p.z), D = (d) => d && V(-d.x, d.y, -d.z);
+  const J = r.J.map(P);
+  if (r.J.hands) { const hh = (x) => x && Object.freeze({ ...x, dir: D(x.dir), thumb: D(x.thumb) }); J.hands = { L: hh(r.J.hands.L), R: hh(r.J.hands.R) }; }
+  const contacts = {};
+  for (const k in r.contacts) { const c = r.contacts[k]; contacts[k] = c && { ...c, p: P(c.p), dir: D(c.dir) }; }
+  return { J, items: r.items, contacts };
 }
 function pass(name, t, s, h = null) {
   const W = scriptOf(name, h), B = { ...BODY, ...W.body(t) };
@@ -966,7 +1044,10 @@ export const MOVES = {
   'step-over': { loop: false, obstacle: SHIN_WALL, script: () => stepOverScript(SHIN_WALL), fn: (t, s) => pass('step-over', t, s) },
   'climb-over': { loop: false, obstacle: WAIST_WALL, script: () => climbOverScript(WAIST_WALL), fn: (t, s) => pass('climb-over', t, s) },
   'step-up': { loop: false, obstacle: SHIN_LEDGE, fit: [0.12, 0.32], script: () => stepUpScript(SHIN_LEDGE), made: (h) => stepUpScript({ ...SHIN_LEDGE, h }), fn: (t, s, h) => pass('step-up', t, s, fitted('step-up', h)) },
-  stairs: { loop: false, obstacle: STAIRS, script: () => stepUpScript(STAIRS), fn: (t, s) => pass('stairs', t, s) },
+  // stairs and stairs-down are made for a flight (h: a flight, FLIGHT; null: their prop, STAIRS); the
+  // stairs-down takes the at and yaw of the stairs up the same flight and walks down it facing down
+  stairs: { loop: false, obstacle: STAIRS, flight: true, script: () => stepUpScript(STAIRS), made: (F) => stepUpScript(F), fn: (t, s, F) => pass('stairs', t, s, fitted('stairs', F)) },
+  'stairs-down': { loop: false, obstacle: STAIRS, flight: true, turned: true, script: () => stepDownScript(STAIRS), made: (F) => stepDownScript(F), fn: (t, s, F) => turnedPass('stairs-down', t, s, fitted('stairs-down', F)) },
   'climb-up': { loop: false, obstacle: WAIST_LEDGE, fit: [0.95, 1.02], script: () => climbUpScript(WAIST_LEDGE), made: (h) => climbUpScript({ ...WAIST_LEDGE, h }), fn: (t, s, h) => pass('climb-up', t, s, fitted('climb-up', h)) },
   // Climbing down a waist-high ledge is the climb-up backwards, from standing on the top to standing
   // before the face (its walks on and off left out): facing the face all the way, as people climb down
@@ -981,7 +1062,8 @@ export const MOVES = {
 export function passSpan(name, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
-  const k = M.fit ? fitted(name, h) : null;
+  const k = M.fit || M.flight ? fitted(name, h) : null;
+  if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   if (!M.reverse) { const W = scriptOf(name, k); return { period: W.end, from: V(START, 0, 0), travel: V(W.x - START, W.y || 0, 0) }; }
   const W = scriptOf(M.reverse, k), [a, b] = W.mount, top = W.y;
   const xa = pass(M.reverse, a, 1, k).J[0].x, xb = pass(M.reverse, b, 1, k).J[0].x;
@@ -1001,7 +1083,7 @@ void poleItems;
 export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) return M.fn(t, s);
   return M.fn(Math.min(Math.max(0, t), passSpan(name, h).period), s, h);
 }
@@ -1053,7 +1135,7 @@ export const PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOv
 export const STEP_DOWN = 0.45;
 export function passFor(o, s = 1) {
   const L = PASS_LIMITS, h = (v) => v / s;
-  if (o.stairs) return 'stairs';
+  if (o.stairs) return o.down ? 'stairs-down' : 'stairs';
   if (o.rise != null) {
     const r = h(o.rise);
     return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r >= L.climbFrom && r <= L.climbUp ? 'climb-up' : null;
@@ -1072,7 +1154,7 @@ export function passFor(o, s = 1) {
 // What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
 // pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
 // stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
-export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3, 'climb-down': 2 });
+export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'stairs-down': 0.3, 'climb-up': 3, 'climb-down': 2 });
 export function passCost(name, speed = 1.4, h = null) {
   const M = MOVES[name];
   if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);

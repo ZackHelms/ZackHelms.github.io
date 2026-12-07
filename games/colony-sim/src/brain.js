@@ -3,7 +3,8 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
 import { STRUCTURES } from './structures.js';
@@ -146,8 +147,15 @@ function ensureSites(sim) {
     for (const b in want) {
       let n = have.filter((x) => x.type === b).length;
       while (n < want[b]) {
-        const B = BUILDINGS[b], pos = sim.lay.slots[b];
-        sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        const B = BUILDINGS[b];
+        if (b === 'steps') {
+          // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
+          const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
+        } else {
+          const pos = sim.lay.slots[b];
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        }
         n++;
       }
     }
@@ -193,14 +201,27 @@ function woodWanted(sim, sh) {
 }
 const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 export function leaderTick(sim) {
+  offerSteps(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
+// Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
+// once (taken off, it stays off; the CD can put it back), if this island has a flight there.
+function offerSteps(sim) {
+  if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
+  sim.stepsOffered = sim.t;
+  if (!scarpStairs(sim.isl, sim.nav)) return;
+  sim.goals.push('steps');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put steps up the scarp on the goals board.');
+}
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
 export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
-const readyFrac = (x) => readyParts(x) / STRUCTURES[x.type].length;
+const LOOKOUT_DAYS = 3;
+const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
@@ -245,8 +266,13 @@ export function nextWork(sim, s, o = {}) {
   }
   if (s.role === 'hunter') {
     const explore = !sim.discovered.pond && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= 2;
+    // once the steps are built, a morning up them every few days to look out over the island (assumed,
+    // not decided: the hunter, every LOOKOUT_DAYS, with food in hand)
+    const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
+    const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
     return pick(
       [explore, 'explore'],
+      [lookout, 'lookout'],
       [food < target + 4, foodJob()],
       [sh.stone > 0, 'gather'],
       [D, 'deliver'],
@@ -286,7 +312,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', explore: 'Scout inland', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -496,7 +522,9 @@ export function makeTask(sim, s, kind, opts = {}) {
       const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
-      S.push(go(nearestPassable(sim.nav, { x: x.x + 1.5, z: x.z + 1.5 }), 'walk to the site'),
+      // the steps are built from their foot, up as they go (assumed, not decided: the builder works at the foot)
+      const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
+      S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
         work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'siteDone', site: x.id, face: x, heavy: true, role: 'architect' }));
       break;
     }
@@ -510,6 +538,15 @@ export function makeTask(sim, s, kind, opts = {}) {
     case 'maintain': {
       const b = sim.sites.find((x) => x.type === 'toolbench' && x.done); if (!b) return null;
       S.push(go(b, 'walk to the tool bench'), work('maintain', 90, 'sharpen and oil the tools', { each: 'fixEach', until: 'fixed', attr: 'DEX', outdoor: false, face: b }));
+      break;
+    }
+    case 'lookout': {
+      // up the steps (the router takes them from their foot: steps.js makes sure that is quicker),
+      // a look from the top, and home the quickest way
+      const x = sim.sites.find((q) => q.type === 'steps' && q.done); if (!x) return null;
+      const F = x.stair, ux = Math.cos(F.yaw), uz = Math.sin(F.yaw), n = F.rises.length * F.tread;
+      const foot = nearestPassable(sim.nav, { x: F.x - ux * 6, z: F.z - uz * 6 }), top = nearestPassable(sim.nav, { x: F.x + ux * (n + 4), z: F.z + uz * (n + 4) });
+      S.push(go(foot, 'walk to the foot of the steps'), go(top, 'climb the steps'), work('look', 20, 'look out over the island', { fx: 'lookout', outdoor: true, meters: [] }), go(fire, 'walk back to camp'));
       break;
     }
     case 'explore': {

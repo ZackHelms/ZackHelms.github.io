@@ -754,6 +754,161 @@ section('ledges', async () => {
   }
 });
 
+/* ---------------- steps ---------------- */
+// The steps the settlers build up the scarp (the CD, 2026-12-07: "Both", the scarp first): steps.js finds
+// a flight near the falls on every island, its treads zmh-anim can climb and never under the ground;
+// the leader puts it on the goals board once phase 1 is done and the pond seen; it is built with
+// labour only; once built the router takes it where it is quicker (a link from the stairs' start to
+// their end, priced at the pass), and a walker goes up it with zmh-anim's stairs made for that flight
+// and down it with stairs-down, feet on the treads; a save taken on the flight ends where the unbroken
+// run did. Each check has a negative row (unbuilt steps are never taken).
+section('steps', async () => {
+  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), St = await import('../src/steps.js'), N = await import('../src/nav.js');
+  const I = await import('../src/island-terrain.js'), A = await import('../src/anim-moves.js'), B = await import('../src/brain.js');
+  // where: seeds 1-10, each searched once
+  const bad = [], found = {}; let worstMs = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const o = S.createSim(seed), t0 = Date.now(), F = St.scarpStairs(o.isl, o.nav); worstMs = Math.max(worstMs, Date.now() - t0);
+    if (!F) { bad.push(seed + ': none'); continue; }
+    found[seed] = F;
+    try { A.flightOf({ rises: F.rises.map((r) => r / 1.06), tread: F.tread / 1.06 }); A.flightOf({ rises: F.rises.map((r) => r / 0.95), tread: F.tread / 0.95 }); } catch (e) { bad.push(seed + ': ' + e.message); }
+    const ux = Math.cos(F.yaw), uz = Math.sin(F.yaw), nx = -uz, nz = ux;
+    for (const t of St.stairTreads(F)) {
+      let g = -1e9; for (const k of [-St.STAIR.clear, 0, St.STAIR.clear]) g = Math.max(g, I.heightAt(o.isl, t.x + nx * k, t.z + nz * k));
+      if (t.top < g - 0.03) { bad.push(seed + ': tread ' + (t.along / F.tread - 0.5).toFixed(0) + ' under the ground by ' + (g - t.top).toFixed(2)); break; }
+    }
+    const fa = o.isl.falls, fx = fa.bottom.x - fa.top.x, fz = fa.bottom.z - fa.top.z;
+    for (const t of St.stairTreads(F)) {
+      const k = Math.max(0, Math.min(1, ((t.x - fa.top.x) * fx + (t.z - fa.top.z) * fz) / (fx * fx + fz * fz)));
+      if (Math.hypot(t.x - fa.top.x - fx * k, t.z - fa.top.z - fz * k) < 8) { bad.push(seed + ': a tread under 8 m from the falls'); break; }
+    }
+    const top = F.y + F.rises.reduce((u, r) => u + r, 0);
+    if (top - F.y < 0.8 * (o.isl.falls.top.y - o.isl.falls.bottom.y)) bad.push(seed + ': climbs ' + (top - F.y).toFixed(1) + ' of the falls\' ' + (o.isl.falls.top.y - o.isl.falls.bottom.y).toFixed(1));
+  }
+  check('a flight up the scarp on seeds 1-10: rises zmh-anim makes stairs for (at scale 0.95-1.06), every tread over the ground, climbing most of the falls\' drop', !bad.length, bad.join('; '));
+  check('…found in under 3 s an island', worstMs < 3000, worstMs + ' ms');
+
+  // the leader offers it once phase 1 is done and the pond seen, and the site keeps its flight
+  {
+    // a camp whose fire is built and whose other goals are met (the goals board holds only what is left)
+    const camp = () => {
+      const o = S.createSim(1); o.goals = [];
+      o.sites.push({ id: o.nextId++, type: 'campfire', goal: 'campfire', x: o.isl.camp.x, z: o.isl.camp.z, yaw: 0, need: {}, have: {}, prog: 1, hours: 1, done: true });
+      return o;
+    };
+    const p1 = { done: true, t: 0, day: 1 };
+    const n1 = camp(); B.leaderTick(n1); const before = n1.goals.includes('steps');
+    const n2 = camp(); n2.discovered.pond = 1; B.leaderTick(n2); const noPhase = n2.goals.includes('steps');
+    const n3 = camp(); n3.phase1 = p1; B.leaderTick(n3); const noPond = n3.goals.includes('steps');
+    const o = camp(); o.phase1 = p1; o.discovered.pond = 1; B.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'steps');
+    check('the leader puts steps up the scarp on the goals board once phase 1 is done and the pond seen (neither alone), and its site holds the flight', !before && !noPhase && !noPond && o.goals.includes('steps') && x && JSON.stringify(x.stair) === JSON.stringify(found[1]) && x.hours > 0,
+      JSON.stringify({ before, noPhase, noPond, after: o.goals.includes('steps'), site: !!x }));
+    o.goals = o.goals.filter((g) => g !== 'steps'); B.leaderTick(o);
+    check('…once: taken off the board it stays off', !o.goals.includes('steps'));
+    check('…built with labour only: nothing to bring, every tread ready', S.wanted(x).length === 0 && S.readyParts(x) === x.stair.rises.length && S.partCount(x) === x.stair.rises.length);
+  }
+
+  // the router and a walk up and down
+  const F = found[1], o0 = S.createSim(1);
+  const L = St.stairLinks(F, 7), up = L[0], ux = Math.cos(F.yaw), uz = Math.sin(F.yaw);
+  const below = N.nearestPassable(o0.nav, { x: up.from.x - ux * 12, z: up.from.z - uz * 12 }), above = N.nearestPassable(o0.nav, { x: up.to.x + ux * 12, z: up.to.z + uz * 12 });
+  const build = (o, done) => {
+    o.sites.push({ id: 7, type: 'steps', goal: 'steps', x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: done ? 1 : 0, hours: 1, done });
+    S.updateLinks(o);
+  };
+  {
+    const o = S.createSim(1); build(o, false);
+    const p0 = N.findPath(o.nav, below, above), t0 = N.pathTime(o.nav, [below, ...p0]);
+    const k = S.createSim(1); build(k, true);
+    const p1 = N.findPath(k.nav, below, above), t1 = N.pathTime(k.nav, [below, ...p1]);
+    const linked = p1.filter((q) => q.link != null), ends = p1.filter((q) => q.linkEnd != null);
+    check('built, the router takes the steps up (one link, its start and end kept through string pulling) and the way is quicker', linked.length === 1 && linked[0].link === 14 && ends.length === 1 && Math.hypot(linked[0].x - up.from.x, linked[0].z - up.from.z) < 1e-6 && t1 < t0,
+      JSON.stringify({ links: linked.length, ends: ends.length, hours: [(t0 / 3600).toFixed(2), (t1 / 3600).toFixed(2)] }));
+    check('…unbuilt, never: no link in the walking map and none in the way', !p0.some((q) => q.link != null || q.linkEnd != null) && o.nav.links.length === 0);
+    const p2 = N.findPath(k.nav, above, below);
+    check('…and down: the way down is the stairs-down link', p2.filter((q) => q.link != null).map((q) => q.link).join() === '15');
+  }
+  // on every island, both ways: each leg of the way but the flight itself on ground a settler can walk
+  // (the island's 2 m map, every half metre), so a pulled line never cuts down the scarp to a link's end
+  {
+    const bad2 = [];
+    for (let seed = 1; seed <= 10; seed++) {
+      const o = S.createSim(seed), G = found[seed]; if (!G) continue;
+      o.sites.push({ id: 3, type: 'steps', goal: 'steps', x: G.x, z: G.z, yaw: G.yaw, stair: G, need: {}, have: {}, prog: 1, hours: 1, done: true }); S.updateLinks(o);
+      const [u] = St.stairLinks(G, 3), gx = Math.cos(G.yaw), gz = Math.sin(G.yaw);
+      const lo = N.nearestPassable(o.nav, { x: u.from.x - gx * 12, z: u.from.z - gz * 12 }), hi = N.nearestPassable(o.nav, { x: u.to.x + gx * 12, z: u.to.z + gz * 12 });
+      for (const [a, b] of [[lo, hi], [hi, lo]]) {
+        const p = N.findPath(o.nav, a, b); if (!p || !p.some((q) => q.link != null)) { bad2.push(seed + ': no flight taken'); continue; }
+        let prev = a;
+        for (const q of p) {
+          if (q.linkEnd == null) {
+            const L2 = Math.hypot(q.x - prev.x, q.z - prev.z), n2 = Math.max(1, Math.ceil(L2 * 2));
+            for (let i = 0; i <= n2; i++) if (!Number.isFinite(I.walkCost(o.isl, prev.x + (q.x - prev.x) * i / n2, prev.z + (q.z - prev.z) * i / n2))) { bad2.push(seed + ': a leg of ' + L2.toFixed(0) + ' m crosses rock'); break; }
+          }
+          prev = q;
+        }
+      }
+    }
+    check('…on seeds 1-10, up and down, every leg but the flight on walkable ground', !bad2.length, bad2.join('; '));
+  }
+  const walk = (from, to, { snapOn = null } = {}) => {
+    const o = S.createSim(1); build(o, true);
+    const w = o.settlers[1]; w.x = from.x; w.z = from.z; w.plan = []; w.pass = null; w.carry = null;   // 1.06 tall: the flight is scaled to the walker
+    w.task = { kind: 'wander', label: 'steps', steps: [{ do: 'go', to }], i: 0, started: o.t };
+    for (const v of o.settlers) if (v !== w) { v.x = o.isl.camp.x; v.z = o.isl.camp.z; }
+    const out = { seen: [], worst: 9, high: 0, face: 0, snap: null, o, w };
+    let rig = null, prev = null;
+    const treads = St.stairTreads(F);
+    for (let i = 0; i < 6000 && w.task; i++) {
+      for (const v of o.settlers) { for (const k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
+      S.step(o);
+      if (w.pass) {
+        if (out.seen[out.seen.length - 1] !== w.pass.name) out.seen.push(w.pass.name);
+        if (snapOn && w.pass.name === snapOn && w.pass.t > w.pass.period / 2 && !out.snap) out.snap = JSON.parse(JSON.stringify(S.snapshot(o)));
+        const v = R.viewOf(w, prev, 1, 1, o); if (!rig) rig = R.makeRig(v, o.isl);
+        R.updateRig(rig, v, S.TICK / 48, o.isl);
+        if (w.pass.t > 0) {
+          // each ankle over the tread under it: never in it; the lower one on a tread (planted) whenever
+          // both are over the flight, so a flight drawn for another walker shows
+          const over = [];
+          for (const j of [15, 19]) {
+            const p = rig.J[j], d = (p.x - F.x) * ux + (p.z - F.z) * uz, i2 = Math.floor(d / F.tread);
+            if (i2 >= 0 && i2 < treads.length && Math.abs((p.x - F.x) * -uz + (p.z - F.z) * ux) < 0.4) { out.worst = Math.min(out.worst, p.y - treads[i2].top); over.push(p.y - treads[i2].top); }
+          }
+          if (over.length === 2) out.high = Math.max(out.high, Math.min(...over));
+          const want = w.pass.name === 'stairs-down' ? F.yaw + Math.PI : F.yaw;
+          out.face = Math.max(out.face, Math.abs(Math.atan2(Math.sin(w.yaw - want), Math.cos(w.yaw - want))));
+        }
+      } else rig = null;
+      prev = { x: w.x, z: w.z, pass: w.pass && { ...w.pass } };
+      if (w.task && w.task.i > 0) w.task = null;
+    }
+    out.end = Math.hypot(w.x - to.x, w.z - to.z);
+    return out;
+  };
+  const U = walk(below, above, { snapOn: 'stairs' }), D = walk(above, below);
+  check('a walk from below the scarp to above it goes up the steps (zmh-anim stairs made for the flight) and arrives', JSON.stringify(U.seen) === '["stairs"]' && U.end < 0.5, JSON.stringify({ seen: U.seen, end: +U.end.toFixed(2) }));
+  check('…and back down them (stairs-down) and arrives', JSON.stringify(D.seen) === '["stairs-down"]' && D.end < 0.5, JSON.stringify({ seen: D.seen, end: +D.end.toFixed(2) }));
+  check('…the ankles never in a tread, and the lower one on a tread, up or down (the flight scaled to a walker 1.06 tall)', U.worst > -0.06 && D.worst > -0.06 && U.high < 0.2 && D.high < 0.2,
+    JSON.stringify({ up: [+U.worst.toFixed(3), +U.high.toFixed(3)], down: [+D.worst.toFixed(3), +D.high.toFixed(3)] }));
+  check('…facing the way it goes: up the flight going up, down it coming down', U.face < 0.05 && D.face < 0.05, JSON.stringify({ up: +U.face.toFixed(3), down: +D.face.toFixed(3) }));
+  {
+    let same = false, why = 'no snapshot on the flight';
+    if (U.snap) {
+      const b = S.restore(U.snap), w2 = b.settlers[1];
+      for (let i = 0; i < 6000 && b.tick < U.o.tick; i++) { for (const v of b.settlers) { for (const k in v.m) v.m[k] = 100; if (v !== w2) { v.plan = []; v.task = null; } } S.step(b); if (w2.task && w2.task.i > 0) w2.task = null; }
+      same = b.nav.links.length === 2 && w2.x === U.w.x && w2.z === U.w.z; why = JSON.stringify({ links: b.nav.links.length, d: Math.hypot(w2.x - U.w.x, w2.z - U.w.z) });
+    }
+    check('…and a save taken half way up loads on the flight, with the ways up and down in its walking map, and ends where the unbroken run did', same, why);
+  }
+  {
+    const snap = JSON.parse(JSON.stringify(S.snapshot(U.o))); snap.sites.find((q) => q.type === 'steps').stair.rises = 'no';
+    let threw = false; try { S.validateSnap(snap); } catch (e) { threw = true; }
+    check('…a save whose steps lost their flight is refused', threw);
+  }
+});
+
 /* ---------------- tools ---------------- */
 // Work with hand tools (zmh-anim's tool use, anim-tooluse.js, drawing zmh-3d's tools): which tool is
 // in hand, that a strike lands on the thing it works, and that the hands turn smoothly into and out

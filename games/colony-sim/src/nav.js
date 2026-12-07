@@ -37,7 +37,33 @@ export function makeNav(isl) {
   };
   nav.costAt = (x, z) => { const c = nav.cellOf(x, z); return c < 0 ? Infinity : cost[c]; };
   nav.base = Float32Array.from(cost);
+  nav.links = []; nav.linkAt = new Map(); nav.via = new Int32Array(N);
   return nav;
+}
+
+// Ways the grid does not have (a flight of steps up the scarp, steps.js): each { id, from, to, g }
+// taken from the point `from` to the point `to` only, at the cost g (metres at cost 1). A path that
+// takes one has `from` as a waypoint marked { link: id } and `to` marked { linkEnd: id }, and is never
+// pulled straight across it. Set whenever what is built changes, and after a load.
+const LINK_SNAP = 8, GRID_OVER = 1.08;
+export function setLinks(nav, links) {
+  nav.links = links.slice(); nav.linkAt = new Map();
+  // each end joins the walking map at the nearest cell of the main region within LINK_SNAP (an end
+  // by a cliff lies in a cell the 4 m map calls impassable); the walk from that cell to the end is
+  // straight
+  for (const L of nav.links) {
+    const cellNear = (p) => { const q = nearestPassable(nav, p); return q && Math.hypot(q.x - p.x, q.z - p.z) <= LINK_SNAP ? nav.cellOf(q.x, q.z) : -1; };
+    const a = cellNear(L.from), b = cellNear(L.to);
+    if (a < 0 || b < 0) continue;
+    // its price: the link itself and the walks between its ends and those cells, times the grid's own
+    // overstatement of a straight walk (eight ways round a 4 m grid, about 8% on average), so that a
+    // way the router takes for the link is one that is quicker once both are walked straight
+    const A = centre(nav, a), Bc = centre(nav, b);
+    const g = (L.g + Math.hypot(A.x - L.from.x, A.z - L.from.z) * nav.cost[a] + Math.hypot(Bc.x - L.to.x, Bc.z - L.to.z) * nav.cost[b]) * GRID_OVER;
+    if (!nav.linkAt.has(a)) nav.linkAt.set(a, []);
+    nav.linkAt.get(a).push({ L, to: b, g });
+    L.a = a; L.b = b;
+  }
 }
 
 // What lies on the ground and has to be climbed over or ducked under (a felled tree's limbs and
@@ -108,20 +134,44 @@ export function findPath(nav, from, to) {
       const n = z * NW + x, cn = cost[n]; if (!Number.isFinite(cn) || shut[n] === gen) continue;
       if (ox && oz && (!Number.isFinite(cost[cz * NW + x]) || !Number.isFinite(cost[z * NW + cx]))) continue;   // no corner cutting
       const ng = g[c] + (ox && oz ? 1.4142 : 1) * NAV_CELL * (cn + cost[c]) * 0.5;
-      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; push(n, ng + hfun(n)); }
+      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; nav.via[n] = 0; push(n, ng + hfun(n)); }
       if (hn >= heap.length - 8) return null;
+    }
+    const ways = nav.linkAt.get(c);
+    if (ways) for (const { L, to: n, g: lg } of ways) {
+      if (shut[n] === gen) continue;
+      const ng = g[c] + lg;
+      if (seen[n] !== gen || ng < g[n]) { seen[n] = gen; g[n] = ng; fr[n] = c; nav.via[n] = L.id + 1; push(n, ng + hfun(n)); }
     }
   }
   if (!found) return null;
   const cells = []; for (let c = T; c >= 0; c = fr[c]) cells.push(c);
   cells.reverse();
-  const pts = cells.map((c) => centre(nav, c));
-  pts[0] = s0; pts[pts.length - 1] = t0;
-  // string-pull: skip ahead while the straight line is no slower than the slowest cell it replaces
+  // the way as runs of points between the links it takes: a link's two ends close one run and open
+  // the next, and each run is string-pulled on its own
+  const byId = new Map(nav.links.map((L) => [L.id, L]));
+  const runs = [[s0]];
+  for (let k = 1; k < cells.length; k++) {
+    const L = nav.via[cells[k]] ? byId.get(nav.via[cells[k]] - 1) : null;
+    if (L) { runs[runs.length - 1].push({ x: L.from.x, z: L.from.z, link: L.id }); runs.push([centre(nav, L.b), { x: L.to.x, z: L.to.z, linkEnd: L.id }].reverse()); }
+    else runs[runs.length - 1].push(centre(nav, cells[k]));
+  }
+  const tail = runs[runs.length - 1];
+  if (tail.length > 1 && !tail[tail.length - 1].linkEnd) tail[tail.length - 1] = t0; else tail.push(t0);
+  const out = [];
+  runs.forEach((pts, r) => { if (r > 0) out.push(pts[0]); out.push(...pull(nav, pts)); });
+  return out;
+}
+// string-pull: skip ahead while the straight line is no slower than the slowest cell it replaces (the
+// points after the first). A link's end is reached, and left, only from the cell it joins the map at
+// (its own cell may be one the map calls impassable): no line to or from it is pulled
+function pull(nav, pts) {
   const out = []; let i = 0;
+  const end = (p) => p.link != null || p.linkEnd != null;
   while (i < pts.length - 1) {
     let j = pts.length - 1;
     for (; j > i + 1; j--) {
+      if (end(pts[i]) || end(pts[j])) continue;
       let mx = 0; for (let k = i; k <= j; k++) mx = Math.max(mx, nav.costAt(pts[k].x, pts[k].z));
       if (lineCost(nav, pts[i], pts[j]) <= mx) break;
     }
@@ -131,10 +181,11 @@ export function findPath(nav, from, to) {
 }
 
 // Game seconds to walk a polyline at walking pace over its ground.
-export function pathTime(nav, pts) {
+export function pathTime(nav, pts) {   // (a leg along a link: the link's cost)
   let t = 0;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / 2));
+    if (b.linkEnd != null) { const W = nav.links.find((k) => k.id === b.linkEnd); if (W) { t += W.g / WALK; continue; } }   // a flight: its pass
     for (let k = 0; k < n; k++) {
       const c = nav.costAt(a.x + (b.x - a.x) * (k + 0.5) / n, a.z + (b.z - a.z) * (k + 0.5) / n);
       t += (L / n) * (Number.isFinite(c) ? c : 3) / WALK;

@@ -3,7 +3,8 @@
 // they are, how fast they move and what they are doing; joints are the renderer's business.
 import { makeRng, hashState } from './rng.js';
 import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } from './island-terrain.js';
-import { makeNav, findPath, nearestPassable, setObstacles, WALK, NAV_CELL } from './nav.js';
+import { makeNav, findPath, nearestPassable, setObstacles, setLinks, WALK, NAV_CELL } from './nav.js';
+import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
@@ -315,7 +316,7 @@ function overheadOf(sim, t) {
   OVERHEAD.set(ck, out);
   return out;
 }   // a nav cost per second lost (a cell's cost is its slowness)
-const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs']);
+const PASS_LOOK = 8, PASS_SQUARE = Math.cos(50 * Math.PI / 180), CARRY_PASSES = new Set(['step-over', 'duck-head', 'step-up', 'stairs', 'stairs-down']);
 const REAL_S = 48;                                     // game seconds per real second at 1x
 function crossingAhead(sim, s, q) {
   const dx = q.x - s.x, dz = q.z - s.z, L = Math.hypot(dx, dz), A = ACROSS.get(sim);
@@ -387,6 +388,18 @@ function ledgeAhead(sim, s, q) {
   const P = passPlace(name, at, yaw, sc, k);
   return { d: h.d, name, at, yaw, sc, h: k, turn: true, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
 }
+// Up or down the steps the settlers built (steps.js): the path takes the flight as a link from its
+// pass's start to its end; within the look of the start the walker plays zmh-anim's stairs (or
+// stairs-down) made for the flight as built, scaled to the walker (the kit's flight is at scale 1), at
+// riser 0 and up the flight, turning first to face the way it goes.
+export const facing = (name, yaw) => (name === 'stairs-down' ? yaw + Math.PI : yaw);
+function stairAhead(sim, s, q) {
+  const L = sim.nav.links.find((k) => k.id === q.link), x = L && site(sim, L.site);
+  if (!x || !x.done) return null;
+  const F = x.stair, sc = (s.look && s.look.height) || 1, h = { rises: F.rises.map((r) => r / sc), tread: F.tread / sc }, at = { x: F.x, y: F.y, z: F.z };
+  const P = passPlace(L.name, at, F.yaw, sc, h);
+  return { d: Math.hypot(P.start.x - s.x, P.start.z - s.z), name: L.name, at, yaw: F.yaw, sc, h, turn: true, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
 // Round a ledge: the corner (LEDGE_SIDE out from it) that the walker can see and that makes the way on
 // shortest; the next look takes it on from there.
 function roundLedge(sim, s, q, Lg) {
@@ -406,10 +419,10 @@ function roundLedge(sim, s, q, Lg) {
 function advancePass(sim, s, dt) {
   const P = s.pass;
   P.t = Math.min(P.period, P.t + dt / REAL_S);
-  if (P.t < 0) { s.x = P.start.x; s.z = P.start.z; s.yaw = P.yaw; s.speed = 0; s.act = 'pass'; return; }   // turning to face it
+  if (P.t < 0) { s.x = P.start.x; s.z = P.start.z; s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass'; return; }   // turning to face it
   const k = P.t / P.period;
   s.x = P.start.x + (P.end.x - P.start.x) * k; s.z = P.start.z + (P.end.z - P.start.z) * k;
-  s.yaw = P.yaw; s.speed = 0; s.act = 'pass';
+  s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass';
   if (P.t < P.period) return;
   s.pass = null;
   const st = s.task && s.task.steps[s.task.i];
@@ -436,6 +449,9 @@ function moveAlong(sim, s, step, dt) {
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
+  // a way up or down steps that are no longer there (a load from before they were): plan again
+  const nq = step.path[step.pi];
+  if (nq && nq.link != null && !sim.nav.links.some((k) => k.id === nq.link)) { step.path = null; return 'go'; }
   // the pace of the ground itself (nav.base): what a log or a ledge adds to a cell (setObstacles) is
   // the router's price for its pass, paid in the pass's own time, not a slower walk round it
   const c0 = sim.nav.cellOf(s.x, s.z), terrain = c0 < 0 ? Infinity : sim.nav.base[c0];
@@ -452,10 +468,15 @@ function moveAlong(sim, s, step, dt) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
       const w = detourAhead(sim, s, step.path[step.pi]);
       if (w) step.path.splice(step.pi, 0, w);
-      const c0 = crossingAhead(sim, s, step.path[step.pi]), g = ledgeAhead(sim, s, step.path[step.pi]);
+      const q = step.path[step.pi], c0 = crossingAhead(sim, s, q), g = ledgeAhead(sim, s, q);
       const c = g && (!c0 || g.d < c0.d) ? g : c0;
       if (c && c.way) step.path.splice(step.pi, 0, c.way);
       else if (c && c.name) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
+      else if (q.link != null && Math.hypot(q.x - s.x, q.z - s.z) <= PASS_LOOK) {
+        // the start of a flight of steps: the walker's own start for it, then the flight
+        const f = stairAhead(sim, s, q);
+        if (f) { step.path[step.pi] = { x: f.start.x, z: f.start.z, cross: true, link: q.link }; step.cross = f; }
+      }
     }
   }
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -464,10 +485,10 @@ function moveAlong(sim, s, step, dt) {
       // at the start of a pass: it takes over from here (execStep plays it)
       s.x = q.x; s.z = q.z; moved += d; step.pi++;
       const c = step.cross; step.cross = null; step.look = null;
-      const turn = c.turn ? -TURN_S * Math.abs(Math.atan2(Math.sin(c.yaw - s.yaw), Math.cos(c.yaw - s.yaw))) / Math.PI : 0;
+      const face = facing(c.name, c.yaw), turn = c.turn ? -TURN_S * Math.abs(Math.atan2(Math.sin(face - s.yaw), Math.cos(face - s.yaw))) / Math.PI : 0;
       s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: turn };
       if (c.h != null) s.pass.h = c.h;
-      s.speed = moved / dt; s.act = 'pass'; s.yaw = c.yaw;
+      s.speed = moved / dt; s.act = 'pass'; s.yaw = face;
       return 'go';
     }
     const x0 = s.x, z0 = s.z;
@@ -817,7 +838,7 @@ export const FX = {
   },
   buildEach(sim, s, st, T, dt, rate) {
     const x = site(sim, st.site); if (!x || x.done) return;
-    const allowed = readyParts(x) / STRUCTURES[x.type].length * x.hours + 1e-9;
+    const allowed = readyParts(x) / partCount(x) * x.hours + 1e-9;
     if (x.prog >= allowed) { st.done = st.mins * 60; return; }
     x.prog = Math.min(allowed, x.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
@@ -836,13 +857,24 @@ export const FX = {
     if (k) sim.tools[k].cond = Math.min(100, sim.tools[k].cond + TUNE.toolFix * rate * dt / HOUR);
   },
   look(sim, s) { discover(sim, s); },
+  // the view from above the falls, once a few days (brain.js 'lookout')
+  lookout(sim, s) {
+    sim.lookoutDay = dayOf(sim);
+    s.m.mood = Math.min(100, s.m.mood + 8);
+    say(sim, s, 'You can see the whole island from up here.', 'say');
+    event(sim, s, 'lookout', s.name + ' climbed the steps and looked out over the island from above the falls.');
+  },
   idle() {},
 };
 
 /* ------------------------------ materials ------------------------------ */
 // How many of a building's parts can go up with what has been delivered: its parts in order, up to
 // the first one whose log or stone is not there yet (thatch needs nothing counted)
+// How many parts a site has: its building's, or a flight's treads (cut from the scarp on the spot, so
+// nothing is brought: assumed, not decided)
+export const partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : STRUCTURES[x.type].length);
 export function readyParts(x) {
+  if (x.type === 'steps') return partCount(x);
   const used = {}; let n = 0;
   for (const p of STRUCTURES[x.type]) {
     if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
@@ -852,6 +884,7 @@ export function readyParts(x) {
 }
 // What a site still wants, one key per missing part, in the order the parts go up
 export function wanted(x) {
+  if (x.type === 'steps') return [];
   const used = {}, out = [];
   for (const p of STRUCTURES[x.type]) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
   return out;
@@ -924,10 +957,15 @@ function ledgeCosts(sim) {
   return out;
 }
 
+// The ways up and down the flights that are built (steps.js), in the walking map.
+export function updateLinks(sim) {
+  setLinks(sim.nav, sim.sites.filter((x) => x.type === 'steps' && x.done && x.stair).flatMap((x) => stairLinks(x.stair, x.id)));
+}
 export function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
   event(sim, s, 'built', (BUILDINGS[x.type].label) + ' finished.');
   say(sim, s, BUILDINGS[x.type].label + ' is done!', 'say');
+  if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
   for (const o of sim.settlers) o.m.mood = Math.min(100, o.m.mood + 2);
 }
@@ -1083,7 +1121,7 @@ export function validateSnap(o) {
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h)))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
@@ -1091,6 +1129,7 @@ export function validateSnap(o) {
   const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k)) && Number.isInteger(m[k]) && m[k] >= 0);
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
+  for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
@@ -1109,6 +1148,7 @@ export function restore(snap) {
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   updateObstacles(sim);
+  updateLinks(sim);
   return sim;
 }
 export function simHash(sim) { return hashState(snapshot(sim)); }

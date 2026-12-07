@@ -155,6 +155,8 @@ function dryrack() {
 export const STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
+  // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
+  steps: [],
 };
 // What a building costs: its parts counted by key
 export function costOf(type) {

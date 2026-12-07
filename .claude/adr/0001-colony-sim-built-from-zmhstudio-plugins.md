@@ -57,7 +57,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   its water, moved to zmh-3d's island kit on 2026-12-07 (the home assumed, not decided).
   `src/structures.js` (which logs and stones make each building, and in what order) and
   `src/trees.js` (cutting a felled tree into logs) are inferred to be Colony Sim's layout and rules
-  over zmh-materials and zmh-flora blocks; revisit if another game wants them.
+  over zmh-materials and zmh-flora blocks; revisit if another game wants them. `src/steps.js`
+  (2026-12-07: where a flight of steps goes up this island's scarp, and the two links it adds to the
+  walking map) is inferred the same way: Colony Sim's placement of zmh-anim's stairs and zmh-materials'
+  hewn stone. If the shore steps or another game want the profile search, it would move to the island
+  kit.
 
 ## Future considerations
 

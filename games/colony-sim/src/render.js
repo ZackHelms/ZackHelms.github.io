@@ -10,6 +10,7 @@
 import { CELL, COVER, heightAt, standAt } from './island-terrain.js';
 import { WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, waterMesh, seaDepthTexels } from './island-water.js';
 import { BUILDINGS } from './data.js';
+import { stairTreads, STAIR } from './steps.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY, built } from './sim.js';
 import { lookColors } from './anim-figure.js';
@@ -515,9 +516,13 @@ export function makeRenderer(canvas, isl) {
     return Lg.top - lo + 0.25;
   };
   const ledgeId = (Lg, H) => matId('ledge:' + isl.seed + ':' + isl.version + ':' + Lg.id, () => hewnMesh([Lg.len, H, Lg.depth], Lg.id + 101, Math.min(0.12, 0.04 / Math.min(Lg.len, H, Lg.depth))));
+  // a tread of the steps up the scarp (steps.js): zmh-materials' hewn basalt a tread deep and the flight
+  // wide, as tall as its band (0.25 m bands, its top at the tread's, its foot in the ground), one mesh a
+  // band shared by every tread in it
+  const stepId = (k) => matId('step:' + k, () => hewnMesh([STAIR.tread + 0.01, k * 0.25, STAIR.width], k + 301, Math.min(0.12, 0.04 / Math.min(STAIR.tread, k * 0.25))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -862,7 +867,7 @@ export function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -948,7 +953,7 @@ export function makeRenderer(canvas, isl) {
   }
 
   /* buildings by stage, piles, carried loads, traps, the fire */
-  const WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
+  const STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
   // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
   // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
   // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).
@@ -1031,20 +1036,32 @@ export function makeRenderer(canvas, isl) {
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
-    MI.dyn.clear(); matCount.loose = 0;
+    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0;
     if (kit) buildParts(sim);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      const P = STRUCTURES[x.type]; if (!P || x.done) continue;
+      const P = STRUCTURES[x.type]; if (!P || x.done || x.type === 'steps') continue;
       // what has been brought and not yet put up, stacked in front of the site (its -z side)
       const n = shown(x), wait = { ...x.have };
       for (let i = 0; i < n; i++) if (P[i].k) addTo(wait, P[i].k, -1);
       const d = BUILDINGS[x.type].size[1], F = frameOf(L, x, heightAt(isl, x.x, x.z));
       for (const p of stacked('site' + x.id, F, wait, { x0: -0.6, z0: -d / 2 - 0.9, dz: -1, stoneX: 1.0, max: 60 })) emit(p);
       if (!kit && n === 0) { local({ ...x, yaw: L.yaw }, 0, -1, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); }
+    }
+    // the steps up the scarp (steps.js): a block of hewn rock a tread, from the lowest ground under it
+    // to its top, laid from the foot up as the work goes on; the slight shade per tread shows the courses
+    for (const x of sim.sites) if (x.type === 'steps' && x.stair) {
+      const T = stairTreads(x.stair), n = x.done ? T.length : Math.floor(T.length * Math.min(1, x.prog / x.hours) + 1e-9);
+      const nx = -Math.sin(x.stair.yaw), nz = Math.cos(x.stair.yaw), w = STAIR.width / 2;
+      for (let i = 0; i < n; i++) {
+        const t = T[i], lo = Math.min(heightAt(isl, t.x + nx * w, t.z + nz * w), heightAt(isl, t.x - nx * w, t.z - nz * w), heightAt(isl, t.x, t.z)) - 0.15;
+        if (MT.gl) { const k = Math.max(1, Math.ceil((t.top - lo) / 0.25)); push(MI.dyn, stepId(k), { x: t.x, y: t.top - k * 0.25, z: t.z, yaw: x.stair.yaw, tilt: 0, scale: 1 }); matCount.steps++; continue; }
+        const k = 0.94 + 0.06 * ((i * 7) % 5) / 4;
+        box(dyn, t.x, lo, t.z, x.stair.tread + 0.01, t.top - lo, STAIR.width, x.stair.yaw, [STEP_ROCK[0] * k, STEP_ROCK[1] * k, STEP_ROCK[2] * k]);
+      }
     }
     // the bench's sharpened tools lie on its top (0.82 m, zmh-anim tool use's bench)
     for (const x of sim.sites) if (x.type === 'toolbench' && x.done) { const fy = { ...x, yaw: Math.atan2(fwd.z, fwd.x) }; local(fy, 0, -0.4, 0.82, 0.1, 0.06, 0.5, [0.6, 0.6, 0.62]); local(fy, 0.1, 0.3, 0.82, 0.3, 0.06, 0.08, [0.4, 0.3, 0.2]); }

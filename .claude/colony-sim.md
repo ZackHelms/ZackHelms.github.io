@@ -448,6 +448,7 @@ listed under § Calls made while building.
 | `src/island-rng.js` | **vendored, do not edit**: the island kit's `rng.mjs`, `seededRng` (the same sfc32 generator as `src/rng.js`, which the sim keeps for its own streams) |
 | `tools/vendor-island.mjs` | copies the island kit's three modules into `src/island-*.js` |
 | `src/nav.js` | 4 m A* grid (cost = slowest ground in the cell), connected regions (`comp`/`main`), string-pulling, `pathTime`; `WALK` = 1/30 m per game second |
+| `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
@@ -1137,7 +1138,7 @@ The CD's answers (2026-12-06): fallen logs, low branches, rocks and ledges, and 
 build, all four; the router takes the quicker way, each obstacle costing its move's time plus a little
 effort. **This step does the first two as far as they exist on the island today**: the pieces of a
 fallen tree and of limbs cut off standing trees, lying on the ground or held up off it by a limb, and
-the low limbs still on standing trees. Ledges followed on 2026-12-07 (§ Rock ledges); built steps are next (TODO.md).
+the low limbs still on standing trees. Ledges followed on 2026-12-07 (§ Rock ledges), then the steps up the scarp (§ Steps up the scarp); the shore steps are next (TODO.md).
 
 - **The kit's contract** (zmh-anim 7c23281, `passFor` / `passPlace` / `passPose` / `passCost`; the
   procedural-animation skill, "Hosting a pass: the placement contract"). sim.js asks `passFor` which
@@ -1248,6 +1249,69 @@ started on), and built steps, both the scarp staircase and the shore steps, afte
   Page: every ledge drawn as a mesh and sent to the GPU. Each negative-tested.
 - Measured with it (run.mjs, 30 days, version 2 islands and the pace fix): seeds 1-30 30/30, median
   day 13 (9-19.8); seeds 31-60 30/30, median 12.4 (10-17.5).
+
+### Steps up the scarp (2026-12-07)
+
+The CD's answer (2026-12-07): built steps, **both**, the scarp staircase first and the shore steps after
+it; a goals-board job, climbed with zmh-anim's stairs, taken by the router where it is quicker. The
+shore steps are next (TODO.md).
+
+- **zmh-anim moves version 5** (zmhstudio 76225ed): `stairs` is made for a **flight**, `{ rises, tread }`,
+  each rise 0.1-0.2 m or 0 for a landing inside it, treads 0.25-0.32 m, up to 400; and `stairs-down`
+  walks down the same flight facing down, placed with the same `at` (the foot of riser 0) and `yaw` (up
+  the flight). Colony Sim passes the flight in place of a height (`s.pass.h`, kept in the save).
+- **Where (`src/steps.js`, `scarpStairs`; assumed, not decided).** The scarp is 17-26 m of near-vertical
+  rock on 2 m cells, so a flight laid straight up it would stand 9-13 m off the face. It runs **across
+  the face** instead: a straight line in plan through a point of the face within 90 m of the falls, at
+  30-88 degrees off the slope, its treads 0.28 m, each a step of 0.12-0.18 m or a landing where the
+  ground runs level, as low as it can be and never under the ground across the walker's width. Of those
+  lines, the one with the least fill (how far a tread stands over the ground beside it), a little for
+  length and distance from the pond, that climbs at least 80% of the falls' drop, keeps 8 m clear of the
+  falls' sheet of water (a flight drawn behind it was the first screenshot's), has no water on or by it,
+  joins the main walking region at both ends and saves a walk at least three times its own length.
+  About 0.3 s an island, once (`FOUND`, keyed on the island). Seeds 1-10: 109-157 treads, 18-26 m of
+  rise, 2-13 landings; foot to top 3.0-4.5 game hours round by the ramps, 1.3-2.7 by the steps.
+- **The goal.** `steps`, "Steps up the scarp", is not on the board at first: the leader adds it once,
+  when phase 1 is done and the pond has been seen (`offerSteps`, latched by `sim.stepsOffered`, so taken
+  off it stays off; the CD can add it from the board sooner). Its site keeps the flight (`x.stair`), costs
+  **labour only** (cut and set on the spot: `wanted()` is empty, `readyParts()` every tread,
+  `partCount()` the treads), 0.08 working hours a tread (`TUNE.stepHours`), built from the foot. Seeds
+  1-4: built 0.3-4 days after phase 1.
+- **The router** (`nav.js`): `setLinks()` adds ways the grid does not have, a link from the stairs pass's
+  start to its end (and one back down), each end joined to the walking map at the nearest main-region
+  cell within 8 m (an end by the cliff lies in a 4 m cell the map calls impassable). A link costs its
+  pass's time and effort plus the walks to those cells, times 1.08, the 4 m grid's own overstatement of
+  a straight walk (without it the router took the steps on seed 4 where walking round was quicker).
+  `findPath` marks the link's two ends (`{ link }`, `{ linkEnd }`) and string-pulls the runs between
+  links on their own, never pulling a line to or from a link's end (it cut down the scarp when it did).
+  `updateLinks(sim)` sets them from the built flights on completion and on load; a waypoint for a link
+  no longer there makes the walker plan again.
+- **The climb** (`stairAhead`, sim.js): within the 8 m look of a link's start, the walker's own start
+  for the pass (the flight scaled to the walker: the kit's flight is at scale 1), then zmh-anim's
+  `stairs` or `stairs-down`, turning first to face the way it goes (`facing()`: down the flight for
+  stairs-down). Both are in `CARRY_PASSES`.
+- **The lookout** (brain.js, assumed, not decided): once the steps are built the hunter goes up them
+  every 3 days in the morning with food in hand, looks out over the island from above the falls (+8
+  mood) and comes home the quickest way. Seeds 1-4: the flight climbed 4-7 times in 10 days.
+- **Drawn** (render.js) as zmh-materials' hewn basalt, a block a tread from its top down into the lowest
+  ground under the flight's width, in 0.25 m bands (one mesh a band, instanced), laid from the foot up as
+  the work goes on; boxes when the kit is not up.
+- Rows (sim, `steps`, 16): the flight on seeds 1-10; found in under 3 s; offered after phase 1 and the
+  pond (neither alone) and only once; labour only; the router takes it built and quicker, never unbuilt,
+  and down by stairs-down; every leg but the flight on walkable ground on seeds 1-10 both ways; a walk up
+  and down with a walker 1.06 tall, feet never in a tread and the lower one on a tread, facing the way it
+  goes; a save half way up; a save without its flight refused. Page: the treads laid half at half the
+  work, all when done, none once gone. Each negative-tested (an unscaled flight, pulled link ends, links
+  not rebuilt on load, facing up on the way down, materials asked for, offered before phase 1, no
+  time-saved rule, no falls clearance).
+- **Found on the way:** the drive suite's reload row read the clock three frames after Continue, by
+  when the restored clock had run on at 1x (frames of 1.7 s under SwiftShader moved it 300 game
+  seconds), so it went red on frame speed alone while the restore was exact. It now reads the clock in
+  the same task as the click. And a frame's stats object (`mat`, `flora`) is the renderer's own,
+  reused by every frame: a row that keeps one and draws again reads the later frame's numbers, so the
+  steps row draws in its own evaluate.
+- Measured with it (run.mjs, 30 days; the steps come after phase 1, so unchanged): seeds 1-30 30/30,
+  median day 13 (9-19.8); seeds 31-60 30/30, median 12.4 (10-17.5).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

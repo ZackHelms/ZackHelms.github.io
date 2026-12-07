@@ -22,7 +22,7 @@ const FLORA = ['rng', 'vec', 'species', 'wind', 'grass', 'raster', 'tree', 'palm
 // (MeshBuilder, hash32, MATERIALS...) collide with flora's and the game's, so the kit is SCOPED: it
 // runs in its own closure, and only the names some module outside it imports come out (MAT_KIT).
 const MAT = ['rng', 'noise', 'textures', 'mesh', 'lumber', 'rocks', 'hewn', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
-const ORDER = ['rng.js', 'island-rng.js', 'island-terrain.js', 'island-water.js', 'nav.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'anim-gait.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'campfire-boxes.js', ...FLORA, 'flora-host.js', 'trees.js', ...MAT, 'render.js', 'synth-ambient.js', 'audio.js', 'ui.js', 'main.js'];
+const ORDER = ['rng.js', 'island-rng.js', 'island-terrain.js', 'island-water.js', 'nav.js', 'steps.js', 'materials.js', 'structures.js', 'data.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'anim-gait.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'campfire-boxes.js', ...FLORA, 'flora-host.js', 'trees.js', ...MAT, 'render.js', 'synth-ambient.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 
 // Each module becomes its own block, so private helpers (HOUR, clamp, lerp...) never collide.
