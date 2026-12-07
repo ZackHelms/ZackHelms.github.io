@@ -6,7 +6,7 @@
 // part is the glue: which act plays what, what a walker stands on (the ground, or a fallen log being
 // climbed over: surfaceAt), where a worker stands at the thing worked, the blend, and the carrying arms.
 // Pure presentation: it reads a settler and never writes one.
-import { heightAt } from './island.js';
+import { heightAt } from './island-terrain.js';
 import { buildPose } from './anim-rig.js';
 import { createGait, advanceGait, gaitPose, teleportGait, plantFoot } from './anim-gait.js';
 import { ACTS, toolUse } from './anim-tooluse.js';

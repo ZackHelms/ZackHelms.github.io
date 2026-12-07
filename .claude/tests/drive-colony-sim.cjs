@@ -365,7 +365,10 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     // grass round a grassy target, close and far
     // (at the first site, where the rule about sites can bite; else on grass 20-60 m from camp)
     let gx = isl.camp.x, gz = isl.camp.z;
-    if (sim.sites.length) { gx = sim.sites[0].x; gz = sim.sites[0].z; } else for (let i = 0; i < isl.cover.length; i++) { const x = (i % isl.W + 0.5) * 2, z = (Math.floor(i / isl.W) + 0.5) * 2; if (isl.cover[i] === 3 && Math.hypot(x - isl.camp.x, z - isl.camp.z) < 60 && Math.hypot(x - isl.camp.x, z - isl.camp.z) > 20) { gx = x; gz = z; break; } }
+    // ...away from trodden ground (a worn cell grows no blades, and where the settlers have happened
+    // to walk by now is not what this row is about: it moved when they began walking round trunks)
+    const untrodden = (i) => { const cx = i % isl.W, cz = Math.floor(i / isl.W); for (let dz = -8; dz <= 8; dz++) for (let dx = -8; dx <= 8; dx++) if ((sim.world.wear[(cz + dz) * isl.W + cx + dx] || 0) > 0.3) return false; return true; };
+    if (sim.sites.length) { gx = sim.sites[0].x; gz = sim.sites[0].z; } else for (let i = 0; i < isl.cover.length; i++) { const x = (i % isl.W + 0.5) * 2, z = (Math.floor(i / isl.W) + 0.5) * 2; if (isl.cover[i] === 3 && Math.hypot(x - isl.camp.x, z - isl.camp.z) < 60 && Math.hypot(x - isl.camp.x, z - isl.camp.z) > 20 && untrodden(i)) { gx = x; gz = z; break; } }
     const close = draw({ tx: gx, tz: gz, dist: 12, pitch: 0.4 }), cells = F.cells.slice();
     const onSite = cells.filter((c) => sim.sites.some((st) => Math.hypot(st.x - (c.x + 1), st.z - (c.z + 1)) < 3.2)).length;
     const notGrass = cells.filter((c) => isl.cover[Math.floor((c.z + 1) / 2) * isl.W + Math.floor((c.x + 1) / 2)] !== 3).length;

@@ -84,7 +84,7 @@ export const dragged = (s, load) => countOf(load) === 1 && loadKg(load) > capKg(
 export function addTo(map, k, n) { map[k] = (map[k] || 0) + n; if (map[k] <= 0) delete map[k]; }
 export function addAll(map, other) { for (const k in other) addTo(map, k, other[k]); }
 
-// How many large blocks a loose rock or boulder of size s (island.js, metres) gives: its volume
+// How many large blocks a loose rock or boulder of size s (island-terrain.js, metres) gives: its volume
 // (the kit draws it about 1.6 s across, a lumpy third of a cube) as blocks, 70% of it usable
 // (assumed). A rock under 0.3 m is picked up by hand as two slabs a trip, not quarried.
 export const rockBlocks = (s) => Math.max(1, Math.floor(0.35 * (1.62 * s) ** 3 / (STONES.sL.size[0] ** 3) * 0.7));

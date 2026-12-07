@@ -2,7 +2,7 @@
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
 import { makeRng, hashState } from './rng.js';
-import { genIsland, heightAt, coverAt, COVER } from './island.js';
+import { genIsland, heightAt, coverAt, COVER } from './island-terrain.js';
 import { makeNav, findPath, nearestPassable, setObstacles, WALK, NAV_CELL } from './nav.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
@@ -250,13 +250,52 @@ export const acrossOf = (sim) => (ACROSS.get(sim) || { pieces: [] }).pieces;
 // under 1.9 m somewhere, cached by how many are cut. Assumed, not decided: under a standing tree's limb
 // a settler ducks only at head height (duck-head); a lower limb stays part of the tree, walked through
 // as before, and none of them costs the router anything (a duck is about a step's time).
-const TREE_GRID = new WeakMap(), OVERHEAD = new Map();
-function treesNear(sim, c) {
-  let G = TREE_GRID.get(sim.isl);
-  if (!G) { G = new Map(); for (const t of sim.isl.trees) { const k = sim.nav.cellOf(t.x, t.z); if (k >= 0) (G.get(k) || G.set(k, []).get(k)).push(t); } TREE_GRID.set(sim.isl, G); }
+const TREE_GRID = new WeakMap(), OVERHEAD = new Map();   // (ROCK_GRID below)
+function treesNear(sim, c) { return near3(sim, c, TREE_GRID, sim.isl.trees); }
+// the things of a list (trees, rocks) in a nav cell and its eight neighbours, by a grid made once an island
+function near3(sim, c, grids, list) {
+  let G = grids.get(sim.isl);
+  if (!G) { G = new Map(); for (const t of list) { const k = sim.nav.cellOf(t.x, t.z); if (k >= 0) (G.get(k) || G.set(k, []).get(k)).push(t); } grids.set(sim.isl, G); }
   const out = [], NW = sim.nav.NW, cx = c % NW, cz = (c - cx) / NW;
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const g = G.get((cz + dz) * NW + cx + dx); if (g && cx + dx >= 0 && cx + dx < NW) out.push(...g); }
   return out;
+}
+// Walking round what stands in the way (the trunks and stumps of trees, and loose rocks, which the
+// walking map's 4 m cells cannot see): a leg that would pass within a body's breadth of one gets a
+// waypoint beside it, on the side the leg already passes. Assumed, not decided: a boulder is walked
+// round, not stepped up onto (the island's are at most 0.47 m high and 1.3 m long, and zmh-anim's
+// step-up is made for a ledge 3 m deep, ending 1.5 m past its edge); step-up waits for ledges. A leg
+// that ends at the thing (a tree to fell, a rock to quarry) or starts beside it goes straight.
+const ROCK_GRID = new WeakMap(), SOLID_CLEAR = 0.3, SOLID_SIDE = 0.45;
+export function solidsNear(sim, c) {
+  const out = [];
+  for (const t of treesNear(sim, c)) out.push({ x: t.x, z: t.z, r: treePieces(sim.isl, t).baseDia / 2 });
+  for (const k of near3(sim, c, ROCK_GRID, sim.isl.rocks)) {
+    const n = rockBlocks(k.s), left = sim.world.rocks[k.id] ?? n; if (left <= 0) continue;
+    out.push({ x: k.x, z: k.z, r: 0.62 * 1.35 * k.s * Math.cbrt(Math.max(0.15, left / n)) });   // as render.js draws it
+  }
+  return out;
+}
+function detourAhead(sim, s, q) {
+  const dx = q.x - s.x, dz = q.z - s.z, L = Math.hypot(dx, dz);
+  if (L < 1e-6) return null;
+  const ux = dx / L, uz = dz / L, look = Math.min(L, PASS_LOOK), cells = new Set();
+  for (let d = 0; d <= look + 1; d += 0.5) { const c = sim.nav.cellOf(s.x + ux * Math.min(d, look), s.z + uz * Math.min(d, look)); if (c >= 0) cells.add(c); }
+  const seen = new Set(); let best = null;
+  for (const c of cells) for (const o of solidsNear(sim, c)) {
+    const key = o.x + ',' + o.z; if (seen.has(key)) continue; seen.add(key);
+    const t = (o.x - s.x) * ux + (o.z - s.z) * uz, side = (o.x - s.x) * -uz + (o.z - s.z) * ux;
+    if (t < 0.3 || t > look || Math.abs(side) >= o.r + SOLID_CLEAR) continue;
+    if (Math.hypot(q.x - o.x, q.z - o.z) < o.r + 0.6 || Math.hypot(s.x - o.x, s.z - o.z) < o.r + SOLID_CLEAR) continue;
+    if (!best || t < best.t) best = { o, t, side };
+  }
+  if (!best) return null;
+  const { o } = best, sg = best.side > 0 ? -1 : 1;   // pass on the side the leg is already on
+  for (const k of [sg, -sg]) {
+    const w = { x: o.x - uz * k * (o.r + SOLID_SIDE), z: o.z + ux * k * (o.r + SOLID_SIDE) };
+    if (Number.isFinite(sim.nav.costAt(w.x, w.z))) return w;
+  }
+  return null;
 }
 function overheadOf(sim, t) {
   if (sim.world.felled[t.id] || sim.world.fallen[t.id]) return [];
@@ -358,6 +397,8 @@ function moveAlong(sim, s, step, dt) {
     const lk = step.look;
     if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
+      const w = detourAhead(sim, s, step.path[step.pi]);
+      if (w) step.path.splice(step.pi, 0, w);
       const c = crossingAhead(sim, s, step.path[step.pi]);
       if (c) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
     }

@@ -10,7 +10,7 @@ import { growPalm } from './flora-palm.js';
 import { limbsOf } from './flora-flora.js';
 import { FLORA_JOBS } from './flora-host.js';
 import { FT, MAX_FT, classOf, logKey, logR, LOGS } from './materials.js';
-import { heightAt } from './island.js';
+import { heightAt } from './island-terrain.js';
 
 export const STUMP_H = 0.4;
 // The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush

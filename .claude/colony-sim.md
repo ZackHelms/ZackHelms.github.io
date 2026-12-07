@@ -443,7 +443,10 @@ listed under § Calls made while building.
 | File | What it holds |
 |---|---|
 | `src/rng.js` | sfc32 named streams with saveable state; `hashState` |
-| `src/island.js` | `genIsland(seed)`: heightfield + cover grid (2 m cells, 500 x 350), the camp flattened on the south shore, a 20 m scarp ~420 m inland with two 80 m ramps, the pond and falls at its foot, a river to the west coast, rocky shores and scree; trees, loose rocks, berry bushes. `heightAt`, `coverAt`, `slopeAt`, `walkCost` |
+| `src/island-terrain.js` | **vendored, do not edit**: zmh-3d's island kit `island/lib/terrain.mjs` (skill `zmh-3d:island`, library `library/3d/island.md`): `genIsland(seed)`: heightfield + cover grid (2 m cells, 500 x 350), the camp flattened on the south shore, a 20 m scarp ~420 m inland with two 80 m ramps, the pond and falls at its foot, a river to the west coast, rocky shores and scree; trees, loose rocks, berry bushes. `heightAt`, `coverAt`, `slopeAt`, `walkCost`. Colony Sim's own `src/island.js` until 2026-12-07, moved unchanged (the kit's tests pin seeds 1, 2, 3 and 19051 bit for bit) |
+| `src/island-water.js` | **vendored, do not edit**: the island kit's `water.mjs`: `waterMesh` (the sea plane, pond and river cells, the falls), `seaDepthTexels` (the sea-floor depth map), and the water and far-sea shaders, which render.js builds with its own lighting (`waterFS(LIGHT)`, `farSeaFS(LIGHT)`); moved out of render.js unchanged (the page compiles the same shader sources) |
+| `src/island-rng.js` | **vendored, do not edit**: the island kit's `rng.mjs`, `seededRng` (the same sfc32 generator as `src/rng.js`, which the sim keeps for its own streams) |
+| `tools/vendor-island.mjs` | copies the island kit's three modules into `src/island-*.js` |
 | `src/nav.js` | 4 m A* grid (cost = slowest ground in the cell), connected regions (`comp`/`main`), string-pulling, `pathTime`; `WALK` = 1/30 m per game second |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
@@ -1179,6 +1182,24 @@ the low limbs still on standing trees. Rocks and ledges and built steps are next
   (9-20.3) against 13 (8.3-18). Seed 1 over two days: about 9 head-height ducks a settler a day and a few
   step-overs and climbs. The suite's stone-splitting row now waits for the seats (up to 12 days) rather
   than looking at day 6, since seed 1 finishes them later.
+
+### Walking round trunks and rocks (2026-12-07)
+
+The walking map's 4 m cells cannot see a trunk or a boulder, so settlers walked through them (about
+0.25% of walking ticks on seeds 1-3). `detourAhead` (sim.js), asked with the same look as the crossings,
+finds the nearest trunk, stump or loose rock (`solidsNear`: radius from `treePieces().baseDia`, a rock's
+as render.js draws it, shrinking as it is quarried) that the leg would pass within 0.3 m of and puts a
+waypoint 0.45 m clear of it on the side the leg already passes; a leg that ends at the thing (a tree to
+fell, a rock to quarry) or starts beside it goes straight. Measured: 0.05% of walking ticks still inside
+one (the leg starts beside it, or the look is up to 3 m old). The waypoint is in the step's path, so in
+the save. Sim row: a walk aimed through a trunk goes round it a body breadth clear (negative-tested).
+
+- **Assumed, not decided:** a boulder is walked round, not stepped up onto. The island's are at most
+  0.47 m high and 1.3 m long, and zmh-anim's `step-up` is made for a ledge 3 m deep (it ends 1.5 m past
+  the edge, which would be past the far side of a boulder). Step-up and climb-up wait for ledges, which
+  the island does not have yet (item 5, the island).
+- Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13 (9-20); seeds 31-60 30/30,
+  median 13 (9-24).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

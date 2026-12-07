@@ -52,10 +52,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
 - A Colony Sim feature that needs a new block costs a plugin change first (library entry, tests,
   re-vendor). Slower per feature, but every block is reusable and inspectable alone.
 - Vendored kits are updated by copying again (the `tools/vendor-*.mjs` scripts where they exist).
-- **Colony Sim's own blocks still to move upstream** (as of 2026-12-06; source: the files' own
-  headers and `.claude/colony-sim.md` § Files):
-  - the island's terrain generator (`src/island.js`) and the water, sea-floor and far-water
-    shading in `src/render.js` - no plugin yet (assumed homes: zmh-3d or zmh-materials);
+- **Colony Sim's own blocks still to move upstream** (as of 2026-12-07; source: the files' own
+  headers and `.claude/colony-sim.md` § Files): none. The last, the island's terrain generator and
+  its water, moved to zmh-3d's island kit on 2026-12-07 (the home assumed, not decided).
   `src/structures.js` (which logs and stones make each building, and in what order) and
   `src/trees.js` (cutting a felled tree into logs) are inferred to be Colony Sim's layout and rules
   over zmh-materials and zmh-flora blocks; revisit if another game wants them.

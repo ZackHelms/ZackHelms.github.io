@@ -7,7 +7,8 @@
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
-import { CELL, COVER, heightAt } from './island.js';
+import { CELL, COVER, heightAt } from './island-terrain.js';
+import { WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, waterMesh, seaDepthTexels } from './island-water.js';
 import { BUILDINGS } from './data.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY, built } from './sim.js';
@@ -178,69 +179,10 @@ const VS_TOOL = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
 uniform mat4 uVP; uniform vec3 uO, uX, uY, uZ; out vec3 vW, vN, vC;
 void main(){ vW = uO + uX * aPos.x + uY * aPos.y + uZ * aPos.z; vN = uX * aN.x + uY * aN.y + uZ * aN.z; vC = aC; gl_Position = uVP * vec4(vW, 1.0); }`;
-const VS_WATER = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in float aK;
-uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vK;
-void main(){ vec3 p = aPos; if (aK < 0.5) p.y += 0.05 * sin(p.x * 0.11 + uTime * 0.9) * cos(p.z * 0.13 + uTime * 0.7); vW = p; vK = aK; gl_Position = uVP * vec4(p, 1.0); }`;
-const FS_WATER = `#version 300 es
-precision highp float;
-in vec3 vW; in float vK; out vec4 o;
-${LIGHT}
-uniform sampler2D uDepth; uniform vec4 uMap;
-void main(){
-  vec2 uv = (vW.xz - uMap.xy) / uMap.zw; float ground = texture(uDepth, uv).r * 60.0 - 30.0;
-  float depth = max(vW.y - ground, 0.0);
-  vec3 deep = vec3(0.03, 0.18, 0.32), shallow = vec3(0.18, 0.55, 0.6);
-  if (vK > 1.5) { // the falls
-    float s = fract(vW.y * 0.6 + uTime * 2.6 + sin(vW.x * 3.0) * 0.3);
-    vec3 c = mix(vec3(0.75, 0.88, 0.95), vec3(0.95), step(0.6, s));
-    o = vec4(pow(light(vW, vec3(0.0, 0.3, 1.0), c), vec3(1.0/2.2)), 0.85); return;
-  }
-  vec3 V = normalize(uEye - vW);
-  float fres = pow(1.0 - max(V.y, 0.0), 3.0);
-  vec3 c = mix(shallow, deep, clamp(depth / 6.0, 0.0, 1.0));
-  vec3 N = normalize(vec3(0.04 * sin(vW.x * 0.7 + uTime * 1.3), 1.0, 0.04 * cos(vW.z * 0.6 + uTime * 1.1)));
-  float sp = pow(max(dot(reflect(-uSun, N), V), 0.0), 80.0);
-  float mp = pow(max(dot(reflect(-uMoon, N), V), 0.0), 80.0);
-  c = light(vW, N, c) + uSunCol * sp * 0.8 + uMoonCol * mp * 0.8 + uAmbSky * fres * 0.4;
-  float foam = smoothstep(0.35, 0.0, depth) * (0.5 + 0.5 * sin(uTime * 2.0 + vW.x * 0.5 + vW.z * 0.3));
-  c = mix(c, vec3(0.9), foam * 0.5);
-  o = vec4(pow(c, vec3(1.0/2.2)), clamp(0.55 + depth * 0.15 + fres * 0.3, 0.0, 0.94));
-}`;
-/* The sea beyond the sea mesh, out to the horizon. zmh-sky shades every direction below the
-   horizon black (it is ground to the kit), and the sea mesh ends a few km out, so without this
-   a black band shows between the far water and the sky, wider the higher the camera. A
-   full-screen triangle at the far plane (LEQUAL, after the sky, before the water) shades only
-   background pixels whose ray points down: the ray meets y = 0, that point is lit and fogged as
-   the water is, then blended into the sky's own horizon colour at that compass bearing
-   (uRing, 16 bearings, east = +x, north = -z) as the distance grows past the mesh, so the sea
-   meets the sky with no seam. */
-const VS_FAR = `#version 300 es
-uniform mat4 uInvVP; out vec3 vRay;
-vec3 unp(vec3 p){ vec4 h = uInvVP * vec4(p, 1.0); return h.xyz / h.w; }
-void main(){
-  vec2 ndc = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
-  gl_Position = vec4(ndc, 1.0, 1.0);
-  vRay = unp(vec3(ndc, 1.0)) - unp(vec3(ndc, -1.0));
-}`;
-const FS_FAR = `#version 300 es
-precision highp float;
-in vec3 vRay; out vec4 o;
-${LIGHT}
-uniform vec3 uRing[16];
-void main(){
-  vec3 d = normalize(vRay);
-  if (d.y > -1e-5) discard;
-  float t = uEye.y / -d.y; vec3 W = vec3(uEye.x + d.x * t, 0.0, uEye.z + d.z * t);
-  vec3 V = -d, N = normalize(vec3(0.04 * sin(W.x * 0.7 + uTime * 1.3), 1.0, 0.04 * cos(W.z * 0.6 + uTime * 1.1)));
-  float fres = pow(1.0 - max(V.y, 0.0), 3.0);
-  float sp = pow(max(dot(reflect(-uSun, N), V), 0.0), 80.0), mp = pow(max(dot(reflect(-uMoon, N), V), 0.0), 80.0);
-  vec3 c = light(W, N, vec3(0.03, 0.18, 0.32)) + uSunCol * sp * 0.8 + uMoonCol * mp * 0.8 + uAmbSky * fres * 0.4;
-  float a = atan(d.x, -d.z) / 6.2831853 * 16.0; a = a < 0.0 ? a + 16.0 : a;
-  int i = int(floor(a)) & 15; vec3 hz = mix(uRing[i], uRing[(i + 1) & 15], fract(a));
-  c = mix(c, hz, smoothstep(4500.0, 40000.0, t));
-  o = vec4(pow(max(c, 0.0), vec3(1.0/2.2)), 1.0);
-}`;
+// the water and the far sea out to the horizon: zmh-3d's island kit (island-water.js), lit by this
+// renderer's own lighting (LIGHT). The far sea is drawn at the far plane after the sky and before the
+// water, so no black band shows between the sea mesh's edge and the sky.
+const VS_WATER = WATER_VS, FS_WATER = waterFS(LIGHT), VS_FAR = FAR_SEA_VS, FS_FAR = farSeaFS(LIGHT);
 const VS_DISC = `#version 300 es
 layout(location=0) in vec2 aP; layout(location=1) in vec4 iD; layout(location=2) in vec4 iC;
 uniform mat4 uVP; out vec2 vP; out vec4 vC;
@@ -444,30 +386,16 @@ export function makeRenderer(canvas, isl) {
     for (const [a, b] of rows.values()) gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, splNow, a * 4, (b - a + 4) * 4);
   }
 
-  /* a depth map of the sea floor for water colour */
-  const dpx = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) dpx[i] = Math.max(0, Math.min(255, (isl.h[i] + 30) / 60 * 255));
+  /* a depth map of the sea floor for water colour (the island kit's) */
+  const dpx = seaDepthTexels(isl);
   const dTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, dTex);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, H, 0, gl.RED, gl.UNSIGNED_BYTE, dpx);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-  /* water: the sea plane, the pond and river cells, the falls */
-  const wp = [], wk = [];
-  const quad = (x0, z0, x1, z1, y, k) => { wp.push(x0, y, z0, x1, y, z0, x0, y, z1, x1, y, z0, x1, y, z1, x0, y, z1); for (let i = 0; i < 6; i++) wk.push(k); };
-  quad(-3000, -3000, 4000, 3700, 0, 0);
-  const pondY = isl.falls.bottom.y + 0.1;
-  for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
-    const k = isl.cover[cz * W + cx]; if (k !== COVER.POND && k !== COVER.RIVER) continue;
-    const y = k === COVER.POND ? pondY : Math.max(0.05, isl.h[cz * W + cx] + 0.45);
-    quad(cx * C, cz * C, cx * C + C, cz * C + C, y, 1);
-  }
-  { // the falls: a curtain from the lip to the pond
-    const t = isl.falls.top, b = isl.falls.bottom, dx = t.x - b.x, dz = t.z - b.z, L = Math.hypot(dx, dz) || 1, sx = -dz / L * 2.2, sz = dx / L * 2.2;
-    const lip = { x: b.x + dx / L * 4, z: b.z + dz / L * 4 };
-    const v = [[lip.x - sx, t.y + 0.4, lip.z - sz], [lip.x + sx, t.y + 0.4, lip.z + sz], [b.x - sx * 1.2, b.y, b.z - sz * 1.2], [b.x + sx * 1.2, b.y, b.z + sz * 1.2]];
-    for (const q of [0, 2, 1, 1, 2, 3]) { wp.push(...v[q]); wk.push(2); }
-  }
+  /* water: the sea plane, the pond and river cells, the falls (the island kit's mesh) */
+  const { pos: wp, kind: wk } = waterMesh(isl);
   const wVAO = gl.createVertexArray(); gl.bindVertexArray(wVAO);
   buf(new Float32Array(wp), 0, 3, gl.FLOAT, false); buf(new Float32Array(wk), 1, 1, gl.FLOAT, false);
   const wCount = wp.length / 3;

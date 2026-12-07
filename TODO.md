@@ -407,7 +407,7 @@ and every call made for them: `.claude/colony-sim.md`.
      look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
      `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. *Done 2026-12-06 for setting a
      load down and the carrying arms*: zmh-anim's `carryArms` and `setDownArms` (moves version 3),
-     worn on the gait. *Done 2026-12-06 for fallen logs and low limbs*: a walk across a piece lying on the ground or held up off it plays zmh-anim's pass for its height, and a standing tree's limb at head height is ducked under (`.claude/colony-sim.md` § Crossings). Left: rocks and ledges, and built steps. **The CD's answers (2026-12-06):**
+     worn on the gait. *Done 2026-12-06 for fallen logs and low limbs*: a walk across a piece lying on the ground or held up off it plays zmh-anim's pass for its height, and a standing tree's limb at head height is ducked under (`.claude/colony-sim.md` § Crossings). *2026-12-07*: trunks and loose rocks are walked round (§ Walking round trunks and rocks; a boulder is walked round, not stepped onto: assumed, not decided). Left: ledges and built steps, which need ledges on the island first (item 5). **The CD's answers (2026-12-06):**
      - **Obstacles, all four kinds:** fallen logs (step over a thin one, vault a waist-high one),
        low branches across a path (duck at head or chest height, crawl at knee height), rocks and
        ledges (step up, mantle a high one) and steps the settlers build themselves (stairs; a
@@ -428,8 +428,11 @@ and every call made for them: `.claude/colony-sim.md`.
   4. [x] **Firelight** into zmh-vfx beside the campfire it lights. *Done 2026-12-06*: zmh-vfx's
      `campfire-boxes.mjs` (vendored by `tools/vendor-vfx.mjs`) gives the light and its GLSL, term for term
      the code it replaced; a drive row checks the ground it lights.
-  5. **The island** (`src/island.js` terrain generator; water, sea floor and far water in
-     `src/render.js`): no plugin has these yet; ask the CD where they belong.
+  5. [x] **The island** (`src/island.js` terrain generator; water, sea floor and far water in
+     `src/render.js`). *Done 2026-12-07*: zmh-3d's island kit (`island/lib/terrain.mjs`,
+     `water.mjs`, `rng.mjs`), vendored as `src/island-*.js` by `tools/vendor-island.mjs`; the same
+     islands bit for bit and the same water shaders. **Assumed, not decided** (the CD's "use your best
+     judgement"): the home is zmh-3d, and the water goes with the island, not to zmh-materials.
   6. [x] **Ambient sound** (`src/audio.js`) once zmh-synth is built. *Done 2026-12-06*: zmh-synth's
      first runtime module, `lib/ambient.mjs` (the same sounds baked to samples, a seeded scheduler, a
      small WebAudio player), vendored as `src/synth-ambient.js` by `tools/vendor-synth.mjs`; `audio.js`

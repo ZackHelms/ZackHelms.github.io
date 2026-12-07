@@ -10,7 +10,7 @@ import { makeTree, makeShrub, limbsOf, pruneTree } from './flora-flora.js';
 import { makeLods } from './flora-lod.js';
 import { treeMesh } from './flora-mesh.js';
 
-// The island's kinds (island.js: oak and pine 7-13 m, palm 6-9 m) at the middle of their range;
+// The island's kinds (island-terrain.js: oak and pine 7-13 m, palm 6-9 m) at the middle of their range;
 // render.js scales each instance to its own height. Two of each tree so a forest is not one tree
 // repeated; the bush in three states of picking (Colony's bushes hold 6 portions of berries).
 // Order is what arrives first: the camp's oaks and bushes before the far pines.

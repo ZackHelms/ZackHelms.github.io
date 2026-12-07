@@ -36,11 +36,11 @@ section('rng', async () => {
 /* ---------------- island ---------------- */
 const islands = {};
 export async function island(seed) {
-  const { genIsland } = await import('../src/island.js');
+  const { genIsland } = await import('../src/island-terrain.js');
   return islands[seed] || (islands[seed] = genIsland(seed));
 }
 section('island', async () => {
-  const I = await import('../src/island.js');
+  const I = await import('../src/island-terrain.js');
   const { COVER, heightAt, coverAt, walkCost } = I;
   const t0 = Date.now(); await island(1); const ms = Date.now() - t0;
   check('generation under 1.5 s', ms < 1500, ms + ' ms');
@@ -89,13 +89,13 @@ section('island', async () => {
   check('no river within 50 m of camp', !bad.river.length, bad.river.join(' '));
   const isl = await island(1);
   check('walkCost: sea impassable', walkCost(isl, 2, 2) === Infinity);
-  check('deterministic', JSON.stringify((await import('../src/island.js')).genIsland(3).trees.slice(0, 20)) === JSON.stringify((await island(3)).trees.slice(0, 20)));
+  check('deterministic', JSON.stringify((await import('../src/island-terrain.js')).genIsland(3).trees.slice(0, 20)) === JSON.stringify((await island(3)).trees.slice(0, 20)));
 });
 
 /* ---------------- nav ---------------- */
 section('nav', async () => {
   const { makeNav, findPath, pathTime, nearestPassable } = await import('../src/nav.js');
-  const { COVER, coverAt } = await import('../src/island.js');
+  const { COVER, coverAt } = await import('../src/island-terrain.js');
   const bad = { pond: [], cross: [], time: [] };
   for (let seed = 1; seed <= 20; seed++) {
     const isl = await island(seed), nav = makeNav(isl);
@@ -349,7 +349,7 @@ section('economy', async () => {
 /* ---------------- materials (CD, 2026-12-05: real trees, logs by size, stones by size, seats, the call) ---------------- */
 section('materials', async () => {
   const S = await import('../src/sim.js'), B = await import('../src/brain.js'), T = await import('../src/trees.js');
-  const M = await import('../src/materials.js'), D = await import('../src/data.js'), I = await import('../src/island.js');
+  const M = await import('../src/materials.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
   const R = await import('../src/rig.js'), ST = await import('../src/structures.js');
   // a tree's yield is what it looks like: whole feet, 8 ft at most, and 8 ft the commonest length
   const y = S.createSim(1), c = y.lay.pile, near = y.isl.trees.filter((t) => Math.hypot(t.x - c.x, t.z - c.z) < 260);
@@ -453,7 +453,7 @@ section('materials', async () => {
 
 /* ---------------- rig ---------------- */
 section('rig', async () => {
-  const R = await import('../src/rig.js'), I = await import('../src/island.js'), D = await import('../src/data.js');
+  const R = await import('../src/rig.js'), I = await import('../src/island-terrain.js'), D = await import('../src/data.js');
   const isl = await island(1);
   const look = D.FOUNDERS[1].look, s = look.height;
   const LEN = [[13, 14, 0.45 * s], [14, 15, 0.44 * s], [17, 18, 0.45 * s], [18, 19, 0.44 * s], [5, 6, 0.29 * s], [6, 7, 0.26 * s], [9, 10, 0.29 * s], [10, 11, 0.26 * s]];
@@ -538,7 +538,7 @@ section('carry', async () => {
   // the arms are zmh-anim's (carryArms, setDownArms), worn on the gait: walking with an armful the wrists
   // hold it in front at the kit's grips, a dragged log hangs from a straight right arm behind the hip, and
   // a settler setting an armful down squats until the hands are at the ground in front
-  const A = await import('../src/anim-moves.js'), { heightAt } = await import('../src/island.js');
+  const A = await import('../src/anim-moves.js'), { heightAt } = await import('../src/island-terrain.js');
   const walkRig = (c, act = 'walk', n = 120) => {
     const st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.7, speed: act === 'walk' ? 1.6 : 0, act, look, carry: c };
     const rig = R.makeRig(st, isl);
@@ -564,7 +564,7 @@ section('carry', async () => {
 // half way over finishes the same.
 section('crossings', async () => {
   const S = await import('../src/sim.js'), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
-  const { heightAt } = await import('../src/island.js');
+  const { heightAt } = await import('../src/island-terrain.js');
   const sim = S.createSim(3);
   while (!Object.keys(sim.world.fallen).length) S.step(sim);
   const id = Object.keys(sim.world.fallen)[0], fa = sim.world.fallen[id];
@@ -623,7 +623,7 @@ section('crossings', async () => {
   check('over a log held waist high empty hands climb (climb-over), an armful does not try', bare === 'climb-over' && laden === null, JSON.stringify({ bare, laden }));
   // a standing tree's low limb: ducked under at head height, a lower one walked through as before
   // (assumed, not decided: a limb below head height is part of the tree)
-  const lim = S.createSim(1), I2 = await import('../src/island.js');
+  const lim = S.createSim(1), I2 = await import('../src/island-terrain.js');
   const find = (want) => {
     for (const t of lim.isl.trees) {
       const P = T.treePieces(lim.isl, t).pieces, g = I2.heightAt(lim.isl, t.x, t.z);
@@ -632,8 +632,9 @@ section('crossings', async () => {
         if (q.key[0] === 'K' || hl < 0.5 || Math.abs(q.b[1] - q.a[1]) > 0.8 * hl) continue;
         const my = (q.a[1] + q.b[1]) / 2, mx3 = (q.a[0] + q.b[0]) / 2, mz3 = (q.a[2] + q.b[2]) / 2, n3x = -(q.b[2] - q.a[2]) / hl, n3z = (q.b[0] - q.a[0]) / hl;
         // on open walkable ground all the way across, clear of the trunk
-        if (Math.hypot(mx3 - t.x, mz3 - t.z) < 0.8 || [-6, -3, 0, 3, 6].some((d) => !Number.isFinite(lim.nav.costAt(mx3 + n3x * d, mz3 + n3z * d)))) continue;
-        if (A.passFor({ under: my - q.dia / 2, top: my + q.dia / 2 }) === want) return { t, q, g };
+        if (Math.hypot(mx3 - t.x, mz3 - t.z) < 1.5 || [-6, -3, 0, 3, 6].some((d) => !Number.isFinite(lim.nav.costAt(mx3 + n3x * d, mz3 + n3z * d)))) continue;
+        const up = g + my - I2.heightAt(lim.isl, mx3, mz3);   // over the ground where it is crossed
+        if (A.passFor({ under: up - q.dia / 2, top: up + q.dia / 2 }) === want) return { t, q, g };
       }
     }
     return null;
@@ -652,6 +653,20 @@ section('crossings', async () => {
   };
   const head = under(find('duck-head')), chest = under(find('duck-chest'));
   check('under a standing tree limb at head height a settler ducks (duck-head); under one at chest height walks through as before', head === 'duck-head' && chest === null, JSON.stringify({ head, chest }));
+  // walking round a trunk or a rock: a walk aimed straight through one passes beside it
+  {
+    const o = S.createSim(1), w = o.settlers[0];
+    const tr = o.isl.trees.find((t) => [-6, -3, 0, 3, 6].every((d) => [[1, 0], [0, 1]].every(([ex, ez]) => Number.isFinite(o.nav.costAt(t.x + ex * d, t.z + ez * d))))
+      && S.solidsNear(o, o.nav.cellOf(t.x, t.z)).filter((q) => Math.hypot(q.x - t.x, q.z - t.z) < 3).length === 1);
+    const r = T.treePieces(o.isl, tr).baseDia / 2;
+    w.x = tr.x - 6; w.z = tr.z; w.carry = null; w.plan = [];
+    const to = { x: tr.x + 6, z: tr.z };
+    w.task = { kind: 'wander', label: 'round', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t };
+    S.setAcross(o, []);
+    let closest = 99;
+    for (let i = 0; i < 400 && w.x < tr.x + 5.5; i++) { for (const v of o.settlers) for (const k in v.m) v.m[k] = 100; S.step(o); closest = Math.min(closest, Math.hypot(w.x - tr.x, w.z - tr.z)); }
+    check('a walk aimed through a tree trunk goes round it, a body breadth clear, and on to where it was going', closest >= r + 0.3 && w.x >= tr.x + 5.5, JSON.stringify({ closest: +closest.toFixed(2), r: +r.toFixed(2), x: +(w.x - tr.x).toFixed(2) }));
+  }
 });
 
 /* ---------------- tools ---------------- */
@@ -661,7 +676,7 @@ section('crossings', async () => {
 section('limbing', async () => {
   // CD, 2026-12-06: the limbs in reach come off a standing tree first, each cut up where it fell and
   // carried home; then on to another tree with limbs in reach, or the tree felled
-  const T = await import('../src/trees.js'), S = await import('../src/sim.js'), I = await import('../src/island.js');
+  const T = await import('../src/trees.js'), S = await import('../src/sim.js'), I = await import('../src/island-terrain.js');
   const isl = await island(1);
   let bad = 0, limbed = 0, kinds = {};
   for (const t of isl.trees) {
@@ -810,7 +825,7 @@ section('tools', async () => {
 // on a slope, and the hands blending into and out of them. Each check has a negative row.
 section('moves', async () => {
   const R = await import('../src/rig.js'), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
-  const I = await import('../src/island.js'), ST = await import('../src/structures.js');
+  const I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js');
   const isl = await island(1), look = D.FOUNDERS[1].look, c0 = { x: isl.camp.x, z: isl.camp.z };
   const view = (act, o = {}) => ({ x: c0.x, z: c0.z, yaw: 0.4, speed: 0, act, look, carry: null, bare: false, anchor: null, seat: null, ...o });
   const run = (st, n = 60) => { const rig = R.makeRig(st, isl); for (let i = 0; i < n; i++) R.updateRig(rig, st, 1 / 60, isl); return rig; };
@@ -899,7 +914,7 @@ section('moves', async () => {
 // walking map (the sea is not walkable) and back out. Each row has a negative test in negtest.sh.
 section('bathing', async () => {
   const S = await import('../src/sim.js'), D = await import('../src/data.js'), MV = await import('../src/anim-moves.js');
-  const R = await import('../src/rig.js'), I = await import('../src/island.js');
+  const R = await import('../src/rig.js'), I = await import('../src/island-terrain.js');
   const LOOKS = [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => f.look), depth = (look) => D.BATH_DEPTH * (look.height || 1);
   // where the sea is deep enough for each body, on ten islands
   const off = [], seen = [];

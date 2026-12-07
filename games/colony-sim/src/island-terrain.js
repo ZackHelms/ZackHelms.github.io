@@ -1,7 +1,25 @@
-// island.js — the island, generated from a seed. A heightfield + a land-cover grid
-// baked once; everything (rendering, walking, jobs) samples these same arrays so
-// they can never disagree (the Wayfinder rule).
-import { makeRng } from './rng.js';
+/*
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit bcb8a48 (the zmh-3d island kit, skill zmh-3d:island).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
+ */
+// terrain.mjs - a castaway island generated from a seed (zmh-3d island kit, version 1): a 1 km x
+// 700 m heightfield on a 2 m grid and a land-cover grid baked once, so everything a host does with
+// the island (drawing it, walking it, placing jobs on it) samples the same arrays and can never
+// disagree. One seed gives one island: a south-shore landing with a camp clearing 48 m inland, a
+// scarp ~420 m behind the camp with two ramps, a falls off the scarp into a pond at its foot, a river
+// from the pond to the sea, sand, rocky shore, scree, cliffs, grassland and forest, and the trees,
+// loose rocks and berry bushes on it. Moved from Colony Sim's src/island.js (ZackHelms.github.io,
+// 2026-12-07) unchanged: tests/island.test.mjs holds the islands it made then, hashed, as fixtures.
+//
+// genIsland(seed) -> { seed, CELL, W, H, h, cover, seaD, landing, camp, pond, falls, river, trees,
+//   rocks, bushes }: h heights in metres (sea level 0) and cover a COVER value per cell, row-major
+//   (x across, z down; cell i's centre at ((i % W) + 0.5) * CELL, (floor(i / W) + 0.5) * CELL);
+//   seaD each cell's distance to the sea in cells.
+// heightAt / coverAt / slopeAt / walkCost(isl, x, z): bilinear height, the cover under a point, the
+//   slope (rise over run) and the seconds-per-metre walking multiplier (Infinity where nobody walks).
+export const ISLAND_VERSION = 1;
+import { seededRng } from './island-rng.js';
 
 export const CELL = 2;           // 1000 m x 700 m
 export const IW = 500;
@@ -32,7 +50,7 @@ function makeNoise(rng) {
 }
 
 export function genIsland(seed) {
-  const rng = makeRng(seed), R = rng.stream('island');
+  const rng = seededRng(seed), R = rng.stream('island');
   const fbm = makeNoise(rng.stream('noise'));
   const W = IW, H = IH, N = W * H;
   const h = new Float32Array(N), cover = new Uint8Array(N);

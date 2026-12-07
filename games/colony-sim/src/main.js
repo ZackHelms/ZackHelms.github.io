@@ -1,6 +1,6 @@
 // main.js — boot, the frame loop, camera input, follow, save/load.
 import { createSim, step, applyInput, snapshot, restore, TICK, clockOf } from './sim.js';
-import { heightAt, COVER } from './island.js';
+import { heightAt, COVER } from './island-terrain.js';
 import { makeRig, updateRig, rigCapsules, viewOf } from './rig.js';
 import { makeRenderer } from './render.js';
 import { skinOf, buildNextSkin } from './bodies.js';

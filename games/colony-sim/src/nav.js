@@ -1,6 +1,6 @@
 // nav.js — walking routes over the island: A* on a 4 m grid whose cost is the
 // slowest ground in each cell, then string-pulled where the straight line is no slower.
-import { walkCost } from './island.js';
+import { walkCost } from './island-terrain.js';
 
 export const NAV_CELL = 4;
 export const WALK = 1 / 30;            // metres per game second (1.6 m/s real at 1x = 120 m per game hour)
