@@ -10,7 +10,7 @@ import { growPalm } from './flora-palm.js';
 import { limbsOf } from './flora-flora.js';
 import { FLORA_JOBS } from './flora-host.js';
 import { FT, MAX_FT, classOf, logKey, logR, LOGS } from './materials.js';
-import { heightAt } from './island-terrain.js';
+import { heightAt, ledgeAt } from './island-terrain.js';
 
 export const STUMP_H = 0.4;
 // The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush
@@ -122,8 +122,9 @@ export function setFallen(pieces) {
     }
   }
 }
+// A rock ledge's flat top counts too (the island kit's version 2): a walker on one stands on it.
 export function surfaceAt(isl, x, z) {
-  const g = heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
+  const Lg = ledgeAt(isl, x, z), g = Lg ? Math.max(Lg.top, heightAt(isl, x, z)) : heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
   if (!list) return g;
   let top = g;
   for (const p of list) {

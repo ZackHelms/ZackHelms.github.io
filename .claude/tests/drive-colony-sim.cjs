@@ -385,12 +385,12 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     c2.getContext('2d').drawImage(cv, cv.width * 0.35, cv.height * 0.35, cv.width * 0.3, cv.height * 0.3, 0, 0, 48, 48);
     const px = c2.getContext('2d').getImageData(0, 0, 48, 48).data; let m = 0, m2 = 0; for (let i = 0; i < px.length; i += 4) { const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; m += l; m2 += l * l; }
     m /= px.length / 4; const sandStd = Math.sqrt(Math.max(0, m2 / (px.length / 4) - m * m));
-    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
+    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, ledges: isl.ledges.length, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
       defLod: def.flora.instances, farLod: far.flora.instances, bare, half, blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
   });
-  check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks and stumps are zmh-materials meshes',
-    plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.mat.failed.length === 0,
-    JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, mat: plants.mat }), true);
+  check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks, stumps and rock ledges are zmh-materials meshes',
+    plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.ledges > 0 && plants.mat.ledges === plants.ledges && plants.mat.ledgesUp === plants.ledges && plants.mat.failed.length === 0,
+    JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, ledges: plants.ledges, mat: plants.mat }), true);
   check('a building goes up part by part: a lean-to half built draws some of its parts, built all of them',
     plants.hutHalf >= 8 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
@@ -729,10 +729,10 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const was = G.speedIdx; G.speedIdx = 0;
     const t1 = G.sim.t + 3 * 86400; while (G.sim.t < t1) C.step(G.sim);
     const a = fr(); C.api.newGame(4243); const b = fr(); G.speedIdx = was;
-    const drawn = (m) => m.rocks + m.stumps + m.scatter + m.parts + m.loose;
+    const drawn = (m) => m.rocks + m.stumps + m.ledges + m.scatter + m.parts + m.loose;
     return { partsBefore: a.parts, after: { instances: b.instances, drawn: drawn(b), parts: b.parts, sites: G.sim.sites.length } };
   });
-  check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps and stones)',
+  check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps, ledges and stones)',
     left.partsBefore > 0 && left.after.parts === 0 && left.after.instances === left.after.drawn, JSON.stringify(left));
   // starting over asks first, with "Yes" nowhere near where "Start a new island" was
   await page.click('#gear-btn'); await page.waitForSelector('#ov-new');

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */

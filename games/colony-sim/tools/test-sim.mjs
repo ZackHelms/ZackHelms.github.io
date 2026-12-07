@@ -669,6 +669,91 @@ section('crossings', async () => {
   }
 });
 
+/* ---------------- ledges ---------------- */
+// Rock ledges (the CD, 2026-12-07: rocks and ledges; new islands only): a new game's island is the
+// island kit's version 2 with its ledges, a save from before them keeps version 1; a walk across a
+// ledge steps up a low one and walks down off it, climbs up a waist-high one and climbs down off it
+// (turning round on the top first), and goes round one too high to climb or one it cannot climb with
+// a load; the router pays the climbs' time for the cells under it; a save taken mid-turn ends the same.
+section('ledges', async () => {
+  const S = await import('../src/sim.js'), R = await import('../src/rig.js'), T = await import('../src/trees.js'), A = await import('../src/anim-moves.js');
+  const I = await import('../src/island-terrain.js');
+  const sim0 = S.createSim(1);
+  const old = JSON.parse(JSON.stringify(S.snapshot(sim0))); delete old.islandV;
+  const r1 = S.restore(old), r2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(sim0))));
+  check('a new game is on the island kit\'s version 2 with its ledges; a save from before them loads on version 1, a new save on 2',
+    sim0.islandV === 2 && sim0.isl.version === 2 && sim0.isl.ledges.length >= 16 && r1.isl.version === 1 && r1.isl.ledges.length === 0 && r1.islandV === 1 && r2.isl.version === 2 && r2.isl.ledges.length === sim0.isl.ledges.length,
+    JSON.stringify({ v: sim0.isl.version, n: sim0.isl.ledges.length, old: [r1.isl.version, r1.islandV, r1.isl.ledges.length], now: [r2.isl.version, r2.isl.ledges.length] }));
+  check('…and version 1 is the same ground and trees under them', Buffer.from(r1.isl.h.buffer).equals(Buffer.from(sim0.isl.h.buffer)) && JSON.stringify(r1.isl.trees) === JSON.stringify(sim0.isl.trees));
+  // a test ledge 5 m long and 4 deep on open level grass near the camp (none of the island's own: those
+  // keep 62 m off), crossed along its depth from 7 m before it to 7 m beyond
+  const isl = sim0.isl, clear = (x, z) => isl.trees.every((t) => Math.hypot(t.x - x, t.z - z) > 4) && isl.rocks.every((r) => Math.hypot(r.x - x, r.z - z) > 4) && isl.bushes.every((b) => Math.hypot(b.x - x, b.z - z) > 3);
+  let O = null;
+  // (the ground under it level to 3 cm, so every face is in the pass's fit; open, walkable ground 9 m
+  // round it for the walks across and round)
+  for (let d = 66; d < 400 && !O; d += 6) for (let a = 0; a < 6.28 && !O; a += 0.07) {
+    const x = isl.camp.x + Math.cos(a) * d, z = isl.camp.z + Math.sin(a) * d, g = I.heightAt(isl, x, z);
+    if (!Number.isFinite(sim0.nav.costAt(x, z)) || isl.ledges.some((l) => Math.hypot(l.x - x, l.z - z) < l.r + 12)) continue;
+    const level = [-2.5, -1.25, 0, 1.25, 2.5].every((e) => [-2, -1, 0, 1, 2].every((k) => Math.abs(I.heightAt(isl, x + e, z + k) - g) < 0.03));
+    const open = level && [-9, -6, -3, 0, 3, 6, 9].every((k) => [-6, -3, 0, 3, 6].every((e) => { const px = x + e, pz = z + k; return ![I.COVER.SEA, I.COVER.POND, I.COVER.RIVER, I.COVER.CLIFF].includes(I.coverAt(isl, px, pz)) && Number.isFinite(sim0.nav.costAt(px, pz)) && clear(px, pz); }));
+    if (open) O = { x, z, g };
+  }
+  if (!O) { check('found open level grass for the test ledge', false, 'none'); return; }
+  const mk = (rise) => ({ id: 0, kind: 'test', band: 'test', x: O.x, z: O.z, yaw: 0, len: 5, depth: 4, top: O.g + rise, r: Math.hypot(5, 4) / 2 });
+  const inside = (Lg, x, z) => Math.abs(x - Lg.x) < Lg.len / 2 && Math.abs(z - Lg.z) < Lg.depth / 2;
+  const run = (rise, { load = null, snapAt = null, a = 0.4, b = 0.4 } = {}) => {
+    const o = S.createSim(1), Lg = mk(rise); o.isl.ledges = [Lg]; S.updateObstacles(o);
+    // a straight leg from 7 m before the ledge to 7 m beyond, crossing its near side at x + a and its far side at x + b
+    const k = (b - a) / 4;
+    const w = o.settlers[0]; w.x = O.x + a - k * 5; w.z = O.z - 7; w.carry = load ? { load } : null; w.plan = []; w.pass = null;
+    const to = { x: O.x + b + k * 5, z: O.z + 7 };
+    w.task = { kind: 'wander', label: 'ledge', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t };
+    S.setAcross(o, []);
+    const seen = [], out = { seen, turned: false, inside: 0, onTop: [], worst: 9, snap: null };
+    let rig = null, prev = null;
+    for (let i = 0; i < 900 && w.z < O.z + 6.5; i++) {
+      for (const v of o.settlers) for (const k in v.m) v.m[k] = 100;
+      S.step(o);
+      if (w.pass) { if (seen[seen.length - 1] !== w.pass.name) seen.push(w.pass.name); if (w.pass.t < 0) out.turned = true; if (snapAt && w.pass.name === snapAt && w.pass.t < 0 && !out.snap) out.snap = { s: JSON.parse(JSON.stringify(S.snapshot(o))), led: Lg }; }
+      if (inside(Lg, w.x, w.z)) { out.inside++; out.onTop.push(T.surfaceAt(o.isl, w.x, w.z) - Lg.top); }
+      const v = R.viewOf(w, prev, 1, 1, o); if (!rig) rig = R.makeRig(v, o.isl);
+      R.updateRig(rig, v, S.TICK / 48, o.isl);
+      if (rig.blendT >= 1) for (const j of [15, 19]) { const p = rig.J[j]; if (Math.abs(p.x - Lg.x) < Lg.len / 2 - 0.12 && Math.abs(p.z - Lg.z) < Lg.depth / 2 - 0.12) out.worst = Math.min(out.worst, p.y - Lg.top); }
+      prev = { x: w.x, z: w.z, pass: w.pass && { ...w.pass } };
+    }
+    out.beyond = w.z >= O.z + 6.5; out.o = o; out.w = w;
+    return out;
+  };
+  const low = run(0.22), climb = run(0.985), high = run(1.3), laden = run(0.985, { load: { S2: 1 } });
+  check('a ledge 0.22 m high: a step up onto it (zmh-anim step-up made for its height), walked off the far side, and on beyond', JSON.stringify(low.seen) === '["step-up"]' && low.beyond && low.inside > 0, JSON.stringify({ seen: low.seen, beyond: low.beyond, inside: low.inside }));
+  check('a ledge 0.985 m high: climb-up onto it, turned round on the top, climb-down off it facing it, and on beyond', JSON.stringify(climb.seen) === '["climb-up","climb-down"]' && climb.turned && climb.beyond, JSON.stringify({ seen: climb.seen, turned: climb.turned, beyond: climb.beyond }));
+  check('…standing on the top between (surfaceAt is the top) with the ankles never in the rock', climb.onTop.length > 0 && climb.onTop.every((d) => Math.abs(d) < 1e-9) && climb.worst > -0.06, JSON.stringify({ n: climb.onTop.length, worst: +climb.worst.toFixed(3) }));
+  // a leg that would climb up the middle of one side and come down 0.3 m from a corner of the other
+  // (no pass that close to an end): not climbed at all, rather than climbed and jumped off
+  const corner = run(0.985, { a: -1, b: 2.2 });
+  check('a ledge 1.3 m high (no pass made for it), the climbable one with a load, and one whose way off is at a corner: walked round, never on it, and on beyond',
+    [high, laden, corner].every((r) => r.seen.length === 0 && r.inside === 0 && r.beyond),
+    JSON.stringify({ high: [high.seen, high.inside, high.beyond], laden: [laden.seen, laden.inside, laden.beyond], corner: [corner.seen, corner.inside, corner.beyond] }));
+  // the router: the cells under a climbable ledge cost the two climbs' time
+  {
+    const o = climb.o, c = o.nav.cellOf(O.x, O.z), extra = o.nav.cost[c] - o.nav.base[c], h = 0.985;
+    const want = (A.passCost('climb-up', 1.4, h) + A.passCost('climb-down', 1.4, h)) * S.PASS_COST_UNIT;
+    check('the router pays a climbable ledge\'s cells the climb up and down (' + (want / S.PASS_COST_UNIT).toFixed(1) + ' s)', Math.abs(extra - want) / want < 0.05, extra.toFixed(3) + ' vs ' + want.toFixed(3));
+  }
+  // a save taken while turning to climb down ends where the unbroken run did
+  {
+    const a = run(0.985, { snapAt: 'climb-down' });
+    let same = false, why = 'no snapshot mid-turn';
+    if (a.snap) {
+      const b = S.restore(a.snap.s); b.isl.ledges = [a.snap.led]; S.updateObstacles(b);
+      const w2 = b.settlers[0];
+      while (b.tick < a.o.tick) { for (const v of b.settlers) for (const k in v.m) v.m[k] = 100; S.setAcross(b, []); S.step(b); }
+      same = w2.x === a.w.x && w2.z === a.w.z; why = JSON.stringify({ d: Math.hypot(w2.x - a.w.x, w2.z - a.w.z) });
+    }
+    check('…and a save taken while turning to climb down loads mid-turn and ends where the unbroken run did', same, why);
+  }
+});
+
 /* ---------------- tools ---------------- */
 // Work with hand tools (zmh-anim's tool use, anim-tooluse.js, drawing zmh-3d's tools): which tool is
 // in hand, that a strike lands on the thing it works, and that the hands turn smoothly into and out

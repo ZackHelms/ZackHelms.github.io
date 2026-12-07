@@ -6,7 +6,7 @@
 // part is the glue: which act plays what, what a walker stands on (the ground, or a fallen log being
 // climbed over: surfaceAt), where a worker stands at the thing worked, the blend, and the carrying arms.
 // Pure presentation: it reads a settler and never writes one.
-import { heightAt } from './island-terrain.js';
+import { heightAt, standAt } from './island-terrain.js';
 import { buildPose } from './anim-rig.js';
 import { createGait, advanceGait, gaitPose, teleportGait, plantFoot } from './anim-gait.js';
 import { ACTS, toolUse } from './anim-tooluse.js';
@@ -90,11 +90,13 @@ export function viewOf(s, prev, a, mult, sim) {
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
     seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a) };
 }
-// A pass under way (sim.js s.pass), its clock carried between ticks like the position
+// A pass under way (sim.js s.pass), its clock carried between ticks like the position. Before its
+// clock reaches 0 the settler is turning on the spot to face it: no pass yet, the gait turns them.
 function passOf(s, prev, a) {
   const P = s.pass; if (!P) return null;
   const t0 = prev && prev.pass && prev.pass.name === P.name && prev.pass.t <= P.t ? prev.pass.t : P.t;
-  return { name: P.name, at: P.at, yaw: P.yaw, t: t0 + (P.t - t0) * a };
+  const t = t0 + (P.t - t0) * a;
+  return t < 0 ? null : { name: P.name, at: P.at, yaw: P.yaw, t, h: P.h ?? null };
 }
 
 // What a tool act works on, for the rig to stand the figure at: the thing's centre (x, z) and how
@@ -226,7 +228,7 @@ function frameOfQuat([x, y, z, w]) {
 function pose(rig, st, isl) {
   const s = rig.s, yaw = rig.yaw, t = rig.t;
   const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-Math.sin(yaw), 0, Math.cos(yaw));
-  const g0 = heightAt(isl, rig.x, rig.z);
+  const g0 = standAt(isl, rig.x, rig.z);   // the ground, or a ledge's top
   const act = rig.act;
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
@@ -301,7 +303,7 @@ function toolPose(rig, st, isl, fw, rt) {
 // written back as the gait's plants and the body's place and facing following the pelvis, so the walk
 // goes on from where the pass leaves the figure. What is carried is drawn at the hands as ever.
 function passRig(rig, P) {
-  const place = passPlace(P.name, P.at, P.yaw, rig.s), J = passPose(place, P.t, rig.s).J;
+  const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), J = passPose(place, P.t, rig.s).J;
   rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
@@ -310,7 +312,7 @@ function passRig(rig, P) {
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   const r = move(name, rig.wt + rig.vary * M.period, s);
-  const ox = rig.x, oz = rig.z, g = heightAt(isl, ox, oz);
+  const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
   const Wd = (d) => V(F.x * d.x + U.x * d.y + Rt.x * d.z, F.y * d.x + U.y * d.y + Rt.y * d.z, F.z * d.x + U.z * d.y + Rt.z * d.z);
   const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };

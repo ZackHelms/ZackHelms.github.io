@@ -7,7 +7,7 @@
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
-import { CELL, COVER, heightAt } from './island-terrain.js';
+import { CELL, COVER, heightAt, standAt } from './island-terrain.js';
 import { WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, waterMesh, seaDepthTexels } from './island-water.js';
 import { BUILDINGS } from './data.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
@@ -506,9 +506,18 @@ export function makeRenderer(canvas, isl) {
   // (a mesh's instances are set per pass, so each pass has its own copy: s static, p parts, d dynamic)
   const klogId = (k, v, pass) => matId('klog' + pass + ':' + k + ':' + v, () => logMesh({ length: logLen(k), radius: logR(k), ends: 'chopped', crook: logR(k) * 0.15, seed: v * 7 + k.charCodeAt(0) + +k.slice(1) * 13 }));
   const hewnId = (k, v, pass) => matId('hewn' + pass + ':' + k + ':' + v, () => hewnMesh(STONES[k].size, v + 1));
+  // a rock ledge (the island kit's version 2): zmh-materials' hewn basalt the ledge's length and depth,
+  // its flat top at the ledge's top (its corners within 4 cm) and its foot 0.25 m into the lowest ground
+  // under it; one mesh a ledge (each its own size), made when the island is
+  const ledgeH = (Lg) => {
+    const c = Math.cos(Lg.yaw), sn = Math.sin(Lg.yaw); let lo = Infinity;
+    for (let u = -0.5; u <= 0.5001; u += 0.25) for (let v = -0.5; v <= 0.5001; v += 0.25) lo = Math.min(lo, heightAt(isl, Lg.x + u * Lg.len * c - v * Lg.depth * sn, Lg.z + u * Lg.len * sn + v * Lg.depth * c));
+    return Lg.top - lo + 0.25;
+  };
+  const ledgeId = (Lg, H) => matId('ledge:' + isl.seed + ':' + isl.version + ':' + Lg.id, () => hewnMesh([Lg.len, H, Lg.depth], Lg.id + 101, Math.min(0.12, 0.04 / Math.min(Lg.len, H, Lg.depth))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -529,7 +538,7 @@ export function makeRenderer(canvas, isl) {
   const S = [];
   const box = (arr, x, y, z, sx, sy, sz, yaw, c, pitch = 0) => arr.push(x, y, z, yaw || 0, sx, sy, sz, c[0], c[1], c[2], pitch);
   function buildStatic(sim) {
-    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0; matCount.fallen = 0;
+    S.length = 0; MI.stat.clear(); matCount.rocks = 0; matCount.stumps = 0; matCount.fallen = 0; matCount.ledges = 0;
     const W2 = sim ? sim.world : { felled: {}, rocks: {}, bushes: {} };
     const inst = {};   // zmh-flora plant id -> its instances
     for (const e of FL.extra.values()) e.used = false;
@@ -593,6 +602,11 @@ export function makeRenderer(canvas, isl) {
       if (id != null) { push(MI.stat, id, { x: r.x, y, z: r.z, yaw: r.id * 2.4, scale: sc * 1.35 }); matCount.rocks++; }
       else box(S, r.x, y - 0.1, r.z, sc * 1.6, sc * 1.1, sc * 1.3, r.id, [0.5, 0.49, 0.46]);
     }
+    for (const Lg of isl.ledges || []) {
+      const H = ledgeH(Lg), id = ledgeId(Lg, H);
+      if (id != null) { push(MI.stat, id, { x: Lg.x, y: Lg.top - H, z: Lg.z, yaw: Lg.yaw, scale: 1 }); matCount.ledges++; }
+      else box(S, Lg.x, Lg.top - H, Lg.z, Lg.len, H, Lg.depth, Lg.yaw, [0.42, 0.41, 0.4]);
+    }
     for (const b of isl.bushes) {
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
       // the bush in its state of picking: full (4-6 portions left), half (1-3), bare
@@ -605,7 +619,10 @@ export function makeRenderer(canvas, isl) {
     boxStatic.n = S.length / 11;
     if (MT.gl) {
       // every rock and stump mesh made so far, a boulder of another level's detail emptied
-      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d|^klogs/.test(key)) MT.gl.setInstances(id, MI.stat.get(id) || []);
+      // (what is sent to the GPU, counted as it goes: a mesh left off this list draws nothing however
+      // many instances buildStatic gave it, which is how the ledges were first missing)
+      matCount.ledgesUp = 0;
+      for (const [key, id] of MT.meshes) if (/^(rock|stump)\d|^klogs|^ledge:/.test(key)) { const l = MI.stat.get(id) || []; MT.gl.setInstances(id, l); if (key.startsWith('ledge:')) matCount.ledgesUp += l.length; }
     }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
@@ -845,7 +862,7 @@ export function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -893,7 +910,7 @@ export function makeRenderer(canvas, isl) {
     gl.bindVertexArray(wVAO); gl.drawArrays(gl.TRIANGLES, 0, wCount);
     // shadows and the selection ring
     discs.length = 0;
-    for (let i = 0; i < rigs.length; i++) { const r = rigs[i], p = r.J[0]; discs.push(p.x, heightAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, heightAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
+    for (let i = 0; i < rigs.length; i++) { const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
     gl.useProgram(P.disc.p); gl.uniformMatrix4fv(P.disc.U.uVP, false, VP);
     gl.bindBuffer(gl.ARRAY_BUFFER, discI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(discs), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(discI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, discs.length / 8);

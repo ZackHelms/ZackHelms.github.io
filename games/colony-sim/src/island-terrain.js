@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit bcb8a48 (the zmh-3d island kit, skill zmh-3d:island).
+ * VENDORED from zmhstudio plugins/zmh-3d/island/lib/terrain.mjs at commit 6db96b4 (the zmh-3d island kit, skill zmh-3d:island).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./island-x.js). Copied by tools/vendor-island.mjs.
  */
@@ -12,13 +12,23 @@
 // loose rocks and berry bushes on it. Moved from Colony Sim's src/island.js (ZackHelms.github.io,
 // 2026-12-07) unchanged: tests/island.test.mjs holds the islands it made then, hashed, as fixtures.
 //
-// genIsland(seed) -> { seed, CELL, W, H, h, cover, seaD, landing, camp, pond, falls, river, trees,
-//   rocks, bushes }: h heights in metres (sea level 0) and cover a COVER value per cell, row-major
+// Version 2 (2026-12-07, the CD: "new islands only") adds rock ledges, flat-topped shelves of rock
+// at the scarp's foot and on the rocky shore, each a step, a climb or too high for either, from a stream of their own and placed
+// clear of everything else, so the ground, the cover and every tree, rock and bush are version 1's
+// bit for bit. genIsland(seed, { version: 1 }) makes the island an older save was started on.
+//
+// genIsland(seed, { version }) -> { seed, version, CELL, W, H, h, cover, seaD, landing, camp, pond,
+//   falls, river, trees, rocks, bushes, ledges }: h heights in metres (sea level 0) and cover a COVER value per cell, row-major
 //   (x across, z down; cell i's centre at ((i % W) + 0.5) * CELL, (floor(i / W) + 0.5) * CELL);
 //   seaD each cell's distance to the sea in cells.
 // heightAt / coverAt / slopeAt / walkCost(isl, x, z): bilinear height, the cover under a point, the
 //   slope (rise over run) and the seconds-per-metre walking multiplier (Infinity where nobody walks).
-export const ISLAND_VERSION = 1;
+// ledges: { id, kind: 'foot' | 'shore', band: 'step' | 'climb' | 'high', x, z, yaw, len, depth, top, r }: a box of rock len long along
+//   yaw and depth across it, centred on (x, z), its flat top at height top (r: its bounding radius).
+// ledgeAt / standAt(isl, x, z): the ledge whose top is over a point (or null), and the height a
+//   walker stands at there (the ledge's top, else the ground). ledgeCrossings(isl, a, b): where the
+//   segment a -> b goes up onto or down off a ledge, nearest a first (see below).
+export const ISLAND_VERSION = 2;
 import { seededRng } from './island-rng.js';
 
 export const CELL = 2;           // 1000 m x 700 m
@@ -49,7 +59,8 @@ function makeNoise(rng) {
   };
 }
 
-export function genIsland(seed) {
+export function genIsland(seed, { version = ISLAND_VERSION } = {}) {
+  if (version !== 1 && version !== 2) throw new Error(`genIsland: no island version ${version}`);
   const rng = seededRng(seed), R = rng.stream('island');
   const fbm = makeNoise(rng.stream('noise'));
   const W = IW, H = IH, N = W * H;
@@ -220,7 +231,118 @@ export function genIsland(seed) {
     const p = (k === COVER.FOREST ? 0.05 : 0.02) + (d > 40 && d < 150 ? 0.06 : 0);
     if (O.chance(p)) isl.bushes.push({ id: isl.bushes.length, x: px, z: pz, berries: 6 });
   }
+  isl.version = version; isl.ledges = version >= 2 ? placeLedges(isl, rng.stream('ledges'), { scarpAt, north, HS }) : [];
   return isl;
+}
+
+// Rock ledges (version 2). Assumed, not decided: about 10 at the scarp's foot (within 14 m of where it
+// starts to rise), all high, and 12 on the rocky shore (6-16 m from the sea), four of each band, each
+// 4-9 m long along the slope's contour and 3-5 m deep, its top flat and in its band over the ground
+// everywhere under it (a step 0.18-0.3 m, a climb 0.96-1.01 m, a high one 1.2 to about 1.8 m: on a
+// slope a terrace, lower uphill than down), kept 62 m from the camp's middle, 30 m from
+// the landing, off water and cliff, and clear of every tree, rock, bush and other ledge by 1.2 m (3 m
+// between ledges, room to walk between). The number placed falls short where the ground has no room.
+// Three bands of height over the highest ground under a ledge, so a walker's passes fit its faces
+// (zmh-anim moves v4: step-up 0.12-0.32 m, climb-up and climb-down 0.95-1.02 m): a step, a climb and
+// one too high for either; each band with the most the ground under it may vary (spread), so the
+// faces stay in the band, and how many of it to look for at the scarp's foot and on the shore. The
+// foot of the scarp is never level enough for a step or a climb (none placed in 450 tries a seed),
+// so its ledges are all high: the scarp is gone up by the steps the settlers build.
+export const LEDGE = Object.freeze({ len: [4, 9], depth: [3, 5], clear: 1.2, apart: 3,
+  bands: Object.freeze([
+    Object.freeze({ name: 'step', rise: [0.18, 0.3], spread: 0.1, foot: 0, shore: 4 }),
+    Object.freeze({ name: 'climb', rise: [0.96, 1.01], spread: 0.05, foot: 0, shore: 4 }),
+    Object.freeze({ name: 'high', rise: [1.2, 1.5], spread: 0.6, foot: 10, shore: 4 }),
+  ]) });
+function placeLedges(isl, R, { scarpAt, north, HS }) {
+  const { W, H, h, cover, seaD, camp, landing, pond } = isl, N = W * H;
+  const cellX = (i) => (i % W + 0.5) * CELL, cellZ = (i) => (Math.floor(i / W) + 0.5) * CELL;
+  const foot = [], shore = [];
+  for (let i = 0; i < N; i++) {
+    const k = cover[i], x = cellX(i), z = cellZ(i);
+    if (k === COVER.ROCKY && seaD[i] * CELL >= 6 && seaD[i] * CELL <= 16) shore.push(i);
+    else if ((k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY) && scarpAt(x, z) < 0.5 && scarpAt(x + north.x * 14, z + north.z * 14) > HS * 0.5) foot.push(i);
+  }
+  const out = [], dry = new Set([COVER.SAND, COVER.ROCKY, COVER.GRASS, COVER.FOREST]);
+  const near = (o, L, m) => { const c = Math.cos(L.yaw), s = Math.sin(L.yaw), dx = o.x - L.x, dz = o.z - L.z; return Math.abs(dx * c + dz * s) < L.len / 2 + m && Math.abs(-dx * s + dz * c) < L.depth / 2 + m; };
+  const tryOne = (i, kind, B) => {
+    const x = cellX(i) + R.range(-0.9, 0.9), z = cellZ(i) + R.range(-0.9, 0.9);
+    const gx = heightAt(isl, x + 2, z) - heightAt(isl, x - 2, z), gz = heightAt(isl, x, z + 2) - heightAt(isl, x, z - 2);
+    const yaw = (Math.hypot(gx, gz) > 0.02 ? Math.atan2(gz, gx) + Math.PI / 2 : R.range(0, Math.PI)) % Math.PI;
+    const L = { id: 0, kind, band: B.name, x, z, yaw, len: R.range(...LEDGE.len), depth: R.range(...LEDGE.depth), top: 0, r: 0 }, rise = R.next();
+    L.r = Math.hypot(L.len, L.depth) / 2;
+    if (Math.hypot(x - camp.x, z - camp.z) < camp.r + 30 || Math.hypot(x - landing.x, z - landing.z) < 30 || Math.hypot(x - pond.x, z - pond.z) < pond.r + 10 + L.r) return null;
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    let lo = Infinity, hi = -Infinity;
+    for (let a = -1; a <= 1.0001; a += 0.25) for (let b = -1; b <= 1.0001; b += 0.25) {
+      const u = a * (L.len / 2 + 1), v = b * (L.depth / 2 + 1), px = x + u * c - v * s, pz = z + u * s + v * c;
+      if (!dry.has(coverAt(isl, px, pz)) || heightAt(isl, px, pz) < 0.3) return null;
+      if (Math.abs(a) <= 0.9 && Math.abs(b) <= 0.9) { const g = heightAt(isl, px, pz); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+    }
+    if (hi - lo > B.spread) return null;
+    // the top over the highest ground by as much as keeps the lowest within the band
+    L.top = hi + B.rise[0] + rise * Math.max(0, B.rise[1] - B.rise[0] - (hi - lo));
+    for (const list of [isl.trees, isl.rocks, isl.bushes]) for (const o of list) if (Math.abs(o.x - x) < L.r + 2 && Math.abs(o.z - z) < L.r + 2 && near(o, L, LEDGE.clear)) return null;
+    for (const M of out) if (Math.hypot(M.x - x, M.z - z) < L.r + M.r + LEDGE.apart) return null;
+    return L;
+  };
+  for (const [list, kind] of [[foot, 'foot'], [shore, 'shore']]) for (const B of LEDGE.bands) {
+    const want = B[kind];
+    let got = 0;
+    for (let tries = 0; tries < want * 150 && got < want && list.length; tries++) {
+      const L = tryOne(list[Math.floor(R.next() * list.length)], kind, B);
+      if (L) { L.id = out.length; out.push(L); got++; }
+    }
+  }
+  return out;
+}
+const inLedge = (L, x, z) => {
+  const dx = x - L.x, dz = z - L.z; if (dx * dx + dz * dz > L.r * L.r) return false;
+  const c = Math.cos(L.yaw), s = Math.sin(L.yaw);
+  return Math.abs(dx * c + dz * s) <= L.len / 2 && Math.abs(-dx * s + dz * c) <= L.depth / 2;
+};
+export function ledgeAt(isl, x, z) {
+  for (const L of isl.ledges || []) if (inLedge(L, x, z)) return L;
+  return null;
+}
+export function standAt(isl, x, z) {
+  const L = ledgeAt(isl, x, z), g = heightAt(isl, x, z);
+  return L ? Math.max(g, L.top) : g;
+}
+// Where the segment a -> b ({x, z}) crosses a ledge's sides, nearest a first: { ledge, d (metres from
+// a), x, z (on the side), nx, nz (the side's outward normal, unit), up (true going up onto the ledge,
+// false coming down off it), rise (the top over the ground at that point: how far up or down), edge
+// (how far the point is from the nearer end of that side) }. A segment along a side or through a corner
+// exactly is counted on whichever side the clipping finds first.
+export function ledgeCrossings(isl, a, b) {
+  const out = [], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+  if (len < 1e-9) return out;
+  for (const L of isl.ledges || []) {
+    // the segment's nearest approach to the middle, against the bounding radius
+    const t0 = Math.max(0, Math.min(1, ((L.x - a.x) * dx + (L.z - a.z) * dz) / (len * len)));
+    if (Math.hypot(a.x + dx * t0 - L.x, a.z + dz * t0 - L.z) > L.r) continue;
+    const c = Math.cos(L.yaw), s = Math.sin(L.yaw);
+    const au = (a.x - L.x) * c + (a.z - L.z) * s, av = -(a.x - L.x) * s + (a.z - L.z) * c;
+    const du = dx * c + dz * s, dv = -dx * s + dz * c;
+    let tin = 0, tout = 1, fin = null, fout = null;
+    for (const [p, d, half, ax] of [[au, du, L.len / 2, 'u'], [av, dv, L.depth / 2, 'v']]) {
+      if (Math.abs(d) < 1e-12) { if (Math.abs(p) > half) { tin = 2; break; } continue; }
+      let t1 = (-half - p) / d, t2 = (half - p) / d, s1 = -1, s2 = 1;
+      if (t1 > t2) { [t1, t2] = [t2, t1]; [s1, s2] = [s2, s1]; }
+      if (t1 > tin) { tin = t1; fin = [ax, s1]; }
+      if (t2 < tout) { tout = t2; fout = [ax, s2]; }
+    }
+    if (tin > tout) continue;
+    const hit = (t, f, up) => {
+      const x = a.x + dx * t, z = a.z + dz * t, [ax, sg] = f;
+      const nx = ax === 'u' ? c * sg : -s * sg, nz = ax === 'u' ? s * sg : c * sg;
+      const along = ax === 'u' ? -(x - L.x) * s + (z - L.z) * c : (x - L.x) * c + (z - L.z) * s, half = ax === 'u' ? L.depth / 2 : L.len / 2;
+      out.push({ ledge: L, d: t * len, x, z, nx, nz, up, rise: L.top - heightAt(isl, x, z), edge: half - Math.abs(along) });
+    };
+    if (fin && tin > 0 && tin < 1) hit(tin, fin, true);
+    if (fout && tout < 1 && tout > 0) hit(tout, fout, false);
+  }
+  return out.sort((p, q) => p.d - q.d);
 }
 
 export function heightAt(isl, x, z) {

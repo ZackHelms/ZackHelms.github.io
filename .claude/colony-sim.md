@@ -1137,7 +1137,7 @@ The CD's answers (2026-12-06): fallen logs, low branches, rocks and ledges, and 
 build, all four; the router takes the quicker way, each obstacle costing its move's time plus a little
 effort. **This step does the first two as far as they exist on the island today**: the pieces of a
 fallen tree and of limbs cut off standing trees, lying on the ground or held up off it by a limb, and
-the low limbs still on standing trees. Rocks and ledges and built steps are next (TODO.md).
+the low limbs still on standing trees. Ledges followed on 2026-12-07 (§ Rock ledges); built steps are next (TODO.md).
 
 - **The kit's contract** (zmh-anim 7c23281, `passFor` / `passPlace` / `passPose` / `passCost`; the
   procedural-animation skill, "Hosting a pass: the placement contract"). sim.js asks `passFor` which
@@ -1196,10 +1196,58 @@ the save. Sim row: a walk aimed through a trunk goes round it a body breadth cle
 
 - **Assumed, not decided:** a boulder is walked round, not stepped up onto. The island's are at most
   0.47 m high and 1.3 m long, and zmh-anim's `step-up` is made for a ledge 3 m deep (it ends 1.5 m past
-  the edge, which would be past the far side of a boulder). Step-up and climb-up wait for ledges, which
-  the island does not have yet (item 5, the island).
+  the edge, which would be past the far side of a boulder). Step-up and climb-up are played on the
+  island's rock ledges (§ Rock ledges).
 - Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13 (9-20); seeds 31-60 30/30,
   median 13 (9-24).
+
+### Rock ledges (2026-12-07)
+
+The CD's answers (2026-12-07): ledges on **new islands only** (a saved game keeps the island it was
+started on), and built steps, both the scarp staircase and the shore steps, after them.
+
+- **The island is the kit's version 2** (zmh-3d 6db96b4, `genIsland(seed, { version })`): about 10 rock
+  ledges at the scarp's foot and 12 on the rocky shore, flat-topped boxes 4-9 m by 3-5 m, each a **step**
+  (every face 0.18-0.3 m), a **climb** (0.96-1.01 m) or **high** (1.2 m and more), four of each on the
+  shore and all high at the foot (never level enough there for the others). Everything else is version
+  1's bit for bit. `createSim(seed, { islandV })` makes the island (a new game `ISLAND_VERSION`); the save
+  keeps `islandV`, and `restore()` reads a save without it as version 1, so a game begun before the
+  ledges has none. Sim row: a version 1 save keeps no ledges, on the same ground and trees.
+- **Passes made for the height** (zmh-anim d9e0dec, moves v4): `step-up` 0.12-0.32 m, `climb-up` and
+  the new `climb-down` (the climb-up backwards, facing the face) 0.95-1.02 m, measured clean across those
+  ranges in the kit. Colony Sim passes `h` (the face's height over the scale) to `passPlace` and keeps it
+  in `s.pass.h`, so a reload plays the same pass.
+- **`ledgeAhead`** (sim.js), asked with the same 3 m look as the crossings and taking whichever is
+  nearer: the nearest side the leg crosses (`ledgeCrossings`), its pass from `passFor({ rise })` going up
+  or `passFor({ drop })` coming down, placed square to the side. A rise to 0.12 m and a drop to 0.45 m
+  are walked (the gait steps onto `surfaceAt`, which now includes a ledge's top). **Assumed, not
+  decided:** a ledge is gone up only where the way off it on that leg is passable too, never within 0.6
+  m of a corner, and with a load only by a step; otherwise, and where no pass fits, the walker goes
+  round by the corner (0.8 m out) that makes the way shortest. Coming down with no pass that fits, it
+  walks off.
+- **Turning round before a climb down.** A walker reaches the far edge facing the drop and the
+  climb-down starts facing the ledge, so every ledge pass starts with its clock below zero
+  (`TURN_S` 1.2 s for a half turn, less for less): the sim holds the settler at the start, and the rig
+  plays no pass until the clock reaches 0, so zmh-anim's gait turns the standing figure in place
+  (heading inertia, feet restepped). Sim row: a save taken mid-turn ends where the unbroken run did.
+- **The router** pays, in the nav cells under a ledge, the cheaper way across its depth (up one long
+  side and down the other, each pass's `passCost` at that height, a walked step free), or its depth at
+  1.6 m/s where no pass fits. Computed once per ledge list (`LEDGE_COST`, keyed on `isl.ledges`).
+- **Found on the way:** the walking pace read the router's cost (`nav.cost`) rather than the ground's
+  (`nav.base`), so every cell a fallen log or a ledge added its pass time to was walked several times
+  slower (0.05 m a tick past a ledge's edge against 0.33). The pace now comes from `nav.base`; the
+  surcharge is the router's price, paid in the pass. And after a pass the waypoints behind it were
+  skipped along the pass's facing, which is backwards for a climb down; now along its travel.
+- **Drawn** as zmh-materials' hewn basalt (`hewnMesh([len, H, depth], id + 101, rough)`, its corners
+  within 4 cm so the top stays flat), from the top down to 0.25 m into the lowest ground under it; one
+  mesh a ledge. The static upload names its meshes by key, and the ledges were at first counted but
+  never sent (`ledgesUp` now counts what is). The settler's shadow disc sits on `standAt`.
+- Rows (sim, `ledges`): version and save; a 0.22 m ledge stepped up and walked off; a 0.985 m ledge
+  climbed up, turned on, climbed down, standing on the top between with the ankles out of the rock; a
+  1.3 m ledge and a climbable one with a load walked round; the router's price; the mid-turn save.
+  Page: every ledge drawn as a mesh and sent to the GPU. Each negative-tested.
+- Measured with it (run.mjs, 30 days, version 2 islands and the pace fix): seeds 1-30 30/30, median
+  day 13 (9-19.8); seeds 31-60 30/30, median 12.4 (10-17.5).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

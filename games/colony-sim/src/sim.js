@@ -2,7 +2,7 @@
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
 import { makeRng, hashState } from './rng.js';
-import { genIsland, heightAt, coverAt, COVER } from './island-terrain.js';
+import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } from './island-terrain.js';
 import { makeNav, findPath, nearestPassable, setObstacles, WALK, NAV_CELL } from './nav.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
@@ -71,10 +71,13 @@ export function layoutOf(isl) {
 }
 
 /* ------------------------------ creation ------------------------------ */
+// opts.islandV: the island kit's version to make the island with (a new game the newest; a save the
+// one it was started on, so a game begun before the ledges keeps its island: the CD, 2026-12-07).
 export function createSim(seed, opts = {}) {
-  const isl = genIsland(seed), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
+  const islandV = opts.islandV ?? ISLAND_VERSION;
+  const isl = genIsland(seed, { version: islandV }), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
   const sim = {
-    v: SAVE_V, seed, tick: 0, t: 6 * HOUR, isl, nav, lay,
+    v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
@@ -350,7 +353,52 @@ function placeCrossing(sim, s, best, ux, uz) {
   const wall = name === 'step-over' || name === 'climb-over', at = { x: cx - (wall ? nx * p.r : 0), y: g, z: cz - (wall ? nz * p.r : 0) };
   const P = passPlace(name, at, Math.atan2(nz, nx), sc);
   if ((P.start.x - s.x) * nx + (P.start.z - s.z) * nz < 0.2) return null;   // already inside the start
-  return { name, at, yaw: P.yaw, sc, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+  return { d: best.d, name, at, yaw: P.yaw, sc, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
+// Getting up onto and down off the island's rock ledges (the CD, 2026-12-07: rocks and ledges, step up
+// or climb; new islands only): along the leg, the nearest side of a ledge within the look. Its pass is
+// zmh-anim's for the height there (passFor { rise } going up, { drop } coming down), made for that
+// height (passPlace's h), placed where the leg meets the side, square to it; a drop of up to 0.45 m and a
+// rise of up to 0.12 m are walked (the gait steps down or up onto surfaceAt). The walker squares up at
+// the start whatever angle it came at, turning on the spot first (s.pass.t starts below 0; the gait
+// turns a standing figure): a climb down starts on the top facing the ledge, so it turns round.
+// Assumed, not decided: a ledge is gone up only where the leg's way off it is passable too, never
+// within LEDGE_EDGE of a corner, and with a load only by a step up; otherwise, and where no pass fits
+// the height (zmh-anim's step-up fits 0.12-0.32 m, its climbs 0.95-1.02 m), the walker goes round the
+// ledge by its nearest corner. Coming down with no pass that fits, it walks off.
+const LEDGE_EDGE = 0.6, LEDGE_SIDE = 0.8, TURN_S = 1.2;
+function ledgeWay(s, c, sc) {
+  const name = c.up ? passFor({ rise: c.rise }, sc) : passFor({ drop: c.rise }, sc);
+  if (name === 'walk') return 'walk';
+  if (!name || c.edge < LEDGE_EDGE || (s.carry && !CARRY_PASSES.has(name))) return null;
+  return name;
+}
+function ledgeAhead(sim, s, q) {
+  const isl = sim.isl; if (!isl.ledges || !isl.ledges.length) return null;
+  const L = Math.hypot(q.x - s.x, q.z - s.z); if (L < 1e-6) return null;
+  const X = ledgeCrossings(isl, s, q), h = X[0];
+  if (!h || h.d > Math.min(L, PASS_LOOK)) return null;
+  const sc = (s.look && s.look.height) || 1;
+  let name = ledgeWay(s, h, sc);
+  if (name && h.up) { const out = X.find((c) => c.ledge === h.ledge && !c.up); if (out && !ledgeWay(s, out, sc)) name = null; }
+  if (!name) return h.up ? { d: h.d, way: roundLedge(sim, s, q, h.ledge) } : null;
+  if (name === 'walk') return null;
+  const at = { x: h.x, y: heightAt(isl, h.x, h.z), z: h.z }, yaw = Math.atan2(-h.nz, -h.nx), k = h.rise / sc;
+  const P = passPlace(name, at, yaw, sc, k);
+  return { d: h.d, name, at, yaw, sc, h: k, turn: true, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period };
+}
+// Round a ledge: the corner (LEDGE_SIDE out from it) that the walker can see and that makes the way on
+// shortest; the next look takes it on from there.
+function roundLedge(sim, s, q, Lg) {
+  const c = Math.cos(Lg.yaw), sn = Math.sin(Lg.yaw), a = Lg.len / 2 + LEDGE_SIDE, b = Lg.depth / 2 + LEDGE_SIDE;
+  let best = null, bd = Infinity;
+  for (const [u, v] of [[a, b], [a, -b], [-a, b], [-a, -b]]) {
+    const w = { x: Lg.x + u * c - v * sn, z: Lg.z + u * sn + v * c }, d0 = Math.hypot(w.x - s.x, w.z - s.z);
+    if (d0 < 0.5 || !Number.isFinite(sim.nav.costAt(w.x, w.z)) || ledgeCrossings(sim.isl, s, w).some((x) => x.ledge === Lg)) continue;
+    const d = d0 + Math.hypot(q.x - w.x, q.z - w.z);
+    if (d < bd) { bd = d; best = w; }
+  }
+  return best;
 }
 // One tick of a pass under way: the clock runs in real seconds at 1x, the settler moves from the start
 // to the end in step with it, and when it ends the walk goes on from the end (waypoints the pass has
@@ -358,6 +406,7 @@ function placeCrossing(sim, s, best, ux, uz) {
 function advancePass(sim, s, dt) {
   const P = s.pass;
   P.t = Math.min(P.period, P.t + dt / REAL_S);
+  if (P.t < 0) { s.x = P.start.x; s.z = P.start.z; s.yaw = P.yaw; s.speed = 0; s.act = 'pass'; return; }   // turning to face it
   const k = P.t / P.period;
   s.x = P.start.x + (P.end.x - P.start.x) * k; s.z = P.start.z + (P.end.z - P.start.z) * k;
   s.yaw = P.yaw; s.speed = 0; s.act = 'pass';
@@ -365,7 +414,9 @@ function advancePass(sim, s, dt) {
   s.pass = null;
   const st = s.task && s.task.steps[s.task.i];
   if (st && st.do === 'go' && st.path) {
-    const nx = Math.cos(P.yaw), nz = Math.sin(P.yaw);
+    // the way the pass went (a climb down faces back the way it goes), past the waypoints behind it
+    const tx = P.end.x - P.start.x, tz = P.end.z - P.start.z, tl = Math.hypot(tx, tz) || 1;
+    const nx = tl > 1e-6 ? tx / tl : Math.cos(P.yaw), nz = tl > 1e-6 ? tz / tl : Math.sin(P.yaw);
     while (st.pi < st.path.length - 1 && (st.path[st.pi].x - P.at.x) * nx + (st.path[st.pi].z - P.at.z) * nz < 0.5) st.pi++;
   }
 }
@@ -385,7 +436,9 @@ function moveAlong(sim, s, step, dt) {
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
-  const terrain = sim.nav.costAt(s.x, s.z);
+  // the pace of the ground itself (nav.base): what a log or a ledge adds to a cell (setObstacles) is
+  // the router's price for its pass, paid in the pass's own time, not a slower walk round it
+  const c0 = sim.nav.cellOf(s.x, s.z), terrain = c0 < 0 ? Infinity : sim.nav.base[c0];
   const mob = Math.max(0.45, Math.min(1, eff(s.m.energy) * 0.5 + 0.5) * Math.min(1, eff(s.m.health) * 0.6 + 0.4));
   let sp = (step.run ? 2.2 : 1) * WALK * mob / (Number.isFinite(terrain) ? terrain : 2.5) * (s.carry ? (s.carry.drag ? DRAG_PACE : 0.85) : 1) * (s.persevere ? 0.5 : 1);
   if (isDark(sim)) sp *= 0.85;
@@ -399,8 +452,10 @@ function moveAlong(sim, s, step, dt) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
       const w = detourAhead(sim, s, step.path[step.pi]);
       if (w) step.path.splice(step.pi, 0, w);
-      const c = crossingAhead(sim, s, step.path[step.pi]);
-      if (c) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
+      const c0 = crossingAhead(sim, s, step.path[step.pi]), g = ledgeAhead(sim, s, step.path[step.pi]);
+      const c = g && (!c0 || g.d < c0.d) ? g : c0;
+      if (c && c.way) step.path.splice(step.pi, 0, c.way);
+      else if (c && c.name) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
     }
   }
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -409,7 +464,9 @@ function moveAlong(sim, s, step, dt) {
       // at the start of a pass: it takes over from here (execStep plays it)
       s.x = q.x; s.z = q.z; moved += d; step.pi++;
       const c = step.cross; step.cross = null; step.look = null;
-      s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: 0 };
+      const turn = c.turn ? -TURN_S * Math.abs(Math.atan2(Math.sin(c.yaw - s.yaw), Math.cos(c.yaw - s.yaw))) / Math.PI : 0;
+      s.pass = { name: c.name, at: c.at, yaw: c.yaw, sc: c.sc, start: c.start, end: c.end, period: c.period, t: turn };
+      if (c.h != null) s.pass.h = c.h;
       s.speed = moved / dt; s.act = 'pass'; s.yaw = c.yaw;
       return 'go';
     }
@@ -837,9 +894,34 @@ export function updateObstacles(sim) {
       if (c >= 0) extra.set(c, Math.max(extra.get(c) || 0, add));
     }
   }
+  for (const [c, v] of ledgeCosts(sim)) extra.set(c, Math.max(extra.get(c) || 0, v));
   setObstacles(sim.nav, extra);
   setFallen(lying);
   setAcross(sim, lying);
+}
+
+// What a ledge costs the router (the CD: shortest with a cost), in the nav cells under it: over it the
+// cheaper way across its depth (up one long side and down the other, each pass's time, a walked step
+// free), or where neither way has a pass, the time to walk round (its depth at 1.6 m/s). Once an island.
+const LEDGE_COST = new WeakMap();
+function ledgeCosts(sim) {
+  const isl = sim.isl;
+  const was = LEDGE_COST.get(isl);
+  if (was && was.of === isl.ledges) return was.map;
+  const out = new Map();
+  for (const Lg of isl.ledges || []) {
+    const c = Math.cos(Lg.yaw), sn = Math.sin(Lg.yaw), P = (u, v) => ({ x: Lg.x + u * c - v * sn, z: Lg.z + u * sn + v * c });
+    const A = P(0, -Lg.depth / 2), B = P(0, Lg.depth / 2), rA = Lg.top - heightAt(isl, A.x, A.z), rB = Lg.top - heightAt(isl, B.x, B.z);
+    const pay = (n, h) => (n === 'walk' ? 0 : n ? passCost(n, 1.4, h) : Infinity);
+    const over = Math.min(pay(passFor({ rise: rA }), rA) + pay(passFor({ drop: rB }), rB), pay(passFor({ rise: rB }), rB) + pay(passFor({ drop: rA }), rA));
+    const add = (Number.isFinite(over) ? over : Lg.depth / 1.6) * PASS_COST_UNIT;
+    for (let u = -Lg.len / 2; u <= Lg.len / 2 + 1e-9; u += 1) for (let v = -Lg.depth / 2; v <= Lg.depth / 2 + 1e-9; v += 1) {
+      const p = P(u, v), k = sim.nav.cellOf(p.x, p.z);
+      if (k >= 0) out.set(k, Math.max(out.get(k) || 0, add));
+    }
+  }
+  LEDGE_COST.set(isl, { of: isl.ledges, map: out });
+  return out;
 }
 
 export function completeSite(sim, x, s) {
@@ -996,11 +1078,12 @@ export function validateSnap(o) {
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
   for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
   if (o.v !== SAVE_V) bad('version ' + o.v);
+  if (o.islandV != null && o.islandV !== 1 && o.islandV !== 2) bad('island version ' + o.islandV);
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h)))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
@@ -1017,8 +1100,9 @@ export function validateSnap(o) {
 }
 export function restore(snap) {
   validateSnap(snap);
-  const sim = createSim(snap.seed);
+  const sim = createSim(snap.seed, { islandV: snap.islandV ?? 1 });   // a save from before the ledges: version 1
   for (const k in snap) if (k !== 'R') sim[k] = snap[k];
+  sim.islandV = sim.isl.version;
   for (const k in snap.R) sim.R[k].load(snap.R[k]);
   const defs = [...FOUNDERS, ...NEWCOMERS];
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;

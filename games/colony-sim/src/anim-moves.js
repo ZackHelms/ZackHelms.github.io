@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7c23281 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 6db96b4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 3;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 4;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -838,6 +838,7 @@ function climbUpScript(S) {
       return b;
     },
     end: wb.t, x: wb.x, y: h,
+    mount: [t0, t0 + 3.55],   // standing before the face, and standing on the top before walking on
   };
 }
 
@@ -846,14 +847,25 @@ function walkScript() {
   return { feet: { L: w.L, R: w.R }, body: curve(withBody(w.keys)), end: w.t, x: w.x };
 }
 
-// A pass: its script made once, posed at t (held at the end once it is over).
+// A pass: its script made once (once a height, for a pass made for the height it meets), posed at t
+// (held at the end once it is over).
 const scripts = new Map();
-function scriptOf(name) {
-  if (!scripts.has(name)) scripts.set(name, MOVES[name].script());
-  return scripts.get(name);
+function scriptOf(name, h) {
+  const key = h == null ? name : `${name}@${h.toFixed(4)}`;
+  if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
+  return scripts.get(key);
 }
-function pass(name, t, s) {
-  const W = scriptOf(name), B = { ...BODY, ...W.body(t) };
+// The height a pass is made for: null for its own prop, else h if the pass is made for heights and h
+// lies in its fit (the heights it was measured clean at, tests/moves.test.mjs), else an error.
+function fitted(name, h) {
+  if (h == null) return null;
+  const F = MOVES[name].fit;
+  if (!F) throw new Error(`move: "${name}" is not made for a height`);
+  if (!(h >= F[0] - 1e-9 && h <= F[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it fits ${F[0]}-${F[1]} m)`);
+  return h;
+}
+function pass(name, t, s, h = null) {
+  const W = scriptOf(name, h), B = { ...BODY, ...W.body(t) };
   const { J, contacts } = poseOf(s, t, B, W.feet, W.hands);
   const items = MOVES[name].items ? MOVES[name].items(J, t, s) : [];
   return { J, items, contacts };
@@ -953,24 +965,45 @@ export const MOVES = {
   'crawl-under': { loop: false, obstacle: KNEE_POLE, script: crawlScript, fn: (t, s) => pass('crawl-under', t, s) },
   'step-over': { loop: false, obstacle: SHIN_WALL, script: () => stepOverScript(SHIN_WALL), fn: (t, s) => pass('step-over', t, s) },
   'climb-over': { loop: false, obstacle: WAIST_WALL, script: () => climbOverScript(WAIST_WALL), fn: (t, s) => pass('climb-over', t, s) },
-  'step-up': { loop: false, obstacle: SHIN_LEDGE, script: () => stepUpScript(SHIN_LEDGE), fn: (t, s) => pass('step-up', t, s) },
+  'step-up': { loop: false, obstacle: SHIN_LEDGE, fit: [0.12, 0.32], script: () => stepUpScript(SHIN_LEDGE), made: (h) => stepUpScript({ ...SHIN_LEDGE, h }), fn: (t, s, h) => pass('step-up', t, s, fitted('step-up', h)) },
   stairs: { loop: false, obstacle: STAIRS, script: () => stepUpScript(STAIRS), fn: (t, s) => pass('stairs', t, s) },
-  'climb-up': { loop: false, obstacle: WAIST_LEDGE, script: () => climbUpScript(WAIST_LEDGE), fn: (t, s) => pass('climb-up', t, s) },
+  'climb-up': { loop: false, obstacle: WAIST_LEDGE, fit: [0.95, 1.02], script: () => climbUpScript(WAIST_LEDGE), made: (h) => climbUpScript({ ...WAIST_LEDGE, h }), fn: (t, s, h) => pass('climb-up', t, s, fitted('climb-up', h)) },
+  // Climbing down a waist-high ledge is the climb-up backwards, from standing on the top to standing
+  // before the face (its walks on and off left out): facing the face all the way, as people climb down
+  // a ledge that high, lowering on the hands. Placed like the climb-up of the same face.
+  'climb-down': { loop: false, obstacle: WAIST_LEDGE, fit: [0.95, 1.02], reverse: 'climb-up',
+    fn: (t, s, h) => { const k = fitted('climb-down', h), [a, b] = scriptOf('climb-up', k).mount; return pass('climb-up', b - Math.min(Math.max(0, t), b - a), s, k); } },
 };
-// A pass's period and travel come from its script.
+// Where a pass starts and ends, and how long it takes, for a pass made for height h (null: its own
+// prop): { period, from (the pelvis's place on the floor when it starts, in move space: (START, 0) but
+// for a pass that runs backwards), travel (from there to where it ends) }, and for a pass that runs
+// backwards back: { of, from }: its pose at t is that of `of` at from - t.
+export function passSpan(name, h = null) {
+  const M = MOVES[name];
+  if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
+  const k = M.fit ? fitted(name, h) : null;
+  if (!M.reverse) { const W = scriptOf(name, k); return { period: W.end, from: V(START, 0, 0), travel: V(W.x - START, W.y || 0, 0) }; }
+  const W = scriptOf(M.reverse, k), [a, b] = W.mount, top = W.y;
+  const xa = pass(M.reverse, a, 1, k).J[0].x, xb = pass(M.reverse, b, 1, k).J[0].x;
+  return { period: b - a, from: V(xb, top, 0), travel: V(xa - xb, -top, 0), back: { of: M.reverse, from: b } };
+}
+// A pass's period and travel at its own prop.
 for (const [name, M] of Object.entries(MOVES)) {
   if (M.loop) { M.travel = V(0, 0, 0); continue; }
-  Object.defineProperty(M, 'period', { get: () => scriptOf(name).end, enumerable: true });
-  Object.defineProperty(M, 'travel', { get: () => { const W = scriptOf(name); return V(W.x - START, W.y || 0, 0); }, enumerable: true });
+  Object.defineProperty(M, 'period', { get: () => passSpan(name).period, enumerable: true });
+  Object.defineProperty(M, 'travel', { get: () => passSpan(name).travel, enumerable: true });
 }
 void poleItems;
 
 // The pose of a move at time t (seconds) for a figure of scale s: { J, items, contacts }.
-// A cycle loops on its period; a pass holds its last frame after it ends.
-export function move(name, t, s = 1) {
+// A cycle loops on its period; a pass holds its last frame after it ends. h: the height a pass made
+// for heights (MOVES[name].fit: step-up, climb-up, climb-down) is made for, at scale 1; null for its prop.
+export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  return M.fn(M.loop ? t : Math.min(Math.max(0, t), M.period), s);
+  if (h != null && !M.fit) throw new Error(`move: "${name}" is not made for a height`);
+  if (M.loop) return M.fn(t, s);
+  return M.fn(Math.min(Math.max(0, t), passSpan(name, h).period), s, h);
 }
 
 /* ============================== HOSTING A PASS ============================== */
@@ -982,20 +1015,24 @@ export function move(name, t, s = 1) {
 // ends (travel on from there), and passPose the whole pose at time t in the world, the pass's flat
 // ground laid at `at.y`. A host walks its figure to the start, plays the pass, then walks on from the
 // end; the pass's own walk-in and closing step are part of it (it starts and ends standing).
-export function passPlace(name, at, yaw, s = 1) {
+// h: for a pass made for heights (step-up, climb-up, climb-down), the ledge's height over at.y at scale
+// 1 (in its fit; passFor names only a pass that fits); null plays it at its own prop's height. The
+// climb-down takes the at and yaw of the climb-up of the same face (yaw into the ledge): it starts on
+// the top and ends on the ground before the face, facing the face throughout.
+export function passPlace(name, at, yaw, s = 1, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passPlace: "${name}" is not a pass`);
-  const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-fw.z, 0, fw.x), T = M.travel;
-  const start = V(at.x + fw.x * START * s, at.y, at.z + fw.z * START * s);
-  const end = V(start.x + fw.x * T.x * s, at.y + T.y * s, start.z + fw.z * T.x * s);
+  const fw = V(Math.cos(yaw), 0, Math.sin(yaw)), rt = V(-fw.z, 0, fw.x), G = passSpan(name, h), F = G.from, T = G.travel;
+  const start = V(at.x + fw.x * F.x * s, at.y + F.y * s, at.z + fw.z * F.x * s);
+  const end = V(start.x + fw.x * T.x * s, start.y + T.y * s, start.z + fw.z * T.x * s);
   // move space (the figure at the origin facing +x, the obstruction at x = 0) to the world
   const dir = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
   const point = (p) => { const q = dir(p); return V(at.x + q.x, at.y + q.y, at.z + q.z); };
-  return { name, start, end, yaw, period: M.period, dir, point };
+  return { name, h, start, end, yaw, period: G.period, dir, point };
 }
 // The pose of a placed pass (from passPlace) at t seconds: move()'s { J, items, contacts } in the world.
 export function passPose(place, t, s = 1) {
-  const r = move(place.name, t, s), W = place.point, D = place.dir;
+  const r = move(place.name, t, s, place.h ?? null), W = place.point, D = place.dir;
   const J = r.J.map(W);
   if (r.J.hands) { const h = (x) => x && { ...x, dir: D(x.dir), thumb: D(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
   const pt = (k) => (v) => (v && v.x != null ? W(v) : v);
@@ -1005,19 +1042,25 @@ export function passPose(place, t, s = 1) {
 // Which pass gets past an obstruction, from its heights over the ground at scale s (metres at scale 1,
 // for a 1.75 m figure): { under, top } for a thing across the way (under its underside, 0 for a thing
 // lying on the ground; top its highest point), { rise } for a step up in the ground (a ledge, a rock),
-// { stairs: true } for a flight. Returns the move's name, 'walk' for a thing the walk clears (a ledge
-// under a stride's clearance; a bar above the head), or null for one no move gets past (a wall over
-// the waist, a ledge over the waist; going down is not a move: a host walks down a step of up to
-// STEP_DOWN and treats a higher one as null). The thresholds sit between the passes' own props
-// (SHIN_WALL 0.30, WAIST_WALL 0.95, the poles at 0.5, 1.12 and 1.54): assumed, not measured on people.
-export const PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOver: 1.05, headroom: 1.8, duckHead: 1.42, duckChest: 1.0, crawl: 0.42, stepUp: 0.45, climbUp: 1.05 });
+// { drop } for a step down off one, { stairs: true } for a flight. Returns the move's name, 'walk' for
+// a thing the walk clears (a ledge under a stride's clearance or a drop of up to STEP_DOWN, which the
+// gait walks down; a bar above the head), or null for one no move gets past (a wall over the waist; a
+// ledge or a drop no pass is made for: step-up fits rises of 0.12-0.32 m and climb-up and climb-down
+// 0.95-1.02 m, measured clean at those heights; between them nothing does yet). The thresholds for
+// things across the way sit between the passes' own props (SHIN_WALL 0.30, WAIST_WALL 0.95, the poles at
+// 0.5, 1.12 and 1.54): assumed, not measured on people.
+export const PASS_LIMITS = Object.freeze({ stride: 0.12, stepOver: 0.45, climbOver: 1.05, headroom: 1.8, duckHead: 1.42, duckChest: 1.0, crawl: 0.42, stepUp: 0.32, climbFrom: 0.95, climbUp: 1.02 });
 export const STEP_DOWN = 0.45;
 export function passFor(o, s = 1) {
   const L = PASS_LIMITS, h = (v) => v / s;
   if (o.stairs) return 'stairs';
   if (o.rise != null) {
     const r = h(o.rise);
-    return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r <= L.climbUp ? 'climb-up' : null;
+    return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r >= L.climbFrom && r <= L.climbUp ? 'climb-up' : null;
+  }
+  if (o.drop != null) {
+    const d = h(o.drop);
+    return d <= STEP_DOWN ? 'walk' : d >= L.climbFrom && d <= L.climbUp ? 'climb-down' : null;
   }
   const under = h(o.under || 0), top = h(o.top);
   if (under >= L.headroom) return 'walk';
@@ -1029,11 +1072,12 @@ export function passFor(o, s = 1) {
 // What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
 // pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
 // stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
-export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3 });
-export function passCost(name, speed = 1.4) {
+export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'climb-up': 3, 'climb-down': 2 });
+export function passCost(name, speed = 1.4, h = null) {
   const M = MOVES[name];
   if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);
-  return Math.max(0, M.period - Math.abs(M.travel.x) / speed) + PASS_EFFORT[name];
+  const G = passSpan(name, h);
+  return Math.max(0, G.period - Math.abs(G.travel.x) / speed) + PASS_EFFORT[name];
 }
 
 // Capsules for checks: [a, b, r] per body part (scale s), close to the skinned mesh's surface; the
