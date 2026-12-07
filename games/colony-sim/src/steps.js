@@ -1,6 +1,6 @@
 // steps.js - the steps the settlers build up the scarp (the CD, 2026-12-07: "Both": the scarp
 // staircase first, a goals-board job, climbed with zmh-anim's stairs and used by the router when it
-// is quicker; the shore steps next). Colony Sim's glue: where the flight goes on this island, the
+// is quicker; the shore steps were dropped the same day). Colony Sim's glue: where the flight goes on this island, the
 // treads it is made of, and the two ways it adds to the walking map. The climbing is zmh-anim's
 // (`stairs` and `stairs-down`, made for the flight that is there: moves version 5).
 //

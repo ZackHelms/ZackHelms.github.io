@@ -407,7 +407,7 @@ and every call made for them: `.claude/colony-sim.md`.
      look, bathe, eat and sit on the ground or a log, cross-legged by habit): vendored by
      `tools/vendor-anim.mjs`, `.claude/colony-sim.md` § Motion. *Done 2026-12-06 for setting a
      load down and the carrying arms*: zmh-anim's `carryArms` and `setDownArms` (moves version 3),
-     worn on the gait. *Done 2026-12-06 for fallen logs and low limbs*: a walk across a piece lying on the ground or held up off it plays zmh-anim's pass for its height, and a standing tree's limb at head height is ducked under (`.claude/colony-sim.md` § Crossings). *2026-12-07*: trunks and loose rocks are walked round (§ Walking round trunks and rocks; a boulder is walked round, not stepped onto: assumed, not decided). *2026-12-07*: rock ledges on new islands (the island kit's version 2), stepped up, climbed up and down or walked round (§ Rock ledges). *2026-12-07*: steps up the scarp, a goals-board job the leader adds after phase 1, built from the scarp's own rock, climbed with zmh-anim's stairs made for the flight (moves version 5) and taken by the router where quicker; the hunter goes up them to look out (§ Steps up the scarp). Left: the shore steps (the CD, 2026-12-07). **The CD's answers (2026-12-06):**
+     worn on the gait. *Done 2026-12-06 for fallen logs and low limbs*: a walk across a piece lying on the ground or held up off it plays zmh-anim's pass for its height, and a standing tree's limb at head height is ducked under (`.claude/colony-sim.md` § Crossings). *2026-12-07*: trunks and loose rocks are walked round (§ Walking round trunks and rocks; a boulder is walked round, not stepped onto: assumed, not decided). *2026-12-07*: rock ledges on new islands (the island kit's version 2), stepped up, climbed up and down or walked round (§ Rock ledges). *2026-12-07*: steps up the scarp, a goals-board job the leader adds after phase 1, built from the scarp's own rock, climbed with zmh-anim's stairs made for the flight (moves version 5) and taken by the router where quicker; the hunter goes up them to look out (§ Steps up the scarp). The shore steps were dropped (the CD, 2026-12-07): the settlers bathe and fish from the landing beach. **The CD's answers (2026-12-06):**
      - **Obstacles, all four kinds:** fallen logs (step over a thin one, vault a waist-high one),
        low branches across a path (duck at head or chest height, crawl at knee height), rocks and
        ledges (step up, mantle a high one) and steps the settlers build themselves (stairs; a
@@ -437,6 +437,81 @@ and every call made for them: `.claude/colony-sim.md`.
      first runtime module, `lib/ambient.mjs` (the same sounds baked to samples, a seeded scheduler, a
      small WebAudio player), vendored as `src/synth-ambient.js` by `tools/vendor-synth.mjs`; `audio.js`
      keeps the context, the mute and the master. A drive row checks the page hands it numbers.
+- [colony-sim] **Phases 2 and 3: the rowboat, the pier, exploring, paths and a camp by fresh water**
+  (the CD's brief, 2026-12-07; not started; plan and open questions below). The brief, verbatim:
+  > I think it's realistic enough to have settlers initially bathe and fish directly in the ocean near
+  > where they initially land. Let's add a row boat that brings them (any settlers and their equipment)
+  > in from ocean to base camp landing area. This beach must always be suitable as a place where the
+  > boat can easily park from the water onto the land, which means it's also necessarily a suitable
+  > spot spot for them to enter the water for fishing or bathing as needed. There can be one person
+  > always on the boat rowing, and that person can take the boat away when they are done unloading.
+  >
+  > In phase two, one of the things they can build with logs and planks is a simple pier with a ladder
+  > that facilitates things like fishing in slightly deeper water with spear or in later phases with a
+  > net (which they will be able to create with rope from plant fibers, rope can be used in phase one
+  > also to bind logs together when basic stacking/tension/pressure methods are not sufficient for
+  > holding a log structure together.
+  >
+  > In phase two, let's add a goal of exploring the island to see if they can find freshwater, like a
+  > pond or stream with running freshwater that would provide A place to swim for recreation which
+  > could increase fun and comfort and sanity or whatever, also, they could bathe here and and get
+  > cleaner than bathing in the ocean, but one of their goals in the beginning of phase three will be
+  > to create three shower stalls. that have a water reservoir above that is filled via bucket and a
+  > wooden hand lever can be used to turn off or on the water valve at the top, which when open, let
+  > water flow through a piece of wood with holes drilled in it using the hand drill (that should come
+  > in the phase two boat).
+  >
+  > Face two should focus on exploring in order to identify points of interest, like freshwater pond,
+  > waterfall, cave, clusters of harvestable food sources (lets have a few varieties: raspberry
+  > bushes, blueberries, bananas), etc. Once one of these POIs has been identified, it is made known
+  > to the leader and they begin working on clearing a nicer path from base camp to P.O.I, in order to
+  > make travel to and from easier. Clearing the past might involve removing low-hanging branches from
+  > trees or clearing away other foliage like bushes. Then the path can be hardened to prevent grass
+  > from growing there by using tools like a hand tiller and rake to dislodge grasses from the dirt and
+  > cleared them away, leaving only dirt, then spread gravel and compact it with a tamper. Any tools
+  > that I mentioned that they don't already have should naturally arrive on the boat for the phase
+  > where they are intended to be used, and retroactively include this in games that have already
+  > started. The final step for the pathways can be to put logs along the left and right edges of the
+  > gravel path.
+  >
+  > So with phase two, they can start by building a small pier/dock area, and others can explore for 5
+  > POIs (fresh water area, & 4 harvestable flora areas), and build pathways to different POIs. Once
+  > they find freshwater source, they will build gets using planks and rope in order to carry potable
+  > water back to camp
+  >
+  > Phase 3 can begin with creation of a main camp near the freshwater source with a campfire,
+  > showers, & cabins. They can choose to sleep on the ground near this freshwater source, instead of
+  > having to travel back-and-forth to the original base camp in order to save travel time at the
+  > expense of discomfort.
+
+  Where it meets the game as it is (2026-12-07): the founders start on the beach (no boat yet); phase 1
+  ends with the call, and a boat (unmodelled) lands four newcomers, rations and the phase 2 tool crate
+  3 hours later; the hunter already explores for the pond in phase 1 and the settlers swim there, and
+  the steps up the scarp wait on it; huts and beds were moved to phase 2 (2026-12-05); berry bushes
+  exist (one kind). **The CD's answers (2026-12-07):** one rowboat for every trip (the founders on
+  day 1, the call's newcomers, rations and tools, every later delivery), its rower taking it away once
+  unloaded; **phase 1 exploring stays** (the hunter may find the pond in phase 1, as now; phase 2's
+  exploring goal finds what is still unfound); **four points of interest**, fresh water and one patch
+  each of raspberries, blueberries and bananas ("I miscounted... 4 pois is fine"); **huts and beds
+  become phase 3's cabins** (no separate huts). Proposed steps, each one shippable, every new block
+  plugin-first (ADR 0001):
+  1. **The rowboat and its rower**: zmh-3d boat mesh, zmh-anim rowing and stepping out over the
+     gunwale, the island kit guaranteeing a landing beach; the founders row in on day 1 and every
+     delivery (the call's included) comes the same way, the rower rowing off once it is unloaded.
+  2. **Rope from plant fibres** (phase 1): gathering fibre, twisting rope, rope binding logs where a
+     build needs it.
+  3. **The phase 2 boat's tools**, retroactive for started games: hand drill, hand tiller, rake,
+     tamper (and buckets' makings) as zmh-3d hand tools with zmh-anim acts.
+  4. **The pier with a ladder** (logs, planks, rope): spear fishing in deeper water from it; the net
+     later.
+  5. **Exploring for the four points of interest**: fresh water and a patch each of raspberries,
+     blueberries and bananas (zmh-flora); the waterfall and the cave too, outside the four; each one
+     found goes to the leader.
+  6. **Paths to them**: clear limbs and bushes, till, rake, gravel, tamp, logs along both edges.
+  7. **Buckets** of planks and rope, carrying drinking water to camp.
+  8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
+     reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
+     the walk.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

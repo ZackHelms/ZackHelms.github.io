@@ -1138,7 +1138,7 @@ The CD's answers (2026-12-06): fallen logs, low branches, rocks and ledges, and 
 build, all four; the router takes the quicker way, each obstacle costing its move's time plus a little
 effort. **This step does the first two as far as they exist on the island today**: the pieces of a
 fallen tree and of limbs cut off standing trees, lying on the ground or held up off it by a limb, and
-the low limbs still on standing trees. Ledges followed on 2026-12-07 (§ Rock ledges), then the steps up the scarp (§ Steps up the scarp); the shore steps are next (TODO.md).
+the low limbs still on standing trees. Ledges followed on 2026-12-07 (§ Rock ledges), then the steps up the scarp (§ Steps up the scarp). The shore steps were dropped (the CD, 2026-12-07: the settlers bathe and fish from the landing beach).
 
 - **The kit's contract** (zmh-anim 7c23281, `passFor` / `passPlace` / `passPose` / `passCost`; the
   procedural-animation skill, "Hosting a pass: the placement contract"). sim.js asks `passFor` which
@@ -1254,7 +1254,10 @@ started on), and built steps, both the scarp staircase and the shore steps, afte
 
 The CD's answer (2026-12-07): built steps, **both**, the scarp staircase first and the shore steps after
 it; a goals-board job, climbed with zmh-anim's stairs, taken by the router where it is quicker. The
-shore steps are next (TODO.md).
+shore steps were then **dropped** (the CD, later the same day): the camp's beach already runs down to
+the sea (measured on seeds 1, 3 and 5: about 48 m of walkable sand from camp to the waterline; the only
+drops at the sea are banks of 1.2-1.8 m straight into the water), and the CD chose to have the
+settlers bathe and fish from the landing beach, with a pier for deeper water in phase 2 (TODO.md).
 
 - **zmh-anim moves version 5** (zmhstudio 76225ed): `stairs` is made for a **flight**, `{ rises, tread }`,
   each rise 0.1-0.2 m or 0 for a landing inside it, treads 0.25-0.32 m, up to 400; and `stairs-down`
