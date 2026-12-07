@@ -1,7 +1,7 @@
 // ui.js — the DOM around the canvas: control panel (clock, speed, follow), the goals board
 // (control A), the settler panel with their plan (control B), speech bubbles, overlays.
 // Panels are rebuilt from signatures, in parts, never while a pointer is down in them.
-import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, hhmm } from './data.js';
+import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LIST, hhmm } from './data.js';
 import { countOf, describe, isLog, LOGS } from './materials.js';
 import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf } from './sim.js';
 import { lessonParam, forecastNeeds } from './brain.js';
@@ -200,7 +200,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 <p>Day ${sim.phase1.day}: phase 1 is done. The camp sleeps ${PHASE1_SLEEPS}, has three days of food in store and a tool bench, and everyone has stayed in good shape for two days running.</p>
 <p><b>Built:</b> ${esc(built.join(', '))}<br><b>Logs in storage:</b> ${esc(Object.entries(logs).map(([k, n]) => n + ' ' + k).join(', ') || 'none')}</p>
 <p>${S.map((s) => `<b>${esc(s.name)}</b>: ${Object.keys(s.lessons).length} lessons, lowest ${Math.round(s.stats.lowest)}% (${s.stats.lowWhat})`).join('<br>')}</p>
-<p class="role">The call asks for four more settlers, with rations, and a crate of tools for phase 2: a sledgehammer, a hand planer and large saws.</p>
+<p class="role">The call asks for four more settlers, with rations, and a crate of tools for phase 2: ${CRATE_LIST}.</p>
 <div style="display:flex;gap:12px;margin-top:20px"><button class="btn alt" id="ov-ok">Not yet</button><button class="btn" id="ov-call" style="margin-left:auto">Make the call</button></div>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
     $('#ov-call').addEventListener('click', () => { api.input({ type: 'call' }); hideOverlay(); });

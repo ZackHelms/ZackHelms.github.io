@@ -125,13 +125,17 @@ export const ARRIVAL_HOURS = 3;              // game hours from the call to the 
 export const ROWER = { name: 'The boatman', look: { body: 'workwear', skin: '#a8774f', hair: '#7a7a74', hairStyle: 'short', beard: true, shirt: '#2c3e57', pants: '#3b3a36', boots: '#2a1f17', hat: '#23344a', height: 1.0, width: 1.04 } };
 
 // Tools (CD): one indestructible set whose effectiveness wears from 100% to 50%. The crate the boat
-// brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2.
+// brings (CD) adds a sledgehammer, a hand planer and large saws for phase 2, and (the CD's phase 2
+// brief, 2026-12-07) a brace and bit (the hand drill), a twist tiller, a rake and a tamper for the pier
+// and the paths: zmh-3d's hand tools v2, worked with zmh-anim's drill, till, rake and tamp. CRATE_LIST
+// is how the call and the landing name them.
 // how deep the sea is where a settler washes: zmh-anim's bathe move stands in water WATER_Y (0.55 m)
 // deep, so the bath spot is where the sea floor is that far under the surface (y = 0). The CD's call,
 // 2026-12-06: wade into the sea
 export const BATH_DEPTH = 0.55;
 export const TOOLS = ['axe', 'pick', 'hammer', 'knife', 'spear'];
-export const CRATE_TOOLS = ['sledge', 'planer', 'saw'];
+export const CRATE_TOOLS = ['sledge', 'planer', 'saw', 'brace', 'tiller', 'rake', 'tamper'];
+export const CRATE_LIST = 'a sledgehammer, a hand planer, large saws, a brace and bit, a twist tiller, a rake and a tamper';
 
 // Buildings; f = metres toward the island's interior from the campfire, r = metres to its right.
 // What each costs is counted off its parts (structures.js), never written here.

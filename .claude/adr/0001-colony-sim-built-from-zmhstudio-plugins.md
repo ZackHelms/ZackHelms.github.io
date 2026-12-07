@@ -65,7 +65,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   passengers' way out over the bow) is the same kind of placement over zmh-3d's boats kit, island v3's
   beach and zmh-anim's `row` and `sit-boat`, all built upstream first. Rope (2026-12-07) is the same:
   zmh-materials' `rope.mjs` and zmh-anim's `make-rope` and `lash` were built upstream first;
-  `structures.js` only says which joints are lashed.
+  `structures.js` only says which joints are lashed. The pier and path tools (2026-12-07: a brace,
+  a tiller, a rake, a tamper, and the acts that work them) went into zmh-3d's hand tools v2 and
+  zmh-anim's tool use v2 first; Colony Sim only puts them in the crate. The hand-tool kit now has
+  its own copier, `tools/vendor-handtools.mjs`, like the other kits.
 
 ## Future considerations
 

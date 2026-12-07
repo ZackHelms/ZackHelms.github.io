@@ -510,8 +510,10 @@ and every call made for them: `.claude/colony-sim.md`.
      the fire (zmh-anim's `make-rope`, on a log or cross-legged), three lengths a sitting, by the leader
      and the architect; a builder lashes each lean-to's post tops and the drying rack's A-frame heads
      standing at the joint (`lash`); zmh-materials' `lashMesh` draws them, coils in storage.
-  3. **The phase 2 boat's tools**, retroactive for started games: hand drill, hand tiller, rake,
-     tamper (and buckets' makings) as zmh-3d hand tools with zmh-anim acts.
+  3. **The phase 2 boat's tools**, retroactive for started games (*done 2026-12-07*): a brace and bit
+     (the hand drill), a twist tiller, a bow rake and a hand tamper as zmh-3d hand tools v2, with
+     zmh-anim's tool use v2 acts `drill`, `till`, `rake` and `tamp`; in the call's crate, and in an
+     older save's crate that had already landed. The buckets' makings (planks and rope) are step 7's.
   4. **The pier with a ladder** (logs, planks, rope): spear fishing in deeper water from it; the net
      later.
   5. **Exploring for the four points of interest**: fresh water and a patch each of raspberries,

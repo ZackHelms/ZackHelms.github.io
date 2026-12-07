@@ -425,9 +425,16 @@ section('materials', async () => {
   check('the call is refused before phase 1 and once made', early === false && ok === true && again === false, [early, ok, again].join(','));
   const rowing = k.boat && k.boat.trip === 'call' && k.boat.leg === 'in' && k.settlers.slice(4).every((s) => s.aboard && s.aboard.m == null) && !D.CRATE_TOOLS.some((t) => k.tools[t]);
   S.runFor(k, 2 * 3600);
-  check('…and the rowboat brings four, who step ashore, with ' + D.ARRIVAL_RATIONS + ' dried rations and a sledgehammer, hand planer and large saws in its crate', rowing && !k.boat && k.call.landed != null && k.settlers.length === 8 && k.settlers.every((s) => !s.aboard) && k.crates.length === 1 && S.foodCount(k, 'dried') >= before + D.ARRIVAL_RATIONS - 4 && D.CRATE_TOOLS.every((t) => k.tools[t] && k.tools[t].cond === 100), JSON.stringify({ rowing, boat: k.boat && k.boat.leg, n: k.settlers.length, dried: S.foodCount(k, 'dried'), crates: k.crates.length }));
+  check('…and the rowboat brings four, who step ashore, with ' + D.ARRIVAL_RATIONS + ' dried rations and ' + D.CRATE_LIST + ' in its crate', rowing && !k.boat && k.call.landed != null && k.settlers.length === 8 && k.settlers.every((s) => !s.aboard) && k.crates.length === 1 && S.foodCount(k, 'dried') >= before + D.ARRIVAL_RATIONS - 4 && D.CRATE_TOOLS.every((t) => k.tools[t] && k.tools[t].cond === 100), JSON.stringify({ rowing, boat: k.boat && k.boat.leg, n: k.settlers.length, dried: S.foodCount(k, 'dried'), crates: k.crates.length }));
   const back = S.restore(JSON.parse(JSON.stringify(S.snapshot(k))));
   check('…and a save with eight settlers restores, the newcomers with their own looks', back.settlers.length === 8 && back.settlers[5].look === D.NEWCOMERS[1].look);
+  // a save whose crate landed before it held the pier and path tools gets them (no second trip)
+  const old = JSON.parse(JSON.stringify(S.snapshot(k)));
+  for (const t of ['brace', 'tiller', 'rake', 'tamper']) delete old.tools[t];
+  const mig = S.restore(old), pre = JSON.parse(JSON.stringify(S.snapshot(S.createSim(1))));
+  check('…and an older save whose crate came ashore has the brace, tiller, rake and tamper in it; one from before the call has none of the crate',
+    ['brace', 'tiller', 'rake', 'tamper'].every((t) => mig.tools[t] && mig.tools[t].cond === 100) && !D.CRATE_TOOLS.some((t) => S.restore(pre).tools[t]),
+    JSON.stringify(Object.keys(mig.tools)));
   const v1 = JSON.parse(JSON.stringify(S.snapshot(S.createSim(5)))); v1.v = 1;
   let refused = false; try { S.restore(v1); } catch (e) { refused = true; }
   check('a save from before logs and stones by size is refused, not half-loaded', refused);

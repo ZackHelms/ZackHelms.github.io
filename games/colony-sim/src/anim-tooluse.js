@@ -1,10 +1,11 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 1a66820 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit c48771b (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
 // tooluse.mjs - work with hand tools: a figure chopping, mining, hammering, spear-fishing,
-// foraging, setting a snare, cooking, picking up stones and sharpening, with the tool held in
+// foraging, setting a snare, cooking, picking up stones and sharpening, and (v2) drilling with a
+// brace, working soil with a twist tiller, raking and tamping, with the tool held in
 // the hands the way the trade holds it, and a bare-handed version of each act a tool is optional
 // for.
 //
@@ -41,10 +42,13 @@ const ortho = (a, d) => norm(madd(a, d, -dot(a, d)));
 const frac = (x) => x - Math.floor(x);
 
 // The module's version: bump it when a change alters a pose, and say what changed in the plan.
-export const TOOLUSE_VERSION = 1;
+// 2: drill, till, rake and tamp (zmh-3d handtools v2's brace, tiller, rake and tamper); the v1 acts
+// are unchanged.
+export const TOOLUSE_VERSION = 2;
 
-// From zmh-3d handtools v1 (toolInfo): per tool, its grips { y, r } (r the handle's mean
-// half-size there) and the strike point in the tool's frame.
+// From zmh-3d handtools v2 (toolInfo): per tool, its grips { y, r } (r the handle's mean
+// half-size there; at [x, z] and axis as the kit gives them for a grip off the main axis or
+// across it) and the strike point in the tool's frame.
 export const TOOL_GRIPS = Object.freeze({
   axe: { grips: { butt: { y: 0.07, r: 0.0147 }, slide: { y: 0.55, r: 0.01385 } }, strike: [0.134, 0.87, 0] },
   pick: { grips: { butt: { y: 0.07, r: 0.0156 }, slide: { y: 0.5, r: 0.0162 } }, strike: [0.273, 0.83, 0] },
@@ -52,6 +56,10 @@ export const TOOL_GRIPS = Object.freeze({
   knife: { grips: { grip: { y: 0.058, r: 0.0118 } }, strike: [-0.0043, 0.216, 0] },
   spear: { grips: { rear: { y: 0.6, r: 0.0137 }, front: { y: 1.12, r: 0.0131 } }, strike: [0, 1.859, 0] },
   puck: { grips: { palm: { y: 0.0125, r: 0.038 } }, strike: [0, 0.025, 0] },
+  brace: { grips: { head: { y: 0.02, r: 0.033 }, crank: { y: 0.185, r: 0.015, at: [0.127, 0] } }, strike: [0, 0.598, 0] },
+  tiller: { grips: { left: { y: 0.012, r: 0.016, at: [-0.13, 0], axis: [1, 0, 0] }, right: { y: 0.012, r: 0.016, at: [0.13, 0], axis: [1, 0, 0] } }, strike: [0.0528, 1.0248, -0.0707] },
+  rake: { grips: { rear: { y: 0.12, r: 0.0145 }, front: { y: 0.6, r: 0.0145 } }, strike: [0.079, 1.5485, 0.0123] },
+  tamper: { grips: { top: { y: 0.08, r: 0.0165 }, low: { y: 0.32, r: 0.0165 } }, strike: [0, 1.112, 0] },
 });
 
 /* ============================== KEYFRAMES ============================== */
@@ -154,6 +162,9 @@ function frameAt(G, y0, D, X) {
 }
 const fp = (F, p) => V(F.o[0] + F.x[0] * p[0] + F.y[0] * p[1] + F.z[0] * p[2], F.o[1] + F.x[1] * p[0] + F.y[1] * p[1] + F.z[1] * p[2], F.o[2] + F.x[2] * p[0] + F.y[2] * p[1] + F.z[2] * p[2]);
 const fy = (F) => V(F.y[0], F.y[1], F.y[2]);
+const fd = (F, d) => V(F.x[0] * d[0] + F.y[0] * d[1] + F.z[0] * d[2], F.x[1] * d[0] + F.y[1] * d[1] + F.z[1] * d[2], F.x[2] * d[0] + F.y[2] * d[1] + F.z[2] * d[2]);
+// A tool frame from its origin and two unit axes (x the working way, y along the handle).
+const frameOf = (o, x, y) => { const z = cross(x, y); return { o: [o.x, o.y, o.z], x: [x.x, x.y, x.z], y: [y.x, y.y, y.z], z: [z.x, z.y, z.z] }; };
 // The point on a tool's handle axis at grip height y.
 export const handlePoint = (F, y) => fp(F, [0, y, 0]);
 // The tool's strike point in the world.
@@ -216,7 +227,9 @@ function chop(t, s, o) {
 // toward the head (thumb +1) or the butt (-1).
 function onGrip(F, tool, g, side, s, thumb = 1, curl = 1) {
   const G = typeof g === 'string' ? TOOL_GRIPS[tool].grips[g] : { y: g, r: TOOL_GRIPS[tool].grips[Object.keys(TOOL_GRIPS[tool].grips)[0]].r };
-  return { side, C: handlePoint(F, G.y * s), A: mul(fy(F), thumb), R: G.r * s, curl };
+  // a grip off the main axis (a brace's crank) or across it (a tiller's T handle): its own point and axis
+  const at = G.at || [0, 0], A = G.axis ? fd(F, G.axis) : fy(F);
+  return { side, C: fp(F, [at[0] * s, G.y * s, at[1] * s]), A: mul(A, thumb), R: G.r * s, curl };
 }
 // A hand closing round point C (scale-1 figure frame) on axis A with radius R.
 const freeHand = (side, C, A, R, curl, s) => ({ side, C: mul(C, s), A: norm(A), R: R * s, curl });
@@ -471,6 +484,80 @@ function maintain(t, s) {
   return { J, tool: 'puck', frame: puck, items: [{ kind: 'bench', y: BENCH_Y * s }, { kind: 'tool', tool: 'axe', frame: item }] };
 }
 
+// Drill: a brace and bit boring down into a log in front, a turn of the crank a cycle. The left
+// palm presses the head, the right hand turns the crank's sleeve round the drill's axis; the body
+// stoops over the work and gives a little with each turn. The bit stays in its hole (its tip a
+// fixed 6 cm down: the hole's depth is the host's to show).
+const DRILL_S = V(0.42, 0.46, 0.1), DRILL_DEPTH = 0.06;
+function drill(t, s) {
+  const ph = frac(t / ACTS.drill.period), th = -2 * Math.PI * ph;
+  const B = { pelvis: V(-0.12, 0.86 + 0.006 * Math.cos(th), 0.04 + 0.012 * Math.sin(th)), lean: 0.62, headPitch: 0.55, twist: 0.06 * Math.sin(th), chestLean: 0.08 };
+  const P = base(s, ACTS.drill.stance, B, t, ACTS.drill.period);
+  const tip = madd(DRILL_S, UP, -DRILL_DEPTH), o = madd(tip, UP, TOOL_GRIPS.brace.strike[1]);
+  const F = frameOf(mul(o, s), V(Math.cos(th), 0, Math.sin(th)), V(0, -1, 0));
+  const J = solveHands(s, P, [
+    freeHand('L', madd(o, UP, 0.03), V(0.2, 0, 1), 0.028, 0.45, s),
+    onGrip(F, 'brace', 'crank', 'R', s, -1, 1),
+  ]);
+  return { J, tool: 'brace', frame: F, items: [] };
+}
+
+// Till: a twist tiller worked into the soil in front: pushed down as it is twisted through 60
+// degrees (from a quarter turn one way of square to the body to a third the other: further, and the
+// T handle points at the body), held, pulled up and turned back, both hands on the T handle's grips, thumbs in.
+const TILL_S = V(0.42, 0, 0.02);
+const tillKeys = track([
+  { t: 0, hold: true, d: 0.0, th: -0.45, pelvis: V(-0.04, 0.94, 0), lean: 0.22, headPitch: 0.5 },
+  { t: 0.18, d: 0.05, th: -0.3, pelvis: V(-0.02, 0.9, 0), lean: 0.3, headPitch: 0.5 },
+  { t: 0.45, d: 0.1, th: 0.55, pelvis: V(0.0, 0.88, 0), lean: 0.34, headPitch: 0.5 },
+  { t: 0.58, hold: true, d: 0.1, th: 0.6, pelvis: V(0.0, 0.88, 0), lean: 0.34, headPitch: 0.5 },
+  { t: 0.8, d: -0.05, th: 0.0, pelvis: V(-0.05, 0.95, 0), lean: 0.2, headPitch: 0.45 },
+]);
+function till(t, s) {
+  const K = tillKeys(t / ACTS.till.period), P = base(s, ACTS.till.stance, K, t, ACTS.till.period);
+  const len = TOOL_GRIPS.tiller.strike[1], o = V(TILL_S.x, len - K.d, TILL_S.z), a = Math.PI / 2 + K.th;
+  const F = frameOf(mul(o, s), V(-Math.cos(a), 0, Math.sin(a)), V(0, -1, 0));
+  const J = solveHands(s, P, [onGrip(F, 'tiller', 'left', 'L', s, 1, 1), onGrip(F, 'tiller', 'right', 'R', s, -1, 1)]);
+  return { J, tool: 'tiller', frame: F, items: [] };
+}
+
+// Rake: a bow rake drawn back over the ground, the tines in the soil from 1.2 m out to 0.86 m,
+// then lifted and pushed out again; the right hand at the end, the left forward on the handle,
+// the handle steepening as the head comes in.
+const RAKE_TIP = TOOL_GRIPS.rake.strike;
+const rakeKeys = track([
+  { t: 0, hold: true, hx: 1.2, hy: -0.01, a: 0.78, pelvis: V(0.02, 0.86, 0), lean: 0.64, headPitch: 0.4 },
+  { t: 0.5, hx: 0.86, hy: -0.01, a: 0.92, pelvis: V(-0.05, 0.9, 0), lean: 0.4, headPitch: 0.5 },
+  { t: 0.62, hold: true, hx: 0.88, hy: 0.09, a: 0.9, pelvis: V(-0.05, 0.93, 0), lean: 0.32, headPitch: 0.5 },
+  { t: 0.88, hx: 1.17, hy: 0.06, a: 0.8, pelvis: V(0.0, 0.87, 0), lean: 0.58, headPitch: 0.42 },
+]);
+const RAKE_Z = -0.04;
+function rake(t, s) {
+  const K = rakeKeys(t / ACTS.rake.period), P = base(s, ACTS.rake.stance, K, t, ACTS.rake.period);
+  const D = V(Math.cos(K.a), -Math.sin(K.a), 0), X = V(-Math.sin(K.a), -Math.cos(K.a), 0), Z = cross(X, D);
+  const tip = V(K.hx, K.hy, RAKE_Z), o = madd(madd(madd(tip, X, -RAKE_TIP[0]), D, -RAKE_TIP[1]), Z, -RAKE_TIP[2]);
+  const F = frameOf(mul(o, s), X, D);
+  const J = solveHands(s, P, [onGrip(F, 'rake', 'rear', 'R', s, 1, 1), onGrip(F, 'rake', 'front', 'L', s, 1, 1)]);
+  return { J, tool: 'rake', frame: F, items: [] };
+}
+
+// Tamp: a hand tamper lifted a third of a metre and dropped on the ground in front, over and over,
+// the right hand at the top of the handle and the left lower down, thumbs up; the plate lands flat.
+const TAMP_S = V(0.42, 0, 0.03);
+const tampKeys = track([
+  { t: 0, hit: true, h: 0.0, pelvis: V(-0.02, 0.87, 0), lean: 0.4, headPitch: 0.55 },
+  { t: 0.1, hold: true, h: 0.0, pelvis: V(-0.02, 0.87, 0), lean: 0.4, headPitch: 0.55 },
+  { t: 0.5, h: 0.3, pelvis: V(-0.06, 0.96, 0), lean: 0.14, headPitch: 0.45 },
+  { t: 0.76, hold: true, h: 0.32, pelvis: V(-0.06, 0.965, 0), lean: 0.12, headPitch: 0.45 },
+]);
+function tamp(t, s) {
+  const K = tampKeys(t / ACTS.tamp.period), P = base(s, ACTS.tamp.stance, K, t, ACTS.tamp.period);
+  const o = V(TAMP_S.x, TOOL_GRIPS.tamper.strike[1] + K.h, TAMP_S.z);
+  const F = frameOf(mul(o, s), V(1, 0, 0), V(0, -1, 0));
+  const J = solveHands(s, P, [onGrip(F, 'tamper', 'top', 'R', s, -1, 1), onGrip(F, 'tamper', 'low', 'L', s, -1, 1)]);
+  return { J, tool: 'tamper', frame: F, items: [] };
+}
+
 /* ============================== REGISTRY ============================== */
 
 // Each act: its tool (null: bare hands), whether the tool is optional, its cycle (s), stance
@@ -492,6 +579,14 @@ export const ACTS = {
   cook: { tool: 'knife', optional: true, period: 1.6, fn: cook, target: BOARD },
   maintain: { tool: 'puck', period: 4.0, fn: maintain, target: V(0.45, BENCH_Y, 0.11),
     stance: { L: V(0.02, 0.08, -0.16), R: V(-0.06, 0.08, 0.16), out: 0.2 } },
+  drill: { tool: 'brace', period: 1.4, fn: drill, target: DRILL_S,
+    stance: { L: V(0.04, 0.08, -0.18), R: V(-0.12, 0.08, 0.2), out: 0.25 } },
+  till: { tool: 'tiller', period: 2.8, fn: till, target: TILL_S,
+    stance: { L: V(0.02, 0.08, -0.2), R: V(-0.06, 0.08, 0.2), out: 0.25 } },
+  rake: { tool: 'rake', period: 2.6, fn: rake, target: V(1.0, 0, RAKE_Z),
+    stance: { L: V(0.1, 0.08, -0.17), R: V(-0.14, 0.08, 0.17), out: 0.25 } },
+  tamp: { tool: 'tamper', period: 1.6, fn: tamp, target: TAMP_S,
+    stance: { L: V(0.02, 0.08, -0.19), R: V(-0.06, 0.08, 0.19), out: 0.25 } },
 };
 
 // The pose of act at time t (seconds) for a figure of scale s:

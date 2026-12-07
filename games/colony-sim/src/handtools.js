@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/handtools.mjs at commit ace70e4 (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/handtools.mjs at commit c48771b (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import path differs from upstream (./mesh.mjs -> ./handtools-mesh.js). Copied by tools/vendor-handtools.mjs.
  */
 // handtools.mjs - zmh-3d's hand-tool kit: realistic modern steel hand tools as triangle meshes
 // at real size, with the points a hand holds them by and the point that does the work.
@@ -13,22 +13,29 @@
 //           on a full tang, brass pins
 //   spear   fishing gig: a 1.66 m ash pole, a steel ferrule and a three-tine barbed gig head
 //   puck    sharpening puck: a round two-grit stone, coarse below and fine above
+//   brace   brace and bit (the hand drill): a 10 in sweep, a walnut head and crank handle, a
+//           3/4 in auger bit; the frame's y runs from the head down the bit
+//   tiller  twist tiller: a T handle with foam grips on a steel shaft, four curved tines at its foot
+//   rake    bow rake: an ash handle, two bows to a 16-tine steel head
+//   tamper  hand tamper: a hickory handle in a steel socket on an 8 x 8 in plate
 //
 // Every tool is modelled in its own frame, metres: the origin at the end of the handle (the
 // butt), +y along the handle toward the head, +x the way it works (the axe's bit, the pick's
 // point, the hammer's face, the knife's edge; for the spear and the puck, +y itself), z =
 // cross(x, y). toolInfo() gives its grips (named points on the handle axis with the handle's
-// half-sizes there), the strike point and direction, mass and the sources the sizes came from.
+// half-sizes there; a grip off the main axis says where, at: [x, z], and a grip whose handle runs
+// another way says which, axis: [x, y, z], as a brace's crank and a tiller's T handle do), the strike point and direction, mass and the sources the sizes came from.
 //
 // Meshes are { pos, nrm, mat, idx } (Float32Array, Float32Array, Uint8Array, Uint32Array),
 // triangles wound counter-clockwise seen from outside, mat an index into TOOL_MATERIALS.
 // placeTool() moves a mesh into a frame. Deterministic, no imports beyond ./mesh.mjs.
 // MIT License, Copyright (c) 2026 Zack Helms.
 
-import { newMesh, patch, loft, capRing, plate, stationRings, dome, packMesh, v3 } from './handtools-mesh.js';
+import { newMesh, patch, loft, capRing, plate, stationRings, dome, packMesh, pathRings, roundPath, v3 } from './handtools-mesh.js';
 
 // Bumped whenever a change alters a tool's mesh or info; say what changed in the plan.
-export const HANDTOOLS_VERSION = 1;
+// 2: the brace, tiller, rake and tamper (Colony Sim's phase 2 tools), grips off the main axis.
+export const HANDTOOLS_VERSION = 2;
 
 // Materials: display-encoded sRGB colour (0..1) and a specular highlight [power, strength].
 export const TOOL_MATERIALS = Object.freeze([
@@ -43,6 +50,8 @@ export const TOOL_MATERIALS = Object.freeze([
   { name: 'coarse stone', color: [0.34, 0.35, 0.37], spec: [6, 0.03] },
   { name: 'fine stone', color: [0.66, 0.6, 0.5], spec: [8, 0.05] },
   { name: 'polished steel', color: [0.56, 0.58, 0.61], spec: [55, 0.75] },
+  { name: 'black rubber', color: [0.08, 0.08, 0.09], spec: [10, 0.05] },
+  { name: 'green paint', color: [0.16, 0.36, 0.18], spec: [30, 0.3] },
 ].map((m) => Object.freeze(m)));
 const M = Object.freeze(Object.fromEntries(TOOL_MATERIALS.map((m, i) => [m.name.replace(' ', '_'), i])));
 export const TOOL_MATERIAL = M;
@@ -221,13 +230,120 @@ function puck() {
   return m;
 }
 
-const BUILDERS = { axe, pick, hammer, knife, spear, puck };
+// A rod along a path: rings square to it, capped at both ends.
+function rod(m, pts, a, b, mat, seg = 12, e = 2) {
+  const R = pathRings(pts, a, b, e);
+  loft(m, R, seg, mat);
+  capRing(m, R[0], seg, typeof mat === 'function' ? mat(0) : mat, R[1].c);
+  capRing(m, R[R.length - 1], seg, typeof mat === 'function' ? mat(R.length - 2) : mat, R[R.length - 2].c);
+  return R;
+}
+const ring = (y, r, x = 0, z = 0) => ({ c: [x, y, z], X: [1, 0, 0], Y: [0, 0, 1], a: r, b: r });
+function turned(m, st, n, mat, seg = SEG, at = [0, 0]) {
+  const R = stationRings(st, n).map((q) => ({ ...q, c: [q.c[0] + at[0], q.c[1], at[1]] }));
+  loft(m, R, seg, mat);
+  capRing(m, R[0], seg, mat, R[1].c);
+  capRing(m, R[R.length - 1], seg, mat, R[R.length - 2].c);
+  return R;
+}
+
+// Brace and bit: the head (a walnut knob the palm presses) at the frame's origin, the crank of
+// 3/8 in steel rod swept out 127 mm (a 10 in sweep) with a walnut sleeve on it, the chuck, and a
+// 3/4 in auger bit with a lead screw; y runs down the drill's axis to the screw's point.
+const SWEEP = 0.127;
+function brace() {
+  const m = newMesh();
+  const pad = stationRings([[0, 0.022, 0.022], [0.006, 0.031, 0.031], [0.02, 0.033, 0.033], [0.038, 0.027, 0.027], [0.048, 0.012, 0.012]], 12);
+  loft(m, [...dome(pad[0], [0, -1, 0], 0.004).reverse(), ...pad], SEG, M.walnut);
+  capRing(m, pad[pad.length - 1], SEG, M.walnut, pad[pad.length - 2].c);
+  rod(m, roundPath([[0, 0.04, 0], [0, 0.075, 0], [SWEEP, 0.105, 0], [SWEEP, 0.265, 0], [0, 0.295, 0], [0, 0.315, 0]], 0.02, 8, 0.015), 0.0055, 0.0055, M.forged_steel);
+  turned(m, [[0.12, 0.0128, 0.0128], [0.13, 0.0148, 0.0148], [0.185, 0.015, 0.015], [0.24, 0.0148, 0.0148], [0.25, 0.0128, 0.0128]], 16, M.walnut, SEG, [SWEEP, 0]);
+  turned(m, [[0.305, 0.011, 0.011], [0.315, 0.0175, 0.0175], [0.345, 0.0172, 0.0172], [0.37, 0.009, 0.009]], 10, M.forged_steel);
+  turned(m, [[0.365, 0.0052, 0.0052], [0.435, 0.0052, 0.0052]], 4, M.bright_steel, 12);
+  // the twist: a flattened section turning half a turn every 25 mm, so its flutes read as a spiral
+  const tw = [];
+  for (let i = 0; i <= 24; i++) {
+    const y = 0.43 + (0.145 * i) / 24, th = (Math.PI * (y - 0.43)) / 0.025, X = [Math.cos(th), 0, Math.sin(th)];
+    tw.push({ c: [0, y, 0], X, Y: v3.cross([0, 1, 0], X).map((v) => -v), a: 0.0095, b: 0.0058, e: 2.4 });
+  }
+  const screw = [{ ...tw[24], c: [0, 0.578, 0], a: 0.0045, b: 0.0045 }, { ...tw[24], c: [0, 0.59, 0], a: 0.002, b: 0.002 }, { ...tw[24], c: [0, 0.598, 0], a: 0, b: 0 }];
+  loft(m, [...tw, ...screw], 14, M.bright_steel);
+  capRing(m, tw[0], 14, M.bright_steel, tw[1].c);
+  return m;
+}
+
+// Twist tiller: a T handle (7/8 in tube, foam grips) on a 1 in steel shaft, a hub and four tines
+// curving out and round, so a twist of the handle drives them through the soil.
+function tiller() {
+  const m = newMesh();
+  rod(m, [[-0.2, 0.012, 0], [-0.1, 0.012, 0], [0, 0.012, 0], [0.1, 0.012, 0], [0.2, 0.012, 0]], 0.0115, 0.0115, M.green_paint, 14);
+  for (const sg of [-1, 1]) rod(m, [[sg * 0.065, 0.012, 0], [sg * 0.07, 0.012, 0], [sg * 0.13, 0.012, 0], [sg * 0.19, 0.012, 0], [sg * 0.195, 0.012, 0]], (k) => (k === 0 || k === 1 ? 0.0135 : 0.016), (k) => (k === 0 || k === 1 ? 0.0135 : 0.016), M.black_rubber, 16);
+  turned(m, [[0.0, 0.0125, 0.0125], [0.9, 0.0125, 0.0125]], 10, M.green_paint, 14);
+  turned(m, [[0.885, 0.014, 0.014], [0.9, 0.03, 0.03], [0.925, 0.03, 0.03], [0.935, 0.016, 0.016]], 8, M.forged_steel, 16);
+  for (let k = 0; k < 4; k++) {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const w = i / 14, r = 0.022 + 0.07 * Math.sin((Math.PI / 2) * Math.min(1, w * 1.4)) - 0.012 * Math.max(0, w - 0.7), a = (k * Math.PI) / 2 + 0.6 * w * w;
+      pts.push([r * Math.cos(a), 0.915 + 0.105 * w ** 1.3, r * Math.sin(a)]);
+    }
+    const R = pathRings(pts, (q) => 0.0062 - 0.0042 * q ** 1.2);
+    R.push({ ...R[R.length - 1], c: v3.madd(pts[14], v3.norm(v3.sub(pts[14], pts[13])), 0.006), a: 0, b: 0 });
+    loft(m, R, 10, (i) => (i >= 12 ? M.bright_steel : M.forged_steel));
+    capRing(m, R[0], 10, M.forged_steel, R[1].c);
+  }
+  return m;
+}
+
+// Bow rake: an ash handle in a steel ferrule, two bows springing out to the ends of a steel head
+// bar, sixteen tines 75 mm long along +x (into the soil); it is drawn back along -y.
+const RAKE_Y = 1.545, RAKE_TINES = 16, RAKE_PITCH = 0.0245;
+function rake() {
+  const m = newMesh();
+  const st = [[0, 0.0135, 0.0135], [0.02, 0.0145, 0.0145], [1.38, 0.0145, 0.0145], [1.4, 0.014, 0.014]];
+  const R = stationRings(st, 30);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.006).reverse(), ...R], 16, M.ash);
+  capRing(m, R[R.length - 1], 16, M.end_grain, R[R.length - 2].c);
+  turned(m, [[1.37, 0.0158, 0.0158], [1.42, 0.0158, 0.0158], [1.45, 0.0105, 0.0105], [1.455, 0.006, 0.006]], 10, M.forged_steel, 16);
+  for (const sg of [-1, 1]) rod(m, roundPath([[0, 1.43, sg * 0.003], [0, 1.47, sg * 0.05], [0, 1.515, sg * 0.15], [0, RAKE_Y, sg * 0.16]], 0.03, 8, 0.012), 0.0035, 0.0065, M.forged_steel, 10, 3);
+  rod(m, [[0, RAKE_Y, -0.192], [0, RAKE_Y, -0.1], [0, RAKE_Y, 0], [0, RAKE_Y, 0.1], [0, RAKE_Y, 0.192]], 0.0075, 0.0075, M.forged_steel, 10, 4);
+  for (let i = 0; i < RAKE_TINES; i++) {
+    const z = (i - (RAKE_TINES - 1) / 2) * RAKE_PITCH, pts = [];
+    for (let j = 0; j <= 8; j++) { const w = j / 8; pts.push([0.075 * w, RAKE_Y + 0.006 * Math.sin(Math.PI * w * 0.8), z]); }
+    const T = pathRings(pts, (q) => 0.0036 - 0.0024 * q);
+    T.push({ ...T[8], c: [0.079, RAKE_Y + 0.006 * Math.sin(Math.PI * 0.8), z], a: 0, b: 0 });
+    loft(m, T, 8, M.forged_steel);
+    capRing(m, T[0], 8, M.forged_steel, T[1].c);
+  }
+  return m;
+}
+
+// Hand tamper: a hickory handle in a steel socket welded to an 8 x 8 in plate; y runs down the
+// handle to the plate's face.
+const TAMP_Y = 1.112;
+function tamper() {
+  const m = newMesh();
+  const R = stationRings([[0, 0.0155, 0.0155], [0.02, 0.0165, 0.0165], [0.98, 0.0165, 0.0165]], 24);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.006).reverse(), ...R], 16, M.hickory);
+  capRing(m, R[R.length - 1], 16, M.end_grain, R[R.length - 2].c);
+  turned(m, [[0.94, 0.0195, 0.0195], [1.05, 0.0185, 0.0185], [1.09, 0.03, 0.03], [1.102, 0.04, 0.04]], 12, M.forged_steel, 16);
+  const sq = (y) => ({ c: [0, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: 0.1016, b: 0.1016, e: 10 });
+  const P = [sq(1.1), sq(1.106), sq(TAMP_Y)];
+  loft(m, P, 40, M.forged_steel);
+  capRing(m, P[0], 40, M.forged_steel, [0, 1.106, 0]);
+  capRing(m, P[2], 40, M.forged_steel, [0, 1.106, 0]);
+  return m;
+}
+
+const BUILDERS = { axe, pick, hammer, knife, spear, puck, brace, tiller, rake, tamper };
 export const TOOL_NAMES = Object.freeze(Object.keys(BUILDERS));
 
 /* ============================== INFO ============================== */
 
 // grips: name -> { y, a, b } (on the handle axis at height y; a, b the handle's half-sizes along
-// x and z there). strike: { p, dir } in the tool frame. mass in kg.
+// x and z there), with at: [x, z] for a grip off the main axis and axis: [x, y, z] for one whose
+// handle runs another way (then a is its half-size along y, b along z). strike: { p, dir } in the
+// tool frame. mass in kg. down: the tool is used with its y pointing down (the head, or the T
+// handle, at the top: the brace, the tiller, the tamper).
 const INFO = {
   axe: {
     title: 'Felling axe', length: 0.927, mass: 2.3,
@@ -267,7 +383,41 @@ const INFO = {
     strike: { p: [0, 0.025, 0], dir: [0, 1, 0] },
     sources: ['Field and Stream, Outdoor Life, BladeHQ: a round two-grit axe stone about 3 in across, used in small circles at the bevel angle, coarse then fine'],
   },
+  brace: {
+    title: 'Brace and bit', length: 0.598, mass: 1.5, down: true,
+    grips: { head: { y: 0.02, a: 0.033, b: 0.033 }, crank: { y: 0.185, a: 0.015, b: 0.015, at: [SWEEP, 0] } },
+    strike: { p: [0, 0.598, 0], dir: [0, 1, 0] },
+    turn: { centre: [0, 0], sweep: SWEEP },
+    sources: ['Stanley and Millers Falls braces: an 8-12 in sweep (10 in usual), about 14 in from head to chuck (assumed: 10 in, the head and crank sleeve in walnut)',
+      'Irwin solid-centre auger bits: 3/4 in, 7 1/2 in long, a lead screw that pulls the bit in'],
+  },
+  tiller: {
+    title: 'Twist tiller', length: 1.026, mass: 2.6, down: true,
+    grips: { left: { y: 0.012, a: 0.016, b: 0.016, at: [-0.13, 0], axis: [1, 0, 0] }, right: { y: 0.012, a: 0.016, b: 0.016, at: [0.13, 0], axis: [1, 0, 0] } },
+    strike: { p: null, dir: [0, 1, 0] },
+    sources: ['Garden Weasel Garden Claw and Yard Butler twist tillers: about 38-40 in tall, a 15-16 in T handle with foam grips, four curved tines about 7 in across (assumed: 1.03 m, 0.4 m handle)'],
+  },
+  rake: {
+    title: 'Bow rake', length: 1.556, mass: 1.9,
+    grips: { rear: { y: 0.12, a: 0.0145, b: 0.0145 }, front: { y: 0.6, a: 0.0145, b: 0.0145 } },
+    strike: { p: null, dir: [0, -1, 0] },
+    sources: ['True Temper and Ames bow rakes: 14-16 tines on a 14-16 in head, 3 in tines, a 54-60 in handle, about 66 in overall (assumed: 16 tines, 0.39 m head, 1.56 m overall)'],
+  },
+  tamper: {
+    title: 'Hand tamper', length: TAMP_Y, mass: 4.5, down: true,
+    grips: { top: { y: 0.08, a: 0.0165, b: 0.0165 }, low: { y: 0.32, a: 0.0165, b: 0.0165 } },
+    strike: { p: [0, TAMP_Y, 0], dir: [0, 1, 0] },
+    sources: ['Bully Tools and Truper hand tampers: an 8 x 8 in (or 10 x 10 in) plate, a 42-48 in handle, 8-10 lb (assumed: 8 x 8 in, 1.11 m, 4.5 kg)'],
+  },
 };
+// the tiller's working point: the first tine's tip; the rake's: the middle tine's tip
+{
+  const tm = tiller(), rm = rake(), far = (mm, f) => { let b = null, bv = -Infinity; for (let i = 0; i < mm.pos.length; i += 3) { const v = f(mm.pos[i], mm.pos[i + 1], mm.pos[i + 2]); if (v > bv) { bv = v; b = [mm.pos[i], mm.pos[i + 1], mm.pos[i + 2]]; } } return b; };
+  const r4 = (p) => p.map((v) => Math.round(v * 1e4) / 1e4);
+  INFO.tiller.strike.p = r4(far(tm, (x, y) => y));
+  const zm = (RAKE_TINES / 2 - (RAKE_TINES - 1) / 2) * RAKE_PITCH;
+  INFO.rake.strike.p = r4(far(rm, (x, y, z) => x - 10 * Math.abs(z - zm)));
+}
 const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
 freeze(INFO);
 

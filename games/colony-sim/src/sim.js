@@ -5,7 +5,7 @@ import { makeRng, hashState } from './rng.js';
 import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } from './island-terrain.js';
 import { makeNav, findPath, nearestPassable, setObstacles, setLinks, WALK, NAV_CELL } from './nav.js';
 import { stairLinks } from './steps.js';
-import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
+import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
 import { STRUCTURES, SEAT_SPOTS, partsAt } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
@@ -1163,7 +1163,7 @@ function unload(sim) {
   B.cargo.ashore = sim.t;
   if (B.cargo.rations) addFood(sim, 'dried', B.cargo.rations);
   for (const k of B.cargo.tools || []) sim.tools[k] = { cond: 100, by: null };
-  if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: a sledgehammer, a hand planer and large saws.');
+  if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: ' + CRATE_LIST + '.');
 }
 
 /* ------------------------------ the tick ------------------------------ */
@@ -1259,6 +1259,9 @@ export function restore(snap) {
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  // a save whose crate came ashore before it held the pier and path tools: they were in it after all
+  // (assumed, not decided: no second trip for them)
+  if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };
   // a save from before rope: a site under way wants the lashings its building now has
   for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);

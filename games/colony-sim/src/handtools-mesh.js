@@ -1,7 +1,7 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/mesh.mjs at commit ace70e4 (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/mesh.mjs at commit c48771b (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
- * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js / ./handtools-mesh.js).
+ * Only the import path differs from upstream (./mesh.mjs -> ./handtools-mesh.js). Copied by tools/vendor-handtools.mjs.
  */
 // mesh.mjs - the small mesh builder the hand-tool models are made with: patches (quad grids
 // with smooth normals inside and a hard edge at their borders), lofts (rings along a path),
@@ -148,6 +148,38 @@ export function dome(r, d, h, steps = 4) {
     const th = (Math.PI / 2) * (k / steps), s = Math.cos(th);
     out.push({ ...r, c: madd(r.c, d, h * Math.sin(th)), a: r.a * s, b: r.b * s });
   }
+  return out;
+}
+
+// Rings along a path of points (a rod, a strap, a tine), each ring square to the path and framed by
+// parallel transport so it does not twist; a and b half-sizes (numbers, or functions of the fraction
+// along the path), e the superellipse exponent.
+export function pathRings(pts, a, b = a, e = 2) {
+  const n = pts.length, out = [], f = (v, k) => (typeof v === 'function' ? v(k) : v);
+  let X = null;
+  for (let i = 0; i < n; i++) {
+    const t = norm(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]));
+    if (!X) X = norm(cross(Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], t));
+    else X = norm(madd(X, t, -dot(X, t)));
+    const k = n > 1 ? i / (n - 1) : 0;
+    out.push({ c: pts[i], X, Y: cross(t, X), a: f(a, k), b: f(b, k), e });
+  }
+  return out;
+}
+// A path through corner points with each inner corner rounded (a quadratic curve from rr before the
+// corner to rr after it, k points), straight runs sampled every `step` metres.
+export function roundPath(pts, rr, k = 6, step = 0.02) {
+  const out = [], seg = (a, b) => { const L = Math.hypot(...sub(b, a)), m = Math.max(1, Math.ceil(L / step)); for (let i = 0; i < m; i++) out.push(v3.lerp(a, b, i / m)); };
+  let from = pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const P = pts[i], din = norm(sub(P, pts[i - 1])), dout = norm(sub(pts[i + 1], P));
+    const a = madd(P, din, -rr), b = madd(P, dout, rr);
+    seg(from, a);
+    for (let j = 0; j < k; j++) { const t = j / k, u = 1 - t; out.push(add(add(mul(a, u * u), mul(P, 2 * u * t)), mul(b, t * t))); }
+    from = b;
+  }
+  seg(from, pts[pts.length - 1]);
+  out.push(pts[pts.length - 1]);
   return out;
 }
 
