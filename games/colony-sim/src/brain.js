@@ -2,8 +2,9 @@
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
-import { COVER, coverAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { COVER, coverAt, heightAt } from './island-terrain.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { LASH } from './anim-moves.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
@@ -164,8 +165,8 @@ function ensureSites(sim) {
 }
 export const activeSites = (sim) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal)).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
 // What the builds still need that the stack and the loose piles cannot supply: logs by size
-// (a longer log of the right size will do, cut down) and stone as large blocks (a block splits into
-// two slabs, a slab into four cubes). Returns { logs: { L, M, S, K }, wood, stone }.
+// (a longer log of the right size will do, cut down), stone as large blocks (a block splits into
+// two slabs, a slab into four cubes) and lengths of rope. Returns { logs: { L, M, S, K }, wood, stone, rope }.
 function shortfall(sim) {
   const need = {};
   for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
@@ -188,7 +189,7 @@ function shortfall(sim) {
     if (k === 'sL') avail.sL = Math.max(0, (avail.sL || 0) - (need.sL || 0));
     lack += n / per;
   }
-  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9) };
+  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9), rope: Math.max(0, (need.rope || 0) - (avail.rope || 0)) };
 }
 // Logs by size worth cutting now: what the builds lack, or, if the stack is low, the buffer
 function woodWanted(sim, sh) {
@@ -260,6 +261,7 @@ export function nextWork(sim, s, o = {}) {
       [D, 'deliver'],
       [B.length && !sim.settlers.some((o2) => o2.role === 'architect' && o2.task && o2.task.kind === 'build' && o2.task.site === B[0].id) , 'build'],
       [food < target * (allBuilt ? 1.2 : 0.6), 'forage'],
+      [sh.rope > 0, 'rope'],
       [sh.stone > 0, 'gather'],
       [true, 'rest'],
     );
@@ -297,6 +299,7 @@ export function nextWork(sim, s, o = {}) {
   return pick(
     [B.length, 'build'],
     [D, 'deliver'],
+    [sh.rope > 0, 'rope'],
     [built(sim, 'toolbench') && lowTool, 'maintain'],
     [sh.stone > 0, 'gather'],
     [anyPile(sim), 'tidy'],
@@ -312,7 +315,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', rope: 'Make rope', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -522,10 +525,34 @@ export function makeTask(sim, s, kind, opts = {}) {
       const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
+      // a lashing next: to its joint, standing on the side toward the fire, and tie it (zmh-anim's
+      // lash, at the joint's height over the ground stood on)
+      const q = nextPart(x);
+      if (q && q.lash && readyParts(x) > STRUCTURES[x.type].indexOf(q)) {
+        const L = sim.lay, J = { x: x.x + L.right.x * q.x + L.fwd.x * q.z, z: x.z + L.right.z * q.x + L.fwd.z * q.z };
+        const d = Math.hypot(fire.x - J.x, fire.z - J.z) || 1, k = LASH.ahead * ((s.look && s.look.height) || 1) / d, at = { x: J.x + (fire.x - J.x) * k, z: J.z + (fire.z - J.z) * k };
+        const h = heightAt(sim.isl, x.x, x.z) + q.y - heightAt(sim.isl, at.x, at.z);
+        T.label = 'Lash the ' + BUILDINGS[x.type].label.toLowerCase();
+        S.push(go(at, 'walk to the joint'), work('lash', 60, 'lash the joint', { attr: 'DEX', each: 'buildEach', until: 'buildStep', part: STRUCTURES[x.type].indexOf(q), h, site: x.id, face: J, role: 'architect', outdoor: true }));
+        break;
+      }
       // the steps are built from their foot, up as they go (assumed, not decided: the builder works at the foot)
       const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
       S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
-        work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'siteDone', site: x.id, face: x, heavy: true, role: 'architect' }));
+        work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'buildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
+      break;
+    }
+    case 'rope': {
+      // sennit (the CD, 2026-12-07: rope "from plant fibers"): husks gathered under a palm, then
+      // rolled into rope sitting at the fire (assumed, not decided: husks never run out, three 5 m
+      // lengths in 80 minutes - two left phase 1 two days slower, three put it back where it was -
+      // made by the leader and the architect)
+      const palm = nearest(sim.isl.trees, fire, (t) => t.kind === 'palm' && !sim.world.felled[t.id] && dist(t, fire) < 260);
+      if (!palm) return null;
+      S.push(go(nearestPassable(sim.nav, { x: palm.x + 1.2, z: palm.z }), 'walk to a palm'),
+        work('pick', 15, 'gather fallen husks', { face: palm, outdoor: true, meters: [] }),
+        go(seat, 'carry them to the fire'),
+        work('rope', 80, 'roll husk fibre into rope', { ...sat, attr: 'DEX', fx: 'makeRope', n: 3, outdoor: false, meters: ['energy'] }));
       break;
     }
     case 'cheer': {

@@ -63,7 +63,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   hewn stone. If another game wants the profile search, it would move to the island kit.
   `src/boat.js` (2026-12-07: where the rowboat beaches on this island, its legs, the seats and the
   passengers' way out over the bow) is the same kind of placement over zmh-3d's boats kit, island v3's
-  beach and zmh-anim's `row` and `sit-boat`, all built upstream first.
+  beach and zmh-anim's `row` and `sit-boat`, all built upstream first. Rope (2026-12-07) is the same:
+  zmh-materials' `rope.mjs` and zmh-anim's `make-rope` and `lash` were built upstream first;
+  `structures.js` only says which joints are lashed.
 
 ## Future considerations
 

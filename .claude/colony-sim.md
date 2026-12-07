@@ -466,7 +466,7 @@ listed under § Calls made while building.
 | `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 3, e57ad85), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`, ace70e4): the axe, pick, hammer, knife, spear and puck as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Same update rule; `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (12 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (9eaa9e1; `hewn.mjs` 504366b), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/mat-*.js` (13 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (1a66820), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, rope (`mat-rope.js`: `ropeMesh`, `lashPath`/`lashMesh`, `coilMesh`), the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -1379,6 +1379,53 @@ settlers bathe and fish from the landing beach, with a pier for deeper water in 
   calls it; the mid-trip save row found it.
 - Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13 (10.3-25.3); seeds 31-60 30/30,
   median 12.7 (9-19.9).
+
+### Rope and lashings (2026-12-07)
+The CD's brief: rope "from plant fibers ... can be used in phase one also to bind logs together when
+basic stacking/tension/pressure methods are not sufficient for holding a log structure together".
+Built plugin first (zmhstudio 1a66820): zmh-materials' `lib/rope.mjs` (sennit 12 mm thick, a
+`rope` material, a diagonal lashing round any two poles with frapping turns where they stand apart,
+a coil) and zmh-anim's moves v7 (`make-rope` seated on a log, `make-rope-ground` cross-legged,
+`lash` standing at a joint made for 1.0-1.7 m).
+- **Rope in the stock**: the key `rope`, a length of about 5 m (0.5 kg), carried like anything else
+  (alone it is a coil over the shoulder, not drawn: the arms swing free), delivered by `deliver`,
+  listed "N lengths of rope". `validateSnap` accepts it.
+- **Lashing parts** (`structures.js`, `B.lash(i, j)`): a part `{ k: 'rope', lash: [i, j], a, b, x, y,
+  z, h }` after the two logs it binds, its centre zmh-materials' `lashPath` centre, so `costOf` counts
+  it as rope. Each lean-to's post tops to the beam over them (3, 2, 2) and the drying rack's two A-frame
+  heads (2): nine lengths in phase 1. Because `structures.js` calls `lashPath` as it loads,
+  `build.mjs` puts the materials kit before it.
+- **Making rope** (`makeTask` `rope`): walk to the nearest standing palm, 15 minutes gathering fallen
+  husks (`pick`), back to the fire seat, 80 minutes rolling (`rope`: `make-rope` on a log seat,
+  `make-rope-ground` without; on the ground it counts as sitting on the ground, dirty and sore, so it can
+  teach `groundSit` and bring the seats up the goals), three lengths into the stock (`makeRope`).
+  `shortfall` counts rope (`sh.rope`); the architect makes it after delivering, the leader after
+  foraging.
+- **Lashing** (`makeTask` `build`): when the part a site puts up next (`nextPart`) is a lashing and
+  its rope has come, the builder walks to the joint, stands a lash's reach from it (`LASH.ahead`
+  scaled by their height) on the side toward the fire, faces it, and works `lash` with `h` the
+  joint's height over where they stand, until that part is up (`UNTIL.buildStep` with `part`). The
+  ordinary build step stops when the next part is a lashing. `lash` is light work. The rig passes the
+  height to the move in the figure's own units (`h / s`; a move is made for a figure 1 tall), held
+  to the move's range.
+- **Drawing**: `buildParts` draws each lashing as a `lashMesh` built in world directions about the
+  joint (the site frame mirrors the world's, so it cannot be turned into place), one mesh per
+  building, part and camp facing; `stack()` lays rope as coils beside the stone, four to a row, up
+  to 12; the frame's `mat` stats count `lashings` and `coils`.
+- **Old saves**: a site under way gets the rope its building now costs added to its `need`; a site
+  already finished is drawn with its lashings.
+- **Assumed, not decided**: which joints are lashed (where a log rests on another with nothing but its
+  weight and a lean to hold it); palm husks never run out; three 5 m lengths in 80 minutes (two left
+  phase 1 two days slower, three put it back); the leader and the architect make it; the builder
+  stands on the joint's side toward the fire; rope carried is not drawn.
+- **Tests**: `test-sim.mjs` section `rope` (8 rows: the lashings on their logs and costed; rope
+  rolled at the fire; the first lean-to built with its three; each lashing tied at its joint, facing
+  it, at its height; each founder sent to stand at their own reach; the hand round the joint for every
+  founder at three heights; the pelvis on a log or the ground; an old save), each negative-tested; the
+  drive's rope row (none drawn before the build reaches them, three after, pixels round a joint, four
+  coils for four lengths).
+- Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13.3 (8.5-19); seeds 31-60 30/30,
+  median 12.5 (8.4-17); seeds 31-60 bad player 30/30, median 14 (8.9-22.8).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

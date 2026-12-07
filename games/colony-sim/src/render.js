@@ -35,6 +35,7 @@ import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks } fro
 import { STRUCTURES, partsAt, DECK_TOP } from './structures.js';
 import { fallenPieces, treePieces, treeLimbs, limbPieces } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
+import { lashMesh, coilMesh } from './mat-rope.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -511,6 +512,11 @@ export function makeRenderer(canvas, isl) {
   // a log of a size and length (materials.js), two of each; a hewn stone of a size, three of each
   // (a mesh's instances are set per pass, so each pass has its own copy: s static, p parts, d dynamic)
   const klogId = (k, v, pass) => matId('klog' + pass + ':' + k + ':' + v, () => logMesh({ length: logLen(k), radius: logR(k), ends: 'chopped', crook: logR(k) * 0.15, seed: v * 7 + k.charCodeAt(0) + +k.slice(1) * 13 }));
+  // a lashing (zmh-materials' lashMesh) round its two logs, made in world directions about the joint
+  // (the site frame is a mirror of the world's, so it cannot be turned into place): one mesh per
+  // building, part and frame, shared by every site of that type facing the same way
+  const lashId = (type, i, F, a, b) => matId('lash:' + type + ':' + i + ':' + [F.rx, F.rz, F.fx, F.fz].map((v) => v.toFixed(4)).join(), () => lashMesh({ a, b, seed: i + 1 }));
+  const coilId = (v, pass) => matId('coil' + pass + ':' + v, () => coilMesh({ seed: v + 1 }));
   const hewnId = (k, v, pass) => matId('hewn' + pass + ':' + k + ':' + v, () => hewnMesh(STONES[k].size, v + 1));
   // a rock ledge (the island kit's version 2): zmh-materials' hewn basalt the ledge's length and depth,
   // its flat top at the ledge's top (its corners within 4 cm) and its foot 0.25 m into the lowest ground
@@ -527,7 +533,7 @@ export function makeRenderer(canvas, isl) {
   const stepId = (k) => matId('step:' + k, () => hewnMesh([STAIR.tread + 0.01, k * 0.25, STAIR.width], k + 301, Math.min(0.12, 0.04 / Math.min(STAIR.tread, k * 0.25))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0, lashings: 0, coils: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -875,7 +881,7 @@ export function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -984,13 +990,18 @@ export function makeRenderer(canvas, isl) {
     const sig = sim.sites.map((x) => x.type + ':' + shown(x)).join();
     if (sig === partsSig) return;
     partsSig = sig;
-    const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0;
+    const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
     for (const x of sim.sites) {
       const P = STRUCTURES[x.type]; if (!P) continue;
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
-        if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
+        if (p.lash) {
+          // the two logs' segments in world directions, about the joint
+          const W = (q) => [F.rx * (q[0] - p.x) + F.fx * (q[2] - p.z), q[1] - p.y, F.rz * (q[0] - p.x) + F.fz * (q[2] - p.z)];
+          const seg = (g) => ({ p0: W(g.p0), p1: W(g.p1), r: g.r });
+          push(MI.parts, lashId(x.type, i, F, seg(p.a), seg(p.b)), { x: wx, y: F.gy + p.y, z: wz, yaw: 0, tilt: 0, scale: 1 }); matCount.lashings++;
+        } else if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;
@@ -1035,6 +1046,11 @@ export function makeRenderer(canvas, isl) {
       }
       sx += 3 * (a + 0.02) + 0.15;
     }
+    // rope: coils on the ground beside the stone, four to a row
+    for (let i = 0, m = Math.min(map.rope || 0, 12); i < m; i++) {
+      const [wx, wz] = toW(F, sx + (i % 4) * 0.3 + 0.15, o.z0 + o.dz * (0.15 + Math.floor(i / 4) * 0.3));
+      out.push({ k: 'rope', coil: true, v: i % 3, x: wx, y: F.gy, z: wz, yaw: i * 1.3, tilt: 0 });
+    }
     return out;
   }
   const stackCache = new Map();
@@ -1047,6 +1063,11 @@ export function makeRenderer(canvas, isl) {
   function emit(p) {
     // a thing at rest takes its variant from where it lies; a carried thing passes its own (p.v), its
     // place in the load, so it keeps one shape as it moves
+    if (p.coil) {
+      if (MT.gl) { push(MI.dyn, coilId(p.v, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: 0, scale: 1 }); matCount.loose++; matCount.coils++; }
+      else box(dyn, p.x, p.y, p.z, 0.26, 0.03, 0.26, p.yaw, CLOTH);
+      return;
+    }
     if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, p.v != null ? p.v % 3 : Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, p.v != null ? p.v % 2 : (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
@@ -1054,7 +1075,7 @@ export function makeRenderer(canvas, isl) {
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
-    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0;
+    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0;
     if (kit) buildParts(sim);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;

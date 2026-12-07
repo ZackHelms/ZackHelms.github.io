@@ -506,8 +506,10 @@ and every call made for them: `.claude/colony-sim.md`.
   1. **The rowboat and its rower** (*done 2026-12-07*): zmh-3d's boats kit and island v3's beach,
      zmh-anim's `row` and `sit-boat`; the founders row in on day 1 and the call's newcomers the same
      way, walking up the boat and over its bow; the crate is set on the sand; the boatman rows off.
-  2. **Rope from plant fibres** (phase 1): gathering fibre, twisting rope, rope binding logs where a
-     build needs it.
+  2. **Rope from plant fibres** (phase 1) (*done 2026-12-07*): sennit rolled from palm husk fibre at
+     the fire (zmh-anim's `make-rope`, on a log or cross-legged), three lengths a sitting, by the leader
+     and the architect; a builder lashes each lean-to's post tops and the drying rack's A-frame heads
+     standing at the joint (`lash`); zmh-materials' `lashMesh` draws them, coils in storage.
   3. **The phase 2 boat's tools**, retroactive for started games: hand drill, hand tiller, rake,
      tamper (and buckets' makings) as zmh-3d hand tools with zmh-anim acts.
   4. **The pier with a ladder** (logs, planks, rope): spear fishing in deeper water from it; the net

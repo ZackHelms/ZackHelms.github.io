@@ -273,8 +273,11 @@ section('review', async () => {
     S.applyInput(g, { type: 'goalRemove', id: st.goal });
     check('removing a goal removes its unfinished site', !g.sites.includes(st));
     check('…and returns its materials to storage, piece for piece', n(g.stock) === before, before + ' -> ' + n(g.stock));
-    S.runFor(g, DAY);
-    check('…and nobody builds it afterwards', !g.sites.some((x) => x.goal === st.goal));
+    const t0 = g.t; S.runFor(g, DAY);
+    // unless a lesson put the goal back, which the leader says (groundSit puts the seats back: since
+    // rope, settlers roll it sitting on the bare ground, 2026-12-07)
+    const putBack = g.events.some((e) => e.t >= t0 && e.type === 'goal');
+    check('…and nobody builds it afterwards (unless a lesson puts the goal back, and says so)', !g.sites.some((x) => x.goal === st.goal) || (putBack && g.goals.includes(st.goal)));
   }
 
   // Do now names the job, not its row
@@ -381,7 +384,7 @@ section('materials', async () => {
   }
   fell = Object.keys(f.world.fallen).length + Object.keys(f.world.felled).length;
   check('felling, bucking and quarrying happen within 4 m of the tree, piece or rock (3 days, seed 1)', at > 500 && far === 0, far + ' of ' + at + ' ticks far');
-  check('…and the stack holds only real logs and stones', Object.keys(f.stock).every((k) => (M.isLog(k) && M.logFt(k) >= 1 && M.logFt(k) <= 8) || M.isStone(k)) && fell > 0, JSON.stringify(f.stock));
+  check('…and the stack holds only real logs, stones and rope', Object.keys(f.stock).every((k) => (M.isLog(k) && M.logFt(k) >= 1 && M.logFt(k) <= 8) || M.isStone(k) || k === 'rope') && fell > 0, JSON.stringify(f.stock));
 
   // stone splits down: a quarry yields large blocks or slabs, and the cubes the seats stand on come of splitting
   // (a check of the splitting, not of the pace: it waits for the seats, up to 12 days)
@@ -466,7 +469,7 @@ section('rig', async () => {
   const isl = await island(1);
   const look = D.FOUNDERS[1].look, s = look.height;
   const LEN = [[13, 14, 0.45 * s], [14, 15, 0.44 * s], [17, 18, 0.45 * s], [18, 19, 0.44 * s], [5, 6, 0.29 * s], [6, 7, 0.26 * s], [9, 10, 0.29 * s], [10, 11, 0.26 * s]];
-  const ACTS = ['idle', 'walk', 'run', 'chop', 'mine', 'pick', 'build', 'cook', 'forage', 'trap', 'eat', 'sit', 'sleep', 'collapsed', 'talk', 'bathe', 'squat', 'fish', 'look', 'maintain', 'drop'];
+  const ACTS = ['idle', 'walk', 'run', 'chop', 'mine', 'pick', 'build', 'cook', 'forage', 'trap', 'eat', 'sit', 'sleep', 'collapsed', 'talk', 'bathe', 'squat', 'fish', 'look', 'maintain', 'drop', 'rope', 'lash'];
   let worst = 0, bad = [], nonFinite = [];
   for (const act of ACTS) {
     const st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.3, speed: act === 'walk' ? 1.6 : act === 'run' ? 3.5 : 0, act, look, carry: act === 'walk' ? { item: 'wood', n: 2 } : null, face: { x: isl.camp.x + 2, z: isl.camp.z } };
@@ -1369,6 +1372,82 @@ section('boat', async () => {
   const G = Bt.oarGrips(P, 0.2, 1), L = RB.ROWBOAT.rowing.locks, ls = Bt.toWorld(P, ...L.starboard), lp = Bt.toWorld(P, ...L.port);
   const reach = G.map((g) => Math.hypot(g.grip[0] - g.lock[0], g.grip[1] - g.lock[1], g.grip[2] - g.lock[2]));
   check('the oars: the left hand on the starboard oar and the right on the port, each grip the oar\'s reach from its lock', Math.hypot(G[0].lock[0] - ls[0], G[0].lock[2] - ls[2]) < 1e-9 && Math.hypot(G[1].lock[0] - lp[0], G[1].lock[2] - lp[2]) < 1e-9 && reach.every((d) => Math.abs(d - (RB.ROWBOAT.oar.inboard - RB.ROWBOAT.oar.grip)) < 0.01), reach.map((d) => d.toFixed(3)).join(' '));
+});
+
+section('rope', async () => {
+  const S = await import('../src/sim.js'), ST = await import('../src/structures.js'), R = await import('../src/mat-rope.js');
+  const I = await import('../src/island-terrain.js'), AM = await import('../src/anim-moves.js'), D = await import('../src/data.js');
+  // the lashings: each binds the two logs it names, on both (zmh-materials' lashPath centre within a
+  // rope's thickness of each log's surface), at a height a builder can lash (zmh-anim's lash)
+  const seg = (p, q) => { const d = [q.p1[0] - q.p0[0], q.p1[1] - q.p0[1], q.p1[2] - q.p0[2]], L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, t = Math.max(0, Math.min(1, ((p[0] - q.p0[0]) * d[0] + (p[1] - q.p0[1]) * d[1] + (p[2] - q.p0[2]) * d[2]) / L2)); return Math.hypot(p[0] - q.p0[0] - d[0] * t, p[1] - q.p0[1] - d[1] * t, p[2] - q.p0[2] - d[2] * t) - q.r; };
+  const bad = [], counts = {};
+  for (const type in ST.STRUCTURES) for (const [i, p] of ST.STRUCTURES[type].entries()) {
+    if (!p.lash) continue;
+    counts[type] = (counts[type] || 0) + 1;
+    const c = [p.x, p.y, p.z], [ia, ib] = p.lash;
+    if (!(ia < i && ib < i) || seg(c, p.a) > 0.03 || seg(c, p.b) > 0.03 || p.h < AM.MOVES.lash.at[0] || p.h > AM.MOVES.lash.at[1]) bad.push(type + ':' + i);
+  }
+  for (const type in counts) if (D.BUILDINGS[type].cost.rope !== counts[type]) bad.push(type + ' costs ' + D.BUILDINGS[type].cost.rope);
+  check('the lean-tos’ post tops and the drying rack’s A-frame heads are lashed, each lashing on both its logs, after them, at a height to lash (1.0-1.7 m) and costed in rope', !bad.length && counts.leanto === 3 && counts.leanto2 === 2 && counts.leanto3 === 2 && counts.dryrack === 2, JSON.stringify({ bad, counts }));
+  // a run: rope is made at the fire sitting down, brought to the sites, and every lashing is tied by a
+  // builder standing at its joint, facing it, with the lash move at that joint's height
+  const g = S.createSim(3), seen = { roll: 0, rollFar: 0, lash: 0, lashFar: 0, lashH: 0, lashFace: 0 }, tied = new Set();
+  for (let i = 0; i < 6 * 86400 / S.TICK && !g.sites.some((x) => x.type === 'leanto' && x.done); i++) {
+    S.step(g);
+    for (const s of g.settlers) {
+      const T = s.task, st = T && T.steps[T.i];
+      if (!st || st.do !== 'work' || s.act !== st.act) continue;
+      if (s.act === 'rope') { seen.roll++; if (Math.hypot(s.x - g.lay.fire.x, s.z - g.lay.fire.z) > 6) seen.rollFar++; }
+      if (s.act === 'lash') {
+        const x = S.site(g, st.site), q = ST.STRUCTURES[x.type][st.part], J = { x: x.x + g.lay.right.x * q.x + g.lay.fwd.x * q.z, z: x.z + g.lay.right.z * q.x + g.lay.fwd.z * q.z };
+        seen.lash++; tied.add(x.id + ':' + st.part);
+        if (Math.abs(Math.hypot(s.x - J.x, s.z - J.z) - AM.LASH.ahead * s.look.height) > 0.02) seen.lashFar++;
+        if (!(Math.abs(st.h - (I.heightAt(g.isl, x.x, x.z) + q.y - I.heightAt(g.isl, s.x, s.z))) <= 0.02)) seen.lashH++;
+        const a = Math.atan2(J.z - s.z, J.x - s.x) - s.yaw; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 0.05) seen.lashFace++;
+      }
+    }
+  }
+  const lt = g.sites.find((x) => x.type === 'leanto');
+  check('rope is rolled at the fire (seated or on the ground, within 6 m of it)', seen.roll > 20 && seen.rollFar === 0, JSON.stringify(seen));
+  check('…the first lean-to is built with its three lengths of rope', lt && lt.done && lt.have.rope === 3, lt && JSON.stringify(lt.have));
+  check('…and each of its lashings is tied by a builder standing a lash’s reach from the joint, facing it, at its height', ST.STRUCTURES.leanto.map((p, j) => (p.lash ? j : -1)).filter((j) => j >= 0).every((j) => tied.has(lt.id + ':' + j)) && seen.lashFar === 0 && seen.lashH === 0 && seen.lashFace === 0, JSON.stringify({ tied: [...tied], ...seen }));
+  // the build task at a lashing, for each founder: stand a lash's reach (their own size) from the
+  // joint, toward the fire, and lash at the joint's height over where they stand
+  const BR = await import('../src/brain.js'), w = S.createSim(3, { ashore: true }), pos = w.lay.slots.leanto, P = ST.STRUCTURES.leanto, li = P.findIndex((p) => p.lash);
+  const ws = { id: 9999, type: 'leanto', goal: w.goals[0], x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...D.BUILDINGS.leanto.cost }, have: { ...D.BUILDINGS.leanto.cost }, prog: (li + 0.01) / P.length * D.BUILDINGS.leanto.hours, hours: D.BUILDINGS.leanto.hours, done: false };
+  w.sites.push(ws);
+  const q = P[li], J = { x: ws.x + w.lay.right.x * q.x + w.lay.fwd.x * q.z, z: ws.z + w.lay.right.z * q.x + w.lay.fwd.z * q.z }, stand = [];
+  for (const f of w.settlers) {
+    const T = BR.makeTask(w, f, 'build', { site: ws.id }), go = T && T.steps[0], wk = T && T.steps[1];
+    stand.push(T && wk.act === 'lash' ? [f.name, +(Math.hypot(go.to.x - J.x, go.to.z - J.z) - AM.LASH.ahead * f.look.height).toFixed(4), +(wk.h - (I.heightAt(w.isl, ws.x, ws.z) + q.y - I.heightAt(w.isl, go.to.x, go.to.z))).toFixed(4)] : [f.name, T && wk && wk.act]);
+  }
+  check('a build whose next part is a lashing sends each founder to stand a lash’s reach from the joint, their own size (within 5 mm), to lash at its height', stand.every((r) => r.length === 3 && Math.abs(r[1]) < 0.005 && Math.abs(r[2]) < 0.005), JSON.stringify(stand));
+  // the rig: lashing, each founder's right hand circles the joint (its turn's centre within 5 cm of
+  // the joint's height and a lash's reach ahead, whatever their size); rolling rope, the pelvis on the
+  // log or on the ground as the seat says
+  const RG = await import('../src/rig.js'), isl = g.isl, rows = [];
+  for (const f of D.FOUNDERS) for (const h of [1.2, 1.45, 1.65]) {
+    const st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.3, speed: 0, act: 'lash', look: f.look, carry: null, face: null, h };
+    const rig = RG.makeRig(st, isl); let ax = 0, up = 0, n = 0;
+    for (let i = 0; i < 300; i++) { RG.updateRig(rig, st, 1 / 60, isl); if (i > 100) { const w = rig.J[11]; ax += Math.hypot(w.x - rig.x, w.z - rig.z); up += w.y - I.heightAt(isl, rig.x, rig.z); n++; } }
+    rows.push([f.name, h, +(up / n - h).toFixed(3), +(ax / n - AM.LASH.ahead * f.look.height).toFixed(3)]);
+  }
+  check('lashing: every founder’s right hand turns round the joint at its height (within 5 cm) and a lash’s reach ahead (within 8 cm), at 1.2, 1.45 and 1.65 m', rows.every((r) => Math.abs(r[2]) < 0.05 && Math.abs(r[3]) < 0.08), JSON.stringify(rows));
+  const pel = {};
+  for (const seat of ['log', 'ground']) {
+    const st = { x: isl.camp.x, z: isl.camp.z, yaw: 0.3, speed: 0, act: 'rope', look: D.FOUNDERS[0].look, carry: null, face: null, seat };
+    const rig = RG.makeRig(st, isl); for (let i = 0; i < 120; i++) RG.updateRig(rig, st, 1 / 60, isl);
+    pel[seat] = +(rig.J[0].y - I.heightAt(isl, rig.x, rig.z)).toFixed(3);
+  }
+  check('rolling rope: the pelvis is over the log seat on a log (0.4-0.55 m up) and low on the ground (under 0.25 m)', pel.log > 0.4 && pel.log < 0.55 && pel.ground < 0.25, JSON.stringify(pel));
+  // a save from before rope: a lean-to under way with no rope in its need gets it, and is finished
+  const o = S.createSim(4, { ashore: true }); S.runFor(o, 1.2 * 86400);
+  const snap = JSON.parse(JSON.stringify(S.snapshot(o)));
+  for (const x of snap.sites) { delete x.need.rope; delete x.have.rope; }
+  delete snap.stock.rope;
+  const r = S.restore(snap), open = r.sites.filter((x) => !x.done && D.BUILDINGS[x.type].cost.rope);
+  S.runFor(r, 6 * 86400);
+  check('a save from before rope: its unfinished sites want their rope, and are finished', open.length > 0 && open.every((x) => x.need.rope === D.BUILDINGS[x.type].cost.rope) && open.every((x) => !S.site(r, x.id) || S.site(r, x.id).done || !r.goals.includes(x.goal)), open.map((x) => x.type + ':' + x.need.rope + ':' + (S.site(r, x.id) || {}).done).join(' '));
 });
 
 for (const s of sections) {

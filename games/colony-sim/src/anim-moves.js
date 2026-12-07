@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 5d604e4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 1a66820 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 6;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 7;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -337,6 +337,57 @@ function seatHands(B, eat, ph, h) {
   const k = biteOf(ph);
   B.wR = 1; B.gR = lerpV(add(knee, V(0.02, 0.06, 0.1)), V(0.15, h + 0.06 + 0.52 + 0.4, 0.06), k); B.cR = 0.7;
   B.headPitch = lerp(B.headPitch, 0.2, k); B.headYaw *= 1 - k;
+}
+
+// Making rope (sennit, zmh-materials' rope): seated on a log (or cross-legged on the ground,
+// make-rope-ground), the right palm rolls two strands of
+// husk fibre down the top of the right thigh and lifts back, which twists them, and the left hand
+// holds the laid-up end above the left knee and draws it in a little each roll; the head bent to the
+// work. A roll a second and a half (assumed).
+export const ROPE_ROLL = Object.freeze({ hip: 0.13, knee: 0.33, thigh: 0.1, side: 0.11 });
+const ropeKeys = track([
+  { t: 0, lean: 0.32, chestLean: 0.12, headPitch: 0.45, headYaw: 0.12 },
+  { t: 0.5, lean: 0.3, chestLean: 0.1, headPitch: 0.42, headYaw: 0.08 },
+]);
+// The roll's line on the right thigh (wrist targets, the palm on the thigh's top) and where the left
+// hand holds the end: on a log (seat h), and cross-legged on the ground, where the thigh runs out to
+// the knee at the side (measured off sit-cross: hip (0, 0.10, 0.10), knee (0.355, 0.216, 0.345); the
+// roll runs 0.3 to 0.85 of the way along it, 10 cm over its axis).
+const ropeLine = (h) => h == null
+  ? { a: V(0.096, 0.236, 0.174), b: V(0.293, 0.298, 0.309), hold: V(0.3, 0.36, -0.2) }
+  : { a: V(ROPE_ROLL.hip, h + ROPE_ROLL.thigh + 0.04, ROPE_ROLL.side), b: V(ROPE_ROLL.knee, h + ROPE_ROLL.thigh + 0.04, ROPE_ROLL.side), hold: V(0.3, h + 0.3, -0.08) };
+function ropeHands(B, ph, h) {
+  const L = ropeLine(h);
+  // the knees: forward over a log seat; out to the sides cross-legged (sit-cross's knee poles)
+  if (h == null) { B.kL = V(0.15, 0.3, -1); B.kR = V(0.15, 0.3, 1); } else B.kp = V(1, 1, 0);
+  // the roll: down the thigh (hip to knee) over 60% of the cycle with the palm pressed, then lifted back
+  const k = ph < 0.6 ? smooth(ph / 0.6) : 1 - smooth((ph - 0.6) / 0.4), lift = ph < 0.6 ? 0 : Math.sin(Math.PI * (ph - 0.6) / 0.4) * 0.05;
+  B.wR = 1; B.gR = add(lerpV(L.a, L.b, k), V(0, lift, 0)); B.cR = 0.15;
+  // the left holds the laid-up end over the left knee, drawing it in a little with each roll
+  B.wL = 1; B.gL = add(L.hold, V(-0.03 * k, 0, 0)); B.cL = 0.75;
+}
+
+// Lashing (zmh-materials' lashMesh): standing at a joint `h` above the floor (move('lash', t, s, h);
+// MOVES.lash.at = LASH.fit, 1.0-1.7 m: from a crossbar at the waist to a beam at the top of reach,
+// where the right hand still closes its turn; at 1.75 m it fell 5 cm short), 0.36 m ahead; the left hand holds the rope's standing
+// part at the joint and the right carries the working end round it, a turn a cycle. Below 1.25 m the
+// figure stoops to it (knees and hips), above 1.6 m it reaches up with the head back.
+export const LASH = Object.freeze({ h: 1.4, ahead: 0.36, turn: 0.12, fit: Object.freeze([1.0, 1.7]) });
+function lashPose(t, s, h) {
+  h = h ?? LASH.h;
+  const low = Math.max(0, 1.25 - h), high = Math.max(0, h - 1.6);
+  return cycle('lash', t, s, {
+    keys: () => ({ pel: V(-0.04 - low * 0.3, 0.94 - low * 0.55, 0), lean: 0.06 + low * 1.1, chestLean: 0.04 + low * 0.3,
+      headPitch: 0.25 + low * 0.4 - high * 2.2 - 0.25 * Math.max(0, h - 1.4), headYaw: 0, sideLean: 0 }),
+    feet: standFeet(V(0.02, ANK, -0.13), V(-0.08, ANK, 0.13), 0.2),
+    hands: (B, ph) => {
+      const P = V(LASH.ahead, h, 0), a = Math.PI * 2 * ph;
+      B.kp = V(0.3, 1, 0);
+      B.wL = 1; B.gL = add(P, V(-0.05, -0.04, -0.12)); B.cL = 0.75;
+      // over the top, away, under and back: a circle round the joint in the plane square to the arm
+      B.wR = 1; B.gR = add(P, V(-0.06 + 0.06 * Math.cos(a), LASH.turn * Math.sin(a), 0.1 + LASH.turn * 0.6 * Math.cos(a))); B.cR = 0.7;
+    },
+  });
 }
 
 // Rowing (made for zmh-3d's rowboat, boats/lib/rowboat.mjs, whose ROWBOAT.rowing gives the same
@@ -1062,6 +1113,9 @@ export const MOVES = {
   'sit-chair': { period: 6, loop: true, seat: CHAIR_H, fn: (t, s) => cycle('sit-chair', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, CHAIR_H + 0.07, 0) }), feet: seatFeet(CHAIR_H), hands: (B, ph) => seatHands(B, false, ph, CHAIR_H) }) },
   'sit-boat': { period: 6, loop: true, seat: ROW.seat, boat: true, fn: (t, s) => cycle('sit-boat', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, ROW.seat + 0.07, 0) }), feet: seatFeet(ROW.seat), hands: (B, ph) => seatHands(B, false, ph, ROW.seat) }) },
   row: { period: ROW.rate, loop: true, seat: ROW.seat, boat: true, oars: true, fn: (t, s) => rowPose(t, s) },
+  'make-rope-ground': { period: 1.5, loop: true, fn: (t, s) => cycle('make-rope-ground', t, s, { keys: (ph) => ({ ...sitCrossKeys(ph), lean: 0.3, chestLean: 0.12, headPitch: 0.45, headYaw: 0.15 }), feet: SIT_X, hands: (B, ph) => ropeHands(B, ph, null) }) },
+  'make-rope': { period: 1.5, loop: true, seat: LOG_H, fn: (t, s) => cycle('make-rope', t, s, { keys: (ph) => ({ ...ropeKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => ropeHands(B, ph, LOG_H) }) },
+  lash: { period: 2.4, loop: true, at: LASH.fit, fn: (t, s, h) => lashPose(t, s, h) },
   'sit-log': { period: 6, loop: true, seat: LOG_H, fn: (t, s) => cycle('sit-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, false, ph, LOG_H) }) },
   'eat-log': { period: 5, loop: true, seat: LOG_H, fn: (t, s) => cycle('eat-log', t, s, { keys: (ph) => ({ ...seatKeys(ph), pel: V(0, LOG_H + 0.07, 0) }), feet: seatFeet(LOG_H), hands: (B, ph) => seatHands(B, true, ph, LOG_H) }) },
   sleep: { period: 8, loop: true, fn: (t, s) => lie(t, s, 8, false) },
@@ -1136,8 +1190,12 @@ void poleItems;
 export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight) throw new Error(`move: "${name}" is not made for a height`);
-  if (M.loop) return M.fn(t, s);
+  if (h != null && !M.fit && !M.flight && !M.at) throw new Error(`move: "${name}" is not made for a height`);
+  if (M.loop) {
+    // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)
+    if (h != null && !(h >= M.at[0] - 1e-9 && h <= M.at[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it works ${M.at[0]}-${M.at[1]} m)`);
+    return M.fn(t, s, h);
+  }
   return M.fn(Math.min(Math.max(0, t), passSpan(name, h).period), s, h);
 }
 

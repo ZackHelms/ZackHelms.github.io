@@ -10,7 +10,15 @@
 // sin tilt, cos tilt sin yaw) in that frame. A stone part is { k, x, y, z, yaw } with y its foot. A
 // thatch part is { roof: spec for zmh-materials' roofMesh, x, y, z (the ridge's top), fall } falling
 // toward (cos fall, sin fall). Thatch is palm fronds gathered with the sticks and not counted.
+// A lashing part is { k: 'rope', lash: [i, j], a, b, x, y, z, h }: one length of sennit (the stock's
+// 'rope', about 5 m) binding parts i and j, which come before it (the CD, 2026-12-07: rope "to bind
+// logs together when basic stacking/tension/pressure methods are not sufficient"); a and b are the two
+// logs as segments { p0, p1, r } in the site's frame, (x, y, z) the joint (zmh-materials' lashPath) and
+// h its height, where a builder lashes it (zmh-anim's lash, 1.0-1.7 m). Where rope goes is assumed,
+// not decided: where a log rests on another with nothing to hold it but its weight and a lean - a
+// lean-to's beam on its posts, and the heads of the drying rack's A-frames.
 import { FT, logLen, logR, STONES } from './materials.js';
+import { lashPath } from './mat-rope.js';
 
 const PI = Math.PI;
 
@@ -29,8 +37,17 @@ function builder() {
     post(k, x, y0, z, sink = 0) { parts.push({ k, x, y: y0 + logLen(k) / 2 - sink, z, yaw: 0, tilt: PI / 2 }); },
     stone(k, x, y, z, yaw = 0) { parts.push({ k, x, y, z, yaw }); },
     roof(spec, x, y, z, fall) { parts.push({ roof: { material: 'palmthatch', ...spec }, x, y, z, fall }); },
+    lash(i, j) {
+      const a = segOf(parts[i]), b = segOf(parts[j]), c = lashPath({ a, b }).centre;
+      parts.push({ k: 'rope', lash: [i, j], a, b, x: c[0], y: c[1], z: c[2], h: c[1] });
+    },
   };
   return api;
+}
+// A log part as the segment it fills (its axis end to end, its radius), in the site's frame
+function segOf(p) {
+  const L = logLen(p.k) / 2, ax = [Math.cos(p.tilt) * Math.cos(p.yaw), Math.sin(p.tilt), Math.cos(p.tilt) * Math.sin(p.yaw)];
+  return { p0: [p.x - ax[0] * L, p.y - ax[1] * L, p.z - ax[2] * L], p1: [p.x + ax[0] * L, p.y + ax[1] * L, p.z + ax[2] * L], r: logR(p.k) };
 }
 const r = logR;
 const top = (k) => 2 * r(k);
@@ -44,6 +61,8 @@ function leanto(bays) {
   for (let i = 0; i < posts; i++) B.post('M5', -w / 2 + (w * i) / (posts - 1), 0, zf, 0.12);
   const by = postTop + r('M8');
   for (let i = 0; i < bays; i++) B.lie('M8', -w / 2 + (w / bays) * (i + 0.5), by, zf);
+  // each post's top lashed to the beam over it (the middle post to the second beam)
+  for (let i = 0; i < posts; i++) B.lash(i, posts + Math.min(i, bays - 1));
   // rafters: from just over the beam to the ground behind, each one S8 (2.44 m)
   const ry = by + r('M8') + r('S8'), run = Math.sqrt(logLen('S8') ** 2 - ry ** 2);
   const nr = bays * 3 + 1;
@@ -147,6 +166,7 @@ function toolbench() {
 function dryrack() {
   const B = builder();
   for (const x of [-1.1, 1.1]) { B.span('S6', [x, 0, -0.5], [x, 1.7, 0.05]); B.span('S6', [x, 0, 0.5], [x, 1.7, -0.05]); }
+  B.lash(0, 1); B.lash(2, 3);   // each A-frame's head
   B.lie('S8', 0, 1.6, 0);
   for (const z of [-0.2, 0.2]) B.lie('K8', 0, 1.15, z);
   return B.parts;

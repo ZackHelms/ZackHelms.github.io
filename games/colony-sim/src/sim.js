@@ -7,7 +7,7 @@ import { makeNav, findPath, nearestPassable, setObstacles, setLinks, WALK, NAV_C
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS } from './structures.js';
+import { STRUCTURES, SEAT_SPOTS, partsAt } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { fallenPieces, setFallen, setDeck, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
@@ -161,7 +161,7 @@ export function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 export function moodTarget(sim, s) {
@@ -193,7 +193,7 @@ function drain(sim, s, dt) {
   m.clean -= (asleep ? TUNE.cleanSleep : DIRTY.has(act) ? TUNE.cleanDirty : TUNE.cleanAwake) * h;
   // sitting on the bare ground: dirtier, and sore for a while after
   const st = s.task && s.task.steps ? s.task.steps[s.task.i] : null;
-  if ((act === 'sit' || act === 'eat') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
+  if ((act === 'sit' || act === 'eat' || act === 'rope') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
   else if (s.sore > 0) s.sore = Math.max(0, s.sore - TUNE.soreFade * h);
   m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 ? 1 : 0.2);
   const mt = moodTarget(sim, s);
@@ -647,6 +647,13 @@ const UNTIL = {
   recovered(sim, s) { return s.m.energy >= TUNE.sleep.wild[1] - 0.01; },
   napped(sim, s, st) { return st.done >= st.mins * 60 || s.m.energy >= 70; },
   siteDone(sim, s, st) { const x = site(sim, st.site); return !x || x.done || st.done >= st.mins * 60; },
+  // building until the next part to go up is a lashing (a builder walks to its joint for that), or
+  // lashing until that one is tied (st.part)
+  buildStep(sim, s, st) {
+    const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
+    if (st.part != null) return partsAt(x.type, x.prog / x.hours) > st.part;
+    const q = nextPart(x); return !!(q && q.lash);
+  },
   fixed(sim, s, st) { return TOOLS.every((k) => sim.tools[k].cond >= 98 || (sim.tools[k].by != null && sim.tools[k].by !== s.id)) || st.done >= st.mins * 60; },
 };
 
@@ -817,6 +824,8 @@ export const FX = {
     const total = meals + ber / 3;
     if (total) { addFood(sim, 'meal', total); event(sim, s, 'cook', s.name + ' cooked ' + total.toFixed(0) + ' meals.'); }
   },
+  // rope rolled at the fire goes in with the stock (st.n lengths)
+  makeRope(sim, s, st) { addTo(sim.stock, 'rope', st.n || 1); s.stats.rope = (s.stats.rope || 0) + (st.n || 1); },
   dryFood(sim, s) {
     const meat = takeFood(sim, 'meat', 4), fish = takeFood(sim, 'fish', 4);
     const n = meat * 2 + fish * 1.5; if (n) addFood(sim, 'dried', n);
@@ -880,6 +889,11 @@ export const FX = {
 // the first one whose log or stone is not there yet (thatch needs nothing counted)
 // How many parts a site has: its building's, or a flight's treads (cut from the scarp on the spot, so
 // nothing is brought: assumed, not decided)
+// The part a site puts up next (null for the steps, or when it is done)
+export function nextPart(x) {
+  if (x.type === 'steps' || x.done) return null;
+  return STRUCTURES[x.type][partsAt(x.type, x.prog / x.hours)] || null;
+}
 export const partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : STRUCTURES[x.type].length);
 export function readyParts(x) {
   if (x.type === 'steps') return partCount(x);
@@ -1222,7 +1236,7 @@ export function validateSnap(o) {
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
   if (!o.tools || TOOLS.some((k) => !o.tools[k] || !Number.isFinite(o.tools[k].cond))) bad('tools');
-  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k)) && Number.isInteger(m[k]) && m[k] >= 0);
+  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k) || k === 'rope') && Number.isInteger(m[k]) && m[k] >= 0);
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
@@ -1245,6 +1259,8 @@ export function restore(snap) {
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  // a save from before rope: a site under way wants the lashings its building now has
+  for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updateObstacles(sim);
   updateLinks(sim);

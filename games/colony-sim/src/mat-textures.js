@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 504366b (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -44,6 +44,7 @@ export const MATERIALS = Object.freeze({
   soil: { size: [1.5, 1.5], what: 'Bare earth under trees and round a camp: brown clods, leaf litter and twigs.', base: rgb(0x5e4630), litter: rgb(0x8a6a3e), source: 'assumed' },
   turf: { size: [2, 2], what: 'The ground under the grass, seen from too far to draw blades: green mottled with straw-coloured patches and soil.', base: rgb(0x5c9438), dry: rgb(0xa09a50), soil: rgb(0x5a4a30), source: 'assumed; the colour Colony Sim gives its grass cells' },
   matting: { size: [0.5, 0.5], what: 'A woven mat of dried pandanus or palm leaf: strips about 2.5 cm wide in a two-over-two twill, for floors and bedding.', a: rgb(0xc7ae7a), b: rgb(0x9e8358), source: 'Pacific plaited mats (pandanus), strips 1-3 cm (assumed width)' },
+  rope: { size: [0.0377, 0.035], what: 'Sennit: three plies of coconut-husk fibre laid up into a rope about 12 mm thick, u once round the rope and v along it a lay (3.5 cm) to a tile, so the plies spiral; coarse, hairy, tan-brown.', fibre: rgb(0xa67c4e), dark: rgb(0x5e4128), source: 'Pacific sennit (coconut-husk cordage; Buck, Arts and Crafts of Hawaii); coir is reddish-brown; 12 mm and the lay assumed' },
   gravel: { size: [1, 1], what: 'Rocky ground and scree: grey pebbles packed in dark grit.', base: rgb(0x77726a), grit: rgb(0x3e3a35), source: 'assumed; pebbles 2-6 cm' },
 });
 export const MATERIAL_NAMES = Object.freeze(Object.keys(MATERIALS));
@@ -328,9 +329,22 @@ function matting(o) {
   }, 1);
 }
 
+// Sennit, u once round the rope: three plies spiralling a lay to the tile, each a rounded strand of
+// fibres running along it, with stray fibres standing off (hairy, as coir is).
+function rope(o) {
+  const M = MATERIALS.rope, w = o.px / 2, h = o.px, s = o.seed, F = fbm2(hash32(s, 'f'), 3, 6, 3);
+  return paint(w, h, M.size, 'repeat', (u, v, x, y) => {
+    const ph = (u * 3 + v * 3) % 1, ply = Math.floor((u * 3 + v * 3) % 3), across = Math.sin(Math.PI * ph);
+    const fibre = hash01(s, Math.floor(ph * 14) + ply * 31, Math.floor((v * 3 - u) * 40));
+    const tone = clamp(0.35 + 0.35 * across + (fibre - 0.5) * 0.4 + (F(u, v) - 0.5) * 0.3 + (ply - 1) * 0.06);
+    const c = mix(M.dark, M.fibre, tone).map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.1));
+    return { c, h: across * 0.002, r: 0.9, o: 0.45 + 0.55 * across };
+  }, 1);
+}
+
 const RECIPES = {
   bark, endgrain, sawn, thatch: (o) => thatch(o, false), palmthatch: (o) => thatch(o, true),
-  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting,
+  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting, rope,
 };
 
 // The maps for one material. px: the tile's base resolution (the recipe picks its aspect: a board

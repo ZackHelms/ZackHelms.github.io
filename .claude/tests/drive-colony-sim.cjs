@@ -439,6 +439,27 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   });
   check('the steps up the scarp are laid from the foot up, a hewn basalt mesh a tread (half the treads at half the work, all of them done, none once gone)',
     stp.treads > 50 && stp.half === Math.floor(stp.treads / 2) && stp.full === stp.treads && stp.gone === 0, JSON.stringify(stp), true);
+  // rope (2026-12-07): a lean-to's three post-top lashings (zmh-materials' lashMesh) are drawn once the
+  // building is past them and not before, each changing pixels round its joint; rope in the stock is
+  // coils on the ground beside it, one a length (up to 12)
+  const rope = await sky((T) => {
+    const G = window.__CS.G, R = G.R, sim = G.sim, isl = sim.isl, k = R.cam, was = { ...k, fly: null }, P = window.__CS.STRUCTURES.leanto, L = sim.lay;
+    const lash = P.map((p, i) => (p.lash ? i : -1)).filter((i) => i >= 0);
+    const h = { id: 998, type: 'leanto', goal: 'none', x: isl.camp.x + 30, z: isl.camp.z + 30, prog: 0, hours: 10, done: false, have: {}, need: {} };
+    const q = P[lash[1]], J = { x: h.x + L.right.x * q.x + L.fwd.x * q.z, z: h.z + L.right.z * q.x + L.fwd.z * q.z }, gy = window.__CS.heightAt(isl, h.x, h.z);
+    const draw = (prog) => { h.prog = prog; Object.assign(k, { fly: null, tx: J.x, ty: gy + q.y, tz: J.z, dist: 2.2, pitch: 0.3, yaw: Math.atan2(L.fwd.z, L.fwd.x) + Math.PI + 0.5 }); G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 11 * 3600; let o; for (let i = 0; i < 2; i++) o = R.frame(sim, [], () => [], 1, { colors: G.colors, selected: null, skins: [] }); return { n: o.mat.lashings, px: T.px().data }; };
+    sim.sites.push(h);
+    const a = draw((lash[0] - 0.5) / P.length * 10), b = draw((lash[lash.length - 1] + 1.5) / P.length * 10);
+    sim.sites.pop();
+    let changed = 0; for (let i = 0; i < a.px.length; i += 4) if (Math.abs(a.px[i] - b.px[i]) + Math.abs(a.px[i + 1] - b.px[i + 1]) + Math.abs(a.px[i + 2] - b.px[i + 2]) > 30) changed++;
+    const had = sim.stock.rope; sim.stock.rope = 4; Object.assign(k, was);
+    let o; for (let i = 0; i < 2; i++) o = R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); const coils = o.mat.coils;
+    if (had) sim.stock.rope = had; else delete sim.stock.rope;
+    for (let i = 0; i < 2; i++) R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] });
+    return { before: a.n, after: b.n, want: lash.length, changed, coils };
+  });
+  check('a lean-to’s post tops are lashed with rope: none drawn before the build reaches them, all three after, changing 1,500+ pixels round a joint; rope in storage is coils, one a length',
+    rope.before === 0 && rope.after === rope.want && rope.want === 3 && rope.changed > 1500 && rope.coils === 4, JSON.stringify(rope));
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
   // trodden ground: the terrain under a cell the sim has worn turns from turf to soil, and back when the
   // wear is gone; no wear is painted where the sim has none (the camp's old fixed ring of soil is gone)

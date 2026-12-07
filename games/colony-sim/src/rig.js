@@ -42,11 +42,13 @@ function moveOf(rig, act) {
     case 'sleep': case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
     case 'eat': return rig.seat === 'log' ? 'eat-log' : 'eat-ground';
     case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
+    case 'rope': return rig.seat === 'log' ? 'make-rope' : 'make-rope-ground';
+    case 'lash': return 'lash';
   }
   return null;
 }
 // The moves that lie or sit on the ground, tipped to the slope along the way the figure faces.
-const ON_GROUND = new Set(['sleep', 'collapsed', 'sit-ground', 'eat-ground', 'sit-cross']);
+const ON_GROUND = new Set(['sleep', 'collapsed', 'sit-ground', 'eat-ground', 'sit-cross', 'make-rope-ground']);
 // A settler's habits, from what they look like (stable for the settler, nothing to do with the world).
 function habitOf(look) {
   let h = 2166136261;
@@ -88,7 +90,7 @@ export function viewOf(s, prev, a, mult, sim) {
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
-    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a) };
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null };
 }
 // A pass under way (sim.js s.pass), its clock carried between ticks like the position. Before its
 // clock reaches 0 the settler is turning on the spot to face it: no pass yet, the gait turns them.
@@ -131,7 +133,7 @@ export function updateRig(rig, st, dt, isl) {
   let act = st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
-  rig.seat = st.seat;
+  rig.seat = st.seat; rig.moveH = st.h ?? null;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
@@ -327,7 +329,10 @@ function boatRig(rig, B) {
 }
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
-  const r = move(name, rig.wt + rig.vary * M.period, s);
+  // a move made for a height (lash: the joint's, in metres) is given it in the figure's own units
+  // (a move is made for a figure 1 tall and scaled by s), held inside the heights it is made for
+  const h = M.at ? clamp(rig.moveH != null ? rig.moveH / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
+  const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
   const Wd = (d) => V(F.x * d.x + U.x * d.y + Rt.x * d.z, F.y * d.x + U.y * d.y + Rt.y * d.z, F.z * d.x + U.z * d.y + Rt.z * d.z);
@@ -461,6 +466,8 @@ export const SHOULDER_LEN = 1.0;
 export function carryStyle(c) {
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';
+  // rope alone is a coil over the shoulder (not drawn): the arms swing free
+  if (Object.keys(c.load).every((k) => k === 'rope')) return 'none';
   return Object.keys(c.load).some((k) => c.load[k] > 0 && isLog(k) && logLen(k) > SHOULDER_LEN) ? 'shoulder' : 'arms';
 }
 export function carryLayout(c) {
@@ -470,6 +477,7 @@ export function carryLayout(c) {
   let v = 0, shU = 0.07, armU = 0.04, stoneU = 0;
   for (const k of keys) {
     const n = Math.min(c.load[k], 12);
+    if (k === 'rope') continue;
     if (isStone(k)) {
       // stone on the forearms (or, with a log on the shoulder, in the left hand by the hip)
       const [a, h] = STONES[k].size, cols = Math.max(1, Math.floor(0.3 / (a + 0.01)));
