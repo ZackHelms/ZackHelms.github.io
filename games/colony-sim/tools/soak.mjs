@@ -7,6 +7,7 @@
 //   - hours by task kind after phase 1 (how the camp spends its time), and hours with no task;
 //   - the food store's low and high after phase 1 (and day 12), when the low came, hours under 10 meals and the lowest hunger meter (the store can run low while
 //     everyone eats what is brought in), the largest stock entries at the end;
+//   - the water cask's low after phase 1, the hours it was dry (under 1 L) and the lowest thirst meter;
 //   - every goal's progress at the end, and goals whose progress stayed flat for 8+ days;
 //   - a non-finite number anywhere in the state (checked every game day): a FAIL;
 //   - validateSnap on a snapshot every game day: a FAIL if it throws;
@@ -40,7 +41,7 @@ const goalProg = (sim, g) => {
 let failed = 0;
 for (const seed of SEEDS) {
   const t0 = Date.now(), sim = createSim(seed), fails = [], seen = new WeakSet(), hours = {}, flags = [];
-  let lo = 1e9, hi = 0, lastDay = -1, msPhase1 = null, twin = null, phaseDay = null, loDay = null, under10 = 0, hungerLo = 100;
+  let lo = 1e9, hi = 0, lastDay = -1, msPhase1 = null, twin = null, phaseDay = null, loDay = null, under10 = 0, hungerLo = 100, thirstLo = 100, waterLo = 1e9, dryH = 0;
   const goalHist = {};
   for (const e of sim.events) seen.add(e);
   const before = new Map();
@@ -57,6 +58,8 @@ for (const seed of SEEDS) {
       for (const s of sim.settlers) { const kk = s.task ? s.task.kind : '(none)'; hours[kk] = (hours[kk] || 0) + H; }
       const m = mealUnits(sim); if (m < lo) { lo = m; loDay = day; } hi = Math.max(hi, m); if (m < 10) under10 += H;
       for (const s of sim.settlers) if (!s.aboard && s.m.hunger < hungerLo) hungerLo = s.m.hunger;
+      for (const s of sim.settlers) if (!s.aboard && s.m.thirst != null && s.m.thirst < thirstLo) thirstLo = s.m.thirst;
+      if (sim.water != null) { waterLo = Math.min(waterLo, sim.water); if (sim.water < 1) dryH += TICK / 3600; }
     }
     const d = Math.floor(day);
     if (d !== lastDay) {
@@ -94,7 +97,7 @@ for (const seed of SEEDS) {
   console.log(`  failed/abandoned tasks: ${fails.length}; by what: ${top(byWhat, 8).map(([k, v]) => k + ' ' + v).join(', ')}`);
   console.log(`  worst days: ${top(byDay, 4).map(([k, v]) => 'day ' + k + ' ' + v).join(', ')}`);
   if (!QUIET) console.log(`  hours after phase 1: ${top(hours, 12).map(([k, v]) => k + ' ' + v.toFixed(0)).join(', ')}`);
-  console.log(`  food after phase 1: ${lo === 1e9 ? '-' : Math.round(lo) + '-' + Math.round(hi) + ' meals (low on day ' + loDay.toFixed(1) + '; ' + under10.toFixed(0) + ' h under 10); lowest hunger meter ' + hungerLo.toFixed(0)}; stock top: ${top(sim.stock, 6).map(([k, v]) => k + ' ' + v).join(', ')}`);
+  console.log(`  food after phase 1: ${lo === 1e9 ? '-' : Math.round(lo) + '-' + Math.round(hi) + ' meals (low on day ' + loDay.toFixed(1) + '; ' + under10.toFixed(0) + ' h under 10); lowest hunger meter ' + hungerLo.toFixed(0)}; water after phase 1: ${waterLo === 1e9 ? '-' : 'cask low ' + waterLo.toFixed(1) + ' L, ' + dryH.toFixed(0) + ' h dry, lowest thirst meter ' + thirstLo.toFixed(0)}; stock top: ${top(sim.stock, 6).map(([k, v]) => k + ' ' + v).join(', ')}`);
   console.log(`  goals: ${sim.goals.map((g) => g + ' ' + Math.round(goalProg(sim, g) * 100) + '%').join(', ')}`);
   if (flat.length) console.log(`  flat goals: ${flat.join('; ')}`);
   for (const f of flags) console.log('  FAIL ' + f);

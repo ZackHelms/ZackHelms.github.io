@@ -44,6 +44,12 @@ function moveOf(rig, act) {
     case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
     case 'rope': return rig.seat === 'log' ? 'make-rope' : 'make-rope-ground';
     case 'lash': return 'lash';
+    // water (zmh-anim moves v11): a cup to the lips, the hands cupped at the pond's bank, the pot
+    // filled at the sea's edge, a cup poured into the cask
+    case 'drink': return 'drink';
+    case 'drinkw': return 'drink-water';
+    case 'fill': return 'fill';
+    case 'pour': return 'pour';
   }
   return null;
 }
@@ -365,7 +371,8 @@ function movePose(rig, isl, fw, rt, name) {
   // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
   // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
-  const want = name === 'bathe' ? (rig.water ?? 0) - g : rig.moveH;
+  // the moves at the water's edge (moves v11) are made for its level against the feet the same way
+  const want = name === 'bathe' || MOVES[name].edge ? (rig.water ?? 0) - g : rig.moveH;
   const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
@@ -373,6 +380,8 @@ function movePose(rig, isl, fw, rt, name) {
   const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };
   const J = r.J.map(W);
   if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  // what the move holds (a cup, a vessel: zmh-anim's items, `at` and its axis `up`), for render.js
+  if (r.items && r.items.length) rig.work = { act: rig.act, tool: null, frame: null, items: r.items.map((it) => ({ ...it, at: W(it.at), up: Wd(it.up) })), o: V(ox, g, oz), yaw: rig.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
   return J;

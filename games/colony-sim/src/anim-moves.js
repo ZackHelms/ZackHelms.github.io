@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 10;   // 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 11;   // 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -1354,6 +1354,147 @@ function setDownItems(J, ph, s, K) {
   return [0, 1, 2].map((i) => { const o = madd(madd(c, UP, (i === 2 ? 0.078 : 0) * s), X, (i === 2 ? 0 : (i - 0.5) * 0.09) * s); return { kind: 'log', a: madd(o, Z, -0.3 * s), b: madd(o, Z, 0.3 * s), r: 0.045 * s }; });
 }
 
+/* ============================== WATER: DRINKING, FILLING, POURING ============================== */
+
+// Version 11 (2026-12-08), made for Colony Sim's thirst (the CD: water brought on the boat, then sea
+// water boiled and its steam caught on a leaf, and later fetched from the pond in buckets): drinking
+// from a cup, drinking from the hands at the water's edge, dipping a vessel to fill it, and pouring
+// from one into another. The vessels are zmh-materials' (lib/vessels.mjs); a move gives where it is
+// (items: { kind: 'cup' | 'vessel', at, up }: `at` the middle of its rim for a vessel, of its base for
+// a cup; `up` its axis, from the base to the rim) and the host draws its own there.
+// Where the mouth is: 9 cm ahead of the head's centre toward the nose tip, 6 cm down the neck's line.
+export const mouthOf = (J) => madd(madd(J[4], norm(sub(J[21], J[4])), 0.09), norm(sub(J[4], J[3])), -0.06);
+// The cup (zmh-materials' cupMesh: 10 cm tall, 4 cm round at the rim); a hand holds it round its
+// middle from the right, the wrist `side` out from its axis.
+export const CUP = Object.freeze({ h: 0.1, r: 0.04, side: 0.075 });
+// A vessel is held by its rim, a hand either side `half` out from the middle (a pot's lugs, a
+// bucket's rim): zmh-materials' pot is 21.6 cm across its rim and its bucket 30.4.
+export const VESSEL = Object.freeze({ half: 0.14 });
+// The water's level relative to the feet that the moves at its edge are made for (move(name, t, s, w);
+// w > 0: the feet in it, wading; w < 0: a bank above it): from 10 cm of bank to 15 cm of wading.
+export const EDGE_FIT = Object.freeze([-0.1, 0.15]);
+export const EDGE_W = 0;
+// Pouring into a mouth `h` above the floor, POUR.ahead in front: from a bucket on the ground (0.3) to a
+// barrel on a stand (1.1).
+export const POUR = Object.freeze({ ahead: 0.45, fit: Object.freeze([0.3, 1.1]), h: 0.56 });
+const tipFwd = (a) => V(Math.sin(a), Math.cos(a), 0);
+const SQUAT_FEET = () => standFeet(V(0.02, ANK, -0.17), V(0.02, ANK, 0.17), 0.45);
+
+// Drinking from a cup, standing: the cup held at the chest, raised to the mouth, tipped up as the head
+// goes back for a long sip, lowered and held. The left arm hangs. A sip every 6 seconds.
+const drinkKeys = track([
+  { t: 0, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+  { t: 0.15, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+  { t: 0.32, k: 1, th: 0.55, headPitch: 0.05, lean: 0.0 },
+  { t: 0.42, k: 1, th: 0.9, headPitch: -0.12, lean: -0.02 },
+  { t: 0.58, hold: true, k: 1, th: 1.35, headPitch: -0.3, lean: -0.04 },
+  { t: 0.7, k: 1, th: 0.6, headPitch: 0.0, lean: 0.0 },
+  { t: 0.86, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+]);
+function drinkPose(t, s) {
+  const A = MOVES.drink, ph = frac(t / A.period), K = drinkKeys(ph);
+  const B = { ...BODY, ...standFeet(V(0.02, ANK, -0.12), V(-0.04, ANK, 0.12), 0.2), pel: V(-0.01, 0.94, 0), headPitch: K.headPitch, lean: K.lean, headYaw: 0 };
+  B.breath = breathOf(t, A.period, s);
+  const J0 = poseOf(1, t, B, {}, null).J, mouth = mouthOf(J0);
+  // the cup: resting before the chest, upright; at the mouth its rim on the lips and tipped toward them
+  const up = V(-Math.sin(K.th), Math.cos(K.th), 0), rest = V(0.27, 1.02, 0.1);
+  const atMouth = sub(madd(mouth, X, 0.015), mul(up, CUP.h));
+  const base = lerpV(rest, atMouth, smooth(K.k));
+  B.wR = 1; B.gR = add(madd(base, up, CUP.h * 0.45), V(-0.01, -0.02, CUP.side)); B.cR = 0.8; B.poleR = V(0, -0.5, 1);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'cup', at: mul(base, s), up }], contacts };
+}
+
+// At the water's edge, squatting (heels down, as the squat): drinking from the hands (drink-water) and
+// filling a vessel (fill). w is the water's level relative to the feet (EDGE_FIT).
+function edgeBody(K, w) {
+  // the lower the water, the deeper the reach: the lean grows and the pelvis drops a little
+  const low = Math.max(0, -w);
+  return { ...BODY, ...SQUAT_FEET(), kp: V(1, 0, 0), pel: V(-0.12 + K.lean * 0.02, 0.4 - low * 0.3 - K.lean * 0.03, 0), lean: K.lean + low * 0.8 * K.dip, chestLean: K.chestLean ?? 0.1, headPitch: K.headPitch, headYaw: 0 };
+}
+// drink-water: both hands cupped, down into the water, up to the mouth, a sip, down again: a scoop
+// every 4 seconds.
+const drinkWaterKeys = track([
+  { t: 0, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+  { t: 0.12, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+  { t: 0.3, hold: true, lean: 1.2, dip: 1, m: 0, headPitch: 0.5 },
+  { t: 0.5, lean: 0.6, dip: 0, m: 1, headPitch: 0.05 },
+  { t: 0.66, hold: true, lean: 0.55, dip: 0, m: 1, headPitch: -0.1 },
+  { t: 0.85, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+]);
+function drinkWaterPose(t, s, w) {
+  w = w ?? EDGE_W;
+  const A = MOVES['drink-water'], ph = frac(t / A.period), K = drinkWaterKeys(ph);
+  const B = edgeBody(K, w);
+  B.breath = breathOf(t, A.period, s);
+  const mouth = mouthOf(poseOf(1, t, B, {}, null).J);
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    const knee = V(0.33, 0.47, sg * 0.15), water = V(0.44, w + 0.04, sg * 0.05), lips = add(mouth, V(0.03, -0.07, sg * 0.035));
+    const g = lerpV(lerpV(knee, water, smooth(K.dip)), lips, smooth(K.m));
+    B['w' + side] = 1; B['g' + side] = g; B['c' + side] = 0.25 + 0.35 * Math.max(K.dip, K.m);
+    B['d' + side] = SCOOP_DIR; B['dw' + side] = smooth(K.dip);
+    B['pole' + side] = V(0, -0.3, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [], contacts };
+}
+// fill: a vessel held by its rim either side, lowered tipped forward so the water runs in over its
+// front lip, held under to fill, lifted out upright and held at the knees. 5 seconds a dip.
+const fillKeys = track([
+  { t: 0, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+  { t: 0.12, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+  { t: 0.32, lean: 1.15, dip: 1, th: 0.7, lift: 0, headPitch: 0.5 },
+  { t: 0.5, hold: true, lean: 1.15, dip: 1, th: 0.15, lift: 0, headPitch: 0.5 },
+  { t: 0.68, lean: 0.6, dip: 0.4, th: 0, lift: 1, headPitch: 0.3 },
+  { t: 0.88, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+]);
+function fillPose(t, s, w) {
+  w = w ?? EDGE_W;
+  const A = MOVES.fill, ph = frac(t / A.period), K = fillKeys(ph);
+  const B = edgeBody(K, w);
+  B.breath = breathOf(t, A.period, s);
+  // the rim's middle: at the knees; down at the water, its front lip under; lifted clear of it
+  const knees = V(0.4, 0.5, 0), under = V(0.46, w - 0.03, 0), out = V(0.45, Math.max(w + 0.3, 0.45), 0);
+  const rim = lerpV(lerpV(knees, under, smooth(K.dip)), out, smooth(K.lift) * (1 - smooth(K.dip)));
+  const up = tipFwd(K.th);
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    B['w' + side] = 1; B['g' + side] = add(rim, V(-0.02, 0.035, sg * VESSEL.half)); B['c' + side] = 0.75;
+    B['pole' + side] = V(0, -0.4, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'vessel', at: mul(rim, s), up }], contacts };
+}
+// pour: standing before a mouth h above the floor and POUR.ahead out (a cask's, a bucket's), a vessel
+// held by its rim lifted over it and tipped forward until it pours, then righted and lowered to the
+// waist. Below a mouth at the waist the figure stoops (knees and hips). 5 seconds a pour.
+const pourKeys = track([
+  { t: 0, up: 0, th: 0 },
+  { t: 0.12, up: 0, th: 0 },
+  { t: 0.32, up: 1, th: 0.2 },
+  { t: 0.5, up: 1, th: 1.75 },
+  { t: 0.62, hold: true, up: 1, th: 1.9 },
+  { t: 0.74, up: 1, th: 0.3 },
+  { t: 0.9, up: 0, th: 0 },
+]);
+function pourPose(t, s, h) {
+  h = h ?? POUR.h;
+  const A = MOVES.pour, ph = frac(t / A.period), K = pourKeys(ph), low = Math.max(0, 0.85 - h) * smooth(K.up);
+  const B = { ...BODY, ...standFeet(V(0.02, ANK, -0.14), V(-0.06, ANK, 0.14), 0.2), kp: V(0.4, 1, 0),
+    pel: V(-0.04 - low * 0.25, 0.94 - low * 0.45, 0), lean: 0.08 + low * 1.0, chestLean: 0.04 + low * 0.25, headPitch: 0.3 + low * 0.3, headYaw: 0 };
+  B.breath = breathOf(t, A.period, s);
+  const up = tipFwd(K.th);
+  // over the mouth: tipped past level, the rim's lowest lip (its front) comes 4 cm back and 13 cm
+  // down from the rim's middle, so the middle goes there and the lip pours in just over the mouth
+  const over = V(POUR.ahead + 0.03, h + 0.2, 0), waist = V(0.3, 0.95 - low * 0.3, 0);
+  const rim = lerpV(waist, over, smooth(K.up));
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    B['w' + side] = 1; B['g' + side] = add(rim, V(-0.02, 0.035, sg * VESSEL.half)); B['c' + side] = 0.75;
+    B['pole' + side] = V(0, -0.4, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'vessel', at: mul(rim, s), up }], contacts };
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -1400,6 +1541,12 @@ export const MOVES = {
   tread: { period: SWIM.tread, loop: true, swim: true, water: SWIM.water, fn: (t, s) => swimCycle('tread', t, s, trTrack) },
   'swim-off': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimOffScript(1.25), made: (d) => swimOffScript(d), fn: (t, s, h) => pass('swim-off', t, s, fitted('swim-off', h)) },
   'swim-stand': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimStandScript(1.25), made: (d) => swimStandScript(d), fn: (t, s, h) => pass('swim-stand', t, s, fitted('swim-stand', h)) },
+  // water (version 11): drinking from a cup; at the water's edge (made for its level, EDGE_FIT) drinking
+  // from the hands and filling a vessel; pouring into a mouth (made for its height, POUR.fit)
+  drink: { period: 6, loop: true, fn: (t, s) => drinkPose(t, s) },
+  'drink-water': { period: 4, loop: true, water: EDGE_W, edge: true, at: EDGE_FIT, fn: (t, s, w) => drinkWaterPose(t, s, w) },
+  fill: { period: 5, loop: true, edge: true, vessel: true, at: EDGE_FIT, fn: (t, s, w) => fillPose(t, s, w) },
+  pour: { period: 5, loop: true, vessel: true, at: POUR.fit, fn: (t, s, h) => pourPose(t, s, h) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },

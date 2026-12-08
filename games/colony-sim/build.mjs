@@ -22,7 +22,7 @@ const FLORA = ['rng', 'vec', 'species', 'wind', 'grass', 'raster', 'tree', 'palm
 // (MeshBuilder, hash32, MATERIALS...) collide with flora's and the game's, so the kit is SCOPED: it
 // runs in its own closure, and only the names some module outside it imports come out (MAT_KIT).
 // It goes before structures.js, which lays its lashings out with the kit's lashPath as it loads.
-const MAT = ['rng', 'noise', 'textures', 'mesh', 'rope', 'lumber', 'rocks', 'hewn', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
+const MAT = ['rng', 'noise', 'textures', 'mesh', 'rope', 'lumber', 'vessels', 'rocks', 'hewn', 'roof', 'structures', 'ground', 'shaders', 'gl'].map((n) => 'mat-' + n + '.js');
 const ORDER = ['rng.js', 'island-rng.js', 'island-terrain.js', 'island-water.js', 'nav.js', 'steps.js', 'patches.js', 'materials.js', ...MAT, 'structures.js', 'boat-rowboat.js', 'boat.js', 'data.js', 'paths.js', 'brain.js', 'sim.js', 'anim-rig.js', 'anim-prims.js', 'anim-figure.js', 'anim-shapes.js', 'anim-skinned.js', 'anim-skin-gpu.js', 'anim-tooluse.js', 'anim-moves.js', 'anim-gait.js', 'pier.js', 'handtools-mesh.js', 'handtools.js', 'bodies.js', 'rig.js', 'sky.js', 'campfire-particles.js', 'campfire-boxes.js', ...FLORA, 'flora-host.js', 'trees.js', 'render.js', 'synth-ambient.js', 'audio.js', 'ui.js', 'main.js'];
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 

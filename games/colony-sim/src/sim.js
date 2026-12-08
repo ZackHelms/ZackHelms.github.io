@@ -90,6 +90,8 @@ export function createSim(seed, opts = {}) {
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {}, known: {}, foundBy: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
+    water: TUNE.startWater,   // litres in the cask by the fire (brain.js caskAt), landed with the founders
+    still: { sea: [0, 0] },    // the stills at the fire: sea water in each pot (stillTick; the second's pot comes in the call's crate)
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -111,7 +113,7 @@ function newSettler(sim, f, i, founder) {
   return {
     id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder,
     x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
-    m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
+    m: { health: 100, energy: 88, hunger: 82, thirst: 85, mood: 78, bladder: 92, bowel: 86, clean: 92 },
     carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
     sleep: null, ateHot: -1e9, bathT: 0, persevere: false, sore: 0, groundMins: 0,
     stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
@@ -165,7 +167,7 @@ export function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread', 'drink', 'drinkw', 'fill', 'pour']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 export function moodTarget(sim, s) {
@@ -176,7 +178,7 @@ export function moodTarget(sim, s) {
   t += (rels.reduce((a, b) => a + b, 0) / Math.max(1, rels.length) - 50) / 4;
   if (s.cheerUntil > sim.t) t += 10;
   if (s.pondUntil > sim.t) t += 8;
-  for (const k of ['health', 'energy', 'hunger', 'clean']) if (s.m[k] < 25) t -= 12;
+  for (const k of ['health', 'energy', 'hunger', 'thirst', 'clean']) if (s.m[k] < 25) t -= 12;
   if (sim.stock && built(sim, 'latrine')) t += 2;
   if (s.role === 'leader' && s.act === 'sit') t += 8;
   if (s.sore > 30) t -= Math.min(10, s.sore / 12);       // a sore back from the bare ground
@@ -192,6 +194,7 @@ function drain(sim, s, dt) {
     if (m.energy < cap) m.energy = Math.min(cap, m.energy + rate * h);
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
+  m.thirst -= (asleep ? TUNE.thirstSleep : TUNE.thirstAwake * (heavy ? TUNE.thirstHeavy : 1)) * h;
   m.bladder -= (asleep ? TUNE.bladderSleep : TUNE.bladderAwake) * h;
   m.bowel -= (asleep ? TUNE.bowelSleep : TUNE.bowelAwake) * h;
   m.clean -= (asleep ? TUNE.cleanSleep : DIRTY.has(act) ? TUNE.cleanDirty : TUNE.cleanAwake) * h;
@@ -199,11 +202,11 @@ function drain(sim, s, dt) {
   const st = s.task && s.task.steps ? s.task.steps[s.task.i] : null;
   if ((act === 'sit' || act === 'eat' || act === 'rope') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
   else if (s.sore > 0) s.sore = Math.max(0, s.sore - TUNE.soreFade * h);
-  m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 ? 1 : 0.2);
+  m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 && m.thirst > 20 ? 1 : 0.2);
   const mt = moodTarget(sim, s);
   m.mood += clamp(mt - m.mood, -TUNE.moodRate * h, TUNE.moodRate * h);
   for (const k in m) m[k] = clamp(m[k], 0, 100);
-  for (const k of ['health', 'energy', 'hunger', 'mood', 'clean']) {
+  for (const k of ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean']) {
     if (m[k] < s.stats.lowest) { s.stats.lowest = m[k]; s.stats.lowWhat = k; }
     if (!s.dayMin) s.dayMin = {};
     if (!(s.dayMin[k] <= m[k])) s.dayMin[k] = m[k];
@@ -220,12 +223,12 @@ function drain(sim, s, dt) {
     learnEvent(sim, s, 'overwork');
     if (s.sleep && s.sleep.lateStart) learnEvent(sim, s, 'lateNight');
     replaceTask(sim, s, makeTask(sim, s, 'collapse'));
-  } else if (!s.persevere && !(s.persevereUntil > sim.t) && (m.hunger <= 0 || m.health <= 0)) {
-    const why = m.hunger <= 0 ? 'hunger' : 'injury';
+  } else if (!s.persevere && !(s.persevereUntil > sim.t) && (m.hunger <= 0 || m.thirst <= 0 || m.health <= 0)) {
+    const why = m.hunger <= 0 ? 'hunger' : m.thirst <= 0 ? 'thirst' : 'injury';
     s.stats.collapses++; s.persevere = true; s.persevereUntil = sim.t + 6 * HOUR;
     event(sim, s, 'collapse', s.name + ' collapsed (' + why + ') and is dragging themselves back to camp.');
-    say(sim, s, why === 'hunger' ? "Can't... think. Need food. Back to camp." : 'I need to get back to camp.', 'refuse');
-    if (why === 'hunger') learnEvent(sim, s, 'skipMeal'); else learnEvent(sim, s, 'overwork');
+    say(sim, s, why === 'hunger' ? "Can't... think. Need food. Back to camp." : why === 'thirst' ? 'So dry... Water. Back to camp.' : 'I need to get back to camp.', 'refuse');
+    learnEvent(sim, s, why === 'hunger' ? 'skipMeal' : why === 'thirst' ? 'thirst' : 'overwork');
     replaceTask(sim, s, makeTask(sim, s, 'persevere'));
   }
 }
@@ -748,6 +751,7 @@ export const FX = {
       if (takeFood(sim, 'meal', 1) || takeFood(sim, 'dried', 1)) s.packed = 1;
     }
     if (hot) s.ateHot = sim.t;
+    drinkFrom(sim, s);   // and a cup of water with it
     for (const o of sim.settlers) if (o !== s && o.act === 'eat' && dist(o, s) < 8) { s.rel[o.id] = Math.min(100, s.rel[o.id] + 2); }
   },
   eatCarry(sim, s) {
@@ -763,6 +767,10 @@ export const FX = {
     if (b - k <= 0) sim.world.bushes['r' + st.bush] = sim.t + TUNE.bushRegrowDays * DAYS;
     s.m.hunger = Math.min(100, s.m.hunger + k * TUNE.berry); if (k) s.stats.meals++;
   },
+  // water (brain.js § water): a cup from the cask takes what the meter wants, as far as the cask goes
+  drinkCask(sim, s) { drinkFrom(sim, s); },
+  drinkPond(sim, s) { s.m.thirst = 100; s.drankAt = sim.t; },
+  potOn(sim, s, st) { sim.still.sea[st.pot ?? 0] = TUNE.potL; say(sim, s, 'Sea water on to boil. The leaf catches the steam.', 'say'); },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
   bathe(sim, s, st) {
@@ -1154,7 +1162,7 @@ export function completeSite(sim, x, s) {
 /* ------------------------------ the world ticking ------------------------------ */
 // Each evening a settler looks back on the day: a meter that fell out of the normal
 // range (below 50) is a chance to learn the habit that would have kept it there.
-const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', clean: 'hygiene', health: 'overwork' };
+const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', thirst: 'thirst', clean: 'hygiene', health: 'overwork' };
 function nightlyReview(sim) {
   for (const s of sim.settlers) {
     for (const k in REVIEW) if (s.dayMin && s.dayMin[k] < 50) learnEvent(sim, s, REVIEW[k]);
@@ -1241,10 +1249,10 @@ function phase1Check(sim) {
   if (sim.phase1) return;
   const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sleepPlaces(sim) >= PHASE1_SLEEPS;
   const food = mealUnits(sim) >= foodTarget(sim);
-  const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].every((k) => s.m[k] >= 50));
+  const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean'].every((k) => s.m[k] >= 50));
   if (!ok) {
     sim.okSince = null;
-    if (builtAll) { const b = sim.settlers.flatMap((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].filter((k) => s.m[k] < 50).map((k) => s.name + ' ' + k)); sim.breakers = sim.breakers || {}; for (const k of b) sim.breakers[k] = (sim.breakers[k] || 0) + 1; }
+    if (builtAll) { const b = sim.settlers.flatMap((s) => ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean'].filter((k) => s.m[k] < 50).map((k) => s.name + ' ' + k)); sim.breakers = sim.breakers || {}; for (const k of b) sim.breakers[k] = (sim.breakers[k] || 0) + 1; }
   } else if (sim.okSince == null) sim.okSince = sim.t;
   sim.p1 = { builtAll, food, okHours: sim.okSince == null ? 0 : (sim.t - sim.okSince) / HOUR };
   if (builtAll && food && sim.okSince != null && sim.t - sim.okSince >= 48 * HOUR) {
@@ -1352,13 +1360,36 @@ function unload(sim) {
   sim.crates.push({ x: w[0], z: w[2], yaw: P.yaw + 0.3 * (sim.crates.length - 0.5) });
   B.cargo.ashore = sim.t;
   if (B.cargo.rations) addFood(sim, 'dried', B.cargo.rations);
+  if (B.trip === 'call') sim.water = TUNE.caskL;   // and water: the cask filled (assumed, not decided)
   for (const k of B.cargo.tools || []) sim.tools[k] = { cond: 100, by: null };
   if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: ' + CRATE_LIST + '.');
+}
+
+// A drink from the cask: up to a full meter, as far as the water goes.
+export function drinkFrom(sim, s) {
+  const want = (100 - s.m.thirst) * TUNE.litrePerThirst, L = Math.min(want, sim.water || 0);
+  if (L <= 0) return 0;
+  sim.water -= L; s.m.thirst = Math.min(100, s.m.thirst + L / TUNE.litrePerThirst); s.drankAt = sim.t;
+  return L;
+}
+
+// Each still boils while its pot holds sea water and the campfire is built: fresh water drips into the
+// cask (and runs over it, full), TUNE.stillSea times as much sea water boiled off.
+function stillTick(sim, dt) {
+  const st = sim.still;
+  if (!st || !built(sim, 'campfire')) return;
+  for (let k = 0; k < st.sea.length; k++) {
+    if (st.sea[k] <= 0) continue;
+    const f = Math.min(TUNE.stillRate * dt / HOUR, st.sea[k] / TUNE.stillSea);
+    st.sea[k] = Math.max(0, st.sea[k] - f * TUNE.stillSea);
+    sim.water = Math.min(TUNE.caskL, (sim.water || 0) + f); sim.stilled = (sim.stilled || 0) + f;
+  }
 }
 
 /* ------------------------------ the tick ------------------------------ */
 export function step(sim) {
   sim.tick++; sim.t += TICK;
+  stillTick(sim, TICK);
   for (const s of sim.settlers) drain(sim, s, TICK);
   for (const s of sim.settlers) runSettler(sim, s, TICK);
   if (sim.tick % 6 === 0) { social(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
@@ -1403,6 +1434,7 @@ export function snapshot(sim) {
   return JSON.parse(JSON.stringify(o));
 }
 // A save is only loaded whole: anything missing or malformed throws, and the page starts fresh.
+// (Thirst came in 2026-12-08: a save from before it has none, and restore() gives it one.)
 const METER_KEYS = ['health', 'energy', 'hunger', 'mood', 'bladder', 'bowel', 'clean'];
 export function validateSnap(o) {
   const bad = (why) => { throw new Error('bad save: ' + why); };
@@ -1416,11 +1448,13 @@ export function validateSnap(o) {
     if (!['in', 'ashore', 'back', 'turn', 'out'].includes(B.leg) || !Number.isFinite(B.d) || !Number.isFinite(B.row) || !Array.isArray(B.aboard) || !B.cargo) bad('boat');
     for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
   }
+  if (o.water != null && !(Number.isFinite(o.water) && o.water >= 0)) bad('water');
+  if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
-    if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
+    if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
@@ -1454,6 +1488,8 @@ export function restore(snap) {
   sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed
+  if (!('water' in snap)) { sim.water = TUNE.startWater; sim.still = { sea: [0, 0] }; for (const s of sim.settlers) s.m.thirst = 85; }
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all
   // (assumed, not decided: no second trip for them)
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };

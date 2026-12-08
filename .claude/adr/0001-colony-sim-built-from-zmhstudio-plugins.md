@@ -81,7 +81,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   `rig.js` only says how deep the sea is where the bather stands. The pond swim (2026-12-08) likewise:
   zmh-anim's swim, tread and the ways in and out were made upstream first (moves v10, zmhstudio
   33d5d9a); `brain.js pondSwim` only says where (the bank toward camp, a lap 9.5 m from the middle) and
-  `rig.js swimRig` puts the floor under the pond's surface.
+  `rig.js swimRig` puts the floor under the pond's surface. Water (2026-12-08) likewise: the cask, the
+  pot, the cup and the still went into zmh-materials' `vessels.mjs`, and `drink`, `drink-water`,
+  `fill` and `pour` into zmh-anim's moves v11, first; when the still's cup proved a chore no camp could
+  keep up with, the change (a still that drips into a cask) was made upstream too (zmhstudio 07ce829),
+  not in the game. `data.js WATER_AT` only says where the cask, the pot and the drinker stand.
 
 ## Future considerations
 

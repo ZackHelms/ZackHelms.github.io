@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -46,6 +46,8 @@ export const MATERIALS = Object.freeze({
   matting: { size: [0.5, 0.5], what: 'A woven mat of dried pandanus or palm leaf: strips about 2.5 cm wide in a two-over-two twill, for floors and bedding.', a: rgb(0xc7ae7a), b: rgb(0x9e8358), source: 'Pacific plaited mats (pandanus), strips 1-3 cm (assumed width)' },
   rope: { size: [0.0377, 0.035], what: 'Sennit: three plies of coconut-husk fibre laid up into a rope about 12 mm thick, u once round the rope and v along it a lay (3.5 cm) to a tile, so the plies spiral; coarse, hairy, tan-brown.', fibre: rgb(0xa67c4e), dark: rgb(0x5e4128), source: 'Pacific sennit (coconut-husk cordage; Buck, Arts and Crafts of Hawaii); coir is reddish-brown; 12 mm and the lay assumed' },
   gravel: { size: [1, 1], what: 'Rocky ground and scree: grey pebbles packed in dark grit.', base: rgb(0x77726a), grit: rgb(0x3e3a35), source: 'assumed; pebbles 2-6 cm' },
+  iron: { size: [0.25, 0.25], what: 'Cast and wrought iron, used and kept: near-black with a dull sheen, a mottle of casting skin, and rust bloom where water sits.', base: rgb(0x2b2a29), rust: rgb(0x7a4a2a), source: 'blackened cast iron (a seasoned camp pot; the hoops of a cask); albedo ~0.05 linear, rust ~0.15 (assumed)' },
+  leaf: { size: [1, 0.35], what: 'A broad green leaf (banana-like), u across the blade from edge to edge and v along it a third of a metre to a tile: a pale midrib down the middle, fine parallel veins running out to the edges, a waxy sheen.', green: rgb(0x4f7d2c), pale: rgb(0x9cba5e), source: 'banana leaves: parallel veins at right angles to a stout midrib, 30-60 cm wide (assumed for the leaf of a still)' },
 });
 export const MATERIAL_NAMES = Object.freeze(Object.keys(MATERIALS));
 // The kit's version: the library's asset ids carry it (materials.<what>-v<N>.<view>).
@@ -342,9 +344,34 @@ function rope(o) {
   }, 1);
 }
 
+// Cast iron: a mottled black skin, slightly shiny, with spots and streaks of rust bloom.
+function iron(o) {
+  const M = MATERIALS.iron, n = o.px, s = o.seed, F = fbm2(hash32(s, 'f'), 5, 5, 4), R = fbm2(hash32(s, 'r'), 3, 3, 3);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const skin = F(u, v), rust = sstep(0.62, 0.8, R(u, v)) * (0.5 + 0.5 * hash01(s, x >> 2, y >> 2));
+    const c = mix(M.base.map((q) => q * (0.8 + skin * 0.45)), M.rust, rust * 0.8).map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.06));
+    return { c, h: skin * 0.0006 + rust * 0.0004, r: 0.5 + rust * 0.4, o: 0.85 + 0.15 * skin };
+  }, 1);
+}
+
+// A broad leaf across its width (u 0 and 1: the two edges, 0.5: the midrib): the midrib pale and
+// raised, veins every centimetre or so running out from it, a little darker between.
+function leaf(o) {
+  const M = MATERIALS.leaf, w = o.px, h = o.px / 2, s = o.seed, F = fbm2(hash32(s, 'f'), 3, 2, 3);
+  return paint(w, h, M.size, 'repeat', (u, v, x, y) => {
+    const d = Math.abs(u - 0.5), rib = 1 - sstep(0.008, 0.02, d);
+    // parallel veins leaving the midrib at a slant toward the tip (+v): lines of constant v - d * 0.3
+    const vein = Math.pow(Math.abs(Math.sin(Math.PI * (v - d * 0.3) * 32)), 18);
+    const edge = sstep(0.47, 0.5, d), tone = (F(u, v) - 0.5) * 0.2;
+    let c = mix(M.green, M.pale, clamp(rib * 0.9 + vein * 0.12 + edge * 0.25 + tone));
+    c = c.map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.05));
+    return { c, h: rib * 0.002 + vein * 0.0002, r: 0.45, o: 1 - edge * 0.15 };
+  }, 1);
+}
+
 const RECIPES = {
   bark, endgrain, sawn, thatch: (o) => thatch(o, false), palmthatch: (o) => thatch(o, true),
-  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting, rope,
+  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting, rope, iron, leaf,
 };
 
 // The maps for one material. px: the tile's base resolution (the recipe picks its aspect: a board

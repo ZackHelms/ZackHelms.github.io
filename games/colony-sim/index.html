@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 15:06 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 19:52 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, stillMesh, VESSELS, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, pondEdge, waterFor, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, caskAt, potAt, potsOf, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1278,11 +1278,11 @@ SMALL_ROCK = 0.3;
 
 }
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, cupMesh, litres, stillMesh, stillFaults, VESSELS, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1322,7 +1322,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1408,7 +1408,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1454,6 +1454,8 @@ MATERIALS = Object.freeze({
   matting: { size: [0.5, 0.5], what: 'A woven mat of dried pandanus or palm leaf: strips about 2.5 cm wide in a two-over-two twill, for floors and bedding.', a: rgb(0xc7ae7a), b: rgb(0x9e8358), source: 'Pacific plaited mats (pandanus), strips 1-3 cm (assumed width)' },
   rope: { size: [0.0377, 0.035], what: 'Sennit: three plies of coconut-husk fibre laid up into a rope about 12 mm thick, u once round the rope and v along it a lay (3.5 cm) to a tile, so the plies spiral; coarse, hairy, tan-brown.', fibre: rgb(0xa67c4e), dark: rgb(0x5e4128), source: 'Pacific sennit (coconut-husk cordage; Buck, Arts and Crafts of Hawaii); coir is reddish-brown; 12 mm and the lay assumed' },
   gravel: { size: [1, 1], what: 'Rocky ground and scree: grey pebbles packed in dark grit.', base: rgb(0x77726a), grit: rgb(0x3e3a35), source: 'assumed; pebbles 2-6 cm' },
+  iron: { size: [0.25, 0.25], what: 'Cast and wrought iron, used and kept: near-black with a dull sheen, a mottle of casting skin, and rust bloom where water sits.', base: rgb(0x2b2a29), rust: rgb(0x7a4a2a), source: 'blackened cast iron (a seasoned camp pot; the hoops of a cask); albedo ~0.05 linear, rust ~0.15 (assumed)' },
+  leaf: { size: [1, 0.35], what: 'A broad green leaf (banana-like), u across the blade from edge to edge and v along it a third of a metre to a tile: a pale midrib down the middle, fine parallel veins running out to the edges, a waxy sheen.', green: rgb(0x4f7d2c), pale: rgb(0x9cba5e), source: 'banana leaves: parallel veins at right angles to a stout midrib, 30-60 cm wide (assumed for the leaf of a still)' },
 });
 MATERIAL_NAMES = Object.freeze(Object.keys(MATERIALS));
 // The kit's version: the library's asset ids carry it (materials.<what>-v<N>.<view>).
@@ -1750,9 +1752,34 @@ function rope(o) {
   }, 1);
 }
 
+// Cast iron: a mottled black skin, slightly shiny, with spots and streaks of rust bloom.
+function iron(o) {
+  const M = MATERIALS.iron, n = o.px, s = o.seed, F = fbm2(hash32(s, 'f'), 5, 5, 4), R = fbm2(hash32(s, 'r'), 3, 3, 3);
+  return paint(n, n, M.size, 'repeat', (u, v, x, y) => {
+    const skin = F(u, v), rust = sstep(0.62, 0.8, R(u, v)) * (0.5 + 0.5 * hash01(s, x >> 2, y >> 2));
+    const c = mix(M.base.map((q) => q * (0.8 + skin * 0.45)), M.rust, rust * 0.8).map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.06));
+    return { c, h: skin * 0.0006 + rust * 0.0004, r: 0.5 + rust * 0.4, o: 0.85 + 0.15 * skin };
+  }, 1);
+}
+
+// A broad leaf across its width (u 0 and 1: the two edges, 0.5: the midrib): the midrib pale and
+// raised, veins every centimetre or so running out from it, a little darker between.
+function leaf(o) {
+  const M = MATERIALS.leaf, w = o.px, h = o.px / 2, s = o.seed, F = fbm2(hash32(s, 'f'), 3, 2, 3);
+  return paint(w, h, M.size, 'repeat', (u, v, x, y) => {
+    const d = Math.abs(u - 0.5), rib = 1 - sstep(0.008, 0.02, d);
+    // parallel veins leaving the midrib at a slant toward the tip (+v): lines of constant v - d * 0.3
+    const vein = Math.pow(Math.abs(Math.sin(Math.PI * (v - d * 0.3) * 32)), 18);
+    const edge = sstep(0.47, 0.5, d), tone = (F(u, v) - 0.5) * 0.2;
+    let c = mix(M.green, M.pale, clamp(rib * 0.9 + vein * 0.12 + edge * 0.25 + tone));
+    c = c.map((q) => q * (1 + (hash01(s, x, y) - 0.5) * 0.05));
+    return { c, h: rib * 0.002 + vein * 0.0002, r: 0.45, o: 1 - edge * 0.15 };
+  }, 1);
+}
+
 const RECIPES = {
   bark, endgrain, sawn, thatch: (o) => thatch(o, false), palmthatch: (o) => thatch(o, true),
-  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting, rope,
+  basalt, granite, limestone, sand: (o) => sand(o, false), sandwet: (o) => sand(o, true), soil, turf, gravel, matting, rope, iron, leaf,
 };
 
 // The maps for one material. px: the tile's base resolution (the recipe picks its aspect: a board
@@ -1788,7 +1815,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1936,7 +1963,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-rope.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1991,13 +2018,13 @@ ropeMesh = function ropeMesh(path, o = {}) {
   // lay to the tile along it
   const tileV = ROPE.lay * (R / ROPE.radius);
   let v = 0;
-  const rows = [];
+  const rows = [], Ns = [];
   for (let i = 0; i < n; i++) {
     if (i > 0) {
       v += len(sub(P[i], P[i - 1])) / tileV;
       N = norm(sub(N, mul(T[i], dot(N, T[i]))));   // transport: drop the part along the new tangent
     }
-    const Bn = cross(T[i], N), row = [];
+    const Bn = cross(T[i], N), row = []; Ns.push(N);
     for (let j = 0; j <= sides; j++) {
       const a = (TAU * j) / sides, c = Math.cos(a), s = Math.sin(a);
       const nr = add(mul(N, c), mul(Bn, s));
@@ -2008,11 +2035,12 @@ ropeMesh = function ropeMesh(path, o = {}) {
   }
   for (let i = 0; i + 1 < n; i++) for (let j = 0; j < sides; j++) {
     const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j + 1], d = rows[i + 1][j];
-    G.idx.push(a, d, c, a, c, b);
+    G.idx.push(a, c, d, a, b, c);   // wound outward (until 2026-12-08 a, d, c: every rope was inside out; found by the vessels' mesh check)
   }
   if (!closed && o.caps !== false) for (const [i, dir] of [[0, -1], [n - 1, 1]]) {
-    const t = mul(T[i], dir), c = B.vert(G, P[i], t, norm(cross(t, [0.3, 1, 0.2])), 0, 0), base = [];
-    for (let j = 0; j <= sides; j++) { const k = rows[i][j]; base.push(B.vert(G, [G.pos[k * 3], G.pos[k * 3 + 1], G.pos[k * 3 + 2]], t, norm(cross(t, [0.3, 1, 0.2])), 0.3 * Math.cos(TAU * j / sides), 0.3 * Math.sin(TAU * j / sides))); }
+    // the end's disc: u along the ring's own N (its first point), v across, turned so N x T runs along +v
+    const t = mul(T[i], dir), tn = Ns[i], vs = dir, c = B.vert(G, P[i], t, tn, 0, 0), base = [];
+    for (let j = 0; j <= sides; j++) { const k = rows[i][j]; base.push(B.vert(G, [G.pos[k * 3], G.pos[k * 3 + 1], G.pos[k * 3 + 2]], t, tn, 0.3 * Math.cos(TAU * j / sides), vs * 0.3 * Math.sin(TAU * j / sides))); }
     for (let j = 0; j < sides; j++) dir > 0 ? G.idx.push(c, base[j], base[j + 1]) : G.idx.push(c, base[j + 1], base[j]);
   }
   return B.build();
@@ -2158,7 +2186,7 @@ coilMesh = function coilMesh(o = {}) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2315,10 +2343,303 @@ stumpMesh = function stumpMesh(o = {}) {
 }
 
 }
+/* ===== mat-vessels.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
+ */
+// vessels.mjs - things that hold water: a coopered bucket and cask, an iron pot, a wooden cup, and a
+// still of a leaf over a pot that turns sea water into drinking water.
+//
+//   bucketMesh({ seed, bail: 'up' | 'down' })   a coopered bucket of planks and rope, ~10 L: staves
+//       round a plank base, two rope hoops, a rope bail through two taller staves (the ears)
+//   caskMesh({ seed })                          a coopered water cask, ~50 L, iron-hooped, its head on
+//   potMesh({ seed })                           a cast-iron cooking pot on three legs, ~5 L, iron bail
+//   cupMesh({ seed })                           a turned wooden cup, ~0.3 L
+//   stillMesh({ rim, reach, seed })             the still's frame: two sticks and a large leaf
+//       angled over a pot whose rim is `rim` above the ground (the pot is the host's: potMesh), its
+//       tip dripping into a cup `reach` from the pot's centre (the cup too: cupMesh)
+//   litres(kind)                                what a vessel holds, from its own inside profile
+//   stillFaults(info)                           what is wrong with a still (an empty list: nothing)
+//
+// Every mesh stands on y = 0, centred on the y axis (the still: the pot's centre at the origin and the
+// cup out along +x). Each carries `info`: its kind, size and the points a host or a figure needs - the
+// bail's grip, the rim, the mouth (where water goes in or out). Materials: 'sawn' (staves, base, cup),
+// 'endgrain' (the staves' tops), 'rope' (the bucket's hoops and bail), 'iron' (the cask's hoops, the pot),
+// 'bark' (the still's sticks), 'leaf' (the still's leaf).
+//
+// The still (the CD, 2026-12-08, for Colony Sim: "desalinate by boiling and collecting the steam as
+// condensation. For example steam can rise up to hit a large leaf angled so it drips into a container
+// for fresh water"): sea water boils in the pot, the steam condenses on the leaf's cool underside, and
+// the drops run down its midrib, which is lower than its edges (a trough), to the tip, over the cup.
+// The salt stays in the pot. What a leaf catches is not modelled here (that is the host's tuning).
+
+
+
+
+
+
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// The sizes (each assumed from the source named; a host reads them, never its own copies).
+VESSELS = Object.freeze({
+  bucket: Object.freeze({ h: 0.29, rBase: 0.122, rTop: 0.152, wall: 0.014, base: 0.03, staves: 14, hoops: Object.freeze([0.05, 0.24]), ear: 0.045, bail: 0.2,
+    source: 'a 10-12 litre (2.5-3 gallon) coopered pail: 28-30 cm tall, flaring from about 24 to 30 cm across; staves about 1.5 cm thick (assumed from period cooper\'s pails)' }),
+  cask: Object.freeze({ h: 0.56, rHead: 0.17, rBilge: 0.205, wall: 0.018, chime: 0.025, staves: 18, hoops: Object.freeze([0.04, 0.15, 0.41, 0.52]),
+    source: 'a 12-13 US gallon (about 50 litre) water cask, the size a ship\'s boat carries ashore (assumed): 56 cm tall, 34 cm across the heads and 41 at the bilge' }),
+  pot: Object.freeze({ h: 0.185, r: 0.122, rim: 0.108, wall: 0.006, leg: 0.03, bail: 0.16,
+    source: 'a cast-iron camp pot of about 5 litres (Dutch oven / kettle sizes: 4-6 quarts), on three short legs, with a wire bail (assumed)' }),
+  cup: Object.freeze({ h: 0.1, rBase: 0.034, rTop: 0.04, wall: 0.006, base: 0.012, source: 'a turned wooden cup of about a third of a litre (assumed)' }),
+  still: Object.freeze({ rim: 0.32, reach: 0.72, over: 0.3, leafW: 0.34, trough: 0.025, drip: 0.07,
+    source: 'assumed: the leaf 30 cm over the pot\'s rim, clear of the flame and in the steam; its tip 7 cm over the cup; a banana-sized leaf about a third of a metre wide' }),
+});
+
+/* ------------------------------ helpers ------------------------------ */
+
+// Flat quads round the y axis between profile points [r, y] (faceted, as staves and a cast pot read at
+// a few metres), from angle a0 to a1 in `cols` columns. `side` +1: the outside (faces outward), -1:
+// the inside. u runs round (tiles of the material's width), v up the profile.
+function lathe(B, mat, prof, a0, a1, cols, side, uOff = 0, vOff = 0) {
+  const [tu, tv] = MATERIALS[mat].size;
+  let vAcc = 0; const vs = [0];
+  for (let i = 1; i < prof.length; i++) vs.push(vAcc += Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
+  for (let i = 0; i + 1 < prof.length; i++) for (let j = 0; j < cols; j++) {
+    const aa = lerp(a0, a1, j / cols), ab = lerp(a0, a1, (j + 1) / cols), am = (aa + ab) / 2;
+    const p = (k, a) => [prof[k][0] * Math.cos(a), prof[k][1], prof[k][0] * Math.sin(a)];
+    const P = [p(i, aa), p(i, ab), p(i + 1, ab), p(i + 1, aa)];
+    const uv = (k, a) => [uOff + (a * Math.max(0.01, (prof[k][0] + prof[k + (k + 1 < prof.length ? 1 : -1)][0]) / 2)) / tu, vOff + vs[k] / tv];
+    const UV = [uv(i, aa), uv(i, ab), uv(i + 1, ab), uv(i + 1, aa)];
+    // which way the face looks: out from (or in to) the axis, tipped by the profile's slope
+    const dr = prof[i + 1][0] - prof[i][0], dy = prof[i + 1][1] - prof[i][1], l = Math.hypot(dr, dy) || 1;
+    const nr = dy / l, ny = -dr / l;
+    B.quad(mat, P, UV, undefined, null, [side * nr * Math.cos(am), side * ny, side * nr * Math.sin(am)]);
+  }
+}
+// A flat ring (or disc, r0 = 0) at height y facing up (+1) or down (-1).
+function ring(B, mat, y, r0, r1, a0, a1, cols, up, uOff = 0) {
+  const [tu, tv] = MATERIALS[mat].size;
+  for (let j = 0; j < cols; j++) {
+    const aa = lerp(a0, a1, j / cols), ab = lerp(a0, a1, (j + 1) / cols);
+    const P = [[r0 * Math.cos(aa), y, r0 * Math.sin(aa)], [r1 * Math.cos(aa), y, r1 * Math.sin(aa)], [r1 * Math.cos(ab), y, r1 * Math.sin(ab)], [r0 * Math.cos(ab), y, r0 * Math.sin(ab)]];
+    if (r0 === 0) P[3] = [P[3][0] + 1e-5 * Math.cos(ab), y, P[3][2] + 1e-5 * Math.sin(ab)];
+    const UV = P.map((q) => [uOff + q[0] / tu, q[2] / tv]);
+    B.quad(mat, P, UV, undefined, null, [0, up, 0]);
+  }
+}
+// A coopered body: `n` staves round a profile of outer radius R(y) from 0 to h, `wall` thick, each
+// stave its own strip of board (its grain offset, so the joints read), its top end grain; `ears`: the
+// staves at angles 0 and pi run `ear` higher (a bucket's bail goes through them).
+function staves(B, o) {
+  const { n, h, R, wall, seed, ears = 0, rows = 6 } = o, R1 = rng(hash32(seed, 'staves'));
+  for (let i = 0; i < n; i++) {
+    const a0 = (TAU * i) / n, a1 = (TAU * (i + 1)) / n, am = (a0 + a1) / 2;
+    const ear = ears && (Math.abs(Math.sin(am)) < Math.sin(Math.PI / n) * 1.01) ? ears : 0;
+    const top = h + ear;
+    const outer = [], inner = [];
+    for (let k = 0; k <= rows; k++) { const y = (top * k) / rows, r = R(Math.min(y, h)); outer.push([r, y]); inner.push([r - wall, y]); }
+    const uo = R1.next() * 3, vo = R1.next() * 3;
+    lathe(B, 'sawn', outer, a0, a1, 2, 1, uo, vo);
+    lathe(B, 'sawn', inner, a0, a1, 2, -1, uo + 0.5, vo);
+    ring(B, 'endgrain', top, R(Math.min(top, h)) - wall, R(Math.min(top, h)), a0, a1, 2, 1, R1.next());
+    ring(B, 'endgrain', 0, R(0) - wall, R(0), a0, a1, 2, -1, R1.next());
+  }
+}
+// The inside volume (litres) of a profile [r, y] (inner radius), by frusta.
+function volume(prof) {
+  let v = 0;
+  for (let i = 0; i + 1 < prof.length; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1]; v += (Math.PI * (y1 - y0) * (r0 * r0 + r0 * r1 + r1 * r1)) / 3; }
+  return v * 1000;
+}
+
+/* ------------------------------ the vessels ------------------------------ */
+
+const bucketR = (y) => lerp(VESSELS.bucket.rBase, VESSELS.bucket.rTop, y / VESSELS.bucket.h);
+// a cask's bilge: the staves bow out to the widest at mid height (a parabola, the usual approximation)
+const caskR = (y) => { const C = VESSELS.cask, k = (2 * y) / C.h - 1; return C.rBilge - (C.rBilge - C.rHead) * k * k; };
+const ring3 = (r, y, n = 28) => Array.from({ length: n }, (_, i) => [r * Math.cos((TAU * i) / n), y, r * Math.sin((TAU * i) / n)]);
+
+bucketMesh = function bucketMesh(o = {}) {
+  const V = VESSELS.bucket, seed = o.seed ?? 1, bail = o.bail ?? 'up';
+  const B = new MeshBuilder();
+  staves(B, { n: V.staves, h: V.h, R: bucketR, wall: V.wall, seed, ears: V.ear });
+  // the base: a disc of plank set in the croze, its top V.base up
+  ring(B, 'sawn', V.base, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, 1, 0.3);
+  ring(B, 'sawn', V.base - 0.018, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, -1, 0.6);
+  const body = B.build(['sawn', 'endgrain']);
+  // the hoops: rope bound round the staves, lying on them
+  const parts = [body, ...V.hoops.map((y) => ropeMesh(ring3(bucketR(y) + ROPE.radius, y), { closed: true }))];
+  // the bail: through the ears (+x and -x, just under their tops), up over the middle (or down on the rim)
+  const ey = V.h + V.ear - 0.02, ex = bucketR(V.h) + 0.004, path = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = Math.PI * (i / 16), x = -ex * Math.cos(a);
+    path.push(bail === 'up' ? [x, ey + Math.sin(a) * V.bail, 0] : [x, ey + Math.sin(a) * 0.02, Math.sin(a) * (ex + 0.03)]);
+  }
+  parts.push(ropeMesh([[-ex - 0.012, ey, 0], ...path, [ex + 0.012, ey, 0]], { radius: ROPE.radius * 0.9 }));
+  const M = mergeMeshes(parts);
+  M.info = { kind: 'bucket', litres: litres('bucket'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], grip: bail === 'up' ? [0, ey + V.bail, 0] : null, bail };
+  return M;
+}
+
+caskMesh = function caskMesh(o = {}) {
+  const V = VESSELS.cask, seed = o.seed ?? 1;
+  const B = new MeshBuilder();
+  staves(B, { n: V.staves, h: V.h, R: caskR, wall: V.wall, seed, rows: 10 });
+  // the two heads, set in the croze V.chime in from each end
+  for (const [y, up] of [[V.h - V.chime, 1], [V.chime, -1]]) {
+    ring(B, 'sawn', y, 0, caskR(y) - V.wall + 0.002, 0, TAU, V.staves, up, 0.2);
+  }
+  // the iron hoops: bands 3.5 cm wide standing 3 mm proud of the staves
+  for (const y of V.hoops) {
+    const prof = [-0.0175, -0.006, 0.006, 0.0175].map((d) => [caskR(y + d) + 0.003, y + d]);
+    lathe(B, 'iron', prof, 0, TAU, V.staves, 1);
+    ring(B, 'iron', y + 0.0175, caskR(y + 0.0175) - 0.001, caskR(y + 0.0175) + 0.003, 0, TAU, V.staves, 1);
+    ring(B, 'iron', y - 0.0175, caskR(y - 0.0175) - 0.001, caskR(y - 0.0175) + 0.003, 0, TAU, V.staves, -1);
+  }
+  const M = B.build(['sawn', 'endgrain', 'iron']);
+  M.info = { kind: 'cask', litres: litres('cask'), h: V.h, rim: { y: V.h, r: V.rHead }, mouth: [0, V.h - V.chime, 0] };
+  return M;
+}
+
+const potOuter = () => { const V = VESSELS.pot; return [[0.001, V.leg], [V.r * 0.82, V.leg], [V.r, V.leg + 0.05], [V.r, V.leg + 0.1], [V.rim + 0.004, V.h - 0.01], [V.rim + 0.008, V.h]]; };
+const potInner = () => { const V = VESSELS.pot; return [[0.001, V.leg + V.wall], [V.r * 0.82 - V.wall, V.leg + V.wall], [V.r - V.wall, V.leg + 0.05], [V.r - V.wall, V.leg + 0.1], [V.rim - V.wall + 0.004, V.h - 0.01], [V.rim, V.h]]; };
+potMesh = function potMesh(o = {}) {
+  const V = VESSELS.pot, seed = o.seed ?? 1, R1 = rng(hash32(seed, 'pot'));
+  const B = new MeshBuilder(), u0 = R1.next();
+  lathe(B, 'iron', potOuter(), 0, TAU, 20, 1, u0);
+  lathe(B, 'iron', potInner(), 0, TAU, 20, -1, u0 + 0.4);
+  ring(B, 'iron', V.h, V.rim, V.rim + 0.008, 0, TAU, 20, 1);
+  // three stubby legs
+  for (let i = 0; i < 3; i++) {
+    const a = (TAU * i) / 3 + 0.3, cx = Math.cos(a) * V.r * 0.6, cz = Math.sin(a) * V.r * 0.6;
+    const leg = new MeshBuilder();
+    lathe(leg, 'iron', [[0.012, 0], [0.014, V.leg + 0.004]], 0, TAU, 6, 1);
+    placeLegs(B, leg, cx, cz);
+  }
+  const body = B.build(['iron']);
+  // the bail: an iron wire from two lugs under the rim, over the top
+  const ey = V.h - 0.015, ex = V.rim + 0.012, path = [];
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (i / 14); path.push([-ex * Math.cos(a), ey + Math.sin(a) * V.bail, 0]); }
+  const M = mergeMeshes([body, ropeMesh(path, { radius: 0.004, material: 'iron', sides: 5 })]);
+  M.info = { kind: 'pot', litres: litres('pot'), h: V.h, rim: { y: V.h, r: V.rim }, mouth: [0, V.h, 0], grip: [0, ey + V.bail, 0] };
+  return M;
+}
+// copy a small builder's iron group into B at (cx, 0, cz)
+function placeLegs(B, leg, cx, cz) {
+  const src = leg.g.get('iron'), G = B.group('iron'), base = G.pos.length / 3;
+  for (let i = 0; i < src.pos.length; i += 3) { G.pos.push(src.pos[i] + cx, src.pos[i + 1], src.pos[i + 2] + cz); }
+  G.nrm.push(...src.nrm); G.tan.push(...src.tan); G.uv.push(...src.uv); G.ao.push(...src.ao); G.col.push(...src.col);
+  for (const k of src.idx) G.idx.push(k + base);
+}
+
+const cupOuter = () => { const V = VESSELS.cup; return [[0.001, 0], [V.rBase, 0], [V.rBase + 0.001, 0.02], [V.rTop, V.h]]; };
+const cupInner = () => { const V = VESSELS.cup; return [[0.001, V.base], [V.rBase - V.wall, V.base], [V.rBase - V.wall + 0.001, V.base + 0.01], [V.rTop - V.wall, V.h]]; };
+cupMesh = function cupMesh(o = {}) {
+  const V = VESSELS.cup, seed = o.seed ?? 1, R1 = rng(hash32(seed, 'cup'));
+  const B = new MeshBuilder(), u0 = R1.next();
+  lathe(B, 'sawn', cupOuter(), 0, TAU, 14, 1, u0);
+  lathe(B, 'sawn', cupInner(), 0, TAU, 14, -1, u0 + 0.3);
+  ring(B, 'endgrain', V.h, V.rTop - V.wall, V.rTop, 0, TAU, 14, 1, 0.5);
+  const M = B.build(['sawn', 'endgrain']);
+  M.info = { kind: 'cup', litres: litres('cup'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0] };
+  return M;
+}
+
+// What each vessel holds, from its own inside profile (to its rim; a host fills it a little short).
+litres = function litres(kind) {
+  if (kind === 'bucket') { const V = VESSELS.bucket; return volume([0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; })); }
+  if (kind === 'cask') { const V = VESSELS.cask; return volume(Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; })); }
+  if (kind === 'pot') return volume(potInner());
+  if (kind === 'cup') return volume(cupInner());
+  throw new Error(`zmh-materials: no vessel '${kind}'`);
+}
+
+/* ------------------------------ the still ------------------------------ */
+
+// The still's frame round a pot whose rim is `rim` above the ground at the origin (on the host's
+// hearth stones or a trivet): the leaf's stem end over the pot's far side, `over` above the rim, its
+// blade running out along +x and down to its tip `drip` over the mouth of the vessel it drips into
+// (`into`: 'cup', the default, 'bucket' or 'cask', standing on the ground), `reach` from the pot's
+// centre. A stick holds it up near each end. The blade is a trough: its midrib `trough` lower than
+// its edges, so the drops run down the middle to the tip.
+// The rims and reaches it is made for: a pot on the embers (0.2) to one on a hearth of stones (0.45);
+// the vessel just outside a fire ring's stones (0.6) to well out (0.9). The vessel's mouth may be at
+// most `over` (STILL_FIT.mouth) above the pot's rim: higher, and a leaf that still sheds water to it
+// would rise more than 60 cm over the pot, where the steam has gone (a cask, 56 cm, wants the pot's rim
+// at 0.41 or more). Outside them it throws.
+STILL_FIT = Object.freeze({ rim: Object.freeze([0.2, 0.45]), reach: Object.freeze([0.6, 0.9]), mouth: 0.15 });
+const INTO = (kind) => {
+  const V = VESSELS[kind];
+  if (!V || !['cup', 'bucket', 'cask'].includes(kind)) throw new Error(`stillMesh: no still drips into a ${kind}`);
+  return { kind, h: V.h, r: (kind === 'cask' ? V.rHead : V.rTop) - V.wall };
+};
+stillMesh = function stillMesh(o = {}) {
+  const S = VESSELS.still, rim = o.rim ?? S.rim, reach = o.reach ?? S.reach, seed = o.seed ?? 1, R1 = rng(hash32(seed, 'still'));
+  for (const [k, v] of [['rim', rim], ['reach', reach]]) if (!(v >= STILL_FIT[k][0] - 1e-9 && v <= STILL_FIT[k][1] + 1e-9)) throw new Error(`stillMesh: no still is made for a ${k} of ${v} m (it is made for ${STILL_FIT[k].join('-')} m)`);
+  const into = INTO(o.into ?? 'cup');
+  if (into.h > rim + STILL_FIT.mouth + 1e-9) throw new Error(`stillMesh: no still is made for a ${into.kind} ${into.h} m tall under a pot's rim at ${rim} m (it is made for a mouth at most ${STILL_FIT.mouth} m over the rim)`);
+  // the tip over the vessel's mouth; the stem end over the pot's far side, `over` above the rim, or higher
+  // where a short reach would bring the midrib within 20 cm of the rim over the pot's near side, or where
+  // the leaf would slope under 14 degrees down to a tall vessel's mouth
+  const b = [reach, into.h + S.drip, 0], xa = -VESSELS.pot.rim * 0.9, r = VESSELS.pot.rim;
+  const a = [xa, Math.max(rim + S.over, ((rim + 0.2) * (b[0] - xa) - b[1] * (r - xa)) / (b[0] - r), b[1] + Math.tan((14 * Math.PI) / 180) * (b[0] - xa)), 0];
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), W = S.leafW;
+  const B = new MeshBuilder();
+  const ROWS = 10, COLS = 6;
+  // the blade's point at (t along it 0-1, w across -1..1): its outline elliptic, pointed at the tip, the
+  // trough's sides rising with w squared
+  const at = (t, w) => {
+    const half = (W / 2) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.98 + 0.02)), 0.75) * (t < 0.08 ? 0.35 + 8 * t : 1);
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + S.trough * w * w, w * half];
+  };
+  const [tu, tv] = MATERIALS.leaf.size;
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) {
+    const t0 = i / ROWS, t1 = (i + 1) / ROWS, w0 = -1 + (2 * j) / COLS, w1 = -1 + (2 * (j + 1)) / COLS;
+    const P = [at(t0, w0), at(t0, w1), at(t1, w1), at(t1, w0)];
+    const UV = [[(w0 + 1) / 2, (t0 * L) / tv], [(w1 + 1) / 2, (t0 * L) / tv], [(w1 + 1) / 2, (t1 * L) / tv], [(w0 + 1) / 2, (t1 * L) / tv]];
+    B.quad('leaf', P, UV, undefined, null, [0, 1, 0]);                          // the top
+    B.quad('leaf', P.map((p) => [p[0], p[1] - 0.002, p[2]]), UV, [0.8, 0.8, 0.8, 0.8], null, [0, -1, 0]);   // the underside, where the steam beads
+  }
+  const leaf = B.build(['leaf']);
+  // two sticks under the midrib, at 15% and 75% along it, leaning a little out of the fire
+  const stick = (t, k) => {
+    // a stick from 10 cm in the ground up to just under the midrib, leaning `lean` out over its height
+    const p = at(t, 0), h = p[1] - 0.012, lean = 0.08 * (k ? 1 : -1), tilt = Math.atan2(h, lean), len = h / Math.sin(tilt) + 0.1;
+    const top = [p[0], h], mid = [top[0] - (len / 2) * Math.cos(tilt), top[1] - (len / 2) * Math.sin(tilt)];
+    return placeMesh(logMesh({ length: len, radius: 0.016, taper: 0.2, crook: 0.006, ends: 'chopped', seed: seed * 7 + k }), { x: mid[0], y: mid[1], z: 0.012 * (k ? 1 : -1), yaw: 0, tilt });
+  };
+  void R1;
+  const M = mergeMeshes([leaf, stick(0.15, 0), stick(0.75, 1)]);
+  const slope = Math.atan2(a[1] - b[1], b[0] - a[0]);
+  M.info = { kind: 'still', drip: b.slice(), stem: a.slice(), slope, length: L, width: W,
+    into: { kind: into.kind, x: reach, z: 0, y: into.h, r: into.r }, pot: { x: 0, z: 0, rim, r: VESSELS.pot.rim },
+    // the lowest of the midrib over the pot's mouth (where the steam rises)
+    under: Math.min(...Array.from({ length: 41 }, (_, i) => at(i / 40, 0)).filter((p) => Math.abs(p[0]) <= VESSELS.pot.rim).map((p) => p[1])) };
+  return M;
+}
+
+// What is wrong with a still, from its info: [] when the steam reaches the leaf and the leaf's drops
+// reach the vessel under its tip. (The checks a test runs, and a host can run on its own placement.)
+stillFaults = function stillFaults(I) {
+  const out = [], C = I.into, n = C.kind, dx = I.drip[0] - C.x, dz = I.drip[2] - C.z;
+  if (Math.hypot(dx, dz) > C.r * 0.6) out.push(`the tip drips ${(Math.hypot(dx, dz) * 100).toFixed(1)} cm off the ${n}'s centre (its mouth is ${(C.r * 100).toFixed(1)} cm)`);
+  const fall = I.drip[1] - C.y;
+  if (!(fall > 0.01 && fall < 0.15)) out.push(`the tip is ${(fall * 100).toFixed(1)} cm over the ${n}'s rim (wants 1-15 cm)`);
+  if (!(I.slope > (12 * Math.PI) / 180)) out.push(`the leaf slopes ${((I.slope * 180) / Math.PI).toFixed(1)} degrees (drops run at 12 or more)`);
+  if (!(I.stem[0] < I.pot.x - I.pot.r * 0.5)) out.push('the leaf does not reach over the pot\'s far side, so the steam misses it');
+  if (!(I.under - I.pot.rim > 0.15)) out.push(`the leaf is ${((I.under - I.pot.rim) * 100).toFixed(1)} cm over the pot's rim (in the flame; wants over 15)`);
+  if (!(I.under - I.pot.rim < 0.6)) out.push(`the leaf is ${((I.under - I.pot.rim) * 100).toFixed(1)} cm over the pot's rim (the steam is gone by then; wants under 60)`);
+  if (!(Math.hypot(C.x - I.pot.x, C.z - I.pot.z) > I.pot.r + C.r + 0.25)) out.push(`the ${n} sits in the fire`);
+  return out;
+}
+
+}
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2475,7 +2796,7 @@ rockMesh = function rockMesh(o = {}) {
 /* ===== mat-hewn.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2559,7 +2880,7 @@ hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12, material = 'basalt') 
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2621,7 +2942,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2881,7 +3202,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3070,7 +3391,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3137,7 +3458,7 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3265,9 +3586,9 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
 }
 
 }
-return { lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh };
+return { lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, stillMesh, VESSELS };
 })();
-lashPath = MAT_KIT.lashPath; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh;
+lashPath = MAT_KIT.lashPath; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh; caskMesh = MAT_KIT.caskMesh; potMesh = MAT_KIT.potMesh; cupMesh = MAT_KIT.cupMesh; stillMesh = MAT_KIT.stillMesh; VESSELS = MAT_KIT.VESSELS;
 /* ===== structures.js ===== */
 {
 // structures.js — the camp's buildings as the logs and stones they are made of (CD, 2026-12-05: "we
@@ -3829,7 +4150,31 @@ TUNE = {
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
+  // thirst (the CD, 2026-12-08: a thirst meter, full to empty in about two days, faster working hard;
+  // at 0 a collapse, as hunger). Water a point of the meter takes (0.05 L: about 2.4 L a day), the
+  // cask by the fire (zmh-materials' caskMesh holds 50 L) and what the rowboat lands in it (assumed,
+  // not decided: 30 L with the founders, filled by the call's boat). The still (the CD: sea water
+  // boiled, the steam caught on an angled leaf that drips into a container; here the cask itself, the
+  // pot on a hearth at the fire's edge: zmh-materials' stillMesh({ into: 'cask' })): the pot (5.75 L of
+  // sea water) boils by itself, making stillRate litres an hour of fresh water from stillSea times that
+  // of sea water, until it is dry; someone fills it at the sea, from 06:00 to stillUntil, when what it
+  // will make fits in the cask (brain.js stillWanted) (assumed, not decided, all of it)
+  thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
+  litrePerThirst: 0.05, caskL: 50, startWater: 30,
+  stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
 };
+// Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
+// the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
+// stills' pots on their hearth stones at the fire's edge (rims STILL_RIM up: a cask's mouth wants 0.41
+// m or more), each 0.72 m from the cask (zmh-materials' VESSELS.still.reach) and 0.4 rad either side of
+// the line to the fire, so both leaves drip into the one cask (the second pot comes in the call's
+// crate: brain.js potsOf); where the one filling a pot squats to set it on, beside it on the side away
+// from the other; and where a settler stands to drink, on the cask's far side from the stills
+// (standing by the cask's near side put them through the leaf).
+const CASK_AT = [0, -1.57], POT_ARC = 0.4, STILL_REACH = 0.72;
+const potAt = (k) => [k * STILL_REACH * Math.sin(POT_ARC), CASK_AT[1] + STILL_REACH * Math.cos(POT_ARC)];
+WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2] };
+STILL_RIM = 0.45;
 
 // look.body names the zmh-anim library preset each founder's skinned body is built from
 // (bodies.js); colours and height come from the rest of the look.
@@ -4002,6 +4347,7 @@ LESSONS = {
   hygiene: { label: 'Wash regularly', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
   farAtDusk: { label: 'Head home before dark', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
   dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
+  thirst: { label: 'Drink before going out', param: 'drinkAt', start: 12, target: 45, fmt: (v) => 'drinks below ' + v.toFixed(0) + '% water' },
   groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
 };
 hhmm = function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
@@ -4015,6 +4361,7 @@ REFUSALS = {
   farAtDusk: "Not this late. I got caught out after dark once already.",
   dullTools: "These tools are dull enough to be dangerous. They get sharpened first.",
   groundSit: "Not on that wet ground again. My back is still sore.",
+  thirst: "Water first. I keeled over the last time I worked with nothing to drink.",
 };
 LEARNED = {
   overwork: 'Lesson learned: stop before I drop.',
@@ -4024,6 +4371,7 @@ LEARNED = {
   farAtDusk: 'Lesson learned: start home before dusk.',
   dullTools: 'Lesson learned: sharp tools, safe hands.',
   groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
+  thirst: 'Lesson learned: drink before I go out.',
 };
 
 }
@@ -4314,16 +4662,20 @@ needOf = function needOf(sim, s, softToo = true) {
   if (m.bowel < TUNE.pooAt) return { kind: 'poo', urgent: true };
   if (m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
   if (m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
+  if (m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
   if (!softToo) return null;
   const bed = lessonParam(s, 'lateNight');
   if ((h >= bed || h < 4.5) && !delayed('sleep')) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
   if (isMealtime(h) && m.hunger < 80 && ((mealUnits(sim) >= 1 && dist(s, sim.lay.fire) < 120) || s.packed > 0 || (s.carry && s.carry.food && s.carry.item !== 'meat')) && !delayed('eat') && !(s.ateAt > sim.t - 2 * HOUR)) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
   if (m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20 && !delayed('bathe')) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
+  // a drink between jobs: thirsty, wherever the water is; a drink in passing, with water close by (the
+  // cask, or the pond's bank)
+  if ((m.thirst < 58 || (m.thirst < 75 && waterNear(sim, s))) && !delayed('drink') && waterFor(sim, s)) return { kind: 'drink', urgent: false, lesson: 'thirst' };
   if ((m.mood < 32 || m.health < 35) && !delayed('rest')) return { kind: 'rest', urgent: false };
   return null;
 }
 isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
-const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
+const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
 
 think = function think(sim, s) {
   const n = needOf(sim, s);
@@ -4379,6 +4731,7 @@ learnedNeed = function learnedNeed(sim, s, urgentOnly) {
   const m = s.m, h = hourOf(sim);
   if (learned(s, 'overwork') && m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
   if (learned(s, 'skipMeal') && m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
+  if (learned(s, 'thirst') && m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
   if (urgentOnly) return null;
   if (learned(s, 'lateNight') && (h >= lessonParam(s, 'lateNight') || h < 4.5)) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
   if (learned(s, 'skipMeal') && isMealtime(h) && m.hunger < 72 && mealUnits(sim) >= 1) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
@@ -4603,6 +4956,9 @@ nextWork = function nextWork(sim, s, o = {}) {
     return { kind: 'forage' };
   }
   const lowTool = TOOLS.some((k) => sim.tools[k].cond < Math.max(55, lessonParam(s, 'dullTools')));
+  // water for the cask before anything else on the list (assumed, not decided): the still's pot filled
+  // by whoever is free first but the hunter, who is out after food
+  if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
     return pick(
@@ -4689,7 +5045,7 @@ LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', drink: 'Drink', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 // A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
@@ -4762,6 +5118,55 @@ function bathroomSpot(sim, s) {
   return nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(s.id * 2.1), z: s.z + 7 * Math.sin(s.id * 2.1) });
 }
 
+/* ------------------------------ water ------------------------------ */
+// Water (the CD's answers, 2026-12-08): a thirst meter; water brought on the boat in a cask by the
+// fire, then sea water boiled in the pot and its steam caught on a leaf that drips into a cup (the
+// still); and, once the pond is found, a drink from the hands at its bank. The pond's is the only
+// fresh water a settler drinks from (assumed, not decided: the river below it is left for later).
+caskAt = (sim) => sim.lay.at(...WATER_AT.cask);
+potAt = (sim, k = 0) => sim.lay.at(...WATER_AT.pots[k]);
+// Where to kneel at the pond for a drink or to fill a vessel, on the side toward `from`: the bank just
+// out of the water, and the water's level against the feet there (EDGE_FIT); null where the bank on
+// that side is not found.
+pondEdge = function pondEdge(sim, from) {
+  const isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1;
+  const a = Math.atan2(from.z - p.z, from.x - p.x), at = (r) => ({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
+  let rim = SWIM_LAP; while (rim < p.r + 8 && wy - heightAt(isl, at(rim).x, at(rim).z) > 0) rim += 0.02;
+  for (let r = rim; r < rim + 1; r += 0.02) {
+    const q = at(r), w = wy - heightAt(isl, q.x, q.z);
+    if (w >= EDGE_FIT[0] && w <= 0.02) return { edge: q, w, water: wy, toward: nearestPassable(sim.nav, { x: p.x + (from.x - p.x) * 0.06 + Math.cos(a) * p.r, z: p.z + (from.z - p.z) * 0.06 + Math.sin(a) * p.r }), face: { x: p.x, z: p.z } };
+  }
+  return null;
+}
+// Where a settler would drink now: the pond's bank once it is known, for a settler nearer it than the
+// camp (out that way already: the pond is a long walk from camp until a path is built), and the cask
+// while it holds a cupful; null when there is no water to be had.
+waterFor = function waterFor(sim, s) {
+  const cask = caskAt(sim), wet = (sim.water || 0) >= 0.2;
+  const pond = known(sim, 'pond') ? sim.isl.pond : null;
+  if (pond && dist(s, pond) < dist(s, cask) && (dist(s, pond) < 150 || !wet)) return 'pond';
+  return wet ? 'cask' : null;
+}
+const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
+// The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
+// still kept four in water, and eight ran the cask dry for most of the game), derived from the crate's
+// tools. The pond is a long walk until a path is built, so the stills are the camp's water until 7b's
+// buckets bring the pond's.
+potsOf = (sim) => (sim.tools.sledge ? 2 : 1);
+// The pots to fill, [] for none: by day (TUNE.stillUntil) with the campfire built (they boil on it),
+// every dry pot that nobody else is taking to the sea, once the water of all of them fits in the cask
+// with what is still to come (the pots on the fire and those on their way up), so none runs over. One
+// settler takes them all, a pot in each hand: the walk to the sea is most of the work, and a pot taken
+// alone while the other waited dry doubled the trips (measured, 2026-12-08).
+stillWanted = function stillWanted(sim, s) {
+  const h = hourOf(sim), st = sim.still, per = TUNE.potL / TUNE.stillSea;
+  if (!st || !built(sim, 'campfire') || h < 6 || h >= TUNE.stillUntil) return [];
+  const away = (k) => sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'still' && (o.task.pots || []).includes(k));
+  const pots = [...Array(potsOf(sim)).keys()], dry = pots.filter((k) => st.sea[k] <= 0 && !away(k));
+  const coming = st.sea.reduce((a, v) => a + v, 0) / TUNE.stillSea + pots.filter(away).length * per;
+  return dry.length && (sim.water || 0) + coming + dry.length * per <= TUNE.caskL ? dry : [];
+}
+
 makeTask = function makeTask(sim, s, kind, opts = {}) {
   const lay = sim.lay, fire = lay.fire, seat = seatOf(sim, s), sat = { seat: !seat.ground, ground: seat.ground, face: fire };
   const T = { id: sim.nextId++, kind, label: LABEL[kind] || kind, steps: [], i: 0, started: sim.t, owner: opts.owner || 'self' };
@@ -4779,6 +5184,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
     case 'persevere':
       S.push(go(seat, 'drag themselves home'), work('sit', 60, 'recover at the fire', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+      if (s.m.thirst < 30 && (sim.water || 0) >= 0.2) { const c = caskAt(sim); S.push(go(sim.lay.at(...WATER_AT.drink), 'drag themselves to the cask'), work('drink', 3, 'drink from the cask', { fx: 'drinkCask', face: c, outdoor: false, meters: [] })); }
       break;
     case 'home':
       S.push(go(fire, 'walk back to camp'));
@@ -4806,6 +5212,34 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
         T.label = 'Eat berries off a bush';
         S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 15, 'eat berries', { fx: 'eatBerries', bush: bush.id, face: bush, meters: [] }));
       }
+      break;
+    }
+    case 'drink': {
+      const where = waterFor(sim, s);
+      if (where === 'cask') {
+        const c = caskAt(sim);
+        T.label = 'Drink from the cask';
+        S.push(go(lay.at(...WATER_AT.drink), 'walk to the cask'), work('drink', 3, 'drink a cup of water', { fx: 'drinkCask', face: c, outdoor: false, meters: [] }));
+      } else if (where === 'pond') {
+        const E = pondEdge(sim, s);
+        if (!E) return null;
+        T.label = 'Drink at the pond';
+        if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
+        S.push(go(E.edge, 'kneel at the water', { straight: true }), work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
+      } else return null;
+      break;
+    }
+    case 'still': {
+      // fill the pot with sea water at the water's edge and set it on its hearth stones at the fire (the
+      // CD: sea water boiled, the steam caught on an angled leaf that drips into a container: the cask);
+      // it boils by itself from there (sim.js stillTick)
+      const pots = opts.pots || stillWanted(sim, s), shore = lay.wadeFor(0.06), two = pots.length > 1;
+      if (!shore || !pots.length) return null;
+      T.pots = pots.slice();
+      S.push(go(lay.bath, two ? 'take the pots down to the sea' : 'take the pot down to the sea'), go(shore, 'step into the shallows', { wade: true }));
+      for (const k of pots) S.push(work('fill', 2, 'fill the pot with sea water', { pot: k, water: 0, face: { x: shore.x - lay.fwd.x, z: shore.z - lay.fwd.z }, outdoor: true, meters: [] }));
+      pots.forEach((k, j) => S.push(go(lay.at(...WATER_AT.tends[k]), j ? 'carry the other pot round' : two ? 'carry the pots up to the fire' : 'carry the pot up to the fire'),
+        work('squat', 1, 'set the pot over the fire', { fx: 'potOn', pot: k, face: potAt(sim, k), outdoor: false, meters: [] })));
       break;
     }
     case 'pee': case 'poo': {
@@ -5460,6 +5894,8 @@ createSim = function createSim(seed, opts = {}) {
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
     goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {}, known: {}, foundBy: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
+    water: TUNE.startWater,   // litres in the cask by the fire (brain.js caskAt), landed with the founders
+    still: { sea: [0, 0] },    // the stills at the fire: sea water in each pot (stillTick; the second's pot comes in the call's crate)
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -5481,7 +5917,7 @@ function newSettler(sim, f, i, founder) {
   return {
     id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder,
     x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
-    m: { health: 100, energy: 88, hunger: 82, mood: 78, bladder: 92, bowel: 86, clean: 92 },
+    m: { health: 100, energy: 88, hunger: 82, thirst: 85, mood: 78, bladder: 92, bowel: 86, clean: 92 },
     carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
     sleep: null, ateHot: -1e9, bathT: 0, persevere: false, sore: 0, groundMins: 0,
     stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
@@ -5535,7 +5971,7 @@ toolEff = function toolEff(sim, name) { return name ? sim.tools[name].cond / 100
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread', 'drink', 'drinkw', 'fill', 'pour']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 moodTarget = function moodTarget(sim, s) {
@@ -5546,7 +5982,7 @@ moodTarget = function moodTarget(sim, s) {
   t += (rels.reduce((a, b) => a + b, 0) / Math.max(1, rels.length) - 50) / 4;
   if (s.cheerUntil > sim.t) t += 10;
   if (s.pondUntil > sim.t) t += 8;
-  for (const k of ['health', 'energy', 'hunger', 'clean']) if (s.m[k] < 25) t -= 12;
+  for (const k of ['health', 'energy', 'hunger', 'thirst', 'clean']) if (s.m[k] < 25) t -= 12;
   if (sim.stock && built(sim, 'latrine')) t += 2;
   if (s.role === 'leader' && s.act === 'sit') t += 8;
   if (s.sore > 30) t -= Math.min(10, s.sore / 12);       // a sore back from the bare ground
@@ -5562,6 +5998,7 @@ function drain(sim, s, dt) {
     if (m.energy < cap) m.energy = Math.min(cap, m.energy + rate * h);
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
+  m.thirst -= (asleep ? TUNE.thirstSleep : TUNE.thirstAwake * (heavy ? TUNE.thirstHeavy : 1)) * h;
   m.bladder -= (asleep ? TUNE.bladderSleep : TUNE.bladderAwake) * h;
   m.bowel -= (asleep ? TUNE.bowelSleep : TUNE.bowelAwake) * h;
   m.clean -= (asleep ? TUNE.cleanSleep : DIRTY.has(act) ? TUNE.cleanDirty : TUNE.cleanAwake) * h;
@@ -5569,11 +6006,11 @@ function drain(sim, s, dt) {
   const st = s.task && s.task.steps ? s.task.steps[s.task.i] : null;
   if ((act === 'sit' || act === 'eat' || act === 'rope') && st && st.ground) { m.clean -= TUNE.groundDirty * h; s.sore = (s.sore || 0) + dt / 60; s.groundMins = (s.groundMins || 0) + dt / 60; }
   else if (s.sore > 0) s.sore = Math.max(0, s.sore - TUNE.soreFade * h);
-  m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 ? 1 : 0.2);
+  m.health += (asleep ? TUNE.healSleep : heavy ? TUNE.healWork : TUNE.healIdle) * h * (m.hunger > 20 && m.thirst > 20 ? 1 : 0.2);
   const mt = moodTarget(sim, s);
   m.mood += clamp(mt - m.mood, -TUNE.moodRate * h, TUNE.moodRate * h);
   for (const k in m) m[k] = clamp(m[k], 0, 100);
-  for (const k of ['health', 'energy', 'hunger', 'mood', 'clean']) {
+  for (const k of ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean']) {
     if (m[k] < s.stats.lowest) { s.stats.lowest = m[k]; s.stats.lowWhat = k; }
     if (!s.dayMin) s.dayMin = {};
     if (!(s.dayMin[k] <= m[k])) s.dayMin[k] = m[k];
@@ -5590,12 +6027,12 @@ function drain(sim, s, dt) {
     learnEvent(sim, s, 'overwork');
     if (s.sleep && s.sleep.lateStart) learnEvent(sim, s, 'lateNight');
     replaceTask(sim, s, makeTask(sim, s, 'collapse'));
-  } else if (!s.persevere && !(s.persevereUntil > sim.t) && (m.hunger <= 0 || m.health <= 0)) {
-    const why = m.hunger <= 0 ? 'hunger' : 'injury';
+  } else if (!s.persevere && !(s.persevereUntil > sim.t) && (m.hunger <= 0 || m.thirst <= 0 || m.health <= 0)) {
+    const why = m.hunger <= 0 ? 'hunger' : m.thirst <= 0 ? 'thirst' : 'injury';
     s.stats.collapses++; s.persevere = true; s.persevereUntil = sim.t + 6 * HOUR;
     event(sim, s, 'collapse', s.name + ' collapsed (' + why + ') and is dragging themselves back to camp.');
-    say(sim, s, why === 'hunger' ? "Can't... think. Need food. Back to camp." : 'I need to get back to camp.', 'refuse');
-    if (why === 'hunger') learnEvent(sim, s, 'skipMeal'); else learnEvent(sim, s, 'overwork');
+    say(sim, s, why === 'hunger' ? "Can't... think. Need food. Back to camp." : why === 'thirst' ? 'So dry... Water. Back to camp.' : 'I need to get back to camp.', 'refuse');
+    learnEvent(sim, s, why === 'hunger' ? 'skipMeal' : why === 'thirst' ? 'thirst' : 'overwork');
     replaceTask(sim, s, makeTask(sim, s, 'persevere'));
   }
 }
@@ -6118,6 +6555,7 @@ FX = {
       if (takeFood(sim, 'meal', 1) || takeFood(sim, 'dried', 1)) s.packed = 1;
     }
     if (hot) s.ateHot = sim.t;
+    drinkFrom(sim, s);   // and a cup of water with it
     for (const o of sim.settlers) if (o !== s && o.act === 'eat' && dist(o, s) < 8) { s.rel[o.id] = Math.min(100, s.rel[o.id] + 2); }
   },
   eatCarry(sim, s) {
@@ -6133,6 +6571,10 @@ FX = {
     if (b - k <= 0) sim.world.bushes['r' + st.bush] = sim.t + TUNE.bushRegrowDays * DAYS;
     s.m.hunger = Math.min(100, s.m.hunger + k * TUNE.berry); if (k) s.stats.meals++;
   },
+  // water (brain.js § water): a cup from the cask takes what the meter wants, as far as the cask goes
+  drinkCask(sim, s) { drinkFrom(sim, s); },
+  drinkPond(sim, s) { s.m.thirst = 100; s.drankAt = sim.t; },
+  potOn(sim, s, st) { sim.still.sea[st.pot ?? 0] = TUNE.potL; say(sim, s, 'Sea water on to boil. The leaf catches the steam.', 'say'); },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
   bathe(sim, s, st) {
@@ -6524,7 +6966,7 @@ completeSite = function completeSite(sim, x, s) {
 /* ------------------------------ the world ticking ------------------------------ */
 // Each evening a settler looks back on the day: a meter that fell out of the normal
 // range (below 50) is a chance to learn the habit that would have kept it there.
-const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', clean: 'hygiene', health: 'overwork' };
+const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', thirst: 'thirst', clean: 'hygiene', health: 'overwork' };
 function nightlyReview(sim) {
   for (const s of sim.settlers) {
     for (const k in REVIEW) if (s.dayMin && s.dayMin[k] < 50) learnEvent(sim, s, REVIEW[k]);
@@ -6611,10 +7053,10 @@ function phase1Check(sim) {
   if (sim.phase1) return;
   const builtAll = PHASE1_BUILDS.every((b) => built(sim, b)) && sleepPlaces(sim) >= PHASE1_SLEEPS;
   const food = mealUnits(sim) >= foodTarget(sim);
-  const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].every((k) => s.m[k] >= 50));
+  const ok = sim.settlers.every((s) => ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean'].every((k) => s.m[k] >= 50));
   if (!ok) {
     sim.okSince = null;
-    if (builtAll) { const b = sim.settlers.flatMap((s) => ['health', 'energy', 'hunger', 'mood', 'clean'].filter((k) => s.m[k] < 50).map((k) => s.name + ' ' + k)); sim.breakers = sim.breakers || {}; for (const k of b) sim.breakers[k] = (sim.breakers[k] || 0) + 1; }
+    if (builtAll) { const b = sim.settlers.flatMap((s) => ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean'].filter((k) => s.m[k] < 50).map((k) => s.name + ' ' + k)); sim.breakers = sim.breakers || {}; for (const k of b) sim.breakers[k] = (sim.breakers[k] || 0) + 1; }
   } else if (sim.okSince == null) sim.okSince = sim.t;
   sim.p1 = { builtAll, food, okHours: sim.okSince == null ? 0 : (sim.t - sim.okSince) / HOUR };
   if (builtAll && food && sim.okSince != null && sim.t - sim.okSince >= 48 * HOUR) {
@@ -6722,13 +7164,36 @@ function unload(sim) {
   sim.crates.push({ x: w[0], z: w[2], yaw: P.yaw + 0.3 * (sim.crates.length - 0.5) });
   B.cargo.ashore = sim.t;
   if (B.cargo.rations) addFood(sim, 'dried', B.cargo.rations);
+  if (B.trip === 'call') sim.water = TUNE.caskL;   // and water: the cask filled (assumed, not decided)
   for (const k of B.cargo.tools || []) sim.tools[k] = { cond: 100, by: null };
   if (B.trip === 'call') event(sim, null, 'arrive', 'The crate came ashore: ' + B.cargo.rations + ' dried rations and tools: ' + CRATE_LIST + '.');
+}
+
+// A drink from the cask: up to a full meter, as far as the water goes.
+drinkFrom = function drinkFrom(sim, s) {
+  const want = (100 - s.m.thirst) * TUNE.litrePerThirst, L = Math.min(want, sim.water || 0);
+  if (L <= 0) return 0;
+  sim.water -= L; s.m.thirst = Math.min(100, s.m.thirst + L / TUNE.litrePerThirst); s.drankAt = sim.t;
+  return L;
+}
+
+// Each still boils while its pot holds sea water and the campfire is built: fresh water drips into the
+// cask (and runs over it, full), TUNE.stillSea times as much sea water boiled off.
+function stillTick(sim, dt) {
+  const st = sim.still;
+  if (!st || !built(sim, 'campfire')) return;
+  for (let k = 0; k < st.sea.length; k++) {
+    if (st.sea[k] <= 0) continue;
+    const f = Math.min(TUNE.stillRate * dt / HOUR, st.sea[k] / TUNE.stillSea);
+    st.sea[k] = Math.max(0, st.sea[k] - f * TUNE.stillSea);
+    sim.water = Math.min(TUNE.caskL, (sim.water || 0) + f); sim.stilled = (sim.stilled || 0) + f;
+  }
 }
 
 /* ------------------------------ the tick ------------------------------ */
 step = function step(sim) {
   sim.tick++; sim.t += TICK;
+  stillTick(sim, TICK);
   for (const s of sim.settlers) drain(sim, s, TICK);
   for (const s of sim.settlers) runSettler(sim, s, TICK);
   if (sim.tick % 6 === 0) { social(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
@@ -6773,6 +7238,7 @@ snapshot = function snapshot(sim) {
   return JSON.parse(JSON.stringify(o));
 }
 // A save is only loaded whole: anything missing or malformed throws, and the page starts fresh.
+// (Thirst came in 2026-12-08: a save from before it has none, and restore() gives it one.)
 const METER_KEYS = ['health', 'energy', 'hunger', 'mood', 'bladder', 'bowel', 'clean'];
 validateSnap = function validateSnap(o) {
   const bad = (why) => { throw new Error('bad save: ' + why); };
@@ -6786,11 +7252,13 @@ validateSnap = function validateSnap(o) {
     if (!['in', 'ashore', 'back', 'turn', 'out'].includes(B.leg) || !Number.isFinite(B.d) || !Number.isFinite(B.row) || !Array.isArray(B.aboard) || !B.cargo) bad('boat');
     for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
   }
+  if (o.water != null && !(Number.isFinite(o.water) && o.water >= 0)) bad('water');
+  if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
-    if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k]))) bad('settler meters');
+    if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
@@ -6824,6 +7292,8 @@ restore = function restore(snap) {
   sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
+  // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed
+  if (!('water' in snap)) { sim.water = TUNE.startWater; sim.still = { sea: [0, 0] }; for (const s of sim.settlers) s.m.thirst = 85; }
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all
   // (assumed, not decided: no second trip for them)
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };
@@ -6841,7 +7311,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7103,7 +7573,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7434,7 +7904,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7639,7 +8109,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7993,7 +8463,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8497,7 +8967,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8616,7 +9086,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9310,7 +9780,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9356,7 +9826,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 10;   // 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 11;   // 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -10664,6 +11134,147 @@ function setDownItems(J, ph, s, K) {
   return [0, 1, 2].map((i) => { const o = madd(madd(c, UP, (i === 2 ? 0.078 : 0) * s), X, (i === 2 ? 0 : (i - 0.5) * 0.09) * s); return { kind: 'log', a: madd(o, Z, -0.3 * s), b: madd(o, Z, 0.3 * s), r: 0.045 * s }; });
 }
 
+/* ============================== WATER: DRINKING, FILLING, POURING ============================== */
+
+// Version 11 (2026-12-08), made for Colony Sim's thirst (the CD: water brought on the boat, then sea
+// water boiled and its steam caught on a leaf, and later fetched from the pond in buckets): drinking
+// from a cup, drinking from the hands at the water's edge, dipping a vessel to fill it, and pouring
+// from one into another. The vessels are zmh-materials' (lib/vessels.mjs); a move gives where it is
+// (items: { kind: 'cup' | 'vessel', at, up }: `at` the middle of its rim for a vessel, of its base for
+// a cup; `up` its axis, from the base to the rim) and the host draws its own there.
+// Where the mouth is: 9 cm ahead of the head's centre toward the nose tip, 6 cm down the neck's line.
+mouthOf = (J) => madd(madd(J[4], norm(sub(J[21], J[4])), 0.09), norm(sub(J[4], J[3])), -0.06);
+// The cup (zmh-materials' cupMesh: 10 cm tall, 4 cm round at the rim); a hand holds it round its
+// middle from the right, the wrist `side` out from its axis.
+CUP = Object.freeze({ h: 0.1, r: 0.04, side: 0.075 });
+// A vessel is held by its rim, a hand either side `half` out from the middle (a pot's lugs, a
+// bucket's rim): zmh-materials' pot is 21.6 cm across its rim and its bucket 30.4.
+VESSEL = Object.freeze({ half: 0.14 });
+// The water's level relative to the feet that the moves at its edge are made for (move(name, t, s, w);
+// w > 0: the feet in it, wading; w < 0: a bank above it): from 10 cm of bank to 15 cm of wading.
+EDGE_FIT = Object.freeze([-0.1, 0.15]);
+EDGE_W = 0;
+// Pouring into a mouth `h` above the floor, POUR.ahead in front: from a bucket on the ground (0.3) to a
+// barrel on a stand (1.1).
+POUR = Object.freeze({ ahead: 0.45, fit: Object.freeze([0.3, 1.1]), h: 0.56 });
+const tipFwd = (a) => V(Math.sin(a), Math.cos(a), 0);
+const SQUAT_FEET = () => standFeet(V(0.02, ANK, -0.17), V(0.02, ANK, 0.17), 0.45);
+
+// Drinking from a cup, standing: the cup held at the chest, raised to the mouth, tipped up as the head
+// goes back for a long sip, lowered and held. The left arm hangs. A sip every 6 seconds.
+const drinkKeys = track([
+  { t: 0, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+  { t: 0.15, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+  { t: 0.32, k: 1, th: 0.55, headPitch: 0.05, lean: 0.0 },
+  { t: 0.42, k: 1, th: 0.9, headPitch: -0.12, lean: -0.02 },
+  { t: 0.58, hold: true, k: 1, th: 1.35, headPitch: -0.3, lean: -0.04 },
+  { t: 0.7, k: 1, th: 0.6, headPitch: 0.0, lean: 0.0 },
+  { t: 0.86, k: 0, th: 0, headPitch: 0.12, lean: 0.02 },
+]);
+function drinkPose(t, s) {
+  const A = MOVES.drink, ph = frac(t / A.period), K = drinkKeys(ph);
+  const B = { ...BODY, ...standFeet(V(0.02, ANK, -0.12), V(-0.04, ANK, 0.12), 0.2), pel: V(-0.01, 0.94, 0), headPitch: K.headPitch, lean: K.lean, headYaw: 0 };
+  B.breath = breathOf(t, A.period, s);
+  const J0 = poseOf(1, t, B, {}, null).J, mouth = mouthOf(J0);
+  // the cup: resting before the chest, upright; at the mouth its rim on the lips and tipped toward them
+  const up = V(-Math.sin(K.th), Math.cos(K.th), 0), rest = V(0.27, 1.02, 0.1);
+  const atMouth = sub(madd(mouth, X, 0.015), mul(up, CUP.h));
+  const base = lerpV(rest, atMouth, smooth(K.k));
+  B.wR = 1; B.gR = add(madd(base, up, CUP.h * 0.45), V(-0.01, -0.02, CUP.side)); B.cR = 0.8; B.poleR = V(0, -0.5, 1);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'cup', at: mul(base, s), up }], contacts };
+}
+
+// At the water's edge, squatting (heels down, as the squat): drinking from the hands (drink-water) and
+// filling a vessel (fill). w is the water's level relative to the feet (EDGE_FIT).
+function edgeBody(K, w) {
+  // the lower the water, the deeper the reach: the lean grows and the pelvis drops a little
+  const low = Math.max(0, -w);
+  return { ...BODY, ...SQUAT_FEET(), kp: V(1, 0, 0), pel: V(-0.12 + K.lean * 0.02, 0.4 - low * 0.3 - K.lean * 0.03, 0), lean: K.lean + low * 0.8 * K.dip, chestLean: K.chestLean ?? 0.1, headPitch: K.headPitch, headYaw: 0 };
+}
+// drink-water: both hands cupped, down into the water, up to the mouth, a sip, down again: a scoop
+// every 4 seconds.
+const drinkWaterKeys = track([
+  { t: 0, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+  { t: 0.12, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+  { t: 0.3, hold: true, lean: 1.2, dip: 1, m: 0, headPitch: 0.5 },
+  { t: 0.5, lean: 0.6, dip: 0, m: 1, headPitch: 0.05 },
+  { t: 0.66, hold: true, lean: 0.55, dip: 0, m: 1, headPitch: -0.1 },
+  { t: 0.85, lean: 0.45, dip: 0, m: 0, headPitch: 0.2 },
+]);
+function drinkWaterPose(t, s, w) {
+  w = w ?? EDGE_W;
+  const A = MOVES['drink-water'], ph = frac(t / A.period), K = drinkWaterKeys(ph);
+  const B = edgeBody(K, w);
+  B.breath = breathOf(t, A.period, s);
+  const mouth = mouthOf(poseOf(1, t, B, {}, null).J);
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    const knee = V(0.33, 0.47, sg * 0.15), water = V(0.44, w + 0.04, sg * 0.05), lips = add(mouth, V(0.03, -0.07, sg * 0.035));
+    const g = lerpV(lerpV(knee, water, smooth(K.dip)), lips, smooth(K.m));
+    B['w' + side] = 1; B['g' + side] = g; B['c' + side] = 0.25 + 0.35 * Math.max(K.dip, K.m);
+    B['d' + side] = SCOOP_DIR; B['dw' + side] = smooth(K.dip);
+    B['pole' + side] = V(0, -0.3, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [], contacts };
+}
+// fill: a vessel held by its rim either side, lowered tipped forward so the water runs in over its
+// front lip, held under to fill, lifted out upright and held at the knees. 5 seconds a dip.
+const fillKeys = track([
+  { t: 0, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+  { t: 0.12, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+  { t: 0.32, lean: 1.15, dip: 1, th: 0.7, lift: 0, headPitch: 0.5 },
+  { t: 0.5, hold: true, lean: 1.15, dip: 1, th: 0.15, lift: 0, headPitch: 0.5 },
+  { t: 0.68, lean: 0.6, dip: 0.4, th: 0, lift: 1, headPitch: 0.3 },
+  { t: 0.88, lean: 0.45, dip: 0, th: 0, lift: 0, headPitch: 0.25 },
+]);
+function fillPose(t, s, w) {
+  w = w ?? EDGE_W;
+  const A = MOVES.fill, ph = frac(t / A.period), K = fillKeys(ph);
+  const B = edgeBody(K, w);
+  B.breath = breathOf(t, A.period, s);
+  // the rim's middle: at the knees; down at the water, its front lip under; lifted clear of it
+  const knees = V(0.4, 0.5, 0), under = V(0.46, w - 0.03, 0), out = V(0.45, Math.max(w + 0.3, 0.45), 0);
+  const rim = lerpV(lerpV(knees, under, smooth(K.dip)), out, smooth(K.lift) * (1 - smooth(K.dip)));
+  const up = tipFwd(K.th);
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    B['w' + side] = 1; B['g' + side] = add(rim, V(-0.02, 0.035, sg * VESSEL.half)); B['c' + side] = 0.75;
+    B['pole' + side] = V(0, -0.4, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'vessel', at: mul(rim, s), up }], contacts };
+}
+// pour: standing before a mouth h above the floor and POUR.ahead out (a cask's, a bucket's), a vessel
+// held by its rim lifted over it and tipped forward until it pours, then righted and lowered to the
+// waist. Below a mouth at the waist the figure stoops (knees and hips). 5 seconds a pour.
+const pourKeys = track([
+  { t: 0, up: 0, th: 0 },
+  { t: 0.12, up: 0, th: 0 },
+  { t: 0.32, up: 1, th: 0.2 },
+  { t: 0.5, up: 1, th: 1.75 },
+  { t: 0.62, hold: true, up: 1, th: 1.9 },
+  { t: 0.74, up: 1, th: 0.3 },
+  { t: 0.9, up: 0, th: 0 },
+]);
+function pourPose(t, s, h) {
+  h = h ?? POUR.h;
+  const A = MOVES.pour, ph = frac(t / A.period), K = pourKeys(ph), low = Math.max(0, 0.85 - h) * smooth(K.up);
+  const B = { ...BODY, ...standFeet(V(0.02, ANK, -0.14), V(-0.06, ANK, 0.14), 0.2), kp: V(0.4, 1, 0),
+    pel: V(-0.04 - low * 0.25, 0.94 - low * 0.45, 0), lean: 0.08 + low * 1.0, chestLean: 0.04 + low * 0.25, headPitch: 0.3 + low * 0.3, headYaw: 0 };
+  B.breath = breathOf(t, A.period, s);
+  const up = tipFwd(K.th);
+  // over the mouth: tipped past level, the rim's lowest lip (its front) comes 4 cm back and 13 cm
+  // down from the rim's middle, so the middle goes there and the lip pours in just over the mouth
+  const over = V(POUR.ahead + 0.03, h + 0.2, 0), waist = V(0.3, 0.95 - low * 0.3, 0);
+  const rim = lerpV(waist, over, smooth(K.up));
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    B['w' + side] = 1; B['g' + side] = add(rim, V(-0.02, 0.035, sg * VESSEL.half)); B['c' + side] = 0.75;
+    B['pole' + side] = V(0, -0.4, sg);
+  }
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [{ kind: 'vessel', at: mul(rim, s), up }], contacts };
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -10710,6 +11321,12 @@ MOVES = {
   tread: { period: SWIM.tread, loop: true, swim: true, water: SWIM.water, fn: (t, s) => swimCycle('tread', t, s, trTrack) },
   'swim-off': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimOffScript(1.25), made: (d) => swimOffScript(d), fn: (t, s, h) => pass('swim-off', t, s, fitted('swim-off', h)) },
   'swim-stand': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimStandScript(1.25), made: (d) => swimStandScript(d), fn: (t, s, h) => pass('swim-stand', t, s, fitted('swim-stand', h)) },
+  // water (version 11): drinking from a cup; at the water's edge (made for its level, EDGE_FIT) drinking
+  // from the hands and filling a vessel; pouring into a mouth (made for its height, POUR.fit)
+  drink: { period: 6, loop: true, fn: (t, s) => drinkPose(t, s) },
+  'drink-water': { period: 4, loop: true, water: EDGE_W, edge: true, at: EDGE_FIT, fn: (t, s, w) => drinkWaterPose(t, s, w) },
+  fill: { period: 5, loop: true, edge: true, vessel: true, at: EDGE_FIT, fn: (t, s, w) => fillPose(t, s, w) },
+  pour: { period: 5, loop: true, vessel: true, at: POUR.fit, fn: (t, s, h) => pourPose(t, s, h) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -10873,7 +11490,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -12286,6 +12903,12 @@ function moveOf(rig, act) {
     case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
     case 'rope': return rig.seat === 'log' ? 'make-rope' : 'make-rope-ground';
     case 'lash': return 'lash';
+    // water (zmh-anim moves v11): a cup to the lips, the hands cupped at the pond's bank, the pot
+    // filled at the sea's edge, a cup poured into the cask
+    case 'drink': return 'drink';
+    case 'drinkw': return 'drink-water';
+    case 'fill': return 'fill';
+    case 'pour': return 'pour';
   }
   return null;
 }
@@ -12607,7 +13230,8 @@ function movePose(rig, isl, fw, rt, name) {
   // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
   // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
-  const want = name === 'bathe' ? (rig.water ?? 0) - g : rig.moveH;
+  // the moves at the water's edge (moves v11) are made for its level against the feet the same way
+  const want = name === 'bathe' || MOVES[name].edge ? (rig.water ?? 0) - g : rig.moveH;
   const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
@@ -12615,6 +13239,8 @@ function movePose(rig, isl, fw, rt, name) {
   const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };
   const J = r.J.map(W);
   if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  // what the move holds (a cup, a vessel: zmh-anim's items, `at` and its axis `up`), for render.js
+  if (r.items && r.items.length) rig.work = { act: rig.act, tool: null, frame: null, items: r.items.map((it) => ({ ...it, at: W(it.at), up: Wd(it.up) })), o: V(ox, g, oz), yaw: rig.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
   return J;
@@ -19041,6 +19667,8 @@ limbPieces = function limbPieces(isl, t, j) {
 
 
 
+
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -19586,7 +20214,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const stepId = (k) => matId('step:' + k, () => hewnMesh([STAIR.tread + 0.01, k * 0.25, STAIR.width], k + 301, Math.min(0.12, 0.04 / Math.min(STAIR.tread, k * 0.25))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0, lashings: 0, coils: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0, lashings: 0, coils: 0, water: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -19949,7 +20577,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, water: matCount.water, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -20170,10 +20798,51 @@ makeRenderer = function makeRenderer(canvas, isl) {
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
   }
+  // The water (brain.js § water), zmh-materials' vessels: the cask by the fire; once the campfire is
+  // built, the still's pot on two hearth stones (its rim STILL_RIM up) under the leaf that drips into
+  // the cask, the pot gone from them while someone takes it down to the sea; and what a settler's move
+  // holds (zmh-anim moves v11): a cup to drink from, the pot filled at the water's edge. An item gives
+  // the point it is held by (`at`: a cup's base, a vessel's rim) and its axis (`up`), which turns the
+  // mesh's +y: yaw toward the axis's lean, tilt down from upright.
+  const vesselIds = { cask: () => matId('cask', () => caskMesh({ seed: 1 })), pot: () => matId('pot', () => potMesh({ seed: 1 })), cup: () => matId('cup', () => cupMesh({ seed: 1 })),
+    still: () => matId('still:cask', () => stillMesh({ rim: STILL_RIM, reach: VESSELS.still.reach, into: 'cask', seed: 1 })), hearth: () => matId('hearth', () => hewnMesh([0.26, STILL_RIM - VESSELS.pot.h, 0.1], 41, 0.12)) };
+  const POT_GRIP = potMesh({ seed: 1 }).info.grip[1] - 0.02;   // the bail's top, less the hand's grip on it
+  // whether a still task has pot k away from its hearth: until the step that sets it on is done
+  const potAway = (T, k) => { if (!T || T.kind !== 'still' || !(T.pots || []).includes(k)) return false; const j = T.steps.findIndex((q) => q.fx === 'potOn' && q.pot === k); return j >= 0 && T.i <= j; };
+  const axis = (u) => ({ yaw: Math.atan2(u.z, u.x), tilt: -Math.atan2(Math.hypot(u.x, u.z), u.y) });
+  function water(sim, rigs) {
+    const L = sim.lay, at = (q) => { const p = L.at(...q); return { x: p.x, z: p.z, y: heightAt(isl, p.x, p.z) }; };
+    const cask = at(WATER_AT.cask), put = (k, o) => { push(MI.dyn, vesselIds[k](), { tilt: 0, scale: 1, ...o }); matCount.water++; };
+    put('cask', { x: cask.x, y: cask.y, z: cask.z, yaw: Math.atan2(L.fwd.z, L.fwd.x) + 0.4 });
+    // each still (the second once the call's crate has brought its pot), its leaf from the pot to the cask
+    if (built(sim, 'campfire')) for (let k = 0; k < potsOf(sim); k++) {
+      const pot = at(WATER_AT.pots[k]), yaw = Math.atan2(cask.z - pot.z, cask.x - pot.x);
+      put('still', { x: pot.x, y: pot.y, z: pot.z, yaw });
+      for (const sd of [-1, 1]) put('hearth', { x: pot.x - Math.sin(yaw) * 0.1 * sd, y: pot.y, z: pot.z + Math.cos(yaw) * 0.1 * sd, yaw });
+      if (!sim.settlers.some((s) => potAway(s.task, k))) put('pot', { x: pot.x, y: pot.y + STILL_RIM - VESSELS.pot.h, z: pot.z, yaw });
+    }
+    // the pots someone has taken to the sea: by the bail in the right hand (the first) and the left, on
+    // the way down and back; while one is filled, the other stands in the shallows beside them
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], T = s && s.task;
+      if (!T || T.kind !== 'still') return;
+      const st = T.steps[T.i], held = T.pots.filter((k) => potAway(T, k));
+      held.forEach((k, j) => {
+        if (st && st.act === 'fill' && st.pot === k && r.work && r.work.items) return;   // the move holds it
+        if (st && st.act === 'fill') { const y = s.yaw || 0, x = s.x - Math.sin(y) * 0.4 * (j ? -1 : 1), z = s.z + Math.cos(y) * 0.4 * (j ? -1 : 1); put('pot', { x, y: heightAt(isl, x, z), z, yaw: y }); return; }
+        const h = r.J[j ? 12 : 8]; put('pot', { x: h.x, y: h.y - POT_GRIP, z: h.z, yaw: s.yaw || 0 });
+      });
+    });
+    for (const r of rigs) for (const it of (r.work && r.work.items) || []) {
+      if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
+      const u = it.up, base = it.kind === 'cup' ? it.at : { x: it.at.x - u.x * VESSELS.pot.h, y: it.at.y - u.y * VESSELS.pot.h, z: it.at.z - u.z * VESSELS.pot.h };
+      put(it.kind === 'cup' ? 'cup' : 'pot', { x: base.x, y: base.y, z: base.z, ...axis(u) });
+    }
+  }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
-    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0;
+    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0; matCount.water = 0;
     if (kit) buildParts(sim);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
@@ -20208,6 +20877,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // what the settlers at work are working on that the world does not draw (zmh-anim's props) and
     // their loose items: a board on trestles, a log seat, stones picked up, a snare's stick
     for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
+    if (kit) water(sim, rigs);
     // the stockpile at the storage spot: on the deck once it is built (logs along the deck's boards,
     // which are 8 ft), what will not fit behind it on the ground; stone to its right
     const deck = built(sim, 'storage'), F = frameOf(L, L.pile, heightAt(isl, L.pile.x, L.pile.z));
@@ -20502,7 +21172,7 @@ makeAudio = function makeAudio() {
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
-const METERS = [['health', 'Health'], ['energy', 'Energy'], ['hunger', 'Fed'], ['mood', 'Mood'], ['clean', 'Clean'], ['bladder', 'Bladder'], ['bowel', 'Bowel']];
+const METERS = [['health', 'Health'], ['energy', 'Energy'], ['hunger', 'Fed'], ['thirst', 'Water'], ['mood', 'Mood'], ['clean', 'Clean'], ['bladder', 'Bladder'], ['bowel', 'Bowel']];
 const ACT_WORD = { walk: 'walking', run: 'running', chop: 'chopping', mine: 'breaking stone', pick: 'picking up', build: 'building', cook: 'cooking', eat: 'eating', sleep: 'asleep', collapsed: 'collapsed', sit: 'resting', talk: 'talking', bathe: 'washing', forage: 'foraging', trap: 'setting snares', fish: 'fishing', squat: 'in private', maintain: 'sharpening tools', look: 'looking around', drop: 'setting down', idle: 'idle', 'sit-boat': 'in the boat', rope: 'making rope', lash: 'lashing' };
 
 makeUI = function makeUI(api) {
@@ -20667,7 +21337,7 @@ makeUI = function makeUI(api) {
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
-<h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, mood or cleanliness for two days.</p>
+<h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>
 <h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky from the XHIP star catalogue, the IAU constellation figures and JPL's planet elements.</p>
 <p class="role">First draft. The land and the buildings are deliberately blocky for now.</p>
 <button class="btn" id="ov-ok">Back to the island</button>`);
@@ -20697,7 +21367,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
     const logs = {}; for (const k in sim.stock) if (isLog(k)) logs[LOGS[k[0]].label] = (logs[LOGS[k[0]].label] || 0) + sim.stock[k];
     overlay(`<h1>Call the mainland</h1>
 <p>Day ${sim.phase1.day}: phase 1 is done. The camp sleeps ${PHASE1_SLEEPS}, has three days of food in store and a tool bench, and everyone has stayed in good shape for two days running.</p>
-<p><b>Built:</b> ${esc(built.join(', '))}<br><b>Logs in storage:</b> ${esc(Object.entries(logs).map(([k, n]) => n + ' ' + k).join(', ') || 'none')}</p>
+<p><b>Built:</b> ${esc(built.join(', '))}<br><b>Logs in storage:</b> ${esc(Object.entries(logs).map(([k, n]) => n + ' ' + k).join(', ') || 'none')}<br><b>Water in the cask:</b> ${Math.round(sim.water || 0)} litres</p>
 <p>${S.map((s) => `<b>${esc(s.name)}</b>: ${Object.keys(s.lessons).length} lessons, lowest ${Math.round(s.stats.lowest)}% (${s.stats.lowWhat})`).join('<br>')}</p>
 <p class="role">The call asks for four more settlers, with rations, and a crate of tools for phase 2: ${CRATE_LIST}.</p>
 <div style="display:flex;gap:12px;margin-top:20px"><button class="btn alt" id="ov-ok">Not yet</button><button class="btn" id="ov-call" style="margin-left:auto">Make the call</button></div>`);

@@ -117,8 +117,11 @@ trap speed, CON endurance (how fast energy drains under work) and injury
 resistance, CHA how much the leader's cheering and teaching lifts others.
 
 ### Meters (CD)
-Health (physical injury), energy, hunger, mood, bladder/bowel, cleanliness.
-**Mood** consolidates The Sims' social, comfort and fun (CD).
+Health (physical injury), energy, hunger, thirst (2026-12-08, shown as "Water"), mood, bladder/bowel,
+cleanliness. **Mood** consolidates The Sims' social, comfort and fun (CD).
+
+**Thirst (CD, 2026-12-08):** full to empty in about two days, faster at heavy work; at 0 a collapse,
+as hunger (see § Water).
 
 | Level | Meaning (CD) |
 |---|---|
@@ -481,10 +484,10 @@ listed under § Calls made while building.
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (v2: drill, till, rake and tamp added), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/anim-gait.js` | **vendored, do not edit**: zmh-anim's `gait.mjs` (59c5b96), the locomotion (`createGait`, `advanceGait`, `gaitPose`, `teleportGait`, `plantFoot`): the drawn root, facing, gait clock, feet, pelvis and lean, in motion time with the sliding cycle above 4x. Transcribed from this game's own `rig.js` at f99d1b6 and put back 2026-12-06. Same update rule; after `anim-moves.js` in ORDER |
-| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 3, e57ad85), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
+| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 11, 470c536), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`; v2): the axe, pick, hammer, knife, spear and puck, and the brace, tiller, rake and tamper, as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Copied by `tools/vendor-handtools.mjs` (the header names the commit); `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (13 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (1a66820), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, rope (`mat-rope.js`: `ropeMesh`, `lashPath`/`lashMesh`, `coilMesh`), the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/mat-*.js` (14 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (07ce829), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, rope (`mat-rope.js`: `ropeMesh`, `lashPath`/`lashMesh`, `coilMesh`), vessels and the still (`mat-vessels.js`, 2026-12-08: `caskMesh`, `potMesh`, `cupMesh`, `bucketMesh`, `stillMesh`, `stillFaults`), the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -1675,6 +1678,74 @@ slabs are zmh-materials' meshes already vendored, the acts zmh-anim's.
   one snare round at a time; an old save), each row negative-tested; the drive's path row (no ribbon
   before tilling, a ribbon after, the edge and waiting parts counted exactly, a grubbed bush gone, no
   grass through it).
+
+### Water (2026-12-08)
+Step 7a of the CD's phase 2 brief. The CD's answers (2026-12-08): "A thirst meter"; coopered
+buckets, "a bucket in each hand", the architect makes them and anyone fetches (step 7b, next); "They
+bring some water with them, but then they need to desalinate by boiling and collecting the steam as
+condensation. For example steam can rise up to hit a large leaf angled so it drips into a container
+for fresh water"; at 0, a collapse (the default); "full to empty in 2 days".
+- **Upstream first** (ADR 0001): zmh-materials' `vessels.mjs` (zmhstudio d02b91b, then 07ce829: the
+  still drips into a cup, a bucket or a cask), vendored as `src/mat-vessels.js`; zmh-anim moves v11
+  (470c536): `drink` (a cup), `drink-water` (from the hands at a water's edge), `fill` (a vessel at a
+  water's edge) and `pour` (into a cask), vendored as `src/anim-moves.js`.
+- **The meter** (`sim.js drain`): 2.4 points an hour awake (x1.3 at heavy work), 1.2 asleep, so full
+  to empty in about 2.1 days (`TUNE.thirstAwake`, `thirstSleep`, `thirstHeavy`). Under 25 it costs
+  mood; under 20 (with hunger) health heals at a fifth the rate. At 0 a collapse that drags them back
+  to camp and drinks there (`persevere`), "So dry... Water. Back to camp.", and the lesson "drink
+  before going out" (`LESSONS.thirst`, `drinkAt` 12 to 45; refusal and learned lines in `data.js`).
+- **Drinking** (`brain.js needOf`): urgent under the learned `drinkAt`; otherwise under 58, or under
+  75 with water near (the cask within 25 m, the pond within 45). At meals a settler drinks too
+  (`FX.eat`). `drinkFrom` drinks up to a full meter as far as the cask goes, at 0.05 L a point (about
+  2.4 L a day). The cask (`waterFor`) unless the pond is known and nearer, and either within 150 m or
+  the cask dry; at the pond a settler kneels on the bank where the water is at `EDGE_FIT` against the
+  feet (`pondEdge`) and drinks from the hands (`drink-water`) to a full meter.
+- **The cask** (`sim.water`): 50 L by the fire (`WATER_AT.cask`, in the gap between the log seats to
+  the fire's left), 30 L landed with the founders (`TUNE.startWater`), filled to the brim by the call's
+  boat. Drunk from standing on its far side from the stills (`WATER_AT.drink`).
+- **The stills** (`sim.js stillTick`, `brain.js potsOf` and `stillWanted`, task `still`): one to begin
+  with, a second once the call's crate has landed (derived from its tools, not stored: one still kept
+  four in water, and eight ran the cask dry for 774-1,246 of the hours after phase 1). Their pots stand
+  on hearth stones at the fire's edge (rim 0.45 m, `STILL_RIM`), 0.72 m from the cask and 0.4 rad
+  either side of the line to the fire (`WATER_AT.pots`), so both leaves drip into the one cask. By day
+  (06:00 to `stillUntil`, 20:00), with the campfire built, anyone but the hunter takes every dry pot
+  down to the sea in one trip, a pot in each hand, wades in, fills each (`fill`, 5.75 L), carries them
+  up and sets each on (`potOn`). They go only once all their water will fit in the cask with what is
+  still to come (the pots on the fire and any on their way up), so the cask never runs over. A pot
+  boils by itself at 1.5 L of fresh water an hour from 1.25 L of sea water a litre, dripping straight
+  into the cask until it is dry, about 3 h 50 min. A trip is about 50 minutes on this map (the walk is
+  120 m a game hour). `sim.stilled` counts what they made; `sim.still.sea` keeps both pots' sea water.
+- **Drawn** (`render.js water`): zmh-materials' cask; each still (`stillMesh({ rim: STILL_RIM, into:
+  'cask' })`) from its pot's hearth to the cask, two hewn hearth stones under each, the pot on them
+  unless someone has it away (`potAway`: until the step that sets it on); pots carried by the bail in
+  the right hand and the left; while one is filled the other stands in the shallows beside them; and
+  what a move holds (a cup, the pot at the water), turned to the item's `up`.
+- **First tries that failed** (measured with `run.mjs`, 30 seeds, which finish 30/30 without water):
+  - a cup under the drip that someone carried to the cask (the still as the CD described it, "a
+    container"): 0-5 of 30 finished, a settler's whole day spent emptying it, and the camp starved.
+    zmh-materials' still now drips into a cask (its skill notes the lesson);
+  - the pond as the camp's water: about 207 minutes' walk each way before paths, 0 of 30;
+  - with the still into the cask at 1 L an hour, 28 of 30 (seeds 1 and 28 ran the cask dry for good
+    by day 13); at 1.5 L an hour and fills until 20:00, 30 of 30;
+  - one still for the camp of eight (the soak, seeds 1-6 to day 70): the cask dry for 774-1,246 hours
+    after phase 1 and the food store at 0 on every seed (thirst collapses through meals). Two stills
+    with a trip a pot and a fill whenever the cask was under 46 L: never dry, but 410-500 hours of
+    trips, seeds 2 and 3 under 10 meals for 294 and 163 hours, and the cask running over. Both pots in
+    one trip, and only when their water fits: as above.
+- **Assumed, not decided** (the CD's to overrule): the cask's 50 L and the 30 L landed; the cask
+  filled by the call's boat; the still's rates and its hearth at the fire's edge; the second pot in the
+  call's crate; one trip for both pots; where the cask stands
+  and where a settler drinks; the meter labelled "Water"; drinking at the pond only for those near
+  it until 7b's buckets; the river not drunk from; the hunter never sent to the still; the still's
+  pot filled from the sea by the beach, and only by day.
+- **Tests**: `test-sim.mjs` section `water` (21 rows: the meter's two days and an hour's drain; a
+  collapse at 0 with its line and lesson, and a drink at camp after it; a drink's litres and a cask
+  that never goes below 0; nobody setting out with no water to be had; who goes to the still and
+  when, and when not; the pot filled in the sea and set on; the boil's rate, none with no fire, a
+  full cask that runs over; zmh-materials' still fault-free at both pots, apart and at the fire; one
+  pot before the call's crate and two after, both in one trip and nobody else going; a fill only when
+  it fits, counting a pot on the fire and one on its way up; both pots on the fire after two fills; an
+  old save, a bad one refused, a save mid-boil that plays on identically), each row negative-tested.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

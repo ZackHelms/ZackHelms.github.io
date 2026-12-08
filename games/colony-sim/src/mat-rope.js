@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 1a66820 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -55,13 +55,13 @@ export function ropeMesh(path, o = {}) {
   // lay to the tile along it
   const tileV = ROPE.lay * (R / ROPE.radius);
   let v = 0;
-  const rows = [];
+  const rows = [], Ns = [];
   for (let i = 0; i < n; i++) {
     if (i > 0) {
       v += len(sub(P[i], P[i - 1])) / tileV;
       N = norm(sub(N, mul(T[i], dot(N, T[i]))));   // transport: drop the part along the new tangent
     }
-    const Bn = cross(T[i], N), row = [];
+    const Bn = cross(T[i], N), row = []; Ns.push(N);
     for (let j = 0; j <= sides; j++) {
       const a = (TAU * j) / sides, c = Math.cos(a), s = Math.sin(a);
       const nr = add(mul(N, c), mul(Bn, s));
@@ -72,11 +72,12 @@ export function ropeMesh(path, o = {}) {
   }
   for (let i = 0; i + 1 < n; i++) for (let j = 0; j < sides; j++) {
     const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j + 1], d = rows[i + 1][j];
-    G.idx.push(a, d, c, a, c, b);
+    G.idx.push(a, c, d, a, b, c);   // wound outward (until 2026-12-08 a, d, c: every rope was inside out; found by the vessels' mesh check)
   }
   if (!closed && o.caps !== false) for (const [i, dir] of [[0, -1], [n - 1, 1]]) {
-    const t = mul(T[i], dir), c = B.vert(G, P[i], t, norm(cross(t, [0.3, 1, 0.2])), 0, 0), base = [];
-    for (let j = 0; j <= sides; j++) { const k = rows[i][j]; base.push(B.vert(G, [G.pos[k * 3], G.pos[k * 3 + 1], G.pos[k * 3 + 2]], t, norm(cross(t, [0.3, 1, 0.2])), 0.3 * Math.cos(TAU * j / sides), 0.3 * Math.sin(TAU * j / sides))); }
+    // the end's disc: u along the ring's own N (its first point), v across, turned so N x T runs along +v
+    const t = mul(T[i], dir), tn = Ns[i], vs = dir, c = B.vert(G, P[i], t, tn, 0, 0), base = [];
+    for (let j = 0; j <= sides; j++) { const k = rows[i][j]; base.push(B.vert(G, [G.pos[k * 3], G.pos[k * 3 + 1], G.pos[k * 3 + 2]], t, tn, 0.3 * Math.cos(TAU * j / sides), vs * 0.3 * Math.sin(TAU * j / sides))); }
     for (let j = 0; j < sides; j++) dir > 0 ? G.idx.push(c, base[j], base[j + 1]) : G.idx.push(c, base[j + 1], base[j]);
   }
   return B.build();

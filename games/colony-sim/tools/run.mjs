@@ -29,7 +29,7 @@ for (let seed = FROM; seed < FROM + N; seed++) {
   for (let k = 0; k < end && !sim.phase1; k++) {
     step(sim);
     if (BAD) badPlayer(sim);
-    if (k % 60 === 0) { for (const s of sim.settlers) for (const m of ['health', 'energy', 'hunger', 'mood', 'clean']) struggle = Math.min(struggle, s.m[m]); if (sim.t > 2 * DAY) minFood = Math.min(minFood, mealUnits(sim)); }
+    if (k % 60 === 0) { for (const s of sim.settlers) for (const m of ['health', 'energy', 'hunger', 'thirst', 'mood', 'clean']) struggle = Math.min(struggle, s.m[m]); if (sim.t > 2 * DAY) minFood = Math.min(minFood, mealUnits(sim)); }
   }
   const S = sim.settlers;
   const low = S.map((s) => ({ n: s.name, v: s.stats.lowest, w: s.stats.lowWhat })).sort((a, b) => a.v - b.v)[0];

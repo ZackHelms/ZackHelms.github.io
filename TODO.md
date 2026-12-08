@@ -544,7 +544,19 @@ and every call made for them: `.claude/colony-sim.md`.
      on it, tilled, raked, a slab broken into gravel, raked out, tamped and edged with two small logs;
      a tamped path walks quicker; the paths wait while the food store is low and come after every
      other build, which the pier showed they must; `.claude/colony-sim.md` § Paths).
-  7. **Buckets** of planks and rope, carrying drinking water to camp.
+  7. **Water** (the CD's answers, 2026-12-08: a thirst meter; coopered buckets, one in each hand, the
+     architect makes them and anyone fetches; the founders bring some water, then desalinate sea water
+     by boiling it and catching the steam on an angled leaf that drips into a container; collapse at 0,
+     as hunger; full to empty in 2 days), in two steps:
+     - 7a. **Thirst, the cask and the still** (*done 2026-12-08*: zmh-materials' vessels first, a
+       coopered bucket and cask, an iron pot, a cup and the still, whose leaf drips into a cup, bucket
+       or cask; zmh-anim moves v11's `drink`, `drink-water`, `fill` and `pour`; a thirst meter on the
+       CD's scale with its lesson "drink before going out"; 30 L landed in a 50 L cask by the fire; the
+       still's pot filled at the sea and set on its hearth at the fire's edge, boiling into the cask, and
+       a second still once the call's crate has landed, both pots carried down in one trip;
+       drinking from the hands at the pond for whoever is near it; `.claude/colony-sim.md` § Water).
+     - 7b. **Buckets** of planks and rope, made by the architect and carried in each hand by anyone,
+       bringing the pond's water to the cask along the path (next).
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
      reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
      the walk.

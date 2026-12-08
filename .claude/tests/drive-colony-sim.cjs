@@ -850,10 +850,10 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const was = G.speedIdx; G.speedIdx = 0;
     const t1 = G.sim.t + 3 * 86400; while (G.sim.t < t1) C.step(G.sim);
     const a = fr(); C.api.newGame(4243); const b = fr(); G.speedIdx = was;
-    const drawn = (m) => m.rocks + m.stumps + m.ledges + m.scatter + m.parts + m.loose + m.steps;
+    const drawn = (m) => m.rocks + m.stumps + m.ledges + m.scatter + m.parts + m.loose + m.steps + m.water;   // water: the cask, there from day 1 (2026-12-08)
     return { partsBefore: a.parts, after: { instances: b.instances, drawn: drawn(b), parts: b.parts, sites: G.sim.sites.length } };
   });
-  check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps, ledges and stones)',
+  check('a new island draws nothing of the old one (the kit\'s instances are only the new island\'s rocks, stumps, ledges and stones, and its water cask)',
     left.partsBefore > 0 && left.after.parts === 0 && left.after.instances === left.after.drawn, JSON.stringify(left));
   // starting over asks first, with "Yes" nowhere near where "Start a new island" was
   await page.click('#gear-btn'); await page.waitForSelector('#ov-new');

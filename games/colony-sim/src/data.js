@@ -40,7 +40,31 @@ export const TUNE = {
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
+  // thirst (the CD, 2026-12-08: a thirst meter, full to empty in about two days, faster working hard;
+  // at 0 a collapse, as hunger). Water a point of the meter takes (0.05 L: about 2.4 L a day), the
+  // cask by the fire (zmh-materials' caskMesh holds 50 L) and what the rowboat lands in it (assumed,
+  // not decided: 30 L with the founders, filled by the call's boat). The still (the CD: sea water
+  // boiled, the steam caught on an angled leaf that drips into a container; here the cask itself, the
+  // pot on a hearth at the fire's edge: zmh-materials' stillMesh({ into: 'cask' })): the pot (5.75 L of
+  // sea water) boils by itself, making stillRate litres an hour of fresh water from stillSea times that
+  // of sea water, until it is dry; someone fills it at the sea, from 06:00 to stillUntil, when what it
+  // will make fits in the cask (brain.js stillWanted) (assumed, not decided, all of it)
+  thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
+  litrePerThirst: 0.05, caskL: 50, startWater: 30,
+  stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
 };
+// Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
+// the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
+// stills' pots on their hearth stones at the fire's edge (rims STILL_RIM up: a cask's mouth wants 0.41
+// m or more), each 0.72 m from the cask (zmh-materials' VESSELS.still.reach) and 0.4 rad either side of
+// the line to the fire, so both leaves drip into the one cask (the second pot comes in the call's
+// crate: brain.js potsOf); where the one filling a pot squats to set it on, beside it on the side away
+// from the other; and where a settler stands to drink, on the cask's far side from the stills
+// (standing by the cask's near side put them through the leaf).
+const CASK_AT = [0, -1.57], POT_ARC = 0.4, STILL_REACH = 0.72;
+const potAt = (k) => [k * STILL_REACH * Math.sin(POT_ARC), CASK_AT[1] + STILL_REACH * Math.cos(POT_ARC)];
+export const WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2] };
+export const STILL_RIM = 0.45;
 
 // look.body names the zmh-anim library preset each founder's skinned body is built from
 // (bodies.js); colours and height come from the rest of the look.
@@ -213,6 +237,7 @@ export const LESSONS = {
   hygiene: { label: 'Wash regularly', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
   farAtDusk: { label: 'Head home before dark', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
   dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
+  thirst: { label: 'Drink before going out', param: 'drinkAt', start: 12, target: 45, fmt: (v) => 'drinks below ' + v.toFixed(0) + '% water' },
   groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
 };
 export function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
@@ -226,6 +251,7 @@ export const REFUSALS = {
   farAtDusk: "Not this late. I got caught out after dark once already.",
   dullTools: "These tools are dull enough to be dangerous. They get sharpened first.",
   groundSit: "Not on that wet ground again. My back is still sore.",
+  thirst: "Water first. I keeled over the last time I worked with nothing to drink.",
 };
 export const LEARNED = {
   overwork: 'Lesson learned: stop before I drop.',
@@ -235,4 +261,5 @@ export const LEARNED = {
   farAtDusk: 'Lesson learned: start home before dusk.',
   dullTools: 'Lesson learned: sharp tools, safe hands.',
   groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
+  thirst: 'Lesson learned: drink before I go out.',
 };

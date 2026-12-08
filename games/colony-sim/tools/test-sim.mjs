@@ -1901,6 +1901,7 @@ section('paths', async () => {
   // goes on with what is there while the store is at 70% or more, and forages first under it
   {
     const o = phase2(1); o.known.raspberry = 1; o.pierOffered = 1; BR.leaderTick(o);   // the path alone on the board
+    o.water = D.TUNE.caskL;   // the cask full: water is not what these rows are about (the still comes first)
     const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
     const arch = o.settlers.find((q) => q.role === 'architect'), gat = o.settlers.find((q) => q.role === 'gatherer');
     const setFood = (f) => { o.food = o.food.filter((k) => k.kind !== 'meal' && k.kind !== 'dried' && k.kind !== 'meat' && k.kind !== 'fish' && k.kind !== 'berries'); o.food.push({ kind: 'meal', n: Math.round(f * S.foodTarget(o)), exp: o.t + 30 * 86400 }); };
@@ -1945,6 +1946,144 @@ section('paths', async () => {
     check('a save from before the paths restores with no path offered or held', !r.sites.some((x) => x.type === 'path') && !r.pathsHeld);
   }
 });
+
+/* ---------------- water ---------------- */
+// Step 7a (the CD, 2026-12-08): a thirst meter, full to empty in about two days, faster working hard,
+// a collapse at 0 as hunger; 30 L landed in the 50 L cask; then the still (sea water boiled, the steam
+// on an angled leaf dripping into the cask), its pot filled at the sea.
+section('water', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), T = D.TUNE;
+  const camp = (seed) => {   // a camp with its fire built and food in store, the pond not yet found
+    const o = S.createSim(seed);
+    for (const b of ['campfire']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    return o;
+  };
+  // the meter: full to empty in about two days, awake 16 hours and asleep 8 (the CD: "Full to empty in 2 days")
+  const day = 16 * T.thirstAwake + 8 * T.thirstSleep;
+  check('thirst runs from full to empty in about two days (' + (100 / day).toFixed(2) + ' days of 16 h awake, 8 asleep), faster at heavy work',
+    100 / day > 1.7 && 100 / day < 2.3 && T.thirstHeavy > 1 && T.thirstSleep < T.thirstAwake);
+  {
+    const o = camp(1); o.water = 0; o.still.sea = [0, 0]; o.t = 8 * 3600 + Math.floor(o.t / 86400) * 86400;
+    for (const q of o.settlers) q.m.thirst = 100;
+    const s = o.settlers[0];
+    S.runFor(o, 3600);
+    const lost = 100 - s.m.thirst;
+    check('an hour awake with no water to be had takes ' + lost.toFixed(2) + ' points (' + T.thirstAwake + ' an hour, ' + (T.thirstAwake * T.thirstHeavy).toFixed(2) + ' at heavy work)',
+      lost >= T.thirstAwake - 1e-6 && lost <= T.thirstAwake * T.thirstHeavy + 1e-6, lost);
+  }
+  // at 0, a collapse: the settler drags themselves back to camp, says so and learns to drink before going out
+  {
+    const o = camp(1); o.water = 0; const s = o.settlers[2]; s.m.thirst = 0.001;
+    const c0 = s.stats.collapses;
+    for (let i = 0; i < 6; i++) S.step(o);
+    const line = o.bubbles.some((b) => b.sid === s.id && /So dry/.test(b.text)), ev = o.events.some((e) => e.sid === s.id && /collapsed \(thirst\)/.test(e.text));
+    check('at 0 thirst a settler collapses (thirst, in the log), says so, heads back to camp, and the mistake counts toward the lesson "drink before I go out"',
+      s.stats.collapses === c0 + 1 && s.persevere && s.task && s.task.kind === 'persevere' && line && ev && s.exp.thirst === 1,
+      JSON.stringify({ coll: s.stats.collapses - c0, task: s.task && s.task.kind, line, ev, exp: s.exp.thirst }));
+    // the negative: with water in the cask the same settler is not left at 0 (a collapse drinks first)
+    const o2 = camp(1); o2.water = 30; const s2 = o2.settlers[2]; s2.m.thirst = 0.001;
+    S.runFor(o2, 2 * 3600);
+    check('…and with water in the cask the collapsed settler drinks it at camp (thirst back over 80 in 2 h)', s2.m.thirst > 80, s2.m.thirst.toFixed(1));
+  }
+  // a drink at the cask: a full meter, as far as the cask goes, and the litres taken from it
+  {
+    const o = camp(1); o.water = 20; const s = o.settlers[1]; s.m.thirst = 30;
+    const need = (100 - 30) * T.litrePerThirst;
+    S.assignTask(o, s, 'drink', { pinned: true });
+    let n = 0; while (s.task && s.task.kind === 'drink' && n++ < 2000) S.step(o);
+    check('a drink at the cask fills the meter and takes ' + need.toFixed(2) + ' L from it (' + T.litrePerThirst + ' L a point)',
+      s.m.thirst > 95 && Math.abs((20 - o.water) - need) < 0.6, JSON.stringify({ thirst: +s.m.thirst.toFixed(1), took: +(20 - o.water).toFixed(2) }));
+    const o2 = camp(1); o2.water = 1; const s2 = o2.settlers[1]; s2.m.thirst = 30;
+    const L = S.drinkFrom(o2, s2);
+    check('…and from a cask with 1 L left, the settler drinks the 1 L and the cask is dry (never below 0)', Math.abs(L - 1) < 1e-9 && o2.water === 0 && Math.abs(s2.m.thirst - (30 + 1 / T.litrePerThirst)) < 1e-9);
+    o2.water = 0; o2.still.sea = [0, 0];
+    check('…and with the cask dry and the pond not found, nobody sets out for a drink', !o2.settlers.some((q) => { q.m.thirst = 10; const w = BR.nextWork(o2, q); return w && w.kind === 'drink'; }));
+  }
+  // the still: a settler fills the pot at the sea when the cask runs low by day; it boils into the cask
+  {
+    const o = camp(2); o.water = 10; o.still.sea = [0, 0];
+    o.t = Math.floor(o.t / 86400) * 86400 + 8 * 3600;
+    const gat = o.settlers.find((q) => q.role === 'gatherer'), hun = o.settlers.find((q) => q.role === 'hunter');
+    const w = BR.nextWork(o, gat), wh = BR.nextWork(o, hun);
+    check("by day with room in the cask for the pot's water and the pot dry, the still is the next work (for anyone but the hunter)", w && w.kind === 'still' && !(wh && wh.kind === 'still'), JSON.stringify({ w, wh }));
+    o.water = T.caskL - T.potL / T.stillSea + 0.1; const full = BR.nextWork(o, gat); o.water = 10;
+    o.t += 14 * 3600; const night = BR.nextWork(o, gat); o.t -= 14 * 3600;
+    o.still.sea = [1, 0]; const boiling = BR.nextWork(o, gat); o.still.sea = [0, 0];
+    check('…and not with the cask full enough, at night, or with the pot still boiling', !(full && full.kind === 'still') && !(night && night.kind === 'still') && !(boiling && boiling.kind === 'still'),
+      JSON.stringify({ full, night, boiling }));
+    S.assignTask(o, gat, 'still', { pinned: true });
+    let n = 0, filled = false, wet = false;
+    while (gat.task && gat.task.kind === 'still' && n++ < 6000) { S.step(o); if (gat.act === 'fill') { filled = true; wet = I0(o, gat) < 0; } }
+    check('the still task fills the pot at the water\'s edge and sets it on the fire (' + T.potL + ' L of sea water)', filled && wet && o.still.sea[0] > T.potL - 0.2 && o.still.sea[1] === 0 && gat.task === null, JSON.stringify({ filled, wet, sea: o.still.sea, n }));
+    const w0 = o.water, t0 = o.t;
+    S.runFor(o, 2 * 3600);
+    const made = o.water - w0, want = Math.min(2 * T.stillRate, T.potL / T.stillSea);
+    check('…and it boils into the cask at ' + T.stillRate + ' L an hour, ' + T.stillSea + ' L of sea water a litre (2 h: ' + made.toFixed(2) + ' L, less what the camp drank)',
+      Math.abs(T.potL - o.still.sea[0] - want * T.stillSea) < 0.05 && Math.abs(o.stilled - want) < 0.05 && made > 0 && made <= want + 1e-9, JSON.stringify({ made, stilled: o.stilled, sea: o.still.sea, want }));
+    // negative: without the campfire built the pot does not boil
+    const o2 = camp(2); o2.sites = o2.sites.filter((x) => x.type !== 'campfire'); o2.still.sea = [T.potL, 0]; o2.water = 10;
+    for (const q of o2.settlers) q.m.thirst = 100;
+    S.runFor(o2, 3600);
+    check('…and with no campfire it does not boil', o2.still.sea[0] === T.potL && !(o2.stilled > 0), o2.still.sea);
+    // a full cask: the drip runs over it, so the cask never passes its 50 L
+    const o3 = camp(2); o3.water = T.caskL - 0.1; o3.still.sea = [T.potL, T.potL]; for (const q of o3.settlers) q.m.thirst = 100;
+    S.runFor(o3, 3600);
+    check('…and a full cask runs over: never more than its ' + T.caskL + ' L', o3.water <= T.caskL + 1e-9 && o3.water > T.caskL - 3, o3.water);
+  }
+  // the zmh-materials still fits where Colony Sim puts it: into the cask, at its rim and reach
+  {
+    const V = await import('../src/mat-vessels.js');
+    const [cf, cr] = D.WATER_AT.cask, reach = D.WATER_AT.pots.map(([pf, pr]) => Math.hypot(cf - pf, cr - pr));
+    const I = V.stillMesh({ rim: D.STILL_RIM, reach: V.VESSELS.still.reach, into: 'cask' }).info;
+    const [a, b] = D.WATER_AT.pots, apart = Math.hypot(a[0] - b[0], a[1] - b[1]), fire = D.WATER_AT.pots.map(([f, r]) => Math.hypot(f, r));
+    check("each still at the fire drips into the cask: its pot's hearth (rim " + D.STILL_RIM + ' m) ' + reach.map((v) => v.toFixed(2)).join(' and ') + " m from the cask, as zmh-materials' stillMesh is made for (no faults), the two pots " + apart.toFixed(2) + " m apart (clear of each other's hearth) and " + fire.map((v) => v.toFixed(2)).join(', ') + ' m from the fire',
+      reach.every((v) => Math.abs(v - V.VESSELS.still.reach) < 1e-9) && V.stillFaults(I).length === 0 && apart > 2 * (V.VESSELS.pot.r + 0.13) && fire.every((v) => v > 0.8 && v < 1.1), JSON.stringify(V.stillFaults(I)));
+  }
+  // the second pot comes in the call's crate: one settler takes both down in one trip, nobody else goes,
+  // and only what will fit in the cask is filled
+  {
+    const o = camp(2); o.water = 10; o.still.sea = [0, 0]; o.t = Math.floor(o.t / 86400) * 86400 + 8 * 3600;
+    const [p, q] = o.settlers.filter((x) => x.role !== 'hunter');
+    const one = BR.stillWanted(o, p);
+    o.tools.sledge = { cond: 100, by: null };
+    const two = BR.stillWanted(o, p), per = T.potL / T.stillSea;
+    S.assignTask(o, p, 'still', { pots: two, pinned: true });
+    const other = BR.stillWanted(o, q);
+    check("one still before the call's crate, two after: one settler takes both pots down in one trip, and nobody else goes", JSON.stringify(one) === '[0]' && JSON.stringify(two) === '[0,1]' && other.length === 0 && JSON.stringify(p.task.pots) === '[0,1]',
+      JSON.stringify({ one, two, other }));
+    const fits = (w, sea) => { const r = camp(2); r.tools.sledge = { cond: 100, by: null }; r.t = o.t; r.water = w; r.still.sea = sea; return BR.stillWanted(r, q).length; };
+    const F = [fits(T.caskL - 2 * per - 0.1, [0, 0]), fits(T.caskL - 2 * per + 0.1, [0, 0]), fits(T.caskL - per - 0.1, [T.potL, 0]), fits(T.caskL - per - 0.1, [T.potL / 2, 0]), fits(T.caskL - 1.5 * per - 0.1, [T.potL / 2, 0])];
+    check('…and the pots are filled only when their water will fit in the cask (' + per.toFixed(1) + ' L a pot), both together when both are dry, counting what a pot on the fire still has to make',
+      JSON.stringify(F) === '[2,0,0,0,1]', JSON.stringify(F));
+    // a pot on its way up the beach counts as water still to come
+    const w = camp(2); w.tools.sledge = { cond: 100, by: null }; w.t = o.t; w.water = T.caskL - 1.5 * per; w.still.sea = [0, 0];
+    const [a1, b1] = w.settlers.filter((x) => x.role !== 'hunter');
+    S.assignTask(w, a1, 'still', { pots: [0], pinned: true });
+    check('…and a pot on its way up from the sea counts as water still to come (no second trip for the other pot while it would run the cask over)', BR.stillWanted(w, b1).length === 0, JSON.stringify(BR.stillWanted(w, b1)));
+    let n = 0; const top = [0, 0], tr = [];
+    const at = (x) => x.task && x.task.kind === 'still';
+    while (at(p) && n++ < 3000) { S.step(o); o.still.sea.forEach((v, k) => { top[k] = Math.max(top[k], v); }); if (p.act === 'fill') tr.push(1); }
+    check('…and both pots go on the fire, full, after two fills', top.every((v) => v > T.potL - 0.05) && n < 3000 && tr.length >= 2 * 60 * 2 / S.TICK * 0.9, JSON.stringify({ top, n, fills: tr.length }));
+  }
+  // saves: an old save gets water; a bad one is refused; a save mid-boil plays on identically
+  {
+    const o = camp(3); S.runFor(o, 3600);
+    const old = JSON.parse(JSON.stringify(S.snapshot(o))); delete old.water; delete old.still; for (const q of old.settlers) delete q.m.thirst;
+    const r = S.restore(old);
+    check('a save from before water restores with ' + T.startWater + ' L in the cask, the pot dry and everyone at 85 thirst', r.water === T.startWater && r.still.sea.every((v) => v === 0) && r.settlers.every((q) => q.m.thirst === 85));
+    const bad = (patch) => { const x = JSON.parse(JSON.stringify(S.snapshot(o))); patch(x); try { S.validateSnap(x); return false; } catch (e) { return true; } };
+    check('…and a save with water that is not a number, below 0, or a pot of negative sea water is refused',
+      bad((x) => { x.water = 'NaN'; }) && bad((x) => { x.water = -1; }) && bad((x) => { x.still = { sea: [-1, 0] }; }) && bad((x) => { x.still = { sea: 0 }; }) && bad((x) => { x.settlers[0].m.thirst = 'x'; }) && !bad(() => {}));
+    o.still.sea = [T.potL, T.potL / 2]; S.runFor(o, 600);
+    const a = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 3 * 3600); S.runFor(a, 3 * 3600);
+    check('…and a save mid-boil plays on identically', S.simHash(a) === S.simHash(o) && a.water === o.water);
+  }
+  function I0(o, s) { return o.isl ? (o.isl.heightAt ? o.isl.heightAt(s.x, s.z) : HT(o.isl, s.x, s.z)) : 0; }
+});
+let HT = null;
+{ const I = await import('../src/island-terrain.js'); HT = I.heightAt; }
 
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;

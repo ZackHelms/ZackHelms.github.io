@@ -1,12 +1,12 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
-import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, hhmm } from './data.js';
+import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
-import { BATHE_FIT, LASH, SWIM, passPlace } from './anim-moves.js';
+import { BATHE_FIT, EDGE_FIT, LASH, SWIM, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -57,16 +57,20 @@ export function needOf(sim, s, softToo = true) {
   if (m.bowel < TUNE.pooAt) return { kind: 'poo', urgent: true };
   if (m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
   if (m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
+  if (m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
   if (!softToo) return null;
   const bed = lessonParam(s, 'lateNight');
   if ((h >= bed || h < 4.5) && !delayed('sleep')) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
   if (isMealtime(h) && m.hunger < 80 && ((mealUnits(sim) >= 1 && dist(s, sim.lay.fire) < 120) || s.packed > 0 || (s.carry && s.carry.food && s.carry.item !== 'meat')) && !delayed('eat') && !(s.ateAt > sim.t - 2 * HOUR)) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
   if (m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20 && !delayed('bathe')) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
+  // a drink between jobs: thirsty, wherever the water is; a drink in passing, with water close by (the
+  // cask, or the pond's bank)
+  if ((m.thirst < 58 || (m.thirst < 75 && waterNear(sim, s))) && !delayed('drink') && waterFor(sim, s)) return { kind: 'drink', urgent: false, lesson: 'thirst' };
   if ((m.mood < 32 || m.health < 35) && !delayed('rest')) return { kind: 'rest', urgent: false };
   return null;
 }
 export const isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
-const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
+const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
 
 export function think(sim, s) {
   const n = needOf(sim, s);
@@ -122,6 +126,7 @@ export function learnedNeed(sim, s, urgentOnly) {
   const m = s.m, h = hourOf(sim);
   if (learned(s, 'overwork') && m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
   if (learned(s, 'skipMeal') && m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
+  if (learned(s, 'thirst') && m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
   if (urgentOnly) return null;
   if (learned(s, 'lateNight') && (h >= lessonParam(s, 'lateNight') || h < 4.5)) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
   if (learned(s, 'skipMeal') && isMealtime(h) && m.hunger < 72 && mealUnits(sim) >= 1) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
@@ -346,6 +351,9 @@ export function nextWork(sim, s, o = {}) {
     return { kind: 'forage' };
   }
   const lowTool = TOOLS.some((k) => sim.tools[k].cond < Math.max(55, lessonParam(s, 'dullTools')));
+  // water for the cask before anything else on the list (assumed, not decided): the still's pot filled
+  // by whoever is free first but the hunter, who is out after food
+  if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
     return pick(
@@ -432,7 +440,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', drink: 'Drink', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 // A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
@@ -505,6 +513,55 @@ function bathroomSpot(sim, s) {
   return nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(s.id * 2.1), z: s.z + 7 * Math.sin(s.id * 2.1) });
 }
 
+/* ------------------------------ water ------------------------------ */
+// Water (the CD's answers, 2026-12-08): a thirst meter; water brought on the boat in a cask by the
+// fire, then sea water boiled in the pot and its steam caught on a leaf that drips into a cup (the
+// still); and, once the pond is found, a drink from the hands at its bank. The pond's is the only
+// fresh water a settler drinks from (assumed, not decided: the river below it is left for later).
+export const caskAt = (sim) => sim.lay.at(...WATER_AT.cask);
+export const potAt = (sim, k = 0) => sim.lay.at(...WATER_AT.pots[k]);
+// Where to kneel at the pond for a drink or to fill a vessel, on the side toward `from`: the bank just
+// out of the water, and the water's level against the feet there (EDGE_FIT); null where the bank on
+// that side is not found.
+export function pondEdge(sim, from) {
+  const isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1;
+  const a = Math.atan2(from.z - p.z, from.x - p.x), at = (r) => ({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
+  let rim = SWIM_LAP; while (rim < p.r + 8 && wy - heightAt(isl, at(rim).x, at(rim).z) > 0) rim += 0.02;
+  for (let r = rim; r < rim + 1; r += 0.02) {
+    const q = at(r), w = wy - heightAt(isl, q.x, q.z);
+    if (w >= EDGE_FIT[0] && w <= 0.02) return { edge: q, w, water: wy, toward: nearestPassable(sim.nav, { x: p.x + (from.x - p.x) * 0.06 + Math.cos(a) * p.r, z: p.z + (from.z - p.z) * 0.06 + Math.sin(a) * p.r }), face: { x: p.x, z: p.z } };
+  }
+  return null;
+}
+// Where a settler would drink now: the pond's bank once it is known, for a settler nearer it than the
+// camp (out that way already: the pond is a long walk from camp until a path is built), and the cask
+// while it holds a cupful; null when there is no water to be had.
+export function waterFor(sim, s) {
+  const cask = caskAt(sim), wet = (sim.water || 0) >= 0.2;
+  const pond = known(sim, 'pond') ? sim.isl.pond : null;
+  if (pond && dist(s, pond) < dist(s, cask) && (dist(s, pond) < 150 || !wet)) return 'pond';
+  return wet ? 'cask' : null;
+}
+const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
+// The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
+// still kept four in water, and eight ran the cask dry for most of the game), derived from the crate's
+// tools. The pond is a long walk until a path is built, so the stills are the camp's water until 7b's
+// buckets bring the pond's.
+export const potsOf = (sim) => (sim.tools.sledge ? 2 : 1);
+// The pots to fill, [] for none: by day (TUNE.stillUntil) with the campfire built (they boil on it),
+// every dry pot that nobody else is taking to the sea, once the water of all of them fits in the cask
+// with what is still to come (the pots on the fire and those on their way up), so none runs over. One
+// settler takes them all, a pot in each hand: the walk to the sea is most of the work, and a pot taken
+// alone while the other waited dry doubled the trips (measured, 2026-12-08).
+export function stillWanted(sim, s) {
+  const h = hourOf(sim), st = sim.still, per = TUNE.potL / TUNE.stillSea;
+  if (!st || !built(sim, 'campfire') || h < 6 || h >= TUNE.stillUntil) return [];
+  const away = (k) => sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'still' && (o.task.pots || []).includes(k));
+  const pots = [...Array(potsOf(sim)).keys()], dry = pots.filter((k) => st.sea[k] <= 0 && !away(k));
+  const coming = st.sea.reduce((a, v) => a + v, 0) / TUNE.stillSea + pots.filter(away).length * per;
+  return dry.length && (sim.water || 0) + coming + dry.length * per <= TUNE.caskL ? dry : [];
+}
+
 export function makeTask(sim, s, kind, opts = {}) {
   const lay = sim.lay, fire = lay.fire, seat = seatOf(sim, s), sat = { seat: !seat.ground, ground: seat.ground, face: fire };
   const T = { id: sim.nextId++, kind, label: LABEL[kind] || kind, steps: [], i: 0, started: sim.t, owner: opts.owner || 'self' };
@@ -522,6 +579,7 @@ export function makeTask(sim, s, kind, opts = {}) {
     case 'persevere':
       S.push(go(seat, 'drag themselves home'), work('sit', 60, 'recover at the fire', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
+      if (s.m.thirst < 30 && (sim.water || 0) >= 0.2) { const c = caskAt(sim); S.push(go(sim.lay.at(...WATER_AT.drink), 'drag themselves to the cask'), work('drink', 3, 'drink from the cask', { fx: 'drinkCask', face: c, outdoor: false, meters: [] })); }
       break;
     case 'home':
       S.push(go(fire, 'walk back to camp'));
@@ -549,6 +607,34 @@ export function makeTask(sim, s, kind, opts = {}) {
         T.label = 'Eat berries off a bush';
         S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 15, 'eat berries', { fx: 'eatBerries', bush: bush.id, face: bush, meters: [] }));
       }
+      break;
+    }
+    case 'drink': {
+      const where = waterFor(sim, s);
+      if (where === 'cask') {
+        const c = caskAt(sim);
+        T.label = 'Drink from the cask';
+        S.push(go(lay.at(...WATER_AT.drink), 'walk to the cask'), work('drink', 3, 'drink a cup of water', { fx: 'drinkCask', face: c, outdoor: false, meters: [] }));
+      } else if (where === 'pond') {
+        const E = pondEdge(sim, s);
+        if (!E) return null;
+        T.label = 'Drink at the pond';
+        if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
+        S.push(go(E.edge, 'kneel at the water', { straight: true }), work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
+      } else return null;
+      break;
+    }
+    case 'still': {
+      // fill the pot with sea water at the water's edge and set it on its hearth stones at the fire (the
+      // CD: sea water boiled, the steam caught on an angled leaf that drips into a container: the cask);
+      // it boils by itself from there (sim.js stillTick)
+      const pots = opts.pots || stillWanted(sim, s), shore = lay.wadeFor(0.06), two = pots.length > 1;
+      if (!shore || !pots.length) return null;
+      T.pots = pots.slice();
+      S.push(go(lay.bath, two ? 'take the pots down to the sea' : 'take the pot down to the sea'), go(shore, 'step into the shallows', { wade: true }));
+      for (const k of pots) S.push(work('fill', 2, 'fill the pot with sea water', { pot: k, water: 0, face: { x: shore.x - lay.fwd.x, z: shore.z - lay.fwd.z }, outdoor: true, meters: [] }));
+      pots.forEach((k, j) => S.push(go(lay.at(...WATER_AT.tends[k]), j ? 'carry the other pot round' : two ? 'carry the pots up to the fire' : 'carry the pot up to the fire'),
+        work('squat', 1, 'set the pot over the fire', { fx: 'potOn', pot: k, face: potAt(sim, k), outdoor: false, meters: [] })));
       break;
     }
     case 'pee': case 'poo': {

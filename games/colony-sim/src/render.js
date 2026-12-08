@@ -9,7 +9,7 @@
 // This file is the only place a calendar date exists; the sim stays date-free.
 import { CELL, COVER, heightAt, standAt } from './island-terrain.js';
 import { WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, waterMesh, seaDepthTexels } from './island-water.js';
-import { BUILDINGS } from './data.js';
+import { BUILDINGS, WATER_AT, STILL_RIM } from './data.js';
 import { stairTreads, STAIR } from './steps.js';
 import { patchesOf, PATCH } from './patches.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
@@ -20,6 +20,7 @@ import { TOOL_MATERIALS, toolMesh } from './handtools.js';
 import { BOAT_MATERIALS, boatMesh, oarMesh, oarFrame } from './boat-rowboat.js';
 import { BOAT, CRATE } from './boat.js';
 import { workBoxes, workTools, carryLayout } from './rig.js';
+import { potsOf } from './brain.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 import { campfireBoxesLight, CAMPFIRE_BOXES_GLSL } from './campfire-boxes.js';
 import { createFloraGL } from './flora-gl.js';
@@ -39,6 +40,7 @@ import { ST, DONE, PATH, segFrame, segDist, edgeLogs, blockAt, pathWaiting } fro
 import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
 import { lashMesh, coilMesh } from './mat-rope.js';
+import { caskMesh, potMesh, cupMesh, stillMesh, VESSELS } from './mat-vessels.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -585,7 +587,7 @@ export function makeRenderer(canvas, isl) {
   const stepId = (k) => matId('step:' + k, () => hewnMesh([STAIR.tread + 0.01, k * 0.25, STAIR.width], k + 301, Math.min(0.12, 0.04 / Math.min(STAIR.tread, k * 0.25))));
   const MI = { stat: new Map(), dyn: new Map(), scat: new Map(), parts: new Map() }, dynSeen = new Set();   // mesh id -> instances, per pass
   const push = (pass, id, o) => { if (id == null) return; let l = pass.get(id); if (!l) pass.set(id, l = []); l.push(o); };
-  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0, lashings: 0, coils: 0 };
+  const matCount = { rocks: 0, stumps: 0, fallen: 0, scatter: 0, parts: 0, loose: 0, ledges: 0, ledgesUp: 0, steps: 0, lashings: 0, coils: 0, water: 0 };
   // loose stones on rocky ground and the beach: chosen once, drawn within the level's scatterR of the
   // camera's target (none at all on a level with scatterR 0)
   const scatter = [];
@@ -948,7 +950,7 @@ export function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, water: matCount.water, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -1169,10 +1171,51 @@ export function makeRenderer(canvas, isl) {
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
   }
+  // The water (brain.js § water), zmh-materials' vessels: the cask by the fire; once the campfire is
+  // built, the still's pot on two hearth stones (its rim STILL_RIM up) under the leaf that drips into
+  // the cask, the pot gone from them while someone takes it down to the sea; and what a settler's move
+  // holds (zmh-anim moves v11): a cup to drink from, the pot filled at the water's edge. An item gives
+  // the point it is held by (`at`: a cup's base, a vessel's rim) and its axis (`up`), which turns the
+  // mesh's +y: yaw toward the axis's lean, tilt down from upright.
+  const vesselIds = { cask: () => matId('cask', () => caskMesh({ seed: 1 })), pot: () => matId('pot', () => potMesh({ seed: 1 })), cup: () => matId('cup', () => cupMesh({ seed: 1 })),
+    still: () => matId('still:cask', () => stillMesh({ rim: STILL_RIM, reach: VESSELS.still.reach, into: 'cask', seed: 1 })), hearth: () => matId('hearth', () => hewnMesh([0.26, STILL_RIM - VESSELS.pot.h, 0.1], 41, 0.12)) };
+  const POT_GRIP = potMesh({ seed: 1 }).info.grip[1] - 0.02;   // the bail's top, less the hand's grip on it
+  // whether a still task has pot k away from its hearth: until the step that sets it on is done
+  const potAway = (T, k) => { if (!T || T.kind !== 'still' || !(T.pots || []).includes(k)) return false; const j = T.steps.findIndex((q) => q.fx === 'potOn' && q.pot === k); return j >= 0 && T.i <= j; };
+  const axis = (u) => ({ yaw: Math.atan2(u.z, u.x), tilt: -Math.atan2(Math.hypot(u.x, u.z), u.y) });
+  function water(sim, rigs) {
+    const L = sim.lay, at = (q) => { const p = L.at(...q); return { x: p.x, z: p.z, y: heightAt(isl, p.x, p.z) }; };
+    const cask = at(WATER_AT.cask), put = (k, o) => { push(MI.dyn, vesselIds[k](), { tilt: 0, scale: 1, ...o }); matCount.water++; };
+    put('cask', { x: cask.x, y: cask.y, z: cask.z, yaw: Math.atan2(L.fwd.z, L.fwd.x) + 0.4 });
+    // each still (the second once the call's crate has brought its pot), its leaf from the pot to the cask
+    if (built(sim, 'campfire')) for (let k = 0; k < potsOf(sim); k++) {
+      const pot = at(WATER_AT.pots[k]), yaw = Math.atan2(cask.z - pot.z, cask.x - pot.x);
+      put('still', { x: pot.x, y: pot.y, z: pot.z, yaw });
+      for (const sd of [-1, 1]) put('hearth', { x: pot.x - Math.sin(yaw) * 0.1 * sd, y: pot.y, z: pot.z + Math.cos(yaw) * 0.1 * sd, yaw });
+      if (!sim.settlers.some((s) => potAway(s.task, k))) put('pot', { x: pot.x, y: pot.y + STILL_RIM - VESSELS.pot.h, z: pot.z, yaw });
+    }
+    // the pots someone has taken to the sea: by the bail in the right hand (the first) and the left, on
+    // the way down and back; while one is filled, the other stands in the shallows beside them
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], T = s && s.task;
+      if (!T || T.kind !== 'still') return;
+      const st = T.steps[T.i], held = T.pots.filter((k) => potAway(T, k));
+      held.forEach((k, j) => {
+        if (st && st.act === 'fill' && st.pot === k && r.work && r.work.items) return;   // the move holds it
+        if (st && st.act === 'fill') { const y = s.yaw || 0, x = s.x - Math.sin(y) * 0.4 * (j ? -1 : 1), z = s.z + Math.cos(y) * 0.4 * (j ? -1 : 1); put('pot', { x, y: heightAt(isl, x, z), z, yaw: y }); return; }
+        const h = r.J[j ? 12 : 8]; put('pot', { x: h.x, y: h.y - POT_GRIP, z: h.z, yaw: s.yaw || 0 });
+      });
+    });
+    for (const r of rigs) for (const it of (r.work && r.work.items) || []) {
+      if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
+      const u = it.up, base = it.kind === 'cup' ? it.at : { x: it.at.x - u.x * VESSELS.pot.h, y: it.at.y - u.y * VESSELS.pot.h, z: it.at.z - u.z * VESSELS.pot.h };
+      put(it.kind === 'cup' ? 'cup' : 'pot', { x: base.x, y: base.y, z: base.z, ...axis(u) });
+    }
+  }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
-    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0;
+    MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0; matCount.water = 0;
     if (kit) buildParts(sim);
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
@@ -1207,6 +1250,7 @@ export function makeRenderer(canvas, isl) {
     // what the settlers at work are working on that the world does not draw (zmh-anim's props) and
     // their loose items: a board on trestles, a log seat, stones picked up, a snare's stick
     for (const r of rigs) for (const b of workBoxes(r)) box(dyn, ...b);
+    if (kit) water(sim, rigs);
     // the stockpile at the storage spot: on the deck once it is built (logs along the deck's boards,
     // which are 8 ft), what will not fit behind it on the ground; stone to its right
     const deck = built(sim, 'storage'), F = frameOf(L, L.pile, heightAt(isl, L.pile.x, L.pile.z));
