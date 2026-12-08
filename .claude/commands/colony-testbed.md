@@ -109,3 +109,15 @@ shippable step per run.
 
 Short: what moved, commits in each repo, test and gate result lines, what the CD should look at
 (library page link and the game), and the next open item.
+
+End the report with a line of its own saying whether the CD can now run `/compact` and then
+`/colony-testbed` for the next item. Check before writing it:
+- both repos are pushed, with `git status --short` showing nothing of this run's left uncommitted
+  (other sessions' untracked `.claude/worktrees/` do not count);
+- the Pages deploy for the pushed commit has gone green;
+- no scratch worktree, local server or `.git/` scratch file from this run is left behind;
+- the next item and anything this run learned are written down in the repos (both `TODO.md` files,
+  `.claude/colony-sim.md`, the plugin's skill), not only in this conversation.
+
+If all hold, write: "Safe to `/compact` and then run `/colony-testbed` for <next item>." If any does
+not, say which one and what is left, and do not say it is safe.
