@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 8;   // 8 (2026-12-07): ladder-up and ladder-down; 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 9;   // 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -212,7 +212,10 @@ function poseOf(s, t, B, F, H) {
     contacts['h' + side] = hc && w > 0.99 ? hc : null;
     if (w > 0) { P['grip' + side] = sc(hc ? hc.p : B['g' + side]); P['w' + side] = w; }
     if (vlen(B['pole' + side]) > 1e-6) { P['pole' + side] = norm(B['pole' + side]); P['poleW' + side] = smooth(Math.min(1, w * 1.5)); }
-    fr[side] = { w: w * (hc && hc.dw != null ? hc.dw : 1), dir: hc && hc.dir, curl: B['c' + side], thumb: hc && hc.thumb, sg };
+    // a keyed finger direction (d, blended in by dw: bathe's scoop in deep water) where no contact gives one
+    const kd = !hc && B['dw' + side] > 0;
+    fr[side] = kd ? { w: w * Math.min(1, B['dw' + side]), dir: norm(B['d' + side]), curl: B['c' + side], thumb: null, sg }
+      : { w: w * (hc && hc.dw != null ? hc.dw : 1), dir: hc && hc.dir, curl: B['c' + side], thumb: hc && hc.thumb, sg };
   }
   // pass 1 finds the forearms; pass 2 sets each hand's frame from them
   let J = buildPose(s, P);
@@ -486,7 +489,16 @@ const lookKeys = track([
 // 2026-12-06 it reached for a wrist 0.66 m from the shoulder with a 0.55 m arm, which locked the arm
 // straight and stopped the hands 7 cm over the water (found hosting it in Colony Sim).
 export const WATER_Y = 0.55;
-const batheKeys = track([
+// Version 9 (2026-12-08) makes it for the water's depth d over the floor (move('bathe', t, s, d);
+// MOVES.bathe.at = BATHE_FIT, 0.55-1.4 m, from the thighs to the chest; null is WATER_Y, version 2's
+// wash, unchanged). The deeper the water, the less it stoops for the scoop (down to 0.1 rad of lean
+// at 1.4 m) and the closer in it reaches; wherever the hands rest or rub they stay at least 6 cm over
+// the surface. In deep water the scooping wrists are level with the shoulders, so the fingers, which
+// follow the forearm, would point along it and never go in: the scoop turns them down into the water
+// (dL / dR, blended in by dwL / dwR, wholly in water 0.98 m deep or more). Found hosting it at the foot of
+// Colony Sim's pier ladder, in 0.9-1.3 m of water, where version 2 scooped under the surface.
+export const BATHE_FIT = Object.freeze([WATER_Y, 1.4]);
+const BATHE_KEYS = [
   { t: 0, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.15, gL: V(0.32, 1.05, -0.12), gR: V(0.32, 1.05, 0.12), cL: 0.3, cR: 0.3 },
   { t: 0.15, pel: V(-0.06, 0.78, 0), lean: 0.7, headPitch: 0.35, gL: V(0.42, WATER_Y + 0.04, -0.07), gR: V(0.42, WATER_Y + 0.04, 0.07), cL: 0.55, cR: 0.55 },
   { t: 0.3, pel: V(-0.03, 0.86, 0), lean: 0.3, headPitch: 0.35, gL: V(0.27, 1.43, -0.07), gR: V(0.27, 1.43, 0.07), cL: 0.3, cR: 0.3 },
@@ -495,7 +507,29 @@ const batheKeys = track([
   { t: 0.7, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.3, 1.12, 0.06), gR: V(0.32, 1.02, 0.2), cL: 0.1, cR: 0.35 },
   { t: 0.82, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.28, 1.08, -0.2), gR: V(0.32, 1.05, 0.02), cL: 0.35, cR: 0.1 },
   { t: 0.92, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.32, 1.02, -0.2), gR: V(0.3, 1.12, -0.06), cL: 0.35, cR: 0.1 },
-]);
+];
+const SCOOP = 1, SCOOP_DIR = norm(V(0.55, -0.8, 0));
+// The keys for water d deep, cached per depth; at WATER_Y they are version 2's, unchanged.
+const batheTracks = new Map();
+function batheKeysAt(d) {
+  if (batheTracks.has(d)) return batheTracks.get(d);
+  if (batheTracks.size >= 64) batheTracks.clear();   // a host's bathers stand at a few depths; never let it grow
+  const k = (d - WATER_Y) / (BATHE_FIT[1] - WATER_Y), over = (g) => V(g.x, Math.max(g.y, d + 0.06), g.z);
+  const keys = BATHE_KEYS.map((K, i) => {
+    if (i !== SCOOP) return k === 0 ? K : { ...K, gL: over(K.gL), gR: over(K.gR), dL: SCOOP_DIR, dR: SCOOP_DIR, dwL: 0, dwR: 0 };
+    if (k === 0) return K;
+    const x = lerp(0.42, 0.34, k);
+    return { ...K, pel: V(lerp(-0.06, -0.02, k), lerp(0.78, 0.9, k), 0), lean: lerp(0.7, 0.1, k), headPitch: lerp(0.35, 0.25, k),
+      gL: V(x, d + 0.04, lerp(-0.07, -0.1, k)), gR: V(x, d + 0.04, lerp(0.07, 0.1, k)), dL: SCOOP_DIR, dR: SCOOP_DIR, dwL: Math.min(1, 2 * k), dwR: Math.min(1, 2 * k) };
+  });
+  const T = track(keys);
+  batheTracks.set(d, T);
+  return T;
+}
+function bathePose(t, s, d) {
+  const K = batheKeysAt(d ?? WATER_Y);
+  return cycle('bathe', t, s, { keys: (ph) => ({ ...K(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) });
+}
 
 /* ============================== CARRYING ============================== */
 
@@ -1250,7 +1284,8 @@ export const MOVES = {
   talk: { period: 4, loop: true, fn: (t, s) => cycle('talk', t, s, { keys: talkKeys, feet: standFeet(V(0.02, ANK, -0.12), V(-0.06, ANK, 0.12), 0.2) }) },
   look: { period: 8, loop: true, fn: (t, s) => cycle('look', t, s, { keys: (ph) => ({ ...lookKeys(ph), pel: V(-0.01, 0.94, 0) }), feet: standFeet(),
     hands: (B) => { const hd = V(0.12, 1.62, 0.02); B.wR = 1; B.gR = madd(madd(hd, Z, 0.08), X, -0.12 + 0.0); B.cR = 0.1; B.poleR = V(0.2, 0, 1); } }) },
-  bathe: { period: 5, loop: true, water: WATER_Y, fn: (t, s) => cycle('bathe', t, s, { keys: (ph) => ({ ...batheKeys(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) }) },
+  // made for the water's depth (BATHE_FIT); `water` is the depth of its own prop, the default
+  bathe: { period: 5, loop: true, water: WATER_Y, at: BATHE_FIT, fn: (t, s, d) => bathePose(t, s, d) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },

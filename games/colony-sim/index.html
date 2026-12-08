@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 06:50 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 12:51 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4775,10 +4775,13 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
     }
     case 'bathe': {
       // once the pier is built, down its ladder into the deep water and back up it (assumed, not
-      // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height)
-      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier);
-      if (pier) {
-        const P = pier.pier, D = ladderOf(P), sc = (s.look && s.look.height) || 1, up = passPlace('ladder-up', D.at, D.yaw, sc, D.h / sc).start;
+      // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height), unless the sea at
+      // its foot is deeper than zmh-anim's bathe is made for, for this body (BATHE_FIT; none of seeds
+      // 1-30, 0.83-1.32 of a settler's height: the wash then goes back to the beach)
+      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier), sc = (s.look && s.look.height) || 1;
+      const foot = pier && (() => { const D = ladderOf(pier.pier), e = passPlace('ladder-down', D.at, D.yaw, sc, D.h / sc).end; return -heightAt(sim.isl, e.x, e.z) / sc; })();
+      if (pier && foot <= BATHE_FIT[1]) {
+        const P = pier.pier, D = ladderOf(P), up = passPlace('ladder-up', D.at, D.yaw, sc, D.h / sc).start;
         S.push(go(pierAt(P, P.ladder.edge - 0.6, 0), 'walk out to the end of the pier', { pier: pier.id }),
           { do: 'climb', site: pier.id, down: true, label: 'climb down the ladder' },
           work('bathe', 30, 'wash in the sea off the pier', { fx: 'bathe', outdoor: false, meters: [] }),
@@ -6769,7 +6772,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7031,7 +7034,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7362,7 +7365,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7567,7 +7570,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7921,7 +7924,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8425,7 +8428,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8544,7 +8547,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9238,7 +9241,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9284,7 +9287,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 8;   // 8 (2026-12-07): ladder-up and ladder-down; 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 9;   // 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -9450,7 +9453,10 @@ function poseOf(s, t, B, F, H) {
     contacts['h' + side] = hc && w > 0.99 ? hc : null;
     if (w > 0) { P['grip' + side] = sc(hc ? hc.p : B['g' + side]); P['w' + side] = w; }
     if (vlen(B['pole' + side]) > 1e-6) { P['pole' + side] = norm(B['pole' + side]); P['poleW' + side] = smooth(Math.min(1, w * 1.5)); }
-    fr[side] = { w: w * (hc && hc.dw != null ? hc.dw : 1), dir: hc && hc.dir, curl: B['c' + side], thumb: hc && hc.thumb, sg };
+    // a keyed finger direction (d, blended in by dw: bathe's scoop in deep water) where no contact gives one
+    const kd = !hc && B['dw' + side] > 0;
+    fr[side] = kd ? { w: w * Math.min(1, B['dw' + side]), dir: norm(B['d' + side]), curl: B['c' + side], thumb: null, sg }
+      : { w: w * (hc && hc.dw != null ? hc.dw : 1), dir: hc && hc.dir, curl: B['c' + side], thumb: hc && hc.thumb, sg };
   }
   // pass 1 finds the forearms; pass 2 sets each hand's frame from them
   let J = buildPose(s, P);
@@ -9724,7 +9730,16 @@ const lookKeys = track([
 // 2026-12-06 it reached for a wrist 0.66 m from the shoulder with a 0.55 m arm, which locked the arm
 // straight and stopped the hands 7 cm over the water (found hosting it in Colony Sim).
 WATER_Y = 0.55;
-const batheKeys = track([
+// Version 9 (2026-12-08) makes it for the water's depth d over the floor (move('bathe', t, s, d);
+// MOVES.bathe.at = BATHE_FIT, 0.55-1.4 m, from the thighs to the chest; null is WATER_Y, version 2's
+// wash, unchanged). The deeper the water, the less it stoops for the scoop (down to 0.1 rad of lean
+// at 1.4 m) and the closer in it reaches; wherever the hands rest or rub they stay at least 6 cm over
+// the surface. In deep water the scooping wrists are level with the shoulders, so the fingers, which
+// follow the forearm, would point along it and never go in: the scoop turns them down into the water
+// (dL / dR, blended in by dwL / dwR, wholly in water 0.98 m deep or more). Found hosting it at the foot of
+// Colony Sim's pier ladder, in 0.9-1.3 m of water, where version 2 scooped under the surface.
+BATHE_FIT = Object.freeze([WATER_Y, 1.4]);
+const BATHE_KEYS = [
   { t: 0, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.15, gL: V(0.32, 1.05, -0.12), gR: V(0.32, 1.05, 0.12), cL: 0.3, cR: 0.3 },
   { t: 0.15, pel: V(-0.06, 0.78, 0), lean: 0.7, headPitch: 0.35, gL: V(0.42, WATER_Y + 0.04, -0.07), gR: V(0.42, WATER_Y + 0.04, 0.07), cL: 0.55, cR: 0.55 },
   { t: 0.3, pel: V(-0.03, 0.86, 0), lean: 0.3, headPitch: 0.35, gL: V(0.27, 1.43, -0.07), gR: V(0.27, 1.43, 0.07), cL: 0.3, cR: 0.3 },
@@ -9733,7 +9748,29 @@ const batheKeys = track([
   { t: 0.7, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.3, 1.12, 0.06), gR: V(0.32, 1.02, 0.2), cL: 0.1, cR: 0.35 },
   { t: 0.82, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.28, 1.08, -0.2), gR: V(0.32, 1.05, 0.02), cL: 0.35, cR: 0.1 },
   { t: 0.92, pel: V(-0.02, 0.88, 0), lean: 0.15, headPitch: 0.4, gL: V(0.32, 1.02, -0.2), gR: V(0.3, 1.12, -0.06), cL: 0.35, cR: 0.1 },
-]);
+];
+const SCOOP = 1, SCOOP_DIR = norm(V(0.55, -0.8, 0));
+// The keys for water d deep, cached per depth; at WATER_Y they are version 2's, unchanged.
+const batheTracks = new Map();
+function batheKeysAt(d) {
+  if (batheTracks.has(d)) return batheTracks.get(d);
+  if (batheTracks.size >= 64) batheTracks.clear();   // a host's bathers stand at a few depths; never let it grow
+  const k = (d - WATER_Y) / (BATHE_FIT[1] - WATER_Y), over = (g) => V(g.x, Math.max(g.y, d + 0.06), g.z);
+  const keys = BATHE_KEYS.map((K, i) => {
+    if (i !== SCOOP) return k === 0 ? K : { ...K, gL: over(K.gL), gR: over(K.gR), dL: SCOOP_DIR, dR: SCOOP_DIR, dwL: 0, dwR: 0 };
+    if (k === 0) return K;
+    const x = lerp(0.42, 0.34, k);
+    return { ...K, pel: V(lerp(-0.06, -0.02, k), lerp(0.78, 0.9, k), 0), lean: lerp(0.7, 0.1, k), headPitch: lerp(0.35, 0.25, k),
+      gL: V(x, d + 0.04, lerp(-0.07, -0.1, k)), gR: V(x, d + 0.04, lerp(0.07, 0.1, k)), dL: SCOOP_DIR, dR: SCOOP_DIR, dwL: Math.min(1, 2 * k), dwR: Math.min(1, 2 * k) };
+  });
+  const T = track(keys);
+  batheTracks.set(d, T);
+  return T;
+}
+function bathePose(t, s, d) {
+  const K = batheKeysAt(d ?? WATER_Y);
+  return cycle('bathe', t, s, { keys: (ph) => ({ ...K(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) });
+}
 
 /* ============================== CARRYING ============================== */
 
@@ -10488,7 +10525,8 @@ MOVES = {
   talk: { period: 4, loop: true, fn: (t, s) => cycle('talk', t, s, { keys: talkKeys, feet: standFeet(V(0.02, ANK, -0.12), V(-0.06, ANK, 0.12), 0.2) }) },
   look: { period: 8, loop: true, fn: (t, s) => cycle('look', t, s, { keys: (ph) => ({ ...lookKeys(ph), pel: V(-0.01, 0.94, 0) }), feet: standFeet(),
     hands: (B) => { const hd = V(0.12, 1.62, 0.02); B.wR = 1; B.gR = madd(madd(hd, Z, 0.08), X, -0.12 + 0.0); B.cR = 0.1; B.poleR = V(0.2, 0, 1); } }) },
-  bathe: { period: 5, loop: true, water: WATER_Y, fn: (t, s) => cycle('bathe', t, s, { keys: (ph) => ({ ...batheKeys(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) }) },
+  // made for the water's depth (BATHE_FIT); `water` is the depth of its own prop, the default
+  bathe: { period: 5, loop: true, water: WATER_Y, at: BATHE_FIT, fn: (t, s, d) => bathePose(t, s, d) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -10651,7 +10689,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -12351,10 +12389,15 @@ function boatRig(rig, B) {
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   // a move made for a height (lash: the joint's, in metres) is given it in the figure's own units
-  // (a move is made for a figure 1 tall and scaled by s), held inside the heights it is made for
-  const h = M.at ? clamp(rig.moveH != null ? rig.moveH / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
-  const r = move(name, rig.wt + rig.vary * M.period, s, h);
+  // (a move made for a figure 1 tall and scaled by s), held inside the heights it is made for. A wash
+  // (zmh-anim's bathe, moves v9) is made for the water's depth: the sea's surface (y = 0) over the
+  // ground the figure stands on, so a bather off the pier's ladder washes at the surface there. On
+  // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
+  // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
+  const want = name === 'bathe' ? -g : rig.moveH;
+  const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
+  const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
   const Wd = (d) => V(F.x * d.x + U.x * d.y + Rt.x * d.z, F.y * d.x + U.y * d.y + Rt.y * d.z, F.z * d.x + U.z * d.y + Rt.z * d.z);
   const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };

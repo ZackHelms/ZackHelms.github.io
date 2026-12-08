@@ -1582,13 +1582,34 @@ section('pier', async () => {
     const w = o.settlers[2]; w.plan = []; w.task = BR.makeTask(o, w, 'bathe'); w.m.clean = 30;
     for (const v of o.settlers) if (v !== w) { v.plan = []; v.task = null; v.x = o.lay.fire.x + 3; v.z = o.lay.fire.z; }
     const passes = [], top = [];
+    let washAt = null;
     for (let i = 0; i < 2 * 86400 / S.TICK && w.task && w.task.kind === 'bathe'; i++) {
       for (const v of o.settlers) { for (const k of ['hunger', 'energy', 'bladder', 'bowels', 'mood', 'health']) if (k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
       S.step(o);
       // the ladder's passes (a duck under a rack or a lean-to on the way there is the way, not the wash)
       if (w.pass && /^ladder/.test(w.pass.name) && passes.at(-1) !== w.pass.name) { passes.push(w.pass.name); top.push(+(w.pass.h * w.pass.sc).toFixed(3)); }
+      if (!washAt && w.act === 'bathe') washAt = { x: w.x, z: w.z, yaw: w.yaw };
     }
     check('…and a wash: down its ladder into the sea and back up it, zmh-anim’s ladder passes made for its height', passes.join() === 'ladder-down,ladder-up' && top.every((h) => Math.abs(h - x.pier.ladder.h) < 1e-3) && w.m.clean > 30, JSON.stringify({ passes, top, h: x.pier.ladder.h, clean: w.m.clean }));
+    // drawn at the ladder's foot, the wash is zmh-anim's bathe made for the depth there (moves v9): the
+    // fingers go under the surface (up to 5 cm) with the wrists out, for every body. Version 8's, made
+    // for 0.55 m, scooped 0.4-0.8 m under it there (zmhstudio TODO: bathing at a depth)
+    {
+      const R = await import('../src/rig.js'), I = await import('../src/island-terrain.js'), MV = await import('../src/anim-moves.js');
+      const deep = washAt ? -I.heightAt(o.isl, washAt.x, washAt.z) : NaN, bad = [];
+      for (const look of [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => f.look)) {
+        if (!washAt) break;
+        const st = { x: washAt.x, z: washAt.z, yaw: washAt.yaw, speed: 0, act: 'bathe', look, carry: null, bare: false, anchor: null, seat: null };
+        const rig = R.makeRig(st, o.isl); let lo = 9, wrist = 9;
+        for (let i = 0; i < 60 * MV.MOVES.bathe.period + 60; i++) {
+          R.updateRig(rig, st, 1 / 60, o.isl); if (i < 60) continue;
+          for (const [wr, hd] of [[7, 8], [11, 12]]) if (rig.J[hd].y < lo) { lo = rig.J[hd].y; wrist = rig.J[wr].y; }
+        }
+        if (!(-lo > 0 && -lo <= 0.05 && wrist > 0)) bad.push(look.height + ': fingers ' + (-lo * 100).toFixed(1) + ' cm under, wrist ' + (wrist * 100).toFixed(1) + ' cm over');
+      }
+      check('…drawn at the ladder’s foot (0.9-1.3 m of sea), every bather’s fingers go under the surface (up to 5 cm) and the wrists stay out: zmh-anim’s bathe made for the depth there',
+        !!washAt && deep > MV.WATER_Y + 0.2 && !bad.length, bad.length ? bad.join(' | ') : 'depth ' + deep.toFixed(2) + ' m');
+    }
     // ways on and off: out along it from its root, off it by its root
     const home = S.createSim(1); home.sites = o.sites; const a = PR.pierAt(x.pier, x.pier.ladder.edge - 1, 0);
     const v = home.settlers[0]; v.x = a.x; v.z = a.z; v.plan = []; v.task = { kind: 'wander', label: 't', steps: [{ do: 'go', to: { x: home.lay.fire.x, z: home.lay.fire.z } }], i: 0, started: 0 };

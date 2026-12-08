@@ -1065,6 +1065,16 @@ each held to 0.6). The hands blend in and out through the same `blendHands` as t
   straight from the water or the beach spot, by the map to the beach spot first from anywhere else
   (`moveAlong`). Wading in and out runs at the off-map pace (`WALK / 2.5`). The scoop is zmh-anim's
   version 2 `bathe`, whose fingers go in the water (version 1's stopped 7 cm over it).
+- **A wash at any depth** (2026-12-08, moves version 9): zmh-anim's `bathe` is made for the water's
+  depth (`BATHE_FIT`, 0.55-1.4 m of a figure 1 tall). `rig.js movePose` gives it the sea's surface
+  (y = 0) over the ground the figure stands on, over its scale: on the beach wade that is `BATH_DEPTH`
+  as before; at the foot of the pier's ladder 0.83-1.32 (0.88-1.27 m of sea on seeds 1-30), where
+  version 8's wash scooped under the surface. On dry ground (the pond's bank, a beach with no water
+  deep enough) it is below the fit and the wash is version 2's. `brain.js` sends a wash off the pier
+  only where the ladder's foot fits the bather (none of seeds 1-30 is too deep); otherwise to the
+  beach. Known: the pond is 1.7 m deep from its edge, and "swim in the pond" (`brain.js` explore) is
+  played on dry ground 10-12 m from the water (seeds 1-6), version 2's wash in the air; it wants a
+  swim and a way into the pond (zmhstudio TODO: a swim).
 - **Assumed, not decided:** which settlers sit cross-legged (half, by look); a sit on a slope tips
   with it; the log seat's top (0.41 m) is within a centimetre of the kit's `LOG_H` (0.40), so the
   move is not adjusted to it.
@@ -1507,15 +1517,15 @@ db7140f).
   the boat's lane); its make (bents of two posts and a cap, lashed; stringers; planks 0.3 m apart; a
   ladder hung from the end); 3 planks a large log; the architect makes them; 0.2 h a part; everyone
   washes off it once it is built; the catch 1.6 times the shore's; a ramp onto it from the sand drawn
-  as nothing; a builder wading under the deck before the deck is laid. Known: the bather at the
-  ladder's foot stands in 1-1.3 m of water with zmh-anim's `bathe` made for 0.55 m, so the hands wash
-  under the surface (zmhstudio TODO: bathing at a depth); a task broken off mid-rip loses its log.
-- **Tests**: `test-sim.mjs` section `pier` (11 rows: a pier on seeds 1-10 in the ladder's fit; every
+  as nothing; a builder wading under the deck before the deck is laid. Known: a task broken off
+  mid-rip loses its log. The bather at the ladder's foot washes with zmh-anim's `bathe` made for the
+  depth there (§ Motion, A wash at any depth; until 2026-12-08 the hands washed under the surface).
+- **Tests**: `test-sim.mjs` section `pier` (12 rows: a pier on seeds 1-10 in the ladder's fit; every
   part resting on the one under it, the rails and rungs where the ladder has them, the lashings on
   their logs, the order and the cost; the deck and its ramp as the walking surface; a phase 2 camp puts
   it on the board and builds it in order; planks ripped and planed at the bench; posts driven wading a
   stride landward; planks and ladder worked from the deck; fishing off its end; a wash down the ladder
-  and up; off it by its root; a save mid-build restored and played on identically), negative-tested
+  and up, and drawn at its foot every body's fingers in the water with the wrists out; off it by its root; a save mid-build restored and played on identically), negative-tested
   (no deck, stringers sunk, never down the ladder, no root, a shallow catch, a driver standing too
   far); the drive's pier row (none of its parts at the start, half at half, all done with lashings, the
   beach's picture changed; planks in storage drawn one a plank).

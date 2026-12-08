@@ -6,7 +6,7 @@ import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
-import { LASH, passPlace } from './anim-moves.js';
+import { BATHE_FIT, LASH, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -518,10 +518,13 @@ export function makeTask(sim, s, kind, opts = {}) {
     }
     case 'bathe': {
       // once the pier is built, down its ladder into the deep water and back up it (assumed, not
-      // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height)
-      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier);
-      if (pier) {
-        const P = pier.pier, D = ladderOf(P), sc = (s.look && s.look.height) || 1, up = passPlace('ladder-up', D.at, D.yaw, sc, D.h / sc).start;
+      // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height), unless the sea at
+      // its foot is deeper than zmh-anim's bathe is made for, for this body (BATHE_FIT; none of seeds
+      // 1-30, 0.83-1.32 of a settler's height: the wash then goes back to the beach)
+      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier), sc = (s.look && s.look.height) || 1;
+      const foot = pier && (() => { const D = ladderOf(pier.pier), e = passPlace('ladder-down', D.at, D.yaw, sc, D.h / sc).end; return -heightAt(sim.isl, e.x, e.z) / sc; })();
+      if (pier && foot <= BATHE_FIT[1]) {
+        const P = pier.pier, D = ladderOf(P), up = passPlace('ladder-up', D.at, D.yaw, sc, D.h / sc).start;
         S.push(go(pierAt(P, P.ladder.edge - 0.6, 0), 'walk out to the end of the pier', { pier: pier.id }),
           { do: 'climb', site: pier.id, down: true, label: 'climb down the ladder' },
           work('bathe', 30, 'wash in the sea off the pier', { fx: 'bathe', outdoor: false, meters: [] }),

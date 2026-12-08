@@ -419,6 +419,10 @@ and every call made for them: `.claude/colony-sim.md`.
        0.55 m times their height deep and washes in zmh-anim's version 2 `bathe` (`.claude/colony-sim.md`
        § Motion).
      - **Chairs: not yet.** Log seats and the ground serve phase 1; `sit-chair` waits for furniture.
+     - [x] **Washing at the pier's depth.** *Done 2026-12-08*: zmh-anim's moves version 9 makes `bathe`
+       for the water's depth (0.55-1.4 m of a figure 1 tall), so a settler down the pier's ladder, in
+       0.9-1.3 m of sea, washes at the surface rather than under it (`.claude/colony-sim.md` § Motion, A
+       wash at any depth). Next upstream: a swim, for the pond, which is too deep to stand in.
   2. [x] **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
      extracted from. *Done 2026-12-06*: the kit reproduced Colony Sim's locomotion bit for bit before
      two deliberate changes (tool work and moves hold the gait; the lean and the 10x sliding feet keep

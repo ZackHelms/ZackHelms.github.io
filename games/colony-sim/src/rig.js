@@ -331,10 +331,15 @@ function boatRig(rig, B) {
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   // a move made for a height (lash: the joint's, in metres) is given it in the figure's own units
-  // (a move is made for a figure 1 tall and scaled by s), held inside the heights it is made for
-  const h = M.at ? clamp(rig.moveH != null ? rig.moveH / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
-  const r = move(name, rig.wt + rig.vary * M.period, s, h);
+  // (a move made for a figure 1 tall and scaled by s), held inside the heights it is made for. A wash
+  // (zmh-anim's bathe, moves v9) is made for the water's depth: the sea's surface (y = 0) over the
+  // ground the figure stands on, so a bather off the pier's ladder washes at the surface there. On
+  // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
+  // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
+  const want = name === 'bathe' ? -g : rig.moveH;
+  const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
+  const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
   const Wd = (d) => V(F.x * d.x + U.x * d.y + Rt.x * d.z, F.y * d.x + U.y * d.y + Rt.y * d.z, F.z * d.x + U.z * d.y + Rt.z * d.z);
   const W = (p) => { const q = Wd(p); return V(ox + q.x, g + q.y, oz + q.z); };
