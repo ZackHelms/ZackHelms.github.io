@@ -74,6 +74,15 @@ export function setObstacles(nav, extra) {
   for (const [c, v] of extra) if (Number.isFinite(nav.cost[c])) nav.cost[c] += v;
 }
 
+// The built paths (paths.js): cells a path's tamped gravel runs through walk at `cost` of grass's time
+// where that is quicker than their ground. Called after a load and whenever a stretch is tamped;
+// setObstacles must follow (it copies base into cost).
+export function setPathCells(nav, cells, cost) {
+  if (!nav.ground) nav.ground = Float32Array.from(nav.base);
+  nav.base.set(nav.ground);
+  for (const c of cells) if (Number.isFinite(nav.base[c])) nav.base[c] = Math.min(nav.base[c], cost);
+}
+
 const centre = (nav, c) => ({ x: (c % nav.NW + 0.5) * NAV_CELL, z: (Math.floor(c / nav.NW) + 0.5) * NAV_CELL });
 
 // The nearest walkable point in region `comp` (default: the island's main region).

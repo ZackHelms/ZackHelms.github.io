@@ -5,6 +5,7 @@ import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LI
 import { countOf, describe, isLog, LOGS } from './materials.js';
 import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known } from './sim.js';
 import { POIS, PATCH } from './patches.js';
+import { DONE } from './paths.js';
 import { lessonParam, forecastNeeds } from './brain.js';
 
 const $ = (s) => document.querySelector(s);
@@ -70,6 +71,11 @@ export function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
+        else if (G.path) {
+          // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
+          const x = sim.sites.find((q) => q.goal === g && q.path);
+          st = !x ? 'not started' : x.path.segs.filter((q) => q.st >= DONE).length + ' / ' + x.path.segs.length + ' stretches' + (sim.pathsHeld ? ', waits for food' : '');
+        }
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';
@@ -80,7 +86,7 @@ export function makeUI(api) {
         `<button class="mini" data-a="up" data-g="${g}" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="mini" data-a="down" data-g="${g}" aria-label="Move down">▼</button><button class="mini" data-a="rm" data-g="${g}" aria-label="Remove">✕</button></li>`;
     }).join('');
     part('goals', rows, $('#goal-list'), rows);
-    const opts = Object.keys(GOALS).filter((g) => !sim.goals.includes(g));
+    const opts = Object.keys(GOALS).filter((g) => !sim.goals.includes(g) && (!GOALS[g].path || known(sim, GOALS[g].path)));   // a path only to a place the camp knows
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
   }

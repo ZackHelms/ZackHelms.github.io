@@ -419,6 +419,23 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const h = { type: 'leanto', x: isl.camp.x + 30, z: isl.camp.z + 30, prog: 5, hours: 10, done: false, have: {}, need: {} };
     const partsBefore = draw({ tx: isl.camp.x, tz: isl.camp.z, dist: 70, pitch: 0.6 }).mat.parts;
     sim.sites.push(h); const hutHalf = draw({}).mat.parts - partsBefore; h.done = true; const hutFull = draw({}).mat.parts - partsBefore; sim.sites.pop(); draw({});
+    // a path (paths.js): a ribbon on every tilled stretch and none before, two edge logs on a finished
+    // stretch and a waiting slab and two logs beside one not yet gravelled, a grubbed bush gone, and no
+    // grass growing up through it
+    const C = window.__CS, known0 = { ...sim.known }; sim.known.raspberry = 1;
+    const PP = C.pathPlan(sim, 'raspberry'), n = PP.segs.length, st0 = PP.segs.map((g) => g.st);
+    const ps = { id: sim.nextId++, type: 'path', goal: 'path-raspberry', x: PP.segs[0].a[0], z: PP.segs[0].a[1], yaw: 0, path: PP, need: C.pathCost(PP), have: {}, used: {}, prog: 0, hours: C.pathHours(PP), done: false };
+    const mid = PP.segs[Math.floor(n / 2)], mx = (mid.a[0] + mid.b[0]) / 2, mz = (mid.a[1] + mid.b[1]) / 2;
+    PP.segs.forEach((g) => { g.st = Math.min(g.st, C.PATH_ST.till); });
+    sim.sites.push(ps);
+    const p0 = draw({ tx: mx, tz: mz, dist: 30, pitch: 0.6 }).mat;
+    const nDone = Math.floor(n / 3); PP.segs.forEach((g, i) => { g.st = i < nDone ? C.PATH_DONE : C.PATH_ST.rake; });
+    ps.have = { sM: n, S8: 2 * n }; ps.used = { sM: nDone, S8: 2 * nDone };
+    const p1 = draw({}).mat, ribbon = p1.pathTris, cellsOn = F.cells.filter((c) => PP.segs.some((g) => { const f = [g.b[0] - g.a[0], g.b[1] - g.a[1]], L = Math.hypot(...f), t = Math.max(0, Math.min(L, ((c.x + 1 - g.a[0]) * f[0] + (c.z + 1 - g.a[1]) * f[1]) / L)); return Math.hypot(g.a[0] + f[0] / L * t - c.x - 1, g.a[1] + f[1] / L * t - c.z - 1) < 0.7; })).length;
+    const bb = isl.bushes.find((q) => Math.hypot(q.x - mx, q.z - mz) < 60) || isl.bushes[0], seenB = () => [0, 1, 2].some((v) => (F.inst[F.plants.currant[v].id] || []).some((o) => Math.abs(o.x - bb.x) < 1e-6 && Math.abs(o.z - bb.z) < 1e-6));
+    draw({ tx: bb.x, tz: bb.z }); const bushBefore = seenB(); sim.world.bushes['g' + bb.id] = 1; draw({}); const bushAfter = seenB(); delete sim.world.bushes['g' + bb.id];
+    const pathRow = { tris0: p0.pathTris, ribbon, parts: p1.parts - p0.parts, want: 2 * nDone + 3 * (n - nDone), cellsOn, bushBefore, bushAfter, n, nDone };
+    sim.sites.pop(); PP.segs.forEach((g, i) => { g.st = st0[i]; }); sim.known = known0; draw({});
     // the ground is textured: looking straight down at sand, the picture is not one flat colour
     let sx = 0, sz = 0, sy = 0; for (let i = 0; i < isl.cover.length; i++) if (isl.cover[i] === 1 && isl.h[i] > 1) { sx = (i % isl.W + 0.5) * 2; sz = (Math.floor(i / isl.W) + 0.5) * 2; sy = isl.h[i]; break; }
     draw({ tx: sx, tz: sz, ty: sy, dist: 5, pitch: 1.35 });
@@ -427,8 +444,11 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const px = c2.getContext('2d').getImageData(0, 0, 48, 48).data; let m = 0, m2 = 0; for (let i = 0; i < px.length; i += 4) { const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; m += l; m2 += l * l; }
     m /= px.length / 4; const sandStd = Math.sqrt(Math.max(0, m2 / (px.length / 4) - m * m));
     return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, ledges: isl.ledges.length, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
-      defLod: def.flora.instances, farLod: far.flora.instances, bare, half, patchFull: [patchFull.filter(Boolean).length, patchFull.length], patchBare, patchBad, patchKinds: P.map((p) => p.kind + ':' + p.plants.length), blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
+      defLod: def.flora.instances, farLod: far.flora.instances, bare, half, patchFull: [patchFull.filter(Boolean).length, patchFull.length], patchBare, patchBad, patchKinds: P.map((p) => p.kind + ':' + p.plants.length), blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length, pathRow };
   });
+  { const r = plants.pathRow;
+    check('a path: no ribbon before it is tilled, a ribbon over every tilled stretch, two edge logs on each finished stretch and a slab and two logs waiting by each one not yet gravelled, a grubbed bush gone, no grass through it',
+      r.tris0 === 0 && r.ribbon > 0 && r.parts === r.want && r.cellsOn === 0 && r.bushBefore && !r.bushAfter, JSON.stringify(r), true); }
   check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks, stumps and rock ledges are zmh-materials meshes',
     plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.ledges > 0 && plants.mat.ledges === plants.ledges && plants.mat.ledgesUp === plants.ledges && plants.mat.failed.length === 0,
     JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, ledges: plants.ledges, mat: plants.mat }), true);

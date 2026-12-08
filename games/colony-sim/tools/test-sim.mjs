@@ -1536,6 +1536,7 @@ section('pier', async () => {
     check('…its posts driven with the sledgehammer by a builder wading a stride (their own height) landward of each', seen.drive > 10 && !seen.driveFar && !seen.driveDry, JSON.stringify(seen));
     check('…its planks nailed and its ladder bored standing on the deck already laid', seen.plank > 10 && !seen.plankOff && seen.drill > 3 && !seen.drillOff, JSON.stringify(seen));
     // done: the fisher gigs off its end, and a wash goes down the ladder and back up it
+    for (const v of o.settlers) { v.plan = []; v.task = null; } for (const k in o.tools) o.tools[k].by = null;   // whoever was fishing as the pier was done puts the spear down
     const hunter = o.settlers.find((s) => s.role === 'hunter'), F = BR.makeTask(o, hunter, 'fish'), fw = F && F.steps.find((q) => q.do === 'work');
     const end = PR.pierLocal(x.pier, F.steps[0].to.x, F.steps[0].to.z);
     check('…the hunter fishes off its end with zmh-anim’s fish-deck, the catch TUNE.pierFish times the shore’s', fw && fw.act === 'fish-deck' && fw.deep === true && F.steps[0].pier === x.id && end.s > x.pier.ladder.edge - 1.5 && D.TUNE.pierFish > 1, JSON.stringify({ act: fw && fw.act, end }));
@@ -1630,7 +1631,7 @@ section('explore', async () => {
     return o;
   };
   {
-    const o = phase2(1), trips = new Set(), clash = [];
+    const o = phase2(1), trips = new Set(), clash = [], told = new Set();
     let day = null, seen0 = Object.keys(o.seen).length;
     const spots = [];   // where scouts were, now and then: the cells 32 m round each must end up seen
     for (let i = 0; i < 30 * 86400 / S.TICK && day == null; i++) {
@@ -1640,13 +1641,15 @@ section('explore', async () => {
       for (const q of sc) trips.add(q.id + ':' + q.task.started);
       if (i % 97 === 0) for (const q of sc) spots.push([Math.floor(q.x / 16), Math.floor(q.z / 16)]);
       if (sc.length > 1) for (const a of sc[0].task.steps) for (const b of sc[1].task.steps) if (a.do === 'go' && b.do === 'go' && Math.hypot(a.to.x - o.lay.fire.x, a.to.z - o.lay.fire.z) > 1 && Math.hypot(a.to.x - b.to.x, a.to.z - b.to.z) < 150) clash.push(1);
+      for (const e of o.events) if (e.type === 'report') told.add(e.t + e.text);   // the log is bounded: count them as they come
       if (S.goalDone(o, 'explore')) day = o.t / 86400;
     }
-    const reports = o.events.filter((e) => e.type === 'report').length;
+    const lead = o.settlers.find((q) => q.role === 'leader');
+    const reports = told.size + PA.PATCH_KINDS.filter((k) => o.foundBy[k] === lead.id).length;   // the leader knows at once
     let round = 0, roundSeen = 0;
     for (const [cx, cz] of spots) for (let oz = -2; oz <= 2; oz++) for (let ox = -2; ox <= 2; ox++) { round++; if (o.seen[(cx + ox) + ',' + (cz + oz)]) roundSeen++; }
     const look = round ? roundSeen / round : 0;
-    check('phase 2: the hunters scout ground nobody had seen (looking over the cells 32 m round them as they go) and the camp learns of all four points of interest within 30 days, each patch reported at the fire', day != null && trips.size >= 2 && reports === 3 && Object.keys(o.seen).length > seen0 + 200 && clash.length === 0 && spots.length > 20 && look > 0.97,
+    check('phase 2: the hunters scout ground nobody had seen (looking over the cells 32 m round them as they go) and the camp learns of all four points of interest within 30 days, each patch reported at the fire (or found by the leader)', day != null && trips.size >= 2 && reports === 3 && Object.keys(o.seen).length > seen0 + 200 && clash.length === 0 && spots.length > 20 && look > 0.97,
       JSON.stringify({ day: day && +day.toFixed(1), trips: trips.size, reports, seen: Object.keys(o.seen).length - seen0, clash: clash.length, spots: spots.length, look: +look.toFixed(3) }));
   }
   // foraging: with the bushes near camp bare, a known patch is picked, three plants a trip, and regrows
@@ -1677,6 +1680,150 @@ section('explore', async () => {
     const ro = S.restore(old);
     check('a save mid-scout restores and plays on identically; a save from before the patches restores with none found or picked', mid && S.simHash(o) === S.simHash(r) && JSON.stringify(ro.world.patch) === '{}' && JSON.stringify(ro.known) === '{}',
       JSON.stringify({ mid }));
+  }
+});
+
+/* ---------------- paths (phase 2, step 6) ---------------- */
+section('paths', async () => {
+  const S = await simAshore(), PA = await import('../src/paths.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
+  const BR = await import('../src/brain.js'), TR = await import('../src/trees.js'), PT = await import('../src/patches.js'), M2 = await import('../src/materials.js');
+  const phase2 = (seed) => {
+    const o = S.createSim(seed);
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (const b of D.PHASE1_BUILDS.concat(['dryrack'])) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 4; i++) o.food.push({ kind: 'meal', n: 20, exp: 60 * 86400 });
+    o.goals = o.goals.filter((g) => g !== 'food3');
+    o.goals.push('explore'); o.exploreOffered = 0;   // the explore goal is not what is under test
+    return o;
+  };
+  // the plan: 8 ft stretches from the yard's edge toward the place, all on dry walkable ground, off the
+  // buildings, the patch plants and the trunks, priced at a slab and two small logs a stretch
+  {
+    const bad = []; let n = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const o = phase2(seed); o.discovered.pond = 1; for (const k of PT.PATCH_KINDS) o.known[k] = 1;
+      const fire = o.lay.fire, plants = PT.patchesOf(o.isl, o.nav).flatMap((q) => q.plants);
+      for (const k of PA.PATH_POIS) {
+        const P = PA.pathPlan(o, k); if (!P) { bad.push(seed + ' ' + k + ' no plan'); continue; }
+        n++;
+        const c = PA.pathCost(P);
+        if (c[PA.PATH.block] !== P.segs.length || c[PA.PATH.log] !== 2 * P.segs.length) bad.push(seed + ' ' + k + ' cost');
+        if (Math.abs(PA.pathHours(P) - P.segs.reduce((a, g) => a + PA.segHours(g), 0)) > 0.01) bad.push(seed + ' ' + k + ' hours');
+        for (const g of P.segs) {
+          const L = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]), m = [(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2];
+          if (L > PA.PATH.seg + 1e-6 || L < PA.PATH.seg * 0.6) bad.push(seed + ' ' + k + ' length ' + L.toFixed(2));   // 8 ft along the walk, its chord shorter round a bend
+          if (Math.hypot(g.a[0] - fire.x, g.a[1] - fire.z) < PA.PATH.yard) bad.push(seed + ' ' + k + ' in the yard');
+          for (let t = 0; t <= 4; t++) { const x = g.a[0] + (g.b[0] - g.a[0]) * t / 4, z = g.a[1] + (g.b[1] - g.a[1]) * t / 4, cv = I.coverAt(o.isl, x, z); if ([I.COVER.SEA, I.COVER.POND, I.COVER.RIVER, I.COVER.CLIFF].includes(cv)) bad.push(seed + ' ' + k + ' wet or cliff'); }
+          if (o.sites.some((x) => x.type !== 'path' && Math.hypot(x.x - m[0], x.z - m[1]) < Math.max(...D.BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5)) bad.push(seed + ' ' + k + ' on a building');
+          if (plants.some((p) => PA.segDist(g, p.x, p.z) < 1.4)) bad.push(seed + ' ' + k + ' on a plant');
+          if (o.isl.trees.some((t) => PA.segDist(g, t.x, t.z) < PA.PATH.trunkR)) bad.push(seed + ' ' + k + ' through a trunk');
+          if ((g.st === PA.ST.clear) !== (g.trees.length + g.bushes.length > 0)) bad.push(seed + ' ' + k + ' clear stage');
+        }
+        const last = P.segs[P.segs.length - 1];
+        if (Math.hypot(last.b[0] - P.tx, last.b[1] - P.tz) > 30) bad.push(seed + ' ' + k + ' ends ' + Math.hypot(last.b[0] - P.tx, last.b[1] - P.tz).toFixed(0) + ' m short');
+      }
+    }
+    check('a path to the pond and each patch on seeds 1-6 (' + n + ' plans): 8 ft stretches outside the yard on dry, walkable ground, off the buildings, plants and trunks, ending near the place, a slab and two small logs a stretch', n === 24 && bad.length === 0, bad.slice(0, 6).join('; '));
+  }
+  // the offer: once the crate's tiller is in, the leader puts up a path to each place, in the order the
+  // camp learned of them, once; not before the tiller
+  {
+    const o = phase2(1); delete o.tools.tiller;
+    o.known.raspberry = 1; o.t += 3600; o.discovered.pond = o.t;
+    BR.leaderTick(o);
+    const before = o.goals.filter((g) => g.startsWith('path-')).length;
+    o.tools.tiller = { cond: 100, by: null };
+    BR.leaderTick(o); BR.leaderTick(o);
+    const G = o.goals.filter((g) => g.startsWith('path-'));
+    const sites = o.sites.filter((x) => x.type === 'path');
+    check('the leader puts a path on the goals board for each place the camp knows once the tiller has come, in the order they were learned of, once each; a site with its plan, priced in slabs and logs', before === 0 && G.join() === 'path-raspberry,path-pond' && sites.length >= 1 && sites.every((x) => x.path && x.need[PA.PATH.block] === x.path.segs.length && x.hours === PA.pathHours(x.path)),
+      JSON.stringify({ before, G, sites: sites.length }));
+  }
+  // a whole path, fed and stocked: every stretch cleared, tilled, raked, gravelled, tamped and edged, in
+  // order and with the right tool; the brush grubbed and the limbs cut; walking on it quicker
+  {
+    const o = phase2(1); o.known.raspberry = 1;
+    BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'path'), P = x && x.path;
+    const ok0 = !!P;
+    if (P) {
+      x.have = { ...x.need };   // everything carried out already: the work is what is under test
+      const seq = P.segs.map((g) => [g.st]), tools = {}, wrong = [];
+      const brush = P.segs.flatMap((g) => g.bushes), trees = [...new Set(P.segs.flatMap((g) => g.trees))];
+      const cell = o.nav.cellOf((P.segs[3].a[0] + P.segs[3].b[0]) / 2, (P.segs[3].a[1] + P.segs[3].b[1]) / 2), base0 = o.nav.base[cell];
+      for (let i = 0; i < 40 * 86400 / S.TICK && !x.done; i++) {
+        S.step(o);
+        if (o.t % 3600 === 0) { for (const k of o.food) k.exp = Math.max(k.exp, o.t + 5 * 86400); if (S.mealUnits(o) < 60) o.food.push({ kind: 'meal', n: 20, exp: o.t + 30 * 86400 }); }
+        P.segs.forEach((g, j) => { if (seq[j][seq[j].length - 1] !== g.st) seq[j].push(g.st); });
+        for (const q of o.settlers) {
+          const T = q.task, st = T && T.steps[T.i];
+          if (!st || st.do !== 'work' || st.site !== x.id || st.stage == null) continue;
+          const k = PA.STAGES[st.stage], held = Object.keys(o.tools).filter((t) => o.tools[t].by === q.id);
+          tools[k] = (tools[k] || new Set()); held.forEach((t) => tools[k].add(t));
+          const want = k === 'clear' ? null : PA.STAGE[k].tool;
+          if (want && q.act === PA.STAGE[k].act && !held.includes(want)) wrong.push(k + ' without ' + want);   // at it, not on the way
+        }
+      }
+      const order = seq.every((s2) => s2.every((v, j) => !j || v === s2[j - 1] + 1));
+      const limbsCut = trees.every((id) => (o.world.limbs[id]?.n ?? 0) === TR.treeLimbs(o.isl, o.isl.trees[id]).length);
+      const grubbed = brush.every((id) => o.world.bushes['g' + id]);
+      check('a whole path to the raspberries on seed 1, materials there and the camp fed: done within 40 days, every stretch through clear, till, rake, gravel, tamp and edge one stage at a time, each stage with its tool, the brush grubbed out and the limbs in its way cut',
+        x.done && P.segs.every((g) => g.st === PA.DONE) && order && wrong.length === 0 && limbsCut && grubbed,
+        JSON.stringify({ done: x.done, day: +(o.t / 86400).toFixed(1), left: P.segs.filter((g) => g.st < PA.DONE).length, order, wrong: wrong.slice(0, 3), limbsCut, grubbed, brush: brush.length, trees: trees.length, tools: Object.fromEntries(Object.entries(tools).map(([k, v]) => [k, [...v]])) }));
+      check('…every slab and log used (one and two a stretch), the path named on the board, and the ground on it quicker to walk (' + base0.toFixed(2) + ' to ' + o.nav.base[cell].toFixed(2) + ')',
+        x.used[PA.PATH.block] === P.segs.length && x.used[PA.PATH.log] === 2 * P.segs.length && S.goalDone(o, 'path-raspberry') && o.nav.base[cell] <= PA.PATH.cost + 1e-6 && base0 > PA.PATH.cost,
+        JSON.stringify({ used: x.used, n: P.segs.length }));
+      // a save from the finished path restores with the path's ground still quick
+      const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+      check('…and a save restores the path and its quick ground', r.nav.base[cell] === o.nav.base[cell] && S.simHash(r) === S.simHash(o));
+    } else check('a whole path to the raspberries on seed 1', ok0, 'no site');
+  }
+  // the hold: under 80% of the food target the paths wait (no hauling or supply for them); the architect
+  // goes on with what is there while the store is at 70% or more, and forages first under it
+  {
+    const o = phase2(1); o.known.raspberry = 1; o.pierOffered = 1; BR.leaderTick(o);   // the path alone on the board
+    const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
+    const arch = o.settlers.find((q) => q.role === 'architect'), gat = o.settlers.find((q) => q.role === 'gatherer');
+    const setFood = (f) => { o.food = o.food.filter((k) => k.kind !== 'meal' && k.kind !== 'dried' && k.kind !== 'meat' && k.kind !== 'fish' && k.kind !== 'berries'); o.food.push({ kind: 'meal', n: Math.round(f * S.foodTarget(o)), exp: o.t + 30 * 86400 }); };
+    setFood(1); o.pathsHeld = false;
+    const on = BR.activeSites(o).includes(x);
+    setFood(0.75); BR.pathsOn(o);
+    const held = !BR.activeSites(o).includes(x), archB = BR.buildable(o, arch).includes(x), gatB = BR.buildable(o, gat).includes(x);
+    const gw = BR.nextWork(o, gat), archW75 = BR.nextWork(o, arch);
+    setFood(0.5);
+    const archW50 = BR.nextWork(o, arch), archB50 = BR.buildable(o, arch).includes(x);
+    setFood(0.9); const still = !BR.pathsOn(o);
+    setFood(0.96); const back = BR.pathsOn(o);
+    check('paths wait while the food store is under 80% of its target, and go on at 95%; held, the gatherer puts food first and the architect works (at 70% or more) or forages ahead of the paths (under it)',
+      on && held && archB && !gatB && gw && ['checktraps', 'trap', 'fish', 'forage', 'cook', 'dry', 'hunt'].includes(gw.kind) && archW75 && ['build', 'deliver', 'planks', 'rope'].includes(archW75.kind) && archW50 && archW50.kind === 'forage' && !archB50 && still && back,
+      JSON.stringify({ on, held, archB, gatB, gw, archW75, archW50, archB50, still, back }));
+    // other builds before a path: with a set of seats waiting on its logs, the architect carries them
+    // and does not go to the path
+    {
+      setFood(1); BR.pathsOn(o);
+      const B = D.BUILDINGS.seats, q = o.lay.fire, y = { id: o.nextId++, type: 'seats', goal: 'seats-x', x: q.x + 6, z: q.z + 6, yaw: 0, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false };
+      o.sites.push(y); o.goals.push('seats-x'); for (const k in B.cost) M2.addTo(o.stock, k, B.cost[k]);
+      const w = BR.nextWork(o, arch);
+      check('…and with another build waiting on things in the stack, the architect carries them to it before working on a path', BR.buildable(o, arch).includes(x) && w && w.kind === 'deliver', JSON.stringify(w));
+      o.sites.pop(); o.goals.pop(); for (const k in B.cost) M2.addTo(o.stock, k, -B.cost[k]);
+    }
+    // one round of the snares at a time
+    const hun = o.settlers.find((q) => q.role === 'hunter');
+    const f = o.lay.fire;
+    for (let k = 0; k < 3; k++) o.traps.push({ id: o.nextId++, x: f.x + 30 + k * 6, z: f.z + 20, set: o.t - 30 * 3600, catch: 1, owner: hun.id });
+    setFood(0.3);
+    const a = BR.nextWork(o, gat);
+    gat.task = { kind: a && a.kind, steps: [], i: 0 };
+    const two = o.settlers.find((q) => q.role === 'leader'); two.role = 'gatherer';   // the camp of eight has two gatherers
+    const b = BR.nextWork(o, two); two.role = 'leader';
+    check('…and with the snares due, a second settler does not go round them while one already is', a && a.kind === 'checktraps' && b && b.kind !== 'checktraps', JSON.stringify({ a, b }));
+    gat.task = null;
+  }
+  // a save from before the paths restores with none
+  {
+    const old = JSON.parse(JSON.stringify(S.snapshot(phase2(3)))); delete old.pathOffered; delete old.pathsHeld;
+    const r = S.restore(old);
+    check('a save from before the paths restores with no path offered or held', !r.sites.some((x) => x.type === 'path') && !r.pathsHeld);
   }
 });
 

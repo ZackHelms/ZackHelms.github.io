@@ -158,6 +158,9 @@ export const BUILDINGS = {
   steps: B({ label: 'Steps up the scarp', hours: 0, size: [1.2, 40, 20] }, 'steps'),
   // off the landing beach, where pier.js finds the place: no slot; its hours go by its parts (TUNE.pierPartHours)
   pier: B({ label: 'Pier', hours: 0, size: [1.2, 10, 1] }, 'pier'),
+  // from camp to a point of interest, where paths.js finds the way: no slot; its hours go by its
+  // stretches and their stages (paths.js STAGE)
+  path: B({ label: 'Path', hours: 0, size: [1, 1, 0.2] }, 'path'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -188,6 +191,13 @@ export const GOALS = {
   // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
   // done when all four are known (patches.js POIS)
   explore: { label: 'Explore the island', explore: true, prereq: [] },
+  // not on the board at first: the leader puts each there once its point of interest is known and the
+  // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
+  // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)
+  'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
+  'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
+  'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
+  'path-banana': { label: 'A path to the bananas', builds: ['path'], path: 'banana', prereq: [] },
 };
 export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come

@@ -4,7 +4,8 @@ import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER,
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
-import { patchesOf, PATCH } from './patches.js';
+import { patchesOf, PATCH, POIS } from './patches.js';
+import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { LASH, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
@@ -156,6 +157,11 @@ function ensureSites(sim) {
           const site0 = { id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, pier: P, need: pierCost(P), have: {}, prog: 0, hours: 0, done: false };
           site0.hours = Math.round(partsOf(site0).length * TUNE.pierPartHours * 10) / 10;
           sim.sites.push(site0);
+        } else if (b === 'path') {
+          // a path to a point of interest (paths.js), its stretches kept in the site: hours by their stages
+          const P = pathPlan(sim, G.path); if (!P) break;
+          const f = segFrame(P.segs[0]);
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: f.mx, z: f.mz, yaw: 0, path: P, need: pathCost(P), have: {}, used: {}, prog: 0, hours: pathHours(P), done: false });
         } else if (b === 'steps') {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
@@ -170,13 +176,38 @@ function ensureSites(sim) {
     if (++opened >= 2) break;
   }
 }
-export const activeSites = (sim) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal)).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+export const activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (x.type !== 'path' || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+// Paths are work for a fed camp (assumed, not decided). Four of them would take every spare hour, so
+// while the food store is under 80% of its target (until it is back at 95%) the paths are held:
+//  - the gatherers stop cutting wood and quarrying for them and carrying out to them, and once the
+//    other builds lack nothing put food ahead of the rest (nextWork);
+//  - the architects, once the other builds and their planks and rope are seen to, forage while the
+//    store is under 70%, and above it go on with the stages and the carrying the things already cut
+//    allow (archOn), since held they would only rest;
+//  - the snares are checked by one settler at a time (foodJob).
+// Measured on seeds 1-6 to day 70 (TODO.md § Colony Sim, step 6): with no hold the camp went hungry for
+// good (seed 1: food 0 from day 24 to 60); a hold at 50/70% still let seed 2 sit at 0 for weeks, because
+// a path's logs leave the stack and its buffer is cut again ahead of food. With all of it the store
+// stays at 20-58 meals and the first path is done by about day 56.
+const PATHS_HOLD = 0.8, PATHS_GO = 0.95;
+export function pathsOn(sim) {
+  const f = mealUnits(sim), t = foodTarget(sim);
+  if (sim.pathsHeld && f >= t * PATHS_GO) sim.pathsHeld = false;
+  else if (!sim.pathsHeld && f < t * PATHS_HOLD) sim.pathsHeld = true;
+  return !sim.pathsHeld;
+}
 // What the builds still need that the stack and the loose piles cannot supply: logs by size
 // (a longer log of the right size will do, cut down), stone as large blocks (a block splits into
 // two slabs, a slab into four cubes) and lengths of rope. Returns { logs: { L, M, S, K }, wood, stone, rope }.
+// The paths come last: their wood and stone count only once the other builds lack nothing (a path's
+// small logs otherwise kept the gatherer from the large ones the pier's planks wanted).
 function shortfall(sim) {
+  const first = shortOf(sim, false);
+  return first.wood || first.stone || first.rope || first.plank || !activeSites(sim).some((x) => x.type === 'path') ? first : { ...shortOf(sim, true), paths: true };
+}
+function shortOf(sim, paths) {
   const need = {};
-  for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
+  for (const x of activeSites(sim)) if (paths || x.type !== 'path') for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
@@ -215,6 +246,7 @@ export function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
   offerExplore(sim);
+  offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
@@ -230,6 +262,25 @@ function offerExplore(sim) {
   const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
   say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
   event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
+}
+// Once a point of interest is known and the crate has brought the tiller, the rake and the tamper, the
+// leader puts a path to it on the goals board (the CD's phase 2 brief), in the order they became known.
+// A place there is no way to yet (the pond above the scarp before the steps) is tried again a day on.
+function offerPaths(sim) {
+  if (!sim.tools.tiller) return;
+  sim.pathOffered ??= {};
+  const when = (k) => (k === 'pond' ? sim.discovered.pond : sim.known[k]);
+  for (const k of POIS.filter((q) => known(sim, q)).sort((a, b) => when(a) - when(b))) {
+    const g = 'path-' + k, o = sim.pathOffered[k];
+    if (o === true || sim.goals.includes(g) || goalDone(sim, g)) continue;
+    if (o != null && sim.t - o < 24 * HOUR) continue;
+    if (!pathPlan(sim, k)) { sim.pathOffered[k] = sim.t; continue; }
+    sim.pathOffered[k] = true;
+    sim.goals.push(g);
+    const lead = sim.settlers.find((q) => q.role === 'leader') || sim.settlers[0];
+    say(sim, lead, 'We will be going to the ' + poiLabel(k) + ' a lot. Let us make a proper path there.', 'say');
+    event(sim, lead, 'goal', lead.name + ' put a path to the ' + poiLabel(k) + ' on the goals board.');
+  }
 }
 function offerSteps(sim) {
   if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
@@ -254,12 +305,14 @@ function offerPier(sim) {
 }
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
-export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
+const archOn = (sim, s) => !!s && s.role === 'architect' && mealUnits(sim) >= foodTarget(sim) * 0.7;
+export const buildable = (sim, s) => activeSites(sim, archOn(sim, s)).filter((x) => (x.type === 'path' ? !!x.path && pathJobs(sim, x, null).length > 0 : readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours)));
 const LOOKOUT_DAYS = 3;
 const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
-const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
+const notPathFirst = (xs) => xs.filter((x) => x.type !== 'path').concat(xs.filter((x) => x.type === 'path'));
+const deliverable = (sim, s) => notPathFirst(activeSites(sim, archOn(sim, s))).find((x) => wanted(x).some((k) => canSupply(sim, k)));
 const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
 // Planks wanted, a bench to make them at, its saw and planer free and a large log to rip
 const canPlank = (sim, s, sh) => sh.plank > 0 && built(sim, 'toolbench') && !!sim.tools.saw && toolFree(sim, 'saw', s) && toolFree(sim, 'planer', s) && !!sourceOf(sim.stock, 'L4');
@@ -270,10 +323,12 @@ const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 export function nextWork(sim, s, o = {}) {
   const skip = (k) => o.skip === k || o.skip2 === k;
   const sh = shortfall(sim), food = mealUnits(sim), target = foodTarget(sim), h = hourOf(sim), N = sim.settlers.length;
-  const B = buildable(sim), D = deliverable(sim);
+  const B = buildable(sim, s), D = deliverable(sim, s);
   const pick = (...opts) => { for (const [cond, kind] of opts) if (cond && !skip(kind)) return { kind }; return null; };
   const foodJob = () => {
-    if (trapsReady(sim)) return 'checktraps';
+    // one round of the snares at a time: a second checker walks the same snares for nothing (seen on
+    // seed 2 in phase 2, three or four at once while the store was empty)
+    if (trapsReady(sim) && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'checktraps')) return 'checktraps';
     if (sim.traps.length < 4) return 'trap';
     if (toolFree(sim, 'spear', s) && h < 17.5) return 'fish';
     return 'forage';
@@ -328,6 +383,10 @@ export function nextWork(sim, s, o = {}) {
     return pick(
       [sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
       [sh.stone > 0, 'gather'],
+      // then food while the paths wait for it (pathsOn; held, their needs are out of the shortfall): a
+      // path's logs leave the stack, and the stack's buffer would otherwise be cut again ahead of food
+      // (seed 2 went without for two weeks)
+      [sim.pathsHeld && food < target, foodJob()],
       [anyPile(sim), 'tidy'],
       [D, 'deliver'],
       [B.length, 'build'],
@@ -338,10 +397,20 @@ export function nextWork(sim, s, o = {}) {
   }
   // architect
   return pick(
-    [B.length, 'build'],
-    [D, 'deliver'],
+    // the other builds, and the planks and rope they want, before a path (a path can take every spare
+    // hour: the pier's planks waited on one for a week)
+    [B.some((x) => x.type !== 'path'), 'build'],
+    [D && D.type !== 'path', 'deliver'],
     [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
+    // and the stone and wood they lack (the pier's large logs are felled by the architects as much as the
+    // gatherers: with the architects on a path the pier waited weeks for them)
+    [!sh.paths && sh.stone > 0, 'gather'],
+    [!sh.paths && sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
+    // then foraging, ahead of the paths, while they wait for food and the store is low (pathsOn)
+    [sim.pathsHeld && food < target * 0.7, 'forage'],
+    [B.length, 'build'],
+    [D, 'deliver'],
     [built(sim, 'toolbench') && lowTool, 'maintain'],
     [sh.stone > 0, 'gather'],
     [anyPile(sim), 'tidy'],
@@ -579,7 +648,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = activeSites(sim).find((q) => wanted(q).some((k) => canSupply(sim, k)));
+      const x = notPathFirst(activeSites(sim, archOn(sim, s))).find((q) => wanted(q).some((k) => canSupply(sim, k)));
       if (!x) return null;
       // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
       const est = { ...sim.stock }, load = {}, splits = [];
@@ -593,19 +662,20 @@ export function makeTask(sim, s, kind, opts = {}) {
         if (takeFromStock(est, k)) addTo(load, k, 1);
       }
       if (!countOf(load)) return null;
-      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
+      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + (x.type === 'path' ? 'path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label.toLowerCase());
       S.push(go(lay.pile, 'walk to storage'));
       for (const [from, to] of splits) S.push(work('mine', from === 'sL' ? 12 : 8, from === 'sL' ? 'split a block into slabs' : 'split a slab into small stones', { tool: toolFree(sim, 'pick', s) ? 'pick' : null, optTool: true, attr: 'STR', fx: 'split', from, to, heavy: true, outdoor: false }));
       S.push(work('pick', 1, 'load up', { fx: 'takeStock', site: x.id, outdoor: false, meters: [] }),
-        go(x, 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: false, meters: [] }));
+        go(x.type === 'path' ? nearestPassable(sim.nav, pathDrop(x, Object.keys(load)[0])) : x, x.type === 'path' ? 'carry it out along the path' : 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: x.type === 'path', meters: [] }));
       T.keepCarry = true;
       break;
     }
     case 'build': {
-      const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
+      const x = (opts.site && site(sim, opts.site)) || notPathFirst(buildable(sim, s))[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
       if (x.type === 'pier') { const W = pierWork(sim, s, x); if (!W) return null; S.push(...W); break; }
+      if (x.type === 'path') { const W = pathWork(sim, s, x); if (!W) return null; T.label = 'Build the path to the ' + poiLabel(x.path.to); S.push(...W); break; }
       // a lashing next: to its joint, standing on the side toward the fire, and tie it (zmh-anim's
       // lash, at the joint's height over the ground stood on)
       const q = nextPart(x);
@@ -695,6 +765,32 @@ export function makeTask(sim, s, kind, opts = {}) {
 // post lashed to its cap, the ladder bored with the brace, a log set or a plank nailed down (zmh-anim's
 // build, its bench and nail left out: the work is the pier). Null when the part is waiting on
 // materials or the tool is taken.
+/* ------------------------------ paths ------------------------------ */
+// The first job open on a path (paths.js pathJobs), nearest the camp, and how it is done: walk to the
+// stretch and work its stage there, the stretch held for this worker. A limb is cut from beside its
+// trunk as the woodcutter does it, a bush grubbed out from the path's side of it, the block broken
+// where it was set down, and the rest done standing on the stretch facing out along it.
+function pathWork(sim, s, x) {
+  const J = pathJobs(sim, x, s)[0]; if (!J) return null;
+  const g = x.path.segs[J.i], f = segFrame(g), S = STAGE[J.stage], it = J.item;
+  const remain = J.stage === 'clear' ? g.ch : S.h - g.w;
+  let at = { x: f.mx - f.ux * 0.6, z: f.mz - f.uz * 0.6 }, face = { x: f.mx + f.ux * 3, z: f.mz + f.uz * 3 }, act = S.act, tool = S.tool, label = S.label;
+  if (it && it.tree != null) {
+    const tr = sim.isl.trees[it.tree], L = treeLimbs(sim.isl, tr)[it.limb], a = Math.atan2(L.cut[2] - tr.z, L.cut[0] - tr.x) + (it.limb % 2 ? 0.9 : -0.9), r = treePieces(sim.isl, tr).baseDia / 2 + 0.75;
+    at = { x: tr.x + Math.cos(a) * r, z: tr.z + Math.sin(a) * r }; face = tr; label = 'cut a low limb over the path off a ' + tr.kind;
+    sim.world.reserved['t' + it.tree] = s.id;
+  } else if (it && it.bush != null) {
+    const b = sim.isl.bushes[it.bush], d = Math.hypot(f.mx - b.x, f.mz - b.z) || 1;
+    at = { x: b.x + (f.mx - b.x) / d * 0.8, z: b.z + (f.mz - b.z) / d * 0.8 }; face = b; act = 'mine'; tool = 'pick'; label = 'grub out a bush on the path';
+  } else if (J.stage === 'clear') { act = 'drop'; tool = null; label = 'look the way over'; }
+  else if (J.stage === 'smash') { const B = blockAt(g); at = { x: B.x + f.nx * 0.75, z: B.z + f.nz * 0.75 }; face = B; }
+  else if (J.stage === 'edge') { at = { x: f.mx, z: f.mz }; face = { x: f.mx + f.nx, z: f.mz + f.nz }; }
+  sim.world.reserved['w' + x.id + ':' + J.i] = s.id;
+  const mins = Math.max(1, Math.ceil(remain * 60 / 0.6) + 5);
+  return [go(nearestPassable(sim.nav, at), 'walk out along the path'),
+    work(act, mins, label, { tool, attr: S.attr, each: 'pathEach', until: 'pathStep', site: x.id, seg: J.i, stage: STAGES.indexOf(J.stage), item: it, face: { x: face.x, z: face.z }, heavy: act !== 'rake', role: 'architect', outdoor: true })];
+}
+
 /* ------------------------------ scouting ------------------------------ */
 // Where a scout goes (phase 2's exploring goal): up to three points, SCOUT_APART apart, over ground nobody has seen
 // (sim.seen, 16 m cells; a scout marks 32 m round them as they go), each the passable point on a 24 m

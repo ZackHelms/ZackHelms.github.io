@@ -528,7 +528,12 @@ and every call made for them: `.claude/colony-sim.md`.
      has told the leader at the fire; foragers pick known patches when the bushes near camp are bare;
      the waterfall counts with the pond, and the cave is left to CS-6, where caves are;
      `.claude/colony-sim.md` § Exploring).
-  6. **Paths to them**: clear limbs and bushes, till, rake, gravel, tamp, logs along both edges.
+  6. **Paths to them**: clear limbs and bushes, till, rake, gravel, tamp, logs along both edges
+     (*done 2026-12-08*: once the crate's tiller has come the leader puts a path to each known place on
+     the board; 8 ft stretches from the yard's edge, each cleared of the limbs over it and the bushes
+     on it, tilled, raked, a slab broken into gravel, raked out, tamped and edged with two small logs;
+     a tamped path walks quicker; the paths wait while the food store is low and come after every
+     other build, which the pier showed they must; `.claude/colony-sim.md` § Paths).
   7. **Buckets** of planks and rope, carrying drinking water to camp.
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
      reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
@@ -545,6 +550,53 @@ and every call made for them: `.claude/colony-sim.md`.
     the village (from a teacher, from the lessons the camp already knows), or something else?
   - Salt: boiling sea water over a fire, or evaporation pans in the sun (or both, by phase)?
   - More newcomers in phase 3: how many, and on what call?
+- *The CD's additions of 2026-12-08 (verbatim intent kept; the order is the CD's to set, and each is
+  asked about before it is built where the brief leaves a choice open).*
+- [colony-sim] **`/colony-harden`, a hardening and cleanup pass** (CD 2026-12-08, the next thing to
+  work on after phase 2 step 6 ships). A slash command the CD runs now and then, like a sprint spent
+  on technical debt: find and fix lingering bugs, improve performance, and make the dev and test
+  processes more effective and efficient, including the context files and how the zmhstudio plugins
+  are used (a wider, whole-project version of `/zmh-producer:refine-context`), across Colony Sim and
+  the zmhstudio blocks it is built from. Named after `/colony-testbed`; it should improve itself
+  from the lessons each run leaves. Research how teams run such sprints to shape the first draft.
+  *First draft written 2026-12-08* (`.claude/commands/colony-harden.md`; runs logged in
+  `.claude/notes/colony-harden-log.md`, which starts with five carried-over findings from the paths
+  session). Not yet run: the CD runs it when ready, and its first run will reshape it.
+- [colony-sim] **Torches (phase 2 addition)**. For exploring, and for the odd trip after dark when
+  someone pushes on past dinner to explore further away; they should look good carried along the
+  forest paths at dusk. A torch is lit at a campfire, carried from one place to another, then put
+  out dry by smothering it (cutting off its air) in a purpose-built stone enclosure by each
+  campfire, so it lasts longer; whoever needs one takes one from there and lights it. The campfire
+  stays lit all the time, and someone must keep feeding it logs. **No fire spread** for now: torches
+  and campfires never set the island alight.
+- [colony-sim] **Night owls**. A trait about 20% of settlers have: they prefer to keep busy at night
+  and sleep in through the day, which also gives the camp someone awake at night to keep a lookout
+  or patrol for predators or other trouble.
+- [colony-sim] **Ore, smelting and metalwork** (a phase before phase 5, or the island's end goal).
+  Mine copper and tin (each with its own uses) and alloy them into bronze (more uses); later iron,
+  then steel. A smelter for the ore and a forge for working the metal. Or this becomes what the
+  whole island builds toward: camps and infrastructure set up to harvest the island's natural
+  resources, and perhaps the surrounding ocean's.
+- [colony-sim] **Phase 5, hydroelectric power from the waterfall**. Research first: what can be
+  made on the island from basic materials and what must be shipped, AC or DC, and how the parts fit
+  (the CD is rusty here and relies on the research).
+  - Starts with a **call for a boat** bringing the electrical kit: basic tools (wire, pliers and
+    cutters to cut and strip wire, and the like), the **generator** that turns the wheel's rotation
+    into electricity, a **voltage regulator** (steady power, no damaging surges), **battery storage**
+    as the buffer most things draw from, and a DC/AC converter if one is needed.
+  - **One water wheel** in phase 5. Later (after phase 5) more wheels down the falls, each taking more
+    of the water's potential energy as it drops from one wheel to the next.
+  - Getting up and down the falls easier and safer: **stone steps hewn in the rock**, wooden steps and
+    railings where needed, **scaffolding** to work on the wheel, and a **rope and wooden pulley hoist**
+    to raise and lower materials (less effort for more work).
+  - **Power lines** from the station's batteries to both camps' central hubs, and from each hub to
+    every cabin.
+  - **Finish line:** a switch and a light bulb in each cabin; whoever enters a cabin turns the light
+    on, unless someone is asleep there.
+  - **Learn from it:** tap any structure the settlers built to see what it does technically (the
+    CD wants to learn from this).
+  - Lays the ground for **phase 6**: shipped power tools (a table saw, an electric planer, a drill
+    press, more to be decided). Supersedes the CS-7 placeholder below. Phase 4 is not yet defined.
 - *CS-1 to CS-3 were built together as the first draft (2026-11-26); they stay listed as the
   shape of what exists, to be revisited after the CD plays it.*
 - [colony-sim] **CS-1 Landing**: first playable. Build pipeline; island v1 (shores, rocky

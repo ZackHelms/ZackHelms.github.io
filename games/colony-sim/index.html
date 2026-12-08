@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 00:54 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 05:44 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -823,6 +823,15 @@ setLinks = function setLinks(nav, links) {
 setObstacles = function setObstacles(nav, extra) {
   nav.cost.set(nav.base);
   for (const [c, v] of extra) if (Number.isFinite(nav.cost[c])) nav.cost[c] += v;
+}
+
+// The built paths (paths.js): cells a path's tamped gravel runs through walk at `cost` of grass's time
+// where that is quicker than their ground. Called after a load and whenever a stretch is tamped;
+// setObstacles must follow (it copies base into cost).
+setPathCells = function setPathCells(nav, cells, cost) {
+  if (!nav.ground) nav.ground = Float32Array.from(nav.base);
+  nav.base.set(nav.ground);
+  for (const c of cells) if (Number.isFinite(nav.base[c])) nav.base[c] = Math.min(nav.base[c], cost);
 }
 
 const centre = (nav, c) => ({ x: (c % nav.NW + 0.5) * NAV_CELL, z: (Math.floor(c / nav.NW) + 0.5) * NAV_CELL });
@@ -3442,6 +3451,8 @@ STRUCTURES = {
   steps: [],
   // the pier: its parts are made for the beach it is built off (pier.js pierParts), kept in its site
   pier: [],
+  // a path: its stretches and their stages are made for the way it runs (paths.js), kept in its site
+  path: [],
 };
 // What a building costs: its parts counted by key
 costOf = function costOf(type) {
@@ -3938,6 +3949,9 @@ BUILDINGS = {
   steps: B({ label: 'Steps up the scarp', hours: 0, size: [1.2, 40, 20] }, 'steps'),
   // off the landing beach, where pier.js finds the place: no slot; its hours go by its parts (TUNE.pierPartHours)
   pier: B({ label: 'Pier', hours: 0, size: [1.2, 10, 1] }, 'pier'),
+  // from camp to a point of interest, where paths.js finds the way: no slot; its hours go by its
+  // stretches and their stages (paths.js STAGE)
+  path: B({ label: 'Path', hours: 0, size: [1, 1, 0.2] }, 'path'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -3968,6 +3982,13 @@ GOALS = {
   // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
   // done when all four are known (patches.js POIS)
   explore: { label: 'Explore the island', explore: true, prereq: [] },
+  // not on the board at first: the leader puts each there once its point of interest is known and the
+  // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
+  // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)
+  'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
+  'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
+  'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
+  'path-banana': { label: 'A path to the bananas', builds: ['path'], path: 'banana', prereq: [] },
 };
 DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
@@ -4008,10 +4029,237 @@ LEARNED = {
 };
 
 }
+/* ===== paths.js ===== */
+{
+// paths.js - the paths the settlers build from camp to each point of interest they know of (the CD's
+// phase 2 brief, 2026-12-07: "they begin working on clearing a nicer path from base camp to P.O.I ...
+// removing low-hanging branches from trees or clearing away other foliage like bushes. Then the path
+// can be hardened to prevent grass from growing there by using tools like a hand tiller and rake to
+// dislodge grasses from the dirt and cleared them away, leaving only dirt, then spread gravel and
+// compact it with a tamper ... The final step for the pathways can be to put logs along the left and
+// right edges of the gravel path."). Colony Sim's glue: where a path runs on this island, the stages
+// each stretch of it goes through, what each needs, and the jobs open on it now. The tools and the
+// acts are the crate's and zmh-anim's (the twist tiller, the rake and the tamper: tool use version 2;
+// the axe and the pick as ever); the ground the path is drawn with is zmh-materials' (soil, gravel).
+//
+// How (assumed, not decided): the way a settler would walk from the fire to the place (nav.js
+// findPath, so a later path follows an earlier one wherever that is quicker), cut into stretches of
+// PATH.seg (an 8 ft log, so one log edges each side of a stretch) PATH.half a side of its line.
+// Nothing is built inside the camp's yard (PATH.yard of the fire), on a building's ground, in water or
+// on a cliff, where another path already runs, or the last PATH.short before the place; a stretch
+// that would run over a trunk or a stump moves aside up to a metre, and is left out if it cannot.
+// Each stretch goes through the STAGES in order, each by one worker at a time: clear (the limbs in
+// reach of trees whose trunks stand within PATH.clearR, cut lowest first, and the bushes within
+// PATH.bushR grubbed out with the pick), till, rake the loosened grass away, break a medium slab into
+// gravel (the pick: 15 kg of basalt, a dressing a few millimetres deep rather than a bed; a bed of 5 cm
+// would be ten times the stone, more than the quarry and the carrying can give), rake the gravel out,
+// tamp it into the soil, and a small 8 ft log set along each edge. The
+// block and the logs are brought out to the stretch they are for. Different stretches go through
+// their stages at once, as far as the tools go round: so a crew strings out along the path, the
+// tiller ahead and the logs last. A stretch whose gravel is tamped is quicker to walk (PATH.cost of
+// grass's time, nav.js), and grass does not grow on a stretch once it is tilled.
+
+
+
+
+
+
+
+PATH = Object.freeze({
+  seg: 8 * FT, half: 0.5, yard: 12, short: 3, clearR: 2.2, bushR: 1.2, trunkR: 0.75,
+  block: 'sM', log: 'S8', cost: 0.85, grubH: 0.2,
+});
+STAGES = Object.freeze(['clear', 'till', 'rake', 'smash', 'spread', 'tamp', 'edge']);
+ST = Object.freeze(Object.fromEntries(STAGES.map((k, i) => [k, i])));
+DONE = STAGES.length;
+// what each stage is: its working hours a stretch (assumed, not decided), zmh-anim's act, the tool,
+// the attribute it leans on, and what it uses
+STAGE = Object.freeze({
+  clear: { act: 'chop', tool: 'axe', attr: 'STR', label: 'clear the way' },
+  till: { h: 0.3, act: 'till', tool: 'tiller', attr: 'STR', label: 'till the turf' },
+  rake: { h: 0.15, act: 'rake', tool: 'rake', attr: 'DEX', label: 'rake the loosened grass away' },
+  smash: { h: 0.25, act: 'mine', tool: 'pick', attr: 'STR', k: PATH.block, n: 1, label: 'break a slab into gravel' },
+  spread: { h: 0.1, act: 'rake', tool: 'rake', attr: 'DEX', label: 'rake the gravel out' },
+  tamp: { h: 0.2, act: 'tamp', tool: 'tamper', attr: 'STR', label: 'tamp the gravel down' },
+  edge: { h: 0.15, act: 'build', tool: null, attr: 'STR', k: PATH.log, n: 2, label: 'set a log along each edge' },
+});
+poiLabel = (k) => (k === 'pond' ? 'pond' : PATCH[k].label);
+PATH_POIS = POIS;
+pathTarget = (isl, nav, fire, kind) => {
+  const p = kind === 'pond' ? isl.pond : patchesOf(isl, nav).find((q) => q.kind === kind);
+  if (!p) return null;
+  const d = Math.hypot(fire.x - p.x, fire.z - p.z) || 1, back = kind === 'pond' ? (isl.pond.r || 6) + 2 : 4;
+  return nearestPassable(nav, { x: p.x + (fire.x - p.x) / d * back, z: p.z + (fire.z - p.z) / d * back });
+};
+
+// The stretches of the way from the fire to a point of interest, or null. sim: the trees, bushes,
+// sites and other paths it keeps clear of.
+pathPlan = function pathPlan(sim, kind) {
+  const isl = sim.isl, nav = sim.nav, fire = sim.lay.fire;
+  const to = pathTarget(isl, nav, fire, kind); if (!to) return null;
+  const pts = findPath(nav, fire, to); if (!pts || !pts.length) return null;
+  // the walked runs (a leg that starts at a link's foot is the link: steps, not ground)
+  const runs = [[{ x: fire.x, z: fire.z }]];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], prev = i ? pts[i - 1] : null;
+    if (prev && prev.link != null) runs.push([]);
+    runs[runs.length - 1].push({ x: p.x, z: p.z });
+  }
+  const segs = [], others = sim.sites.filter((x) => x.type === 'path' && x.path).flatMap((x) => x.path.segs);
+  const sites = sim.sites.filter((x) => x.type !== 'path' && x.type !== 'steps' && x.type !== 'pier');
+  const plants = patchesOf(isl, nav).flatMap((q) => q.plants);
+  runs.forEach((run, r) => {
+    const cum = [0]; for (let i = 1; i < run.length; i++) cum.push(cum[i - 1] + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z));
+    const total = cum[cum.length - 1], end = r === runs.length - 1 ? total - PATH.short : total;
+    const at = (s) => { let i = 1; while (i < run.length - 1 && cum[i] < s) i++; const t = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return { x: run[i - 1].x + (run[i].x - run[i - 1].x) * t, z: run[i - 1].z + (run[i].z - run[i - 1].z) * t }; };
+    for (let s = 0; s + PATH.seg <= end + 1e-6; s += PATH.seg) {
+      const a0 = at(s), b0 = at(s + PATH.seg);
+      if (Math.hypot(a0.x - fire.x, a0.z - fire.z) < PATH.yard) continue;
+      const len = Math.hypot(b0.x - a0.x, b0.z - a0.z); if (len < PATH.seg * 0.6) continue;
+      const ux = (b0.x - a0.x) / len, uz = (b0.z - a0.z) / len, nx = -uz, nz = ux;
+      const g = place(sim, a0, b0, nx, nz, sites, others, plants);
+      if (g) segs.push(g);
+    }
+  });
+  return segs.length ? { to: kind, tx: to.x, tz: to.z, segs } : null;
+}
+// one stretch from a0 to b0, moved aside off any trunk; null where it cannot go
+function place(sim, a0, b0, nx, nz, sites, others, plants) {
+  const isl = sim.isl;
+  for (const off of [0, 0.5, -0.5, 1, -1]) {
+    const a = [a0.x + nx * off, a0.z + nz * off], b = [b0.x + nx * off, b0.z + nz * off];
+    const m = { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2 };
+    let ok = true;
+    for (let k = 0; k <= 4 && ok; k++) {
+      const x = a[0] + (b[0] - a[0]) * k / 4, z = a[1] + (b[1] - a[1]) * k / 4, c = coverAt(isl, x, z);
+      if (c === COVER.SEA || c === COVER.POND || c === COVER.RIVER || c === COVER.CLIFF || heightAt(isl, x, z) < 0.4) ok = false;
+    }
+    if (!ok) return null;
+    if (sites.some((x) => Math.hypot(x.x - m.x, x.z - m.z) < Math.max(...BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5)) return null;
+    if (others.some((o) => segDist(o, m.x, m.z) < 1.2 && Math.abs(((o.b[0] - o.a[0]) * (b[0] - a[0]) + (o.b[1] - o.a[1]) * (b[1] - a[1])) / PATH.seg / PATH.seg) > 0.6)) return null;
+    const g = { a, b };
+    if (plants.some((p) => segDist(g, p.x, p.z) < 1.4)) return null;
+    if (isl.trees.some((t) => Math.abs(t.x - m.x) < 4 && Math.abs(t.z - m.z) < 4 && segDist(g, t.x, t.z) < PATH.trunkR)) continue;
+    // what is in the way: trees whose low limbs reach over it, bushes on it
+    const trees = isl.trees.filter((t) => !sim.world.felled[t.id] && Math.abs(t.x - m.x) < 5 && Math.abs(t.z - m.z) < 5 && segDist(g, t.x, t.z) < PATH.clearR && (sim.world.limbs[t.id]?.n ?? 0) < treeLimbs(isl, t).length).map((t) => t.id);
+    const bushes = isl.bushes.filter((q) => !sim.world.bushes['g' + q.id] && segDist(g, q.x, q.z) < PATH.bushR).map((q) => q.id);
+    let ch = bushes.length * PATH.grubH;
+    for (const id of trees) { const t = isl.trees[id]; for (const L of treeLimbs(isl, t).slice(sim.world.limbs[id]?.n ?? 0)) ch += L.mins / 60; }
+    return { a, b, trees, bushes, ch: Math.round(ch * 1000) / 1000, st: trees.length || bushes.length ? ST.clear : ST.till, w: 0 };
+  }
+  return null;
+}
+// distance from (x, z) to a stretch's line
+segDist = function segDist(g, x, z) {
+  const dx = g.b[0] - g.a[0], dz = g.b[1] - g.a[1], L2 = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((x - g.a[0]) * dx + (z - g.a[1]) * dz) / L2));
+  return Math.hypot(g.a[0] + dx * t - x, g.a[1] + dz * t - z);
+}
+// a stretch's frame: its middle, its direction along, and its left
+segFrame = function segFrame(g) {
+  const dx = g.b[0] - g.a[0], dz = g.b[1] - g.a[1], L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  return { mx: (g.a[0] + g.b[0]) / 2, mz: (g.a[1] + g.b[1]) / 2, ux, uz, nx: -uz, nz: ux, len: L };
+}
+// a stretch's working hours in all (its clearing as planned)
+segHours = (g) => g.ch + STAGES.slice(1).reduce((a, k) => a + STAGE[k].h, 0);
+pathHours = (P) => Math.round(P.segs.reduce((a, g) => a + segHours(g), 0) * 100) / 100;
+pathCost = (P) => ({ [PATH.block]: P.segs.length, [PATH.log]: P.segs.length * 2 });
+// the hours done: the stages finished and the one under way
+pathProg = function pathProg(P) {
+  let h = 0;
+  for (const g of P.segs) {
+    if (g.st > ST.clear) h += g.ch;
+    for (let k = 1; k < Math.min(g.st, DONE); k++) h += STAGE[STAGES[k]].h;
+    if (g.st >= DONE) h += STAGE.edge.h;
+    h += g.w;
+  }
+  return h;
+}
+
+// What has been brought and not yet used, given to the stretches in order: per stretch { block, logs }
+pathWaiting = function pathWaiting(x) {
+  const P = x.path, used = x.used || {};
+  let blocks = (x.have[PATH.block] || 0) - (used[PATH.block] || 0), logs = (x.have[PATH.log] || 0) - (used[PATH.log] || 0);
+  return P.segs.map((g) => {
+    const w = { block: 0, logs: 0 };
+    if (g.st <= ST.smash && blocks > 0) { w.block = 1; blocks--; }
+    if (g.st <= ST.edge) { const n = Math.min(2, Math.max(0, logs)); w.logs = n; logs -= n; }
+    return w;
+  });
+}
+// What a path still wants brought, one key per item, nearest the camp first (sim.js wanted)
+pathWanted = function pathWanted(x) {
+  const out = [];
+  pathWaiting(x).forEach((w, i) => {
+    const g = x.path.segs[i];
+    if (g.st <= ST.smash && !w.block) out.push(PATH.block);
+    if (g.st <= ST.edge) for (let k = w.logs; k < 2; k++) out.push(PATH.log);
+  });
+  return out;
+}
+// Where a load is set down: beside the first stretch still waiting for the first thing in it (a block
+// on the right of the way out, logs on the left)
+pathDrop = function pathDrop(x, k) {
+  const W = pathWaiting(x), P = x.path;
+  for (let i = 0; i < P.segs.length; i++) {
+    const g = P.segs[i], w = W[i];
+    if (k === PATH.block ? g.st <= ST.smash && !w.block : g.st <= ST.edge && w.logs < 2) {
+      const f = segFrame(g), side = k === PATH.block ? -1.1 : 1.3;
+      return { x: f.mx + f.nx * side, z: f.mz + f.nz * side };
+    }
+  }
+  const g = P.segs[P.segs.length - 1], f = segFrame(g);
+  return { x: f.mx, z: f.mz };
+}
+// The block's place and the logs' places beside a stretch (render.js and the smash's face)
+blockAt = (g) => { const f = segFrame(g); return { x: f.mx - f.nx * 1.1, z: f.mz - f.nz * 1.1 }; };
+edgeLogs = (g) => {
+  const f = segFrame(g), o = PATH.half + logR(PATH.log);
+  return [1, -1].map((sd) => ({ a: [g.a[0] + f.nx * o * sd, g.a[1] + f.nz * o * sd], b: [g.b[0] + f.nx * o * sd, g.b[1] + f.nz * o * sd] }));
+};
+
+// The next thing in the way on a stretch being cleared: { tree, limb } or { bush }, or null when it
+// is clear (a tree felled or limbed by someone else meanwhile is passed over)
+clearItem = function clearItem(sim, g) {
+  for (const id of g.trees) {
+    const t = sim.isl.trees[id]; if (sim.world.felled[id]) continue;
+    const n = sim.world.limbs[id]?.n ?? 0;
+    if (n < treeLimbs(sim.isl, t).length) return { tree: id, limb: n };
+  }
+  for (const id of g.bushes) if (!sim.world.bushes['g' + id]) return { bush: id };
+  return null;
+}
+// The jobs open on a path now, nearest the camp first: { i, stage, item }. s: who would take one (the
+// tools they already hold count as free); null for anyone.
+pathJobs = function pathJobs(sim, x, s) {
+  const P = x.path, W = pathWaiting(x), out = [];
+  const free = (k) => !k || (sim.tools[k] && (sim.tools[k].by == null || (s && sim.tools[k].by === s.id)));
+  P.segs.forEach((g, i) => {
+    if (g.st >= DONE) return;
+    const who = sim.world.reserved['w' + x.id + ':' + i];
+    if (who != null && (!s || who !== s.id)) return;
+    const stage = STAGES[g.st], S = STAGE[stage];
+    if (stage === 'clear') {
+      const it = clearItem(sim, g);
+      if (it && it.tree != null) { const r = sim.world.reserved['t' + it.tree]; if ((r != null && (!s || r !== s.id)) || !free('axe')) return; }
+      if (it && it.bush != null && !free('pick')) return;
+      out.push({ i, stage, item: it });
+      return;
+    }
+    if (!free(S.tool)) return;
+    if (stage === 'smash' && !W[i].block) return;
+    if (stage === 'edge' && W[i].logs < 2) return;
+    out.push({ i, stage, item: null });
+  });
+  return out;
+}
+
+}
 /* ===== brain.js ===== */
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
 
 
 
@@ -4168,6 +4416,11 @@ function ensureSites(sim) {
           const site0 = { id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, pier: P, need: pierCost(P), have: {}, prog: 0, hours: 0, done: false };
           site0.hours = Math.round(partsOf(site0).length * TUNE.pierPartHours * 10) / 10;
           sim.sites.push(site0);
+        } else if (b === 'path') {
+          // a path to a point of interest (paths.js), its stretches kept in the site: hours by their stages
+          const P = pathPlan(sim, G.path); if (!P) break;
+          const f = segFrame(P.segs[0]);
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: f.mx, z: f.mz, yaw: 0, path: P, need: pathCost(P), have: {}, used: {}, prog: 0, hours: pathHours(P), done: false });
         } else if (b === 'steps') {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
@@ -4182,13 +4435,38 @@ function ensureSites(sim) {
     if (++opened >= 2) break;
   }
 }
-activeSites = (sim) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal)).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (x.type !== 'path' || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+// Paths are work for a fed camp (assumed, not decided). Four of them would take every spare hour, so
+// while the food store is under 80% of its target (until it is back at 95%) the paths are held:
+//  - the gatherers stop cutting wood and quarrying for them and carrying out to them, and once the
+//    other builds lack nothing put food ahead of the rest (nextWork);
+//  - the architects, once the other builds and their planks and rope are seen to, forage while the
+//    store is under 70%, and above it go on with the stages and the carrying the things already cut
+//    allow (archOn), since held they would only rest;
+//  - the snares are checked by one settler at a time (foodJob).
+// Measured on seeds 1-6 to day 70 (TODO.md § Colony Sim, step 6): with no hold the camp went hungry for
+// good (seed 1: food 0 from day 24 to 60); a hold at 50/70% still let seed 2 sit at 0 for weeks, because
+// a path's logs leave the stack and its buffer is cut again ahead of food. With all of it the store
+// stays at 20-58 meals and the first path is done by about day 56.
+const PATHS_HOLD = 0.8, PATHS_GO = 0.95;
+pathsOn = function pathsOn(sim) {
+  const f = mealUnits(sim), t = foodTarget(sim);
+  if (sim.pathsHeld && f >= t * PATHS_GO) sim.pathsHeld = false;
+  else if (!sim.pathsHeld && f < t * PATHS_HOLD) sim.pathsHeld = true;
+  return !sim.pathsHeld;
+}
 // What the builds still need that the stack and the loose piles cannot supply: logs by size
 // (a longer log of the right size will do, cut down), stone as large blocks (a block splits into
 // two slabs, a slab into four cubes) and lengths of rope. Returns { logs: { L, M, S, K }, wood, stone, rope }.
+// The paths come last: their wood and stone count only once the other builds lack nothing (a path's
+// small logs otherwise kept the gatherer from the large ones the pier's planks wanted).
 function shortfall(sim) {
+  const first = shortOf(sim, false);
+  return first.wood || first.stone || first.rope || first.plank || !activeSites(sim).some((x) => x.type === 'path') ? first : { ...shortOf(sim, true), paths: true };
+}
+function shortOf(sim, paths) {
   const need = {};
-  for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
+  for (const x of activeSites(sim)) if (paths || x.type !== 'path') for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
@@ -4227,6 +4505,7 @@ leaderTick = function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
   offerExplore(sim);
+  offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
@@ -4242,6 +4521,25 @@ function offerExplore(sim) {
   const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
   say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
   event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
+}
+// Once a point of interest is known and the crate has brought the tiller, the rake and the tamper, the
+// leader puts a path to it on the goals board (the CD's phase 2 brief), in the order they became known.
+// A place there is no way to yet (the pond above the scarp before the steps) is tried again a day on.
+function offerPaths(sim) {
+  if (!sim.tools.tiller) return;
+  sim.pathOffered ??= {};
+  const when = (k) => (k === 'pond' ? sim.discovered.pond : sim.known[k]);
+  for (const k of POIS.filter((q) => known(sim, q)).sort((a, b) => when(a) - when(b))) {
+    const g = 'path-' + k, o = sim.pathOffered[k];
+    if (o === true || sim.goals.includes(g) || goalDone(sim, g)) continue;
+    if (o != null && sim.t - o < 24 * HOUR) continue;
+    if (!pathPlan(sim, k)) { sim.pathOffered[k] = sim.t; continue; }
+    sim.pathOffered[k] = true;
+    sim.goals.push(g);
+    const lead = sim.settlers.find((q) => q.role === 'leader') || sim.settlers[0];
+    say(sim, lead, 'We will be going to the ' + poiLabel(k) + ' a lot. Let us make a proper path there.', 'say');
+    event(sim, lead, 'goal', lead.name + ' put a path to the ' + poiLabel(k) + ' on the goals board.');
+  }
 }
 function offerSteps(sim) {
   if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
@@ -4266,12 +4564,14 @@ function offerPier(sim) {
 }
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
-buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
+const archOn = (sim, s) => !!s && s.role === 'architect' && mealUnits(sim) >= foodTarget(sim) * 0.7;
+buildable = (sim, s) => activeSites(sim, archOn(sim, s)).filter((x) => (x.type === 'path' ? !!x.path && pathJobs(sim, x, null).length > 0 : readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours)));
 const LOOKOUT_DAYS = 3;
 const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
-const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
+const notPathFirst = (xs) => xs.filter((x) => x.type !== 'path').concat(xs.filter((x) => x.type === 'path'));
+const deliverable = (sim, s) => notPathFirst(activeSites(sim, archOn(sim, s))).find((x) => wanted(x).some((k) => canSupply(sim, k)));
 const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
 // Planks wanted, a bench to make them at, its saw and planer free and a large log to rip
 const canPlank = (sim, s, sh) => sh.plank > 0 && built(sim, 'toolbench') && !!sim.tools.saw && toolFree(sim, 'saw', s) && toolFree(sim, 'planer', s) && !!sourceOf(sim.stock, 'L4');
@@ -4282,10 +4582,12 @@ const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 nextWork = function nextWork(sim, s, o = {}) {
   const skip = (k) => o.skip === k || o.skip2 === k;
   const sh = shortfall(sim), food = mealUnits(sim), target = foodTarget(sim), h = hourOf(sim), N = sim.settlers.length;
-  const B = buildable(sim), D = deliverable(sim);
+  const B = buildable(sim, s), D = deliverable(sim, s);
   const pick = (...opts) => { for (const [cond, kind] of opts) if (cond && !skip(kind)) return { kind }; return null; };
   const foodJob = () => {
-    if (trapsReady(sim)) return 'checktraps';
+    // one round of the snares at a time: a second checker walks the same snares for nothing (seen on
+    // seed 2 in phase 2, three or four at once while the store was empty)
+    if (trapsReady(sim) && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'checktraps')) return 'checktraps';
     if (sim.traps.length < 4) return 'trap';
     if (toolFree(sim, 'spear', s) && h < 17.5) return 'fish';
     return 'forage';
@@ -4340,6 +4642,10 @@ nextWork = function nextWork(sim, s, o = {}) {
     return pick(
       [sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
       [sh.stone > 0, 'gather'],
+      // then food while the paths wait for it (pathsOn; held, their needs are out of the shortfall): a
+      // path's logs leave the stack, and the stack's buffer would otherwise be cut again ahead of food
+      // (seed 2 went without for two weeks)
+      [sim.pathsHeld && food < target, foodJob()],
       [anyPile(sim), 'tidy'],
       [D, 'deliver'],
       [B.length, 'build'],
@@ -4350,10 +4656,20 @@ nextWork = function nextWork(sim, s, o = {}) {
   }
   // architect
   return pick(
-    [B.length, 'build'],
-    [D, 'deliver'],
+    // the other builds, and the planks and rope they want, before a path (a path can take every spare
+    // hour: the pier's planks waited on one for a week)
+    [B.some((x) => x.type !== 'path'), 'build'],
+    [D && D.type !== 'path', 'deliver'],
     [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
+    // and the stone and wood they lack (the pier's large logs are felled by the architects as much as the
+    // gatherers: with the architects on a path the pier waited weeks for them)
+    [!sh.paths && sh.stone > 0, 'gather'],
+    [!sh.paths && sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
+    // then foraging, ahead of the paths, while they wait for food and the store is low (pathsOn)
+    [sim.pathsHeld && food < target * 0.7, 'forage'],
+    [B.length, 'build'],
+    [D, 'deliver'],
     [built(sim, 'toolbench') && lowTool, 'maintain'],
     [sh.stone > 0, 'gather'],
     [anyPile(sim), 'tidy'],
@@ -4591,7 +4907,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = activeSites(sim).find((q) => wanted(q).some((k) => canSupply(sim, k)));
+      const x = notPathFirst(activeSites(sim, archOn(sim, s))).find((q) => wanted(q).some((k) => canSupply(sim, k)));
       if (!x) return null;
       // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
       const est = { ...sim.stock }, load = {}, splits = [];
@@ -4605,19 +4921,20 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
         if (takeFromStock(est, k)) addTo(load, k, 1);
       }
       if (!countOf(load)) return null;
-      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + BUILDINGS[x.type].label.toLowerCase();
+      T.site = x.id; T.label = 'Bring ' + describe(load) + ' to the ' + (x.type === 'path' ? 'path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label.toLowerCase());
       S.push(go(lay.pile, 'walk to storage'));
       for (const [from, to] of splits) S.push(work('mine', from === 'sL' ? 12 : 8, from === 'sL' ? 'split a block into slabs' : 'split a slab into small stones', { tool: toolFree(sim, 'pick', s) ? 'pick' : null, optTool: true, attr: 'STR', fx: 'split', from, to, heavy: true, outdoor: false }));
       S.push(work('pick', 1, 'load up', { fx: 'takeStock', site: x.id, outdoor: false, meters: [] }),
-        go(x, 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: false, meters: [] }));
+        go(x.type === 'path' ? nearestPassable(sim.nav, pathDrop(x, Object.keys(load)[0])) : x, x.type === 'path' ? 'carry it out along the path' : 'carry it to the site'), work('drop', 1, 'set it down', { fx: 'toSite', site: x.id, outdoor: x.type === 'path', meters: [] }));
       T.keepCarry = true;
       break;
     }
     case 'build': {
-      const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
+      const x = (opts.site && site(sim, opts.site)) || notPathFirst(buildable(sim, s))[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
       if (x.type === 'pier') { const W = pierWork(sim, s, x); if (!W) return null; S.push(...W); break; }
+      if (x.type === 'path') { const W = pathWork(sim, s, x); if (!W) return null; T.label = 'Build the path to the ' + poiLabel(x.path.to); S.push(...W); break; }
       // a lashing next: to its joint, standing on the side toward the fire, and tie it (zmh-anim's
       // lash, at the joint's height over the ground stood on)
       const q = nextPart(x);
@@ -4707,6 +5024,32 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
 // post lashed to its cap, the ladder bored with the brace, a log set or a plank nailed down (zmh-anim's
 // build, its bench and nail left out: the work is the pier). Null when the part is waiting on
 // materials or the tool is taken.
+/* ------------------------------ paths ------------------------------ */
+// The first job open on a path (paths.js pathJobs), nearest the camp, and how it is done: walk to the
+// stretch and work its stage there, the stretch held for this worker. A limb is cut from beside its
+// trunk as the woodcutter does it, a bush grubbed out from the path's side of it, the block broken
+// where it was set down, and the rest done standing on the stretch facing out along it.
+function pathWork(sim, s, x) {
+  const J = pathJobs(sim, x, s)[0]; if (!J) return null;
+  const g = x.path.segs[J.i], f = segFrame(g), S = STAGE[J.stage], it = J.item;
+  const remain = J.stage === 'clear' ? g.ch : S.h - g.w;
+  let at = { x: f.mx - f.ux * 0.6, z: f.mz - f.uz * 0.6 }, face = { x: f.mx + f.ux * 3, z: f.mz + f.uz * 3 }, act = S.act, tool = S.tool, label = S.label;
+  if (it && it.tree != null) {
+    const tr = sim.isl.trees[it.tree], L = treeLimbs(sim.isl, tr)[it.limb], a = Math.atan2(L.cut[2] - tr.z, L.cut[0] - tr.x) + (it.limb % 2 ? 0.9 : -0.9), r = treePieces(sim.isl, tr).baseDia / 2 + 0.75;
+    at = { x: tr.x + Math.cos(a) * r, z: tr.z + Math.sin(a) * r }; face = tr; label = 'cut a low limb over the path off a ' + tr.kind;
+    sim.world.reserved['t' + it.tree] = s.id;
+  } else if (it && it.bush != null) {
+    const b = sim.isl.bushes[it.bush], d = Math.hypot(f.mx - b.x, f.mz - b.z) || 1;
+    at = { x: b.x + (f.mx - b.x) / d * 0.8, z: b.z + (f.mz - b.z) / d * 0.8 }; face = b; act = 'mine'; tool = 'pick'; label = 'grub out a bush on the path';
+  } else if (J.stage === 'clear') { act = 'drop'; tool = null; label = 'look the way over'; }
+  else if (J.stage === 'smash') { const B = blockAt(g); at = { x: B.x + f.nx * 0.75, z: B.z + f.nz * 0.75 }; face = B; }
+  else if (J.stage === 'edge') { at = { x: f.mx, z: f.mz }; face = { x: f.mx + f.nx, z: f.mz + f.nz }; }
+  sim.world.reserved['w' + x.id + ':' + J.i] = s.id;
+  const mins = Math.max(1, Math.ceil(remain * 60 / 0.6) + 5);
+  return [go(nearestPassable(sim.nav, at), 'walk out along the path'),
+    work(act, mins, label, { tool, attr: S.attr, each: 'pathEach', until: 'pathStep', site: x.id, seg: J.i, stage: STAGES.indexOf(J.stage), item: it, face: { x: face.x, z: face.z }, heavy: act !== 'rake', role: 'architect', outdoor: true })];
+}
+
 /* ------------------------------ scouting ------------------------------ */
 // Where a scout goes (phase 2's exploring goal): up to three points, SCOUT_APART apart, over ground nobody has seen
 // (sim.seen, 16 m cells; a scout marks 32 m round them as they go), each the passable point on a 24 m
@@ -4976,6 +5319,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 // sim.js — the colony simulation. DOM-free, render-free, seeded: the same seed and the
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
+
 
 
 
@@ -5660,6 +6004,11 @@ const UNTIL = {
   siteDone(sim, s, st) { const x = site(sim, st.site); return !x || x.done || st.done >= st.mins * 60; },
   // building until the next part to go up is a lashing (a builder walks to its joint for that), or
   // lashing until that one is tied (st.part)
+  // a path's stage until its stretch has moved on (paths.js)
+  pathStep(sim, s, st) {
+    const x = site(sim, st.site);
+    return !x || x.done || !x.path || !x.path.segs[st.seg] || x.path.segs[st.seg].st !== st.stage || st.done >= st.mins * 60;
+  },
   buildStep(sim, s, st) {
     const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
     if (st.part != null) return shownOf(x) > st.part;
@@ -5895,6 +6244,34 @@ FX = {
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
     else if (x.type === 'pier' && shownOf(x) !== was) updatePiers(sim);
   },
+  // a path's stage at work (paths.js): the hours go into the stretch; a clearing cuts the next limb in
+  // reach or grubs out the next bush as each one's time comes, and ends the step there, so the worker
+  // walks to the next one
+  pathEach(sim, s, st, T, dt, rate) {
+    const x = site(sim, st.site); if (!x || x.done || !x.path) return false;
+    const g = x.path.segs[st.seg]; if (!g || g.st !== st.stage) { st.done = st.mins * 60; return; }
+    const add = dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR;
+    if (STAGES[g.st] === 'clear') {
+      const it = clearItem(sim, g);
+      if (!it) { pathStage(sim, s, x, st.seg); st.done = st.mins * 60; return; }
+      if (!st.item || it.tree !== st.item.tree || it.limb !== st.item.limb || it.bush !== st.item.bush) { st.done = st.mins * 60; return; }
+      const need = it.tree != null ? treeLimbs(sim.isl, sim.isl.trees[it.tree])[it.limb].mins / 60 : PATH.grubH;
+      g.iw = (g.iw || 0) + add; g.w = Math.min(g.ch, g.w + add); x.prog = Math.min(x.hours, x.prog + add);
+      if (g.iw < need) return;
+      g.iw = 0;
+      if (it.tree != null) FX.limbCut(sim, s, { tree: it.tree, limb: it.limb });
+      else {
+        sim.world.bushes[it.bush] = 0; sim.world.bushes['g' + it.bush] = 1; delete sim.world.bushes['r' + it.bush];
+        event(sim, s, 'grub', s.name + ' grubbed out a bush in the way of the path to the ' + poiLabel(x.path.to) + '.');
+      }
+      if (!clearItem(sim, g)) pathStage(sim, s, x, st.seg);
+      st.done = st.mins * 60;
+      return;
+    }
+    const h = STAGE[STAGES[g.st]].h;
+    g.w = Math.min(h, g.w + add); x.prog = Math.min(x.hours, x.prog + add);
+    if (g.w >= h - 1e-9) { pathStage(sim, s, x, st.seg); st.done = st.mins * 60; }
+  },
   rest(sim, s) { s.m.mood = Math.min(100, s.m.mood + 4); },
   restEach(sim, s, st, T, dt) { s.m.energy = Math.min(85, s.m.energy + 3 * dt / HOUR); },
   cheer(sim, s, st) {
@@ -5919,6 +6296,27 @@ FX = {
   idle() {},
 };
 
+// A stretch of path done with its stage: what the stage used, the next stage, the walk quicker once
+// it is tamped, and the path finished with its last stretch
+function pathStage(sim, s, x, i) {
+  const g = x.path.segs[i], S = STAGE[STAGES[g.st]];
+  if (S.k) { x.used ??= {}; addTo(x.used, S.k, S.n); }
+  const was = STAGES[g.st];
+  g.st++; g.w = 0; g.iw = 0;
+  if (was === 'tamp') updatePaths(sim);
+  x.prog = Math.min(x.hours, pathProg(x.path));
+  if (x.path.segs.every((q) => q.st >= DONE)) completeSite(sim, x, s);
+}
+// The cells the tamped stretches run through walk quicker (nav.js setPathCells)
+updatePaths = function updatePaths(sim) {
+  const cells = new Set();
+  for (const x of sim.sites) if (x.type === 'path' && x.path) for (const g of x.path.segs) if (g.st > ST.tamp) {
+    for (let k = 0; k <= 8; k++) { const c = sim.nav.cellOf(g.a[0] + (g.b[0] - g.a[0]) * k / 8, g.a[1] + (g.b[1] - g.a[1]) * k / 8); if (c >= 0) cells.add(c); }
+  }
+  if (cells.size || sim.nav.ground) setPathCells(sim.nav, cells, PATH.cost);
+  updateObstacles(sim);
+}
+
 /* ------------------------------ materials ------------------------------ */
 // How many of a building's parts can go up with what has been delivered: its parts in order, up to
 // the first one whose log or stone is not there yet (thatch needs nothing counted)
@@ -5942,6 +6340,7 @@ readyParts = function readyParts(x) {
 // What a site still wants, one key per missing part, in the order the parts go up
 wanted = function wanted(x) {
   if (x.type === 'steps') return [];
+  if (x.type === 'path') return x.path ? pathWanted(x) : [];
   const used = {}, out = [];
   for (const p of partsOf(x)) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
   return out;
@@ -6032,8 +6431,9 @@ updateLinks = function updateLinks(sim) {
 }
 completeSite = function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
-  event(sim, s, 'built', (BUILDINGS[x.type].label) + ' finished.');
-  say(sim, s, BUILDINGS[x.type].label + ' is done!', 'say');
+  const label = x.type === 'path' && x.path ? 'The path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label;
+  event(sim, s, 'built', label + ' finished.');
+  say(sim, s, label + ' is done!', 'say');
   if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'pier') updatePiers(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
@@ -6319,6 +6719,7 @@ validateSnap = function validateSnap(o) {
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
+  for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -6348,7 +6749,7 @@ restore = function restore(snap) {
   // a save from before rope: a site under way wants the lashings its building now has
   for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
-  updateObstacles(sim);
+  updatePaths(sim);
   updateLinks(sim);
   updatePiers(sim);
   return sim;
@@ -18375,6 +18776,7 @@ limbPieces = function limbPieces(isl, t, j) {
 
 
 
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -18695,6 +19097,49 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const splBuf = buf(splNow, 2, 4, gl.UNSIGNED_BYTE, true);
   const tIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
   const tCount = idx.length;
+  /* the paths (paths.js): a ribbon PATH.half a side of each stretch's line laid on the terrain's own
+     surface (its quads' triangles, so it never dips under it) 3 cm up, drawn with the terrain's own
+     shader and ground layers: turf turned into soil once tilled, soil once raked, gravel once spread,
+     packed gravel once tamped. Remade when a stretch moves on a stage. */
+  const meshY = (x, z) => {
+    const fx = x / C, fz = z / C, cx = Math.floor(fx), cz = Math.floor(fz), u = fx - cx, v = fz - cz;
+    const y00 = cornerY(cx, cz), y10 = cornerY(cx + 1, cz), y01 = cornerY(cx, cz + 1), y11 = cornerY(cx + 1, cz + 1);
+    return u + v <= 1 ? y00 + (y10 - y00) * u + (y01 - y00) * v : y11 + (y01 - y11) * (1 - u) + (y10 - y11) * (1 - v);
+  };
+  const PATH_SPLAT = (st) => (st <= ST.rake ? [0, 0.35, 0.65, 0] : st <= ST.spread ? [0, 0, 1, 0] : st <= ST.tamp ? [0, 0, 0.3, 0.7] : [0, 0, 0.08, 0.92]);
+  const pVAO = gl.createVertexArray(); gl.bindVertexArray(pVAO);
+  const pBuf = [0, 1, 2].map((loc) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); return b; });
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[0]); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[1]); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[2]); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+  const pIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pIdx);
+  let pathN = 0, pathSig = '', pathStamp = 0, tilled = [];
+  function pathGround(sim) {
+    const ps = sim.sites.filter((x) => x.type === 'path' && x.path);
+    const sig = ps.map((x) => x.id + ':' + x.path.segs.map((g) => g.st).join('')).join('|');
+    if (sig === pathSig) return;
+    pathSig = sig; pathStamp++;
+    tilled = ps.flatMap((x) => x.path.segs.filter((g) => g.st > ST.till));
+    const pos = [], nor = [], spl = [], ix = [];
+    for (const g of tilled) {
+      const f = segFrame(g), w = PATH_SPLAT(g.st).map((v) => Math.round(v * 255));
+      const n = Math.max(2, Math.ceil(f.len / 0.6)), base = pos.length / 3;
+      for (let i = 0; i <= n; i++) for (const a of [-PATH.half, 0, PATH.half]) {
+        const t = -0.04 + (f.len + 0.08) * i / n, x = g.a[0] + f.ux * t + f.nx * a, z = g.a[1] + f.uz * t + f.nz * a;
+        pos.push(x, meshY(x, z) + 0.03, z);
+        const nx = meshY(x - 0.5, z) - meshY(x + 0.5, z), nz = meshY(x, z - 0.5) - meshY(x, z + 0.5), l = Math.hypot(nx, 1, nz);
+        nor.push(Math.round(nx / l * 127), Math.round(127 / l), Math.round(nz / l * 127));
+        spl.push(...w);
+      }
+      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const q = base + i * 3 + j; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); }
+    }
+    gl.bindVertexArray(pVAO);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[1]); gl.bufferData(gl.ARRAY_BUFFER, new Int8Array(nor), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[2]); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(spl), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix), gl.DYNAMIC_DRAW);
+    pathN = ix.length;
+  }
   /* trodden ground: a corner's wear is the mean of its four cells' (sim.world.wear), and it moves up
      to 85% of the corner's turf and soil into soil (a bare path keeps a little green at its edges
      where the corners blend). Only cells whose corners changed are rewritten and sent, a row's run
@@ -18819,15 +19264,19 @@ makeRenderer = function makeRenderer(canvas, isl) {
   // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
   function grassCells(sim) {
     const R = Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
-    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length + ':' + Math.floor(wearStamp / 20);
+    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length + ':' + Math.floor(wearStamp / 20) + ':' + pathStamp;
     if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
     FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
     for (let cz = Math.max(0, Math.floor((fz - R) / C)); cz <= Math.min(H - 1, Math.floor((fz + R) / C)); cz++) {
       for (let cx = Math.max(0, Math.floor((fx - R) / C)); cx <= Math.min(W - 1, Math.floor((fx + R) / C)); cx++) {
         const i = cz * W + cx, x = (cx + 0.5) * C, z = (cz + 0.5) * C;
         if (isl.cover[i] !== COVER.GRASS || isl.h[i] < 0.6 || Math.hypot(x - fx, z - fz) > R) continue;
-        if (sim.sites.some((st) => Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
-        const worn = wearCell[i]; if (worn > 0.6) continue;   // a path: the grass is trodden out
+        if (sim.sites.some((st) => st.type !== 'path' && Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
+        // a path: a cell mostly under it is tilled out, one beside it trodden short (a whole 2 m cell taken
+        // out wherever it touched the path left a strip three cells wide with saw-toothed edges)
+        let near = 9; for (const g of tilled) if (Math.abs(g.a[0] - x) < 5 && Math.abs(g.a[1] - z) < 5) near = Math.min(near, segDist(g, x, z));
+        if (near < 0.7) continue;
+        const worn = Math.max(wearCell[i], near < 2.2 ? 0.75 : 0); if (wearCell[i] > 0.6) continue;   // a path: the grass is trodden out
         const y = cornerY(cx, cz), edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isl.cover[Math.min(H - 1, Math.max(0, cz + dz)) * W + Math.min(W - 1, Math.max(0, cx + dx))] !== COVER.GRASS);
         // shorter at the edge of the grass, so it thins out onto sand and rock instead of standing as a wall
         FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: (edge ? 0.5 : 1) * (1 - worn * 0.8) });
@@ -18964,6 +19413,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       else box(S, Lg.x, Lg.top - H, Lg.z, Lg.len, H, Lg.depth, Lg.yaw, [0.42, 0.41, 0.4]);
     }
     for (const b of isl.bushes) {
+      if (W2.bushes['g' + b.id]) continue;   // grubbed out of a path's way (paths.js)
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
       // the bush in its state of picking: full (4-6 portions left), half (1-3), bare
       const p = FL.plants.currant?.[n >= 4 ? 0 : n >= 1 ? 1 : 2];
@@ -19168,6 +19618,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.patch || {}) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
+    pathGround(sim);
     // camera
     if (cam.fly) { const k = Math.min(1, cam.fly.k += 0.06); const e = k * k * (3 - 2 * k); for (const f of ['tx', 'ty', 'tz', 'dist']) cam[f] = cam.fly.from[f] + (cam.fly.to[f] - cam.fly.from[f]) * e; if (k >= 1) cam.fly = null; }
     const ground = heightAt(isl, cam.tx, cam.tz);
@@ -19195,6 +19646,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
     if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: Q.groundDetail, far: Q.groundFar, eye });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
+    if (pathN) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); gl.bindVertexArray(pVAO); gl.drawElements(gl.TRIANGLES, pathN, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); }
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
     gl.disable(gl.CULL_FACE);
@@ -19233,7 +19685,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -19339,7 +19791,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
   function buildParts(sim) {
-    const sig = sim.sites.map((x) => x.type + ':' + shown(x)).join();
+    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join();
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
@@ -19361,6 +19813,22 @@ makeRenderer = function makeRenderer(canvas, isl) {
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;
       }
+    }
+    // the paths: a small 8 ft log along each edge of a finished stretch, half sunk; what has been carried
+    // out and not used yet beside its stretch (a slab on the right of the way out, logs on the left)
+    for (const x of sim.sites) if (x.type === 'path' && x.path) {
+      const W = pathWaiting(x);
+      x.path.segs.forEach((g, i) => {
+        const r = logR(PATH.log), log = (a, b, v, sink) => {
+          const ya = meshY(a[0], a[1]), yb = meshY(b[0], b[1]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+          push(MI.parts, klogId(PATH.log, v, 'p'), { x: (a[0] + b[0]) / 2, y: (ya + yb) / 2 + r * sink, z: (a[1] + b[1]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin((yb - ya) / Math.hypot(L, yb - ya)), scale: 1 });
+          matCount.parts++;
+        };
+        if (g.st >= DONE) edgeLogs(g).forEach((e, k) => log(e.a, e.b, (i + k) % 2, 0.6));
+        const f = segFrame(g);
+        for (let k = 0; k < W[i].logs; k++) { const o = 1.3 + k * 0.28; log([g.a[0] + f.nx * o + f.ux * 0.1, g.a[1] + f.nz * o + f.uz * 0.1], [g.b[0] + f.nx * o - f.ux * 0.1, g.b[1] + f.nz * o - f.uz * 0.1], k, 1); }
+        if (W[i].block) { const B = blockAt(g); push(MI.parts, hewnId(PATH.block, i % 3, 'p'), { x: B.x, y: meshY(B.x, B.z) - 0.02, z: B.z, yaw: Math.atan2(f.uz, f.ux), tilt: 0, scale: 1 }); matCount.parts++; }
+      });
     }
     for (const id of prev) if (!MI.parts.has(id)) MT.gl.setInstances(id, []);
     for (const [id, l] of MI.parts) MT.gl.setInstances(id, l);
@@ -19448,7 +19916,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      if (!STRUCTURES[x.type] || x.done || x.type === 'steps') continue;
+      if (!STRUCTURES[x.type] || x.done || x.type === 'steps' || x.type === 'path') continue;
       const P = partsOf(x);
       // what has been brought and not yet put up, stacked in front of the site (its -z side; a pier's
       // up the beach beside its root)
@@ -19766,6 +20234,7 @@ makeAudio = function makeAudio() {
 
 
 
+
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
@@ -19829,6 +20298,11 @@ makeUI = function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
+        else if (G.path) {
+          // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
+          const x = sim.sites.find((q) => q.goal === g && q.path);
+          st = !x ? 'not started' : x.path.segs.filter((q) => q.st >= DONE).length + ' / ' + x.path.segs.length + ' stretches' + (sim.pathsHeld ? ', waits for food' : '');
+        }
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';
@@ -19839,7 +20313,7 @@ makeUI = function makeUI(api) {
         `<button class="mini" data-a="up" data-g="${g}" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="mini" data-a="down" data-g="${g}" aria-label="Move down">▼</button><button class="mini" data-a="rm" data-g="${g}" aria-label="Remove">✕</button></li>`;
     }).join('');
     part('goals', rows, $('#goal-list'), rows);
-    const opts = Object.keys(GOALS).filter((g) => !sim.goals.includes(g));
+    const opts = Object.keys(GOALS).filter((g) => !sim.goals.includes(g) && (!GOALS[g].path || known(sim, GOALS[g].path)));   // a path only to a place the camp knows
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
   }
@@ -19990,6 +20464,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 /* ===== main.js ===== */
 {
 // main.js — boot, the frame loop, camera input, follow, save/load.
+
 
 
 
@@ -20233,7 +20708,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH, pathPlan, pathCost, pathHours, pathJobs, PATH_ST: ST, PATH_DONE: DONE, PATH_STAGES: STAGES };
 requestAnimationFrame(frame);
 
 }

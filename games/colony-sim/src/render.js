@@ -35,6 +35,7 @@ import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks, PLANK } from './materials.js';
 import { STRUCTURES, DECK_TOP } from './structures.js';
 import { partsOf, shownOf } from './pier.js';
+import { ST, DONE, PATH, segFrame, segDist, edgeLogs, blockAt, pathWaiting } from './paths.js';
 import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
 import { lashMesh, coilMesh } from './mat-rope.js';
@@ -359,6 +360,49 @@ export function makeRenderer(canvas, isl) {
   const splBuf = buf(splNow, 2, 4, gl.UNSIGNED_BYTE, true);
   const tIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
   const tCount = idx.length;
+  /* the paths (paths.js): a ribbon PATH.half a side of each stretch's line laid on the terrain's own
+     surface (its quads' triangles, so it never dips under it) 3 cm up, drawn with the terrain's own
+     shader and ground layers: turf turned into soil once tilled, soil once raked, gravel once spread,
+     packed gravel once tamped. Remade when a stretch moves on a stage. */
+  const meshY = (x, z) => {
+    const fx = x / C, fz = z / C, cx = Math.floor(fx), cz = Math.floor(fz), u = fx - cx, v = fz - cz;
+    const y00 = cornerY(cx, cz), y10 = cornerY(cx + 1, cz), y01 = cornerY(cx, cz + 1), y11 = cornerY(cx + 1, cz + 1);
+    return u + v <= 1 ? y00 + (y10 - y00) * u + (y01 - y00) * v : y11 + (y01 - y11) * (1 - u) + (y10 - y11) * (1 - v);
+  };
+  const PATH_SPLAT = (st) => (st <= ST.rake ? [0, 0.35, 0.65, 0] : st <= ST.spread ? [0, 0, 1, 0] : st <= ST.tamp ? [0, 0, 0.3, 0.7] : [0, 0, 0.08, 0.92]);
+  const pVAO = gl.createVertexArray(); gl.bindVertexArray(pVAO);
+  const pBuf = [0, 1, 2].map((loc) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); return b; });
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[0]); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[1]); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[2]); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+  const pIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pIdx);
+  let pathN = 0, pathSig = '', pathStamp = 0, tilled = [];
+  function pathGround(sim) {
+    const ps = sim.sites.filter((x) => x.type === 'path' && x.path);
+    const sig = ps.map((x) => x.id + ':' + x.path.segs.map((g) => g.st).join('')).join('|');
+    if (sig === pathSig) return;
+    pathSig = sig; pathStamp++;
+    tilled = ps.flatMap((x) => x.path.segs.filter((g) => g.st > ST.till));
+    const pos = [], nor = [], spl = [], ix = [];
+    for (const g of tilled) {
+      const f = segFrame(g), w = PATH_SPLAT(g.st).map((v) => Math.round(v * 255));
+      const n = Math.max(2, Math.ceil(f.len / 0.6)), base = pos.length / 3;
+      for (let i = 0; i <= n; i++) for (const a of [-PATH.half, 0, PATH.half]) {
+        const t = -0.04 + (f.len + 0.08) * i / n, x = g.a[0] + f.ux * t + f.nx * a, z = g.a[1] + f.uz * t + f.nz * a;
+        pos.push(x, meshY(x, z) + 0.03, z);
+        const nx = meshY(x - 0.5, z) - meshY(x + 0.5, z), nz = meshY(x, z - 0.5) - meshY(x, z + 0.5), l = Math.hypot(nx, 1, nz);
+        nor.push(Math.round(nx / l * 127), Math.round(127 / l), Math.round(nz / l * 127));
+        spl.push(...w);
+      }
+      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const q = base + i * 3 + j; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); }
+    }
+    gl.bindVertexArray(pVAO);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[1]); gl.bufferData(gl.ARRAY_BUFFER, new Int8Array(nor), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf[2]); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(spl), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix), gl.DYNAMIC_DRAW);
+    pathN = ix.length;
+  }
   /* trodden ground: a corner's wear is the mean of its four cells' (sim.world.wear), and it moves up
      to 85% of the corner's turf and soil into soil (a bare path keeps a little green at its edges
      where the corners blend). Only cells whose corners changed are rewritten and sent, a row's run
@@ -483,15 +527,19 @@ export function makeRenderer(canvas, isl) {
   // clear of every site, each laid on its terrain quad's first triangle (its corner and slope)
   function grassCells(sim) {
     const R = Q.grassRadius + C * 2, fx = cam.tx, fz = cam.tz;
-    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length + ':' + Math.floor(wearStamp / 20);
+    const sig = sim.sites.length + ':' + sim.sites.filter((x) => x.done).length + ':' + Math.floor(wearStamp / 20) + ':' + pathStamp;
     if (FL.cellAt && Math.hypot(fx - FL.cellAt[0], fz - FL.cellAt[1]) < C && sig === FL.cellSig) return;
     FL.cellAt = [fx, fz]; FL.cellSig = sig; FL.cells = [];
     for (let cz = Math.max(0, Math.floor((fz - R) / C)); cz <= Math.min(H - 1, Math.floor((fz + R) / C)); cz++) {
       for (let cx = Math.max(0, Math.floor((fx - R) / C)); cx <= Math.min(W - 1, Math.floor((fx + R) / C)); cx++) {
         const i = cz * W + cx, x = (cx + 0.5) * C, z = (cz + 0.5) * C;
         if (isl.cover[i] !== COVER.GRASS || isl.h[i] < 0.6 || Math.hypot(x - fx, z - fz) > R) continue;
-        if (sim.sites.some((st) => Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
-        const worn = wearCell[i]; if (worn > 0.6) continue;   // a path: the grass is trodden out
+        if (sim.sites.some((st) => st.type !== 'path' && Math.hypot(st.x - x, st.z - z) < 3.2)) continue;
+        // a path: a cell mostly under it is tilled out, one beside it trodden short (a whole 2 m cell taken
+        // out wherever it touched the path left a strip three cells wide with saw-toothed edges)
+        let near = 9; for (const g of tilled) if (Math.abs(g.a[0] - x) < 5 && Math.abs(g.a[1] - z) < 5) near = Math.min(near, segDist(g, x, z));
+        if (near < 0.7) continue;
+        const worn = Math.max(wearCell[i], near < 2.2 ? 0.75 : 0); if (wearCell[i] > 0.6) continue;   // a path: the grass is trodden out
         const y = cornerY(cx, cz), edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isl.cover[Math.min(H - 1, Math.max(0, cz + dz)) * W + Math.min(W - 1, Math.max(0, cx + dx))] !== COVER.GRASS);
         // shorter at the edge of the grass, so it thins out onto sand and rock instead of standing as a wall
         FL.cells.push({ x: cx * C, y, z: cz * C, sx: (cornerY(cx + 1, cz) - y) / C, sz: (cornerY(cx, cz + 1) - y) / C, scale: (edge ? 0.5 : 1) * (1 - worn * 0.8) });
@@ -628,6 +676,7 @@ export function makeRenderer(canvas, isl) {
       else box(S, Lg.x, Lg.top - H, Lg.z, Lg.len, H, Lg.depth, Lg.yaw, [0.42, 0.41, 0.4]);
     }
     for (const b of isl.bushes) {
+      if (W2.bushes['g' + b.id]) continue;   // grubbed out of a path's way (paths.js)
       const y = heightAt(isl, b.x, b.z), n = W2.bushes[b.id] ?? b.berries;
       // the bush in its state of picking: full (4-6 portions left), half (1-3), bare
       const p = FL.plants.currant?.[n >= 4 ? 0 : n >= 1 ? 1 : 2];
@@ -832,6 +881,7 @@ export function makeRenderer(canvas, isl) {
     const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.patch || {}) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
+    pathGround(sim);
     // camera
     if (cam.fly) { const k = Math.min(1, cam.fly.k += 0.06); const e = k * k * (3 - 2 * k); for (const f of ['tx', 'ty', 'tz', 'dist']) cam[f] = cam.fly.from[f] + (cam.fly.to[f] - cam.fly.from[f]) * e; if (k >= 1) cam.fly = null; }
     const ground = heightAt(isl, cam.tx, cam.tz);
@@ -859,6 +909,7 @@ export function makeRenderer(canvas, isl) {
     gl.useProgram(P.terrain.p); setCommon(P.terrain, P.terrain.U, env, t, fire);
     if (MT.ground) bindGround(gl, P.terrain.U, MT.ground, { detail: Q.groundDetail, far: Q.groundFar, eye });
     gl.bindVertexArray(tVAO); gl.drawElements(gl.TRIANGLES, tCount, gl.UNSIGNED_INT, 0);
+    if (pathN) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); gl.bindVertexArray(pVAO); gl.drawElements(gl.TRIANGLES, pathN, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); }
     // scenery and buildings
     gl.useProgram(P.box.p); setCommon(P.box, P.box.U, env, t, fire);
     gl.disable(gl.CULL_FACE);
@@ -897,7 +948,7 @@ export function makeRenderer(canvas, isl) {
       MT.gl.draw({ VP, eye, uniforms: (p, U) => setCommon(null, U, env, t, fire) });
       const st = MT.gl.stats;
       let rockTris = 0; for (const [key, id] of MT.meshes) if (key.startsWith('rock')) rockTris += (MI.stat.get(id) || []).length * MT.tris.get(id);
-      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
+      mat = { rocks: matCount.rocks, ledges: matCount.ledges, ledgesUp: matCount.ledgesUp, steps: matCount.steps, rockTris, stumps: matCount.stumps, fallen: matCount.fallen, scatter: matCount.scatter, parts: matCount.parts, loose: matCount.loose, lashings: matCount.lashings, coils: matCount.coils, pathTris: pathN / 3, meshes: st.meshes, instances: st.instances, draws: st.draws, triangles: st.triangles, ms: +(performance.now() - t0).toFixed(2), groundMs: MT.ms, failed: MT.failed };
     }
     // settlers
     caps.length = 0;
@@ -1003,7 +1054,7 @@ export function makeRenderer(canvas, isl) {
   const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
   function buildParts(sim) {
-    const sig = sim.sites.map((x) => x.type + ':' + shown(x)).join();
+    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join();
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
@@ -1025,6 +1076,22 @@ export function makeRenderer(canvas, isl) {
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;
       }
+    }
+    // the paths: a small 8 ft log along each edge of a finished stretch, half sunk; what has been carried
+    // out and not used yet beside its stretch (a slab on the right of the way out, logs on the left)
+    for (const x of sim.sites) if (x.type === 'path' && x.path) {
+      const W = pathWaiting(x);
+      x.path.segs.forEach((g, i) => {
+        const r = logR(PATH.log), log = (a, b, v, sink) => {
+          const ya = meshY(a[0], a[1]), yb = meshY(b[0], b[1]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+          push(MI.parts, klogId(PATH.log, v, 'p'), { x: (a[0] + b[0]) / 2, y: (ya + yb) / 2 + r * sink, z: (a[1] + b[1]) / 2, yaw: Math.atan2(dz, dx), tilt: Math.asin((yb - ya) / Math.hypot(L, yb - ya)), scale: 1 });
+          matCount.parts++;
+        };
+        if (g.st >= DONE) edgeLogs(g).forEach((e, k) => log(e.a, e.b, (i + k) % 2, 0.6));
+        const f = segFrame(g);
+        for (let k = 0; k < W[i].logs; k++) { const o = 1.3 + k * 0.28; log([g.a[0] + f.nx * o + f.ux * 0.1, g.a[1] + f.nz * o + f.uz * 0.1], [g.b[0] + f.nx * o - f.ux * 0.1, g.b[1] + f.nz * o - f.uz * 0.1], k, 1); }
+        if (W[i].block) { const B = blockAt(g); push(MI.parts, hewnId(PATH.block, i % 3, 'p'), { x: B.x, y: meshY(B.x, B.z) - 0.02, z: B.z, yaw: Math.atan2(f.uz, f.ux), tilt: 0, scale: 1 }); matCount.parts++; }
+      });
     }
     for (const id of prev) if (!MI.parts.has(id)) MT.gl.setInstances(id, []);
     for (const [id, l] of MI.parts) MT.gl.setInstances(id, l);
@@ -1112,7 +1179,7 @@ export function makeRenderer(canvas, isl) {
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      if (!STRUCTURES[x.type] || x.done || x.type === 'steps') continue;
+      if (!STRUCTURES[x.type] || x.done || x.type === 'steps' || x.type === 'path') continue;
       const P = partsOf(x);
       // what has been brought and not yet put up, stacked in front of the site (its -z side; a pier's
       // up the beach beside its root)

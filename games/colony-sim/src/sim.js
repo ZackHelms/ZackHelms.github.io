@@ -3,7 +3,8 @@
 // they are, how fast they move and what they are doing; joints are the renderer's business.
 import { makeRng, hashState } from './rng.js';
 import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } from './island-terrain.js';
-import { makeNav, findPath, nearestPassable, setObstacles, setLinks, WALK, NAV_CELL } from './nav.js';
+import { makeNav, findPath, nearestPassable, setObstacles, setLinks, setPathCells, WALK, NAV_CELL } from './nav.js';
+import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabel } from './paths.js';
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
@@ -685,6 +686,11 @@ const UNTIL = {
   siteDone(sim, s, st) { const x = site(sim, st.site); return !x || x.done || st.done >= st.mins * 60; },
   // building until the next part to go up is a lashing (a builder walks to its joint for that), or
   // lashing until that one is tied (st.part)
+  // a path's stage until its stretch has moved on (paths.js)
+  pathStep(sim, s, st) {
+    const x = site(sim, st.site);
+    return !x || x.done || !x.path || !x.path.segs[st.seg] || x.path.segs[st.seg].st !== st.stage || st.done >= st.mins * 60;
+  },
   buildStep(sim, s, st) {
     const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
     if (st.part != null) return shownOf(x) > st.part;
@@ -920,6 +926,34 @@ export const FX = {
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
     else if (x.type === 'pier' && shownOf(x) !== was) updatePiers(sim);
   },
+  // a path's stage at work (paths.js): the hours go into the stretch; a clearing cuts the next limb in
+  // reach or grubs out the next bush as each one's time comes, and ends the step there, so the worker
+  // walks to the next one
+  pathEach(sim, s, st, T, dt, rate) {
+    const x = site(sim, st.site); if (!x || x.done || !x.path) return false;
+    const g = x.path.segs[st.seg]; if (!g || g.st !== st.stage) { st.done = st.mins * 60; return; }
+    const add = dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR;
+    if (STAGES[g.st] === 'clear') {
+      const it = clearItem(sim, g);
+      if (!it) { pathStage(sim, s, x, st.seg); st.done = st.mins * 60; return; }
+      if (!st.item || it.tree !== st.item.tree || it.limb !== st.item.limb || it.bush !== st.item.bush) { st.done = st.mins * 60; return; }
+      const need = it.tree != null ? treeLimbs(sim.isl, sim.isl.trees[it.tree])[it.limb].mins / 60 : PATH.grubH;
+      g.iw = (g.iw || 0) + add; g.w = Math.min(g.ch, g.w + add); x.prog = Math.min(x.hours, x.prog + add);
+      if (g.iw < need) return;
+      g.iw = 0;
+      if (it.tree != null) FX.limbCut(sim, s, { tree: it.tree, limb: it.limb });
+      else {
+        sim.world.bushes[it.bush] = 0; sim.world.bushes['g' + it.bush] = 1; delete sim.world.bushes['r' + it.bush];
+        event(sim, s, 'grub', s.name + ' grubbed out a bush in the way of the path to the ' + poiLabel(x.path.to) + '.');
+      }
+      if (!clearItem(sim, g)) pathStage(sim, s, x, st.seg);
+      st.done = st.mins * 60;
+      return;
+    }
+    const h = STAGE[STAGES[g.st]].h;
+    g.w = Math.min(h, g.w + add); x.prog = Math.min(x.hours, x.prog + add);
+    if (g.w >= h - 1e-9) { pathStage(sim, s, x, st.seg); st.done = st.mins * 60; }
+  },
   rest(sim, s) { s.m.mood = Math.min(100, s.m.mood + 4); },
   restEach(sim, s, st, T, dt) { s.m.energy = Math.min(85, s.m.energy + 3 * dt / HOUR); },
   cheer(sim, s, st) {
@@ -944,6 +978,27 @@ export const FX = {
   idle() {},
 };
 
+// A stretch of path done with its stage: what the stage used, the next stage, the walk quicker once
+// it is tamped, and the path finished with its last stretch
+function pathStage(sim, s, x, i) {
+  const g = x.path.segs[i], S = STAGE[STAGES[g.st]];
+  if (S.k) { x.used ??= {}; addTo(x.used, S.k, S.n); }
+  const was = STAGES[g.st];
+  g.st++; g.w = 0; g.iw = 0;
+  if (was === 'tamp') updatePaths(sim);
+  x.prog = Math.min(x.hours, pathProg(x.path));
+  if (x.path.segs.every((q) => q.st >= DONE)) completeSite(sim, x, s);
+}
+// The cells the tamped stretches run through walk quicker (nav.js setPathCells)
+export function updatePaths(sim) {
+  const cells = new Set();
+  for (const x of sim.sites) if (x.type === 'path' && x.path) for (const g of x.path.segs) if (g.st > ST.tamp) {
+    for (let k = 0; k <= 8; k++) { const c = sim.nav.cellOf(g.a[0] + (g.b[0] - g.a[0]) * k / 8, g.a[1] + (g.b[1] - g.a[1]) * k / 8); if (c >= 0) cells.add(c); }
+  }
+  if (cells.size || sim.nav.ground) setPathCells(sim.nav, cells, PATH.cost);
+  updateObstacles(sim);
+}
+
 /* ------------------------------ materials ------------------------------ */
 // How many of a building's parts can go up with what has been delivered: its parts in order, up to
 // the first one whose log or stone is not there yet (thatch needs nothing counted)
@@ -967,6 +1022,7 @@ export function readyParts(x) {
 // What a site still wants, one key per missing part, in the order the parts go up
 export function wanted(x) {
   if (x.type === 'steps') return [];
+  if (x.type === 'path') return x.path ? pathWanted(x) : [];
   const used = {}, out = [];
   for (const p of partsOf(x)) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
   return out;
@@ -1057,8 +1113,9 @@ export function updateLinks(sim) {
 }
 export function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
-  event(sim, s, 'built', (BUILDINGS[x.type].label) + ' finished.');
-  say(sim, s, BUILDINGS[x.type].label + ' is done!', 'say');
+  const label = x.type === 'path' && x.path ? 'The path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label;
+  event(sim, s, 'built', label + ' finished.');
+  say(sim, s, label + ' is done!', 'say');
   if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'pier') updatePiers(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
@@ -1344,6 +1401,7 @@ export function validateSnap(o) {
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
+  for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -1373,7 +1431,7 @@ export function restore(snap) {
   // a save from before rope: a site under way wants the lashings its building now has
   for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
-  updateObstacles(sim);
+  updatePaths(sim);
   updateLinks(sim);
   updatePiers(sim);
   return sim;

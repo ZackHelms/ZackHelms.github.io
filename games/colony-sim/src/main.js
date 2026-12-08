@@ -14,6 +14,7 @@ import { treeLimbs } from './trees.js';
 import { scarpStairs } from './steps.js';
 import { STRUCTURES } from './structures.js';
 import { pierPlan, partsOf } from './pier.js';
+import { pathPlan, pathCost, pathHours, pathJobs, ST, DONE, STAGES } from './paths.js';
 import { patchesOf, PATCH } from './patches.js';
 
 const SAVE = 'colonySim.v1';
@@ -242,5 +243,5 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH, pathPlan, pathCost, pathHours, pathJobs, PATH_ST: ST, PATH_DONE: DONE, PATH_STAGES: STAGES };
 requestAnimationFrame(frame);

@@ -179,6 +179,8 @@ export const STRUCTURES = {
   steps: [],
   // the pier: its parts are made for the beach it is built off (pier.js pierParts), kept in its site
   pier: [],
+  // a path: its stretches and their stages are made for the way it runs (paths.js), kept in its site
+  path: [],
 };
 // What a building costs: its parts counted by key
 export function costOf(type) {

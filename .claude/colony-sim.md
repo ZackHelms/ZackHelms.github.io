@@ -3,6 +3,10 @@
 `games/colony-sim/`. CD commission 2026-11-26, designed in a brainstorm the same
 day. **Status: first draft of phase 1 built 2026-11-26 (see § As built); awaiting the CD's play.**
 
+**Commands:** `/colony-testbed` moves a building block into a zmhstudio plugin or builds the next
+roadmap step plugin-first; `/colony-harden` is the now-and-then hardening and cleanup pass over
+Colony Sim and its plugins (its runs and carried-over findings: `.claude/notes/colony-harden-log.md`).
+
 **The CD's go-ahead (2026-11-26), verbatim in substance:** "Use your best judgment to
 proceed with a first draft of the game. Make any decisions on your own without
 consulting me. Figure out something for phase one that works, and I will review it
@@ -1566,6 +1570,65 @@ is new).
   plant a trip, no regrowth, no restore defaults, the spacing rule; a scout's look ignored); the
   drive's plant rows (all 18 plants grown; every patch plant drawn as its kind with finite numbers,
   one picked bare as the bare plant).
+
+### Paths to the points of interest (2026-12-08)
+Step 6 of the CD's phase 2 brief: "Paths to them: clear limbs and bushes, till, rake, gravel, tamp,
+logs along both edges." Colony Sim glue only (`src/paths.js`); no new plugin block: the logs and
+slabs are zmh-materials' meshes already vendored, the acts zmh-anim's.
+- **The offer** (`brain.js offerPaths`): once the crate's tiller has come, the leader puts "A path to
+  the …" on the goals board for each place the camp knows, in the order it learned of them, once each
+  (a place whose plan fails is tried again a day later). The add-a-goal list offers a path only to a
+  place the camp knows.
+- **The plan** (`pathPlan`, made once when the site opens and kept in it): the walk from the fire to
+  the place (`findPath`; for the pond, its shore toward the fire, for a patch 4 m short of it), split
+  at the steps and other links, cut by length along it into 8 ft stretches (`PATH.seg`), skipping the
+  12 m yard round the fire and the last 3 m. A stretch is moved up to 1 m aside off a trunk, and left
+  out on water, cliff or ground under 0.4 m, on a building's ground, alongside another path, or within
+  1.4 m of a patch plant. Each records the trees whose limbs reach over it (within 2.2 m) and the
+  bushes on it (1.2 m). Plans run 40-197 stretches (100-480 m).
+- **The stages** (`STAGES`, `STAGE`), a stretch at a time, in order: clear (the limbs in reach cut
+  from a woodcutter's stance in their order, `FX.limbCut`; each bush grubbed out with the pick, 12
+  min, `world.bushes['g' + id]`), till (tiller, 0.3 h), rake (rake, 0.15), break a medium slab into
+  gravel (pick, 0.25), rake the gravel out (0.1), tamp (tamper, 0.2), set a small 8 ft log along each
+  edge (0.15). About 1.15 h a stretch past the clearing, at full rate for an architect and 0.6 for
+  anyone else. Materials: one slab (`sM`) and two small 8 ft logs (`S8`) a stretch (`pathCost`),
+  carried out and set down beside the stretch they are for (`pathDrop`: the slab on the right of the
+  way out, the logs on the left) and given to the stretches in order (`pathWaiting`). The slab is 15
+  kg of basalt: a dressing a few millimetres deep, not a bed (a 5 cm bed would be ten times the stone).
+- **Walking on it**: a tamped stretch's cells walk at `PATH.cost` (0.85 of open ground,
+  `nav.js setPathCells` on `nav.base`, re-applied in `restore`).
+- **The paths come last** (assumed, not decided; each rule found by a measured failure):
+  - paths are held while the food store is under 80% of its target, until it is back at 95%
+    (`pathsOn`): held, nobody cuts wood or quarries for them or carries out to them, and the
+    gatherers put food ahead of everything but the other builds' shortfall;
+  - the architects go on with what is already there while the store is at 70% or more (`archOn`), and
+    under it forage, after their other work;
+  - the shortfall counts a path's wood and stone only once the other builds lack nothing
+    (`shortfall` / `shortOf`), the architect builds, delivers, makes planks and rope, and quarries and
+    chops for the other builds before a path, and a build or delivery picks a non-path site first
+    (`notPathFirst`). Found when the pier stalled for a week: both architects were clearing paths
+    while the pier waited on large logs that, without paths, they fell themselves;
+  - the snares are checked by one settler at a time (`foodJob`): seed 2 had three or four going round
+    the same snares while the store was empty.
+- **Drawn** (`render.js pathGround`): a ribbon 0.5 m a side over every tilled stretch, laid on the
+  terrain mesh's own triangles 3 cm up with a polygon offset and drawn with the terrain's shader and
+  ground layers (tilled turf and soil, raked soil, gravel spread, tamped packed gravel); grass taken
+  out of a cell whose centre is within 0.7 m of a tilled stretch and trodden short within 2.2 m (taking
+  whole 2 m cells out wherever one touched a path left a saw-toothed strip three cells wide); the edge
+  logs half sunk and the waiting slab and logs through `MI.parts`; a grubbed bush not drawn. The goals
+  board reads "N / M stretches" and ", waits for food" while held.
+- **Measured** (whole games to day 70, seeds 1-6, scratch runner `paths3.mjs` of 2026-12-08): the
+  store stays at 33-64 meals after day 12 on every seed; the first path is done by day 40-68 (seed 1's
+  raspberries by day 40; seeds 4 and 5's pond by 56-68) and the second is 40-88% done by day 68. With no
+  hold the camp went hungry for good (seed 1: 0 meals from day 24 to 60); with a hold at 50/70% seed 2
+  sat at 0 for weeks.
+- **Tests**: `test-sim.mjs` section `paths` (9 rows: 24 plans on seeds 1-6 on their ground; the offer
+  in order once the tiller has come; a whole path built stage by stage with its tools, the brush
+  grubbed and limbs cut, every slab and log used, quicker ground and a save that keeps it; the hold,
+  the gatherer's food and the architect's work either side of 70%; another build served before a path;
+  one snare round at a time; an old save), each row negative-tested; the drive's path row (no ribbon
+  before tilling, a ribbon after, the edge and waiting parts counted exactly, a grubbed bush gone, no
+  grass through it).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

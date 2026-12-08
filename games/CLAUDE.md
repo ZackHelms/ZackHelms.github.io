@@ -1126,7 +1126,7 @@ driven with the sledgehammer, a ladder off the end; the hunter gigs off it and a
 ladder and back up (zmh-3d's hand tools v3, zmh-anim's tool use v3 and its `ladder-up` / `ladder-down`). The leader
 then puts exploring on the board: the hunters scout unseen ground for the four points of interest (the pond and a patch each
 of raspberries, blueberries and bananas, zmh-flora v2's plants), a patch is known once its finder has told the leader at the
-fire, and foragers pick the known patches when the bushes near camp are bare. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
+fire, and foragers pick the known patches when the bushes near camp are bare. Once the crate's tiller has come the leader puts a path to each known place on the board: 8 ft stretches cleared of limbs and bushes, tilled, raked, gravelled, tamped and edged with small logs, quicker to walk, built while the camp is fed and after every other build. Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
 buildings (going up part by part) are zmh-materials meshes and maps; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
 (capsules until each skin is built); trees, berry bushes and grass are zmh-flora plants with levels of
 detail and wind, grown in a Web Worker in the first seconds (boxes until then). `index.html` is
