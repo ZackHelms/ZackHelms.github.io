@@ -184,6 +184,10 @@ export const GOALS = {
   // not on the board at first: the leader puts it there once the call's crate has landed with the
   // sledgehammer, the saws and the planer (the CD's phase 2 brief, 2026-12-07: a pier with a ladder)
   pier: { label: 'Pier with a ladder', builds: ['pier'], prereq: ['toolbench'] },
+  // not on the board at first: the leader puts it there once the call's crate has landed (the CD's
+  // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
+  // done when all four are known (patches.js POIS)
+  explore: { label: 'Explore the island', explore: true, prereq: [] },
 };
 export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come

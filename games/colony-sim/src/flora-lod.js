@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -51,6 +51,23 @@ export function clusterLeaves(leaves, k, iters = 8) {
   }
   const groups = C.map((c) => ({ c, members: [] }));
   leaves.forEach((l, i) => groups[of[i]].members.push(l));
+  return groupStats(groups);
+}
+
+// The leaves gathered by the branch they grow on: for a plant whose leaf is one blade cut into strips
+// (the banana), a group is a whole blade.
+export function leavesByBranch(leaves) {
+  const by = new Map();
+  for (const l of leaves) { if (!by.has(l.branch)) by.set(l.branch, []); by.get(l.branch).push(l); }
+  return groupStats([...by.values()].map((members) => {
+    let c = [0, 0, 0];
+    for (const l of members) c = add(c, l.p);
+    return { c: scale(c, 1 / members.length), members };
+  }));
+}
+
+// Each group's spread (RMS distance of its leaves from its centre) and mean flex.
+function groupStats(groups) {
   for (const g of groups) {
     let r2 = 0, fx = 0, fz = 0;
     for (const l of g.members) {
@@ -71,24 +88,45 @@ function cardFrame(g, crownC) {
   return { t, b: cross(n, t), n };
 }
 
-// LOD2 mesh and its clump atlas. opts: { clusters, variants, cell, barkMaterial }.
+// A card frame for a whole blade (clusterBy 'branch'): in the blade's own plane, its normal the mean
+// of its strips' normals, its t along the midrib, and a half-size that takes in every strip. Seen
+// out of the crown, a blade that hangs is edge-on and bakes to a sliver. Null if the strips
+// cancel out (a blade folded flat on itself), and the crown frame serves.
+function bladeFrame(g) {
+  let n = [0, 0, 0];
+  for (const l of g.members) n = add(n, l.normal);
+  if (Math.hypot(...n) < 1e-3 * g.members.length) return null;
+  n = norm(n);
+  const ps = g.members.map((l) => l.p).sort((a, b) => a[1] - b[1]);
+  let d = sub(ps[ps.length - 1], ps[0]);
+  d = sub(d, scale(n, d[0] * n[0] + d[1] * n[1] + d[2] * n[2]));
+  const t = Math.hypot(...d) < 1e-4 ? norm(cross([0, 1, 0], n)) : norm(d);
+  let half = 0.05;
+  for (const l of g.members) half = Math.max(half, Math.hypot(...sub(l.p, g.c)) + l.len);
+  return { t, b: cross(n, t), n, half };
+}
+
+// LOD2 mesh and its clump atlas. opts: { clusters, variants, cell, barkMaterial, clusterBy }:
+// clusterBy 'branch' gathers the leaves by the branch they grow on, one sprite a group.
 export function lod2(tree, materials, opts = {}) {
-  const leaves = tree.leaves;
+  const leaves = tree.leaves, byBranch = opts.clusterBy === 'branch';
   const k = opts.clusters ?? Math.max(24, Math.min(320, Math.round(leaves.length / 120)));
-  const groups = clusterLeaves(leaves, k);
+  const groups = byBranch ? leavesByBranch(leaves) : clusterLeaves(leaves, k);
   let crownC = [0, 0, 0];
   for (const l of leaves) crownC = add(crownC, l.p);
   crownC = scale(crownC, 1 / Math.max(1, leaves.length));
+  const frameOf = (g) => (byBranch && bladeFrame(g)) || { ...cardFrame(g, crownC), half: g.r * 1.6 + 0.05 };
   // the clump sprites: render a few typical clusters' own leaves, seen down their card normal
-  const V = opts.variants ?? 4, sorted = [...groups].sort((a, b) => a.members.length - b.members.length);
+  const V = opts.variants ?? (byBranch ? groups.length : 4), sorted = [...groups].sort((a, b) => a.members.length - b.members.length);
   const picks = [];
-  for (let v = 0; v < V; v++) picks.push(sorted[Math.floor(((v + 0.5) / V) * 0.6 * sorted.length + 0.3 * sorted.length)]);
+  if (byBranch && V === groups.length) picks.push(...groups);   // each group its own sprite
+  else for (let v = 0; v < V; v++) picks.push(sorted[Math.floor(((v + 0.5) / V) * 0.6 * sorted.length + 0.3 * sorted.length)]);
   const leafOnly = { leaf: materials.leaf };
   const cells = picks.map((g) => {
     const B = new MeshBuilder(), ao = crownOcclusion(leaves);
     for (const l of g.members) addLeafCard(B, l, 0, ao, 'leaf', 0.22);
-    const mesh = B.build(), F = cardFrame(g, crownC);
-    const ext = g.r * 1.6 + 0.05;
+    const mesh = B.build(), F = frameOf(g);
+    const ext = F.half;
     return bakeView([{ mesh, materials: leafOnly }], { center: g.c, dir: scale(F.n, -1), up: F.b, extent: ext }, opts.cell ?? 96, F, 2);
   });
   const atlas = packAtlas(cells, V);
@@ -102,11 +140,12 @@ export function lod2(tree, materials, opts = {}) {
   }
   const G = B.group('card');
   groups.forEach((g, gi) => {
-    const F = cardFrame(g, crownC), half = g.r * 1.6 + 0.05, v = gi % V;
+    const F = frameOf(g), half = F.half, v = gi % V;
     const u0 = v / V, u1 = (v + 1) / V;
     const ph = phaseOf(tree.branches[g.members[0].branch]);
     // card 1 faces out; card 2 stands across it, turned about the card's own up axis
-    const n2 = norm(cross(F.b, F.n)), frames = [[F.t, F.b, F.n], [scale(F.n, -1), F.b, n2]];
+    // (a blade is one card: a crossed second card is for a round clump, and on a blade it draws an X)
+    const n2 = norm(cross(F.b, F.n)), frames = byBranch ? [[F.t, F.b, F.n]] : [[F.t, F.b, F.n], [scale(F.n, -1), F.b, n2]];
     for (const [T, Bv, N] of frames) {
       const ids = [];
       for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -133,10 +172,13 @@ export function lodFor(height, preset = 'high') {
 }
 
 // The whole ladder for a grown plant (lib/flora.mjs makeTree / makeShrub output).
+// A plant may carry its own LOD wishes (plant.lod, from its species' habit: { keep, clusterBy });
+// opts win over them.
 export function makeLods(plant, opts = {}) {
   opts = { ...opts, barkMaterial: opts.barkMaterial ?? plant.barkMaterial };
-  const lod1 = lod1Mesh(plant, { barkMaterial: opts.barkMaterial, keep: opts.keep });
-  const l2 = lod2(plant, plant.materials, { barkMaterial: opts.barkMaterial, clusters: opts.clusters });
+  const keep = opts.keep ?? plant.lod?.keep, clusterBy = opts.clusterBy ?? plant.lod?.clusterBy;
+  const lod1 = lod1Mesh(plant, { barkMaterial: opts.barkMaterial, keep });
+  const l2 = lod2(plant, plant.materials, { barkMaterial: opts.barkMaterial, clusters: opts.clusters, clusterBy });
   const imp = bakeImpostor(lod1, plant.materials, { cell: opts.impostorCell ?? 128 });
   return {
     lod0: plant.lod0, lod1, lod2: l2.mesh, lod2Materials: l2.materials, clumpAtlas: l2.atlas,

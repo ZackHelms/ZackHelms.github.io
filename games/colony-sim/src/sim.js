@@ -10,6 +10,7 @@ import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, 
 import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
+import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
 import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace } from './anim-moves.js';
@@ -85,8 +86,8 @@ export function createSim(seed, opts = {}) {
     v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
-    goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
+    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
+    goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {}, known: {}, foundBy: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
@@ -134,6 +135,7 @@ export const built = (sim, type) => sim.sites.some((x) => x.type === type && x.d
 export function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
+  if (G.explore) return POIS.every((k) => known(sim, k));
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -831,6 +833,16 @@ export const FX = {
   },
   dropStock(sim, s) { if (s.carry && s.carry.load) { addAll(sim.stock, s.carry.load); s.carry = null; } },
   dropFood(sim, s) { if (s.carry && s.carry.food) { addFood(sim, s.carry.item, s.carry.n); s.carry = null; } },
+  // a plant of a fruit patch (patches.js): up to 4 portions, carried as berries (assumed, not decided:
+  // raspberries, blueberries and bananas are all the stock's berries, a banana hand a portion)
+  pickPatch(sim, s, st) {
+    const q = patchPlant(sim.isl, sim.nav, st.plant); if (!q) return;
+    const b = sim.world.patch[q.id] ?? q.portions, k = Math.min(b, 4);
+    sim.world.patch[q.id] = b - k;
+    if (b - k <= 0) sim.world.patch['~' + q.id] = sim.t + PATCH[q.kind].regrowDays * DAYS;
+    delete sim.world.reserved['f' + q.id];
+    if (s.carry && s.carry.item === 'berries') s.carry.n += k; else if (k) s.carry = { item: 'berries', n: k, food: true };
+  },
   pickBerries(sim, s, st) {
     const b = sim.world.bushes[st.bush] ?? sim.isl.bushes[st.bush].berries;
     const k = Math.min(b, 4); sim.world.bushes[st.bush] = b - k;
@@ -1074,6 +1086,8 @@ function worldHourly(sim) {
   if (lost > 0.5) event(sim, null, 'spoil', lost.toFixed(1) + ' meals worth of food spoiled.');
   // bushes regrow
   for (const k in sim.world.bushes) if (k[0] === 'r' && sim.world.bushes[k] <= sim.t) { const id = +k.slice(1); delete sim.world.bushes[k]; sim.world.bushes[id] = sim.isl.bushes[id].berries; }
+  // and so do the patches' plants (patches.js; ids are two letters and a number, a regrowing one '~' + id)
+  for (const k in sim.world.patch) if (k[0] === '~' && sim.world.patch[k] <= sim.t) { const id = k.slice(1); delete sim.world.patch[k]; delete sim.world.patch[id]; }
   // the grass takes back trodden ground a little each hour; a cell under 2% is grass again
   const keep = Math.pow(1 - TUNE.wearRegrowDay, 1 / 24), wear = sim.world.wear;
   for (const k in wear) { const v = Math.round(wear[k] * keep * 1e4) / 1e4; if (v < 0.02) delete wear[k]; else wear[k] = v; }
@@ -1093,10 +1107,39 @@ export function discover(sim, s) {
     say(sim, s, 'A waterfall! And a pond you could swim in!', 'say');
     s.m.mood = Math.min(100, s.m.mood + 15);
   }
+  // the fruit patches (patches.js): found by whoever comes within SEE_PATCH of one, and known to the
+  // camp once the finder has brought the news back to the fire and told the leader (the CD's phase 2
+  // brief: "Once one of these POIs has been identified, it is made known to the leader")
+  const r = lookR(s), cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
+  for (const p of patchesOf(isl, sim.nav)) {
+    // in sight: within SEE_PATCH, or (a scout) in a cell they look over, so ground a scout has seen is
+    // never ground with a patch on it nobody found (traced on seed 4: bananas 40 m off a scout's way)
+    const inSight = Math.hypot(s.x - p.x, s.z - p.z) <= SEE_PATCH || (r && Math.abs(Math.floor(p.x / 16) - cx) <= r && Math.abs(Math.floor(p.z / 16) - cz) <= r);
+    if (sim.discovered[p.kind] || !inSight) continue;
+    sim.discovered[p.kind] = sim.t; sim.foundBy[p.kind] = s.id;
+    const L = PATCH[p.kind].label;
+    event(sim, s, 'discover', s.name + ' found a patch of ' + L + ', ' + Math.round(Math.hypot(p.x - sim.lay.fire.x, p.z - sim.lay.fire.z)) + ' m from camp.');
+    say(sim, s, p.kind === 'banana' ? 'Bananas! A whole stand of them!' : 'Wild ' + L + '! Loads of them!', 'say');
+    s.m.mood = Math.min(100, s.m.mood + 10);
+  }
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  for (const k in sim.foundBy) {
+    if (sim.known[k] || sim.foundBy[k] !== s.id || (s !== lead && Math.hypot(s.x - sim.lay.fire.x, s.z - sim.lay.fire.z) > 25)) continue;
+    sim.known[k] = sim.t;
+    event(sim, s, 'report', s === lead ? s.name + ' marked the ' + PATCH[k].label + ' on the map.' : s.name + ' told ' + lead.name + ' where the ' + PATCH[k].label + ' are.');
+    if (s !== lead) say(sim, s, 'There are ' + PATCH[k].label + ' out there, I can show you the way.', 'say');
+  }
 }
+// Is a point of interest known to the camp? The pond counts as soon as it is found (as before the
+// patches); a patch once its finder has told the leader.
+export const known = (sim, k) => (k === 'pond' ? !!sim.discovered.pond : !!(sim.known && sim.known[k]));
+// How far round them a settler looks, in 16 m cells: a scout looks about as they go, the cells 32 m
+// round them; the rest see only the cell they are in.
+const lookR = (s) => (s.task && s.task.kind === 'scout' ? 2 : 0);
 function markSeen(sim, s) {
-  const k = Math.floor(s.x / 16) + ',' + Math.floor(s.z / 16);
-  if (!sim.seen[k]) sim.seen[k] = 1;
+  const cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
+  const r = lookR(s);
+  for (let oz = -r; oz <= r; oz++) for (let ox = -r; ox <= r; ox++) { const k = (cx + ox) + ',' + (cz + oz); if (!sim.seen[k]) sim.seen[k] = 1; }
 }
 
 function social(sim) {
@@ -1304,6 +1347,8 @@ export function validateSnap(o) {
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  for (const k of ['patch']) if (o.world[k] != null && (typeof o.world[k] !== 'object' || Array.isArray(o.world[k]))) bad('world.' + k);
+  for (const k of ['known', 'foundBy']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) bad(k);
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
   for (const id in o.world.limbs || {}) { const L = o.world.limbs[id]; if (!L || !Number.isInteger(L.n) || !Array.isArray(L.down) || L.down.some((d) => !d || !Number.isInteger(d.j) || !Array.isArray(d.bucked) || !Array.isArray(d.taken))) bad('limbs'); }
   if (!o.R) bad('random streams');
@@ -1319,6 +1364,7 @@ export function restore(snap) {
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
+  sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all

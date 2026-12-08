@@ -3,7 +3,8 @@
 // Panels are rebuilt from signatures, in parts, never while a pointer is down in them.
 import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LIST, hhmm } from './data.js';
 import { countOf, describe, isLog, LOGS } from './materials.js';
-import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf } from './sim.js';
+import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known } from './sim.js';
+import { POIS, PATCH } from './patches.js';
 import { lessonParam, forecastNeeds } from './brain.js';
 
 const $ = (s) => document.querySelector(s);
@@ -68,6 +69,7 @@ export function makeUI(api) {
       let st = done ? 'done ✓' : !open ? 'waits for ' + G.prereq.filter((p) => !goalDone(sim, p)).map((p) => GOALS[p].label).join(', ') : '';
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
+        else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';

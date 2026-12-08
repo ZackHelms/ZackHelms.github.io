@@ -24,6 +24,8 @@ export const FLORA_JOBS = [
   { key: 'oak', variant: 1, species: 'oak', kind: 'tree', opts: { seed: 2, height: 10 } },
   { key: 'pine', variant: 1, species: 'pine', kind: 'tree', opts: { seed: 2, height: 10 } },
   { key: 'palm', variant: 1, species: 'palm', kind: 'tree', opts: { seed: 2, height: 7.5 } },
+  // the fruit patches (patches.js; zmh-flora v2), each in three states of picking like the bush
+  ...['raspberry', 'blueberry', 'banana'].flatMap((sp) => [1, 0.5, 0].map((fruit, variant) => ({ key: sp, variant, species: sp, kind: 'shrub', opts: { seed: 1, fruit } }))),
 ].map((j, i) => ({ ...j, id: i }));
 
 // One plant, grown and taken down its level-of-detail ladder. The result is plain data (typed

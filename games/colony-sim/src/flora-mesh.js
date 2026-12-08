@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -158,7 +158,9 @@ export function addLeafCard(B, leaf, phase0, ao, material = 'leaf', fold = 0.22)
 }
 
 // A low-poly sphere (an icosahedron split once: 42 vertices, 80 triangles).
-export function addSphere(B, c, r, material, ao, wind) {
+// stretch: { axis: unit vector, k } draws an ellipsoid k times as long along axis (a raspberry, a
+// banana finger); its normals are the ellipsoid's.
+export function addSphere(B, c, r, material, ao, wind, stretch = null) {
   const G = B.group(material);
   const t = (1 + Math.sqrt(5)) / 2;
   let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(norm);
@@ -171,8 +173,14 @@ export function addSphere(B, c, r, material, ao, wind) {
   F = F2;
   const base = [];
   for (const v of V) {
-    const p = [c[0] + v[0] * r, c[1] + v[1] * r, c[2] + v[2] * r];
-    base.push(B.vert(G, p, v, perp(v), Math.atan2(v[2], v[0]) / (2 * Math.PI) + 0.5, v[1] * 0.5 + 0.5, ao(p), wind));
+    let q = v, n = v;
+    if (stretch) {
+      const A = stretch.axis, d = v[0] * A[0] + v[1] * A[1] + v[2] * A[2];
+      q = [v[0] + A[0] * d * (stretch.k - 1), v[1] + A[1] * d * (stretch.k - 1), v[2] + A[2] * d * (stretch.k - 1)];
+      n = norm([v[0] + A[0] * d * (1 / stretch.k - 1), v[1] + A[1] * d * (1 / stretch.k - 1), v[2] + A[2] * d * (1 / stretch.k - 1)]);
+    }
+    const p = [c[0] + q[0] * r, c[1] + q[1] * r, c[2] + q[2] * r];
+    base.push(B.vert(G, p, n, perp(n), Math.atan2(v[2], v[0]) / (2 * Math.PI) + 0.5, v[1] * 0.5 + 0.5, ao(p), wind));
   }
   for (const [a, b, c2] of F) G.idx.push(base[a], base[b], base[c2]);
 }
@@ -193,6 +201,6 @@ export function treeMesh(tree, opts = {}) {
     });
   }
   if (opts.leaves !== false) for (const l of tree.leaves) addLeafCard(B, l, phaseOf(tree.branches[l.branch]), ao, 'leaf', opts.fold ?? 0.22);
-  for (const berry of tree.berries || []) addSphere(B, berry.p, berry.r, 'berry', ao, [berry.flex, phaseOf(tree.branches[berry.branch]), 0.4, berry.phase]);
+  for (const berry of tree.berries || []) addSphere(B, berry.p, berry.r, 'berry', ao, [berry.flex, phaseOf(tree.branches[berry.branch]), 0.4, berry.phase], berry.axis && berry.len !== 1 ? { axis: berry.axis, k: berry.len } : null);
   return B.build();
 }

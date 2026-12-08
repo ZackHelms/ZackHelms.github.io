@@ -378,8 +378,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   const floraT0 = Date.now();
   const grown = await page.waitForFunction(() => { const f = window.__CS.G.R.flora; return f.pending() === 0 || f.failed.length > 0; }, null, { timeout: 180000, polling: 500 }).then(() => Date.now() - floraT0).catch(() => null);
   const fl0 = await page.evaluate(() => { const f = window.__CS.G.R.flora; return { mode: f.mode, ready: f.ready, failed: f.failed, kinds: Object.fromEntries(Object.entries(f.plants).map(([k, v]) => [k, v.filter(Boolean).length])) }; });
-  check('every plant grows in a worker within three minutes, none failing (oak, pine, palm x2; the currant full, half and bare)',
-    grown != null && fl0.mode === 'worker' && fl0.failed.length === 0 && fl0.ready === 9 && fl0.kinds.oak === 2 && fl0.kinds.pine === 2 && fl0.kinds.palm === 2 && fl0.kinds.currant === 3,
+  check('every plant grows in a worker within three minutes, none failing (oak, pine, palm x2; the currant, raspberry, blueberry and banana full, half and bare)',
+    grown != null && fl0.mode === 'worker' && fl0.failed.length === 0 && fl0.ready === 18 && fl0.kinds.oak === 2 && fl0.kinds.pine === 2 && fl0.kinds.palm === 2 && ['currant', 'raspberry', 'blueberry', 'banana'].every((k) => fl0.kinds[k] === 3),
     JSON.stringify({ ms: grown, ...fl0 }), true);
   const plants = await page.evaluate(() => {
     const G = window.__CS.G, R = G.R, F = R.flora, sim = G.sim, isl = sim.isl, k = R.cam, was = { ...k, fly: null };
@@ -395,6 +395,14 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     sim.world.bushes[b.id] = 0; draw({ tx: b.x, tz: b.z, dist: 70 }); const bare = [at('currant', 0), at('currant', 1), at('currant', 2)];
     sim.world.bushes[b.id] = 2; draw({}); const half = [at('currant', 0), at('currant', 1), at('currant', 2)];
     if (had === undefined) delete sim.world.bushes[b.id]; else sim.world.bushes[b.id] = had; draw({});
+    // the fruit patches (patches.js): every plant drawn as its kind, full; one picked bare as the bare one
+    const P = window.__CS.patchesOf(isl, sim.nav), drawnAs = (q) => ['raspberry', 'blueberry', 'banana'].flatMap((key) => [0, 1, 2].filter((v) => (F.inst[F.plants[key][v].id] || []).some((o) => Math.abs(o.x - q.x) < 1e-6 && Math.abs(o.z - q.z) < 1e-6)).map((v) => key + v));
+    const pw = { ...sim.world.patch }, q0 = P[2].plants[0];
+    draw({ tx: P[2].x, tz: P[2].z, dist: 40 }); const patchFull = P.flatMap((p) => p.plants.map((q) => drawnAs(q).join() === q.kind + '0'));
+    // and drawable: every instance's numbers finite (a NaN scale draws nothing, and was how they first shipped unseen)
+    const patchBad = ['raspberry', 'blueberry', 'banana'].flatMap((key) => F.plants[key].flatMap((p) => (F.inst[p.id] || []).filter((o) => ![o.x, o.y, o.z, o.yaw, o.scale, o.tint].every(Number.isFinite)))).length;
+    sim.world.patch[q0.id] = 0; draw({}); const patchBare = drawnAs(q0).join();
+    sim.world.patch = pw; draw({});
     // grass round a grassy target, close and far
     // (at the first site, where the rule about sites can bite; else on grass 20-60 m from camp)
     let gx = isl.camp.x, gz = isl.camp.z;
@@ -419,7 +427,7 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const px = c2.getContext('2d').getImageData(0, 0, 48, 48).data; let m = 0, m2 = 0; for (let i = 0; i < px.length; i += 4) { const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; m += l; m2 += l * l; }
     m /= px.length / 4; const sandStd = Math.sqrt(Math.max(0, m2 / (px.length / 4) - m * m));
     return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, ledges: isl.ledges.length, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
-      defLod: def.flora.instances, farLod: far.flora.instances, bare, half, blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
+      defLod: def.flora.instances, farLod: far.flora.instances, bare, half, patchFull: [patchFull.filter(Boolean).length, patchFull.length], patchBare, patchBad, patchKinds: P.map((p) => p.kind + ':' + p.plants.length), blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length };
   });
   check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks, stumps and rock ledges are zmh-materials meshes',
     plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.ledges > 0 && plants.mat.ledges === plants.ledges && plants.mat.ledgesUp === plants.ledges && plants.mat.failed.length === 0,
@@ -524,6 +532,8 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     plants.defLod.filter((n) => n > 0).length >= 2 && plants.farLod[3] > 0 && plants.farLod[0] + plants.farLod[1] + plants.farLod[2] === 0, JSON.stringify({ def: plants.defLod, far: plants.farLod }), true);
   check('a bush picked bare is drawn as the bare currant, one with 2 portions left as the half-picked one',
     plants.bare.join() === 'false,false,true' && plants.half.join() === 'false,true,false', JSON.stringify({ bare: plants.bare, half: plants.half }), true);
+  check('the fruit patches: every raspberry, blueberry and banana plant drawn as zmh-flora’s own plant of its kind, full; one picked bare as the bare one',
+    plants.patchFull[0] === plants.patchFull[1] && plants.patchFull[1] === 19 && plants.patchBare === 'banana2' && plants.patchBad === 0, JSON.stringify({ full: plants.patchFull, bare: plants.patchBare, bad: plants.patchBad, kinds: plants.patchKinds }), true);
   check('grass blades close in (on grass cover only, none within 3.2 m of a site), none at the default 70 m camera',
     plants.blades > 10000 && plants.cells > 50 && plants.onSite === 0 && plants.notGrass === 0 && plants.farGrass === 0,
     JSON.stringify({ blades: plants.blades, cells: plants.cells, onSite: plants.onSite, notGrass: plants.notGrass, farGrass: plants.farGrass, sites: plants.sites }), true);

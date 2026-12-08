@@ -522,7 +522,12 @@ and every call made for them: `.claude/colony-sim.md`.
      `.claude/colony-sim.md` § The pier).
   5. **Exploring for the four points of interest**: fresh water and a patch each of raspberries,
      blueberries and bananas (zmh-flora); the waterfall and the cave too, outside the four; each one
-     found goes to the leader.
+     found goes to the leader (*done 2026-12-07*: zmh-flora v2's raspberry, blueberry and banana
+     first; three patches placed on every island; the hunters scout unseen ground once the crate has
+     landed and the leader has put exploring on the board; a patch found is known once its finder
+     has told the leader at the fire; foragers pick known patches when the bushes near camp are bare;
+     the waterfall counts with the pond, and the cave is left to CS-6, where caves are;
+     `.claude/colony-sim.md` § Exploring).
   6. **Paths to them**: clear limbs and bushes, till, rake, gravel, tamp, logs along both edges.
   7. **Buckets** of planks and rope, carrying drinking water to camp.
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled

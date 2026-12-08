@@ -1,9 +1,9 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
-// shrub.mjs - grow a multi-stemmed shrub (red currant): a fan of stems from a crown at ground
+// shrub.mjs - grow a multi-stemmed shrub (red currant, raspberry, blueberry): a fan of stems from a crown at ground
 // level, side shoots (spurs) along them, leaves, and hanging strigs of berries. Same skeleton shape
 // as lib/tree.mjs; the stems are order 1 (on a short order-0 crown), spurs order 2, strig stalks
 // order 3. Berries are returned as a list so a host can hide the eaten ones: strig by strig, the
@@ -56,16 +56,32 @@ export function growShrub(name = 'currant', opts = {}) {
       grow(madd(a.p, d, a.r * 0.4), d, L * R.range(0.18, 0.32), Math.max(0.0035, a.r * 0.5), 0.0025, 2, st.id, hb.segs[1], -0.2, 0.15, a.flex, st.phase + R.range(-0.3, 0.3), st.id);
     }
   }
-  // strigs: short stalks hanging from spurs on the older wood under the leaves
+  // strigs: short stalks hanging from spurs on the older wood under the leaves (a currant), or
+  // nearer the shoot tips (habit.fruitAt, the span of the stem they hang from: a blueberry's
+  // racemes, a raspberry's clusters)
   const berries = [];
-  const nStrig = opts.strigs ?? hb.strigs;
+  const nStrig = opts.strigs ?? hb.strigs, [t0, t1] = hb.fruitAt || [0.35, 0.7];
   for (let i = 0; i < nStrig; i++) {
-    const st = stems[(i * 3 + 1) % stems.length], t = R.range(0.35, 0.7), a = alongBranch(st, t);
-    const out = norm([a.p[0], 0, a.p[2]]);
+    const st = stems[(i * 3 + 1) % stems.length], t = R.range(t0, t1), a = alongBranch(st, t);
+    const out = norm([a.p[0] || 1e-6, 0, a.p[2]]);
+    const n = kb.fruitsPerCluster;
+    if (kb.fruit === 'aggregate') {
+      // one fruit on each stalk, the stalks fanning out from a point and nodding, the fruit hanging
+      // from its stalk's end along it (an ellipsoid habit.fruitLen times as long as it is wide)
+      for (let b = 0; b < n; b++) {
+        const sd = rotate(perp(a.d), a.d, b * 2.4 + R.range(-0.3, 0.3));
+        const dir = norm(add(add(scale(out, 0.55), scale(sd, 0.6)), [0, -0.55 - 0.3 * (b / n), 0]));
+        const L = (kb.clusterCm / 100) * R.range(0.25, 0.45);
+        const sg = grow(madd(a.p, out, a.r), dir, L, 0.0016, 0.0012, 3, st.id, 2, -0.5, 0.05, a.flex, st.phase, st.limb);
+        const tip = sg.nodes[sg.nodes.length - 1], prev = sg.nodes[sg.nodes.length - 2];
+        const ax = norm(add(tip.p, scale(prev.p, -1))), r = (kb.fruitMm / 2000) * R.range(0.88, 1.1), k2 = hb.fruitLen ?? 1;
+        berries.push({ p: madd(tip.p, ax, r * k2 * 0.9), r, axis: ax, len: k2, branch: sg.id, strig: i, index: b, flex: tip.flex, phase: R.range(0, 6.28) });
+      }
+      continue;
+    }
     const dir = norm(add(scale(out, 0.5), [0, -1, 0]));
     const L = (kb.clusterCm / 100) * R.range(0.85, 1.15);
     const sg = grow(madd(a.p, out, a.r), dir, L, 0.0012, 0.0009, 3, st.id, 3, -0.3, 0.05, a.flex, st.phase, st.limb);
-    const n = kb.fruitsPerCluster;
     for (let b = 0; b < n; b++) {
       const q = alongBranch(sg, 0.15 + 0.85 * (b / Math.max(1, n - 1)));
       const sd = rotate(perp(q.d), q.d, b * 2.4);

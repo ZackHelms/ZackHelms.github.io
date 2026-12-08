@@ -451,6 +451,7 @@ listed under § Calls made while building.
 | `src/boat.js` | the rowboat in the island's world (§ The rowboat): where trips go and beach (`boatPath`), the boat's pose on each leg (`boatPose`), the seats, the passengers' way out, the boat's deck for a walker (`deckAt`), the frames the rower, passengers and oars are drawn in, the swell |
 | `src/boat-rowboat.js` | **vendored, do not edit**: zmh-3d's boats kit `boats/lib/rowboat.mjs` (skill `zmh-3d:boats`, library `library/3d/rowboat.md`): the 14 ft rowboat and its oars as meshes, `ROWBOAT` (seats, oarlocks, oar), `hullAt`, `oarFrame`. Its one import is the hand tools' mesh builder (`handtools-mesh.js`) |
 | `tools/vendor-boats.mjs` | copies the boats kit into `src/boat-rowboat.js` |
+| `src/patches.js` | the fruit patches, phase 2's points of interest: where on this island a raspberry, a blueberry and a banana patch grow (`patchesOf`, seeded and cached per island) and their plants (`patchPlant`), with `PATCH` (how many plants, how far apart, portions and regrowth) and `POIS` (the four the exploring goal counts) (§ Exploring) |
 | `src/pier.js` | the pier off the landing beach: where it goes on this island (`pierPlan`), its parts in the order they go up (`pierParts`, `partsOf` and `shownOf` for every site), its deck as far as the planks are laid (`deckEnd`, `deckTop`) and its ladder as zmh-anim's passes see it (`ladderOf`) (§ The pier) |
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
@@ -1502,6 +1503,69 @@ db7140f).
   (no deck, stringers sunk, never down the ladder, no root, a shallow catch, a driver standing too
   far); the drive's pier row (none of its parts at the start, half at half, all done with lashings, the
   beach's picture changed; planks in storage drawn one a plank).
+
+### Exploring: the four points of interest (2026-12-07)
+Step 5 of the CD's phase 2 brief: explore "to identify points of interest, like freshwater pond,
+waterfall, cave, clusters of harvestable food sources (lets have a few varieties: raspberry bushes,
+blueberries, bananas)"; "Once one of these POIs has been identified, it is made known to the leader".
+Built plugin first: zmh-flora v2 (zmhstudio 95be0cb) added the raspberry, the blueberry and the banana
+plant, each from a KB article, and 4377d9a their far levels; vendored unchanged (`src/flora-banana.js`
+is new).
+- **The four** (`patches.js POIS`): fresh water (the pond under the waterfall, found as before, phase
+  1's exploring left as it was) and a patch each of raspberries, blueberries and bananas. The cave is
+  not on the island yet; it is backlog CS-6's.
+- **Where** (`patchesOf`, seeded from the island, cached per island): raspberries on open grass within
+  8 m of the forest edge 110-320 m from camp, blueberries on the highest open grass 180-450 m out, bananas on
+  grass or forest 6-30 m from the river or the pond 120-450 m out; every patch 80 m from the others and
+  the pond; 8, 6 and 5 plants (`PATCH`), each on walkable land, apart, off the trunks. Seeds 1-10 all
+  have all three. Seed 1: raspberries 152 m from the fire, bananas 387, blueberries 420.
+- **Found and told** (`sim.js discover`): whoever comes within `SEE_PATCH` (35 m) of a patch finds it,
+  or a scout who looks over the cell it is in; an event and a line ("Wild raspberries! Loads of
+  them!"). It is **known** to the camp (`sim.known`, which the goal counts) once the finder is back
+  within 25 m of the fire and tells the leader ("X told Ada where the raspberries are"); the leader
+  knows at once. The pond still counts as known when found.
+- **The goal**: once the call's crate has landed, the leader puts "Explore the island" on the goals
+  board, once (`offerExplore`); the board shows "N / 4 found" and what. Done when all four are known.
+- **Scouting** (`makeTask` `scout`, `scoutPlan`): the hunters (two at a time at most) set out between
+  6 and 9 with food in hand, to up to three points 90 m apart on a 24 m lattice 70-480 m out, each
+  the one with the most unseen 16 m cells within 40 m (counting what the earlier legs will show as
+  seen), first in a sector that turns by the golden angle every trip (the second hunter's opposite),
+  a round trip of at most 1.3 km as the crow flies, never where the other scout is bound; a look
+  round at each and back to the fire to tell the leader. A scout marks the cells 32 m round them as
+  seen as they go (`markSeen`; others only the cell they are in).
+- **Picking** (`makeTask` `forage`, FX `pickPatch`): with no bush within 260 m of the fire left to
+  pick, a forager goes to the nearest known patch with fruit and picks three of its plants (up to 4
+  portions each, carried as berries); a plant picked bare regrows in `regrowDays` (4, 4, 10 for
+  bananas). Kept in `world.patch` (portions left, and a regrowing plant's time as `'~' + id`).
+- **Drawn** (`render.js`): zmh-flora's plants grown in the worker full, half picked and bare
+  (`flora-host.js FLORA_JOBS`, 9 more jobs), each plant drawn as its state of picking, a box where a
+  plant has not grown yet; its yaw, size and tint hashed from its whole id. Two things found looking
+  at it in the game: the first hash read the plant's number as `+id.slice(1)`, which went NaN when
+  the ids became two letters, and a NaN scale draws nothing (every patch was invisible while every
+  check that counted instances passed; the drive row now requires finite instances); and the
+  banana's far levels were scattered squares, zmh-flora's LOD1 keeping one strip in six, fixed
+  upstream (zmhstudio 4377d9a: a species may keep every leaf and card LOD2 blade by blade) and
+  vendored.
+- **Assumed, not decided**: which ground each kind grows on, how far out, and how many plants; the
+  waterfall counted with the pond; the cave left to CS-6; the hunters scout (two at most, in the
+  morning); a patch known only once told at the fire; three plants a trip; raspberries, blueberries
+  and bananas all stored as berries (a hand of bananas a portion); regrowth times.
+- **Measured** (whole games, seeds 1-6, the scratch runner `explseeds.mjs` of 2026-12-07): the
+  leader offers the goal on day 11-19 (when the crate lands) and all four are known 4.7-16 days later
+  (seed 1: day 19.1 to 23.9, 8 trips; seed 4, the slowest: 12.5 to 28.6, 17 trips). The raspberries,
+  nearest, are often found by chance in phase 1 (seed 1: day 7, by the hunter on a food run). Before a
+  scout's look counted for finding, seed 4 saw its bananas 40 m off a scout's way and never found them
+  in 60 days.
+- **Tests**: `test-sim.mjs` section `explore` (9 rows: three patches on seeds 1-10 on their ground;
+  found within SEE_PATCH and known once told at the fire, not from further off, a scout finding one
+  in a cell they look over; the goal offered once after the crate and done with all four; a phase 2
+  camp's hunters scout and learn all four within 30 days, no two bound for the same ground; foraging
+  three plants of a known patch, and a bare plant regrowing; a save mid-scout and one from before the
+  patches), negative-tested (told at once, seen from further off, offered before the crate, the
+  goal short of the pond, scouts heading anywhere, looking at only their own cell, nothing picked, one
+  plant a trip, no regrowth, no restore defaults, the spacing rule; a scout's look ignored); the
+  drive's plant rows (all 18 plants grown; every patch plant drawn as its kind with finite numbers,
+  one picked bare as the bare plant).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

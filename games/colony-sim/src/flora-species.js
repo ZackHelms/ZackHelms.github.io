@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16,7 +16,7 @@
 //   maps   - which texture recipe (lib/textures.mjs) draws its leaves and bark.
 // Sizes are metres unless a key says cm or mm. Colours are display-encoded (sRGB) 0-255.
 
-export const FLORA_VERSION = 1;
+export const FLORA_VERSION = 2;
 
 export const TREES = Object.freeze({
   oak: {
@@ -134,6 +134,43 @@ export const SHRUBS = Object.freeze({
     },
     underRGB: [140, 160, 120],
     habit: { strigs: 6, segs: [6, 3], leafWidth: 1.0, petioleCm: 4, sideShoots: 5 },
+  },
+  raspberry: {
+    name: 'raspberry', title: 'Raspberry', latin: 'Rubus idaeus', article: 'flora/shrubs/raspberry.md',
+    kb: {
+      height: 1.6, spread: 0.9, stemCount: 12, stemAngle: 8, droop: -0.4, leafShape: 'ovate-serrate', leafCm: 7,
+      leafRGB: [62, 104, 44], stemDark: [110, 84, 72], stemLight: [120, 140, 70], fruit: 'aggregate',
+      fruitMm: 14, fruitsPerCluster: 5, clusterCm: 8, fruitRGB: [186, 28, 56],
+    },
+    underRGB: [196, 204, 188],
+    // the fruits at the tips of the side shoots on the canes' upper half, one conical fruit a stalk,
+    // drawn as an ellipsoid 1.25 times as long as it is wide (fruitLen)
+    habit: { strigs: 7, segs: [7, 3], leafWidth: 0.62, petioleCm: 1, sideShoots: 4, fruitAt: [0.55, 0.92], fruitLen: 1.25 },
+  },
+  blueberry: {
+    name: 'blueberry', title: 'Highbush blueberry', latin: 'Vaccinium corymbosum', article: 'flora/shrubs/blueberry.md',
+    kb: {
+      height: 1.7, spread: 1.5, stemCount: 14, stemAngle: 22, droop: -0.1, leafShape: 'elliptic', leafCm: 5,
+      leafRGB: [74, 112, 76], stemDark: [104, 88, 80], stemLight: [150, 70, 52], fruit: 'berry-strig',
+      fruitMm: 11, fruitsPerCluster: 8, clusterCm: 5, fruitRGB: [62, 72, 128],
+    },
+    underRGB: [140, 160, 140],
+    // the racemes at and under the shoot tips (fruitAt), not on the old wood as on a currant
+    habit: { strigs: 9, segs: [6, 3], leafWidth: 0.55, petioleCm: 0.4, sideShoots: 7, fruitAt: [0.6, 0.95] },
+  },
+  banana: {
+    name: 'banana', title: 'Banana', latin: 'Musa acuminata', article: 'flora/herbs/banana.md', form: 'banana',
+    kb: {
+      height: 4.0, stemHeight: 2.4, stemCm: 22, leafCount: 10, bladeLength: 2.0, bladeWidth: 0.55, petiole: 0.45,
+      leafShape: 'strip', leafRGB: [70, 130, 46], stemDark: [78, 72, 44], stemLight: [120, 140, 70], fruit: 'bunch',
+      hands: 7, fingersPerHand: 14, fingerCm: 16, fingerMm: 35, fruitRGB: [150, 168, 60],
+    },
+    underRGB: [120, 160, 96],
+    // the blade torn into strips along its veins (strips a side), the oldest leaves hanging
+    // lod: a blade is one leaf cut into strips, so the far levels keep every strip (LOD1) and gather
+    // them blade by blade (LOD2); thinning strips one in six leaves scattered squares (Colony Sim,
+    // 2026-12-08)
+    habit: { strips: 14, segs: [8], leafWidth: 1.0, petioleCm: 0, lod: { keep: 1, clusterBy: 'branch' } },
   },
 });
 

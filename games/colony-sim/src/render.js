@@ -11,6 +11,7 @@ import { CELL, COVER, heightAt, standAt } from './island-terrain.js';
 import { WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, waterMesh, seaDepthTexels } from './island-water.js';
 import { BUILDINGS } from './data.js';
 import { stairTreads, STAIR } from './steps.js';
+import { patchesOf, PATCH } from './patches.js';
 import { ZMH_SKY, SKY_DATA, ZMH_SKY_WEBGL } from './sky.js';
 import { DAY, built } from './sim.js';
 import { lookColors } from './anim-figure.js';
@@ -643,6 +644,18 @@ export function makeRenderer(canvas, isl) {
       matCount.ledgesUp = 0;
       for (const [key, id] of MT.meshes) if (/^(rock|stump)\d|^klogs|^ledge:/.test(key)) { const l = MI.stat.get(id) || []; MT.gl.setInstances(id, l); if (key.startsWith('ledge:')) matCount.ledgesUp += l.length; }
     }
+    // the fruit patches (patches.js): zmh-flora's raspberry, blueberry and banana in their state of
+    // picking (full, some picked, bare)
+    for (const pt of sim ? patchesOf(isl, sim.nav) : []) for (const q of pt.plants) {
+      const y = heightAt(isl, q.x, q.z), n = W2.patch?.[q.id] ?? q.portions, P = PATCH[q.kind];
+      // its look (yaw, size, tint) hashed from its whole id, which never moves
+      let h = 0; for (let i = 0; i < q.id.length; i++) h = (h * 31 + q.id.charCodeAt(i)) % 9973;
+      h %= 97;
+      const p = FL.plants[q.kind]?.[n >= P.portions * 0.6 ? 0 : n >= 1 ? 1 : 2];
+      if (p) { (inst[p.id] ??= []).push({ x: q.x, y: y - 0.05, z: q.z, yaw: h * 0.0648, scale: 0.9 + (h % 5) * 0.05, tint: (h * 0.618) % 1 }); continue; }
+      const tall = q.kind === 'banana' ? 3.5 : 1.5;
+      box(S, q.x, y, q.z, q.kind === 'banana' ? 0.3 : 1, tall, q.kind === 'banana' ? 0.3 : 1, 0, [0.18, 0.36, 0.14]);
+    }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
     // pruned trees nothing draws or waits for any more give their memory back
@@ -816,7 +829,7 @@ export function makeRenderer(canvas, isl) {
     const rt = performance.now() / 1000;
     updateFalls(sim, rt);
     const atTree = Object.keys(sim.world.reserved || {}).filter((k) => k[0] === 't').sort().join();
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.patch || {}) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
     // camera

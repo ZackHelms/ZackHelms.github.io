@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -17,6 +17,7 @@ import { grassMesh, grassPatch } from './flora-grass.js';
 import { growTree } from './flora-tree.js';
 import { growPalm } from './flora-palm.js';
 import { growShrub } from './flora-shrub.js';
+import { growBanana } from './flora-banana.js';
 import { treeMesh } from './flora-mesh.js';
 import { barkMaps, leafMaps } from './flora-textures.js';
 
@@ -70,7 +71,7 @@ export function shrubMaps(name, seed = 1) {
   const key = `shrub:${name}:${seed}`;
   if (mapCache.has(key)) return mapCache.get(key);
   const S = SHRUBS[name], kb = S.kb;
-  const leaf = leafMaps(kb.leafShape, { color: kb.leafRGB, seed, petiole: S.habit.petioleCm / (S.habit.petioleCm + kb.leafCm), roughness: 0.6, translucency: 0.55 });
+  const leaf = leafMaps(kb.leafShape, { color: kb.leafRGB, seed, petiole: S.habit.petioleCm ? S.habit.petioleCm / (S.habit.petioleCm + kb.leafCm) : 0, roughness: 0.6, translucency: 0.55 });
   const under = lin(S.underRGB), top = lin(kb.leafRGB);
   const m = {
     bark: { ...barkMaps('smooth', { dark: kb.stemDark, light: kb.stemLight, seed, w: 128, h: 256 }), kind: 1 },
@@ -100,11 +101,12 @@ export function makeGrass(name = 'meadow', opts = {}) {
 // opts.fruit: the share of the berries still on the bush, 0..1 (default 1). The last berry of each
 // strig goes first, as picking takes them, so a host can show a bush being stripped.
 export function makeShrub(name = 'currant', opts = {}) {
-  const grown = growShrub(name, opts);
+  const grown = SHRUBS[name]?.form === 'banana' ? growBanana(opts) : growShrub(name, opts);
   const keep = Math.round(grown.berries.length * Math.max(0, Math.min(1, opts.fruit ?? 1)));
   const sh = keep === grown.berries.length ? grown : { ...grown, berries: grown.berries.slice(0, keep), info: { ...grown.info, berryCount: keep } };
   const barkMaterial = () => 'bark';
-  return { ...sh, lod0: treeMesh(sh, { flare: false, barkMaterial, sides: (b) => (b.order >= 2 ? 3 : 5) }), barkMaterial, materials: shrubMaps(name, opts.mapSeed ?? 1) };
+  const sides = SHRUBS[name]?.form === 'banana' ? (b) => (b.order === 0 ? 10 : 4) : (b) => (b.order >= 2 ? 3 : 5);
+  return { ...sh, lod0: treeMesh(sh, { flare: false, barkMaterial, sides, fold: SHRUBS[name]?.form === 'banana' ? 0.05 : undefined }), barkMaterial, materials: shrubMaps(name, opts.mapSeed ?? 1), lod: SHRUBS[name]?.habit?.lod };
 }
 
 export function makeTree(name, opts = {}) {

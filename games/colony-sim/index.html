@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 00:01 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 00:54 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, partsAt, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, acrossOf, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1086,6 +1086,78 @@ stairLinks = function stairLinks(F, id = 0) {
     const P = passPlace(name, at, F.yaw, 1, flight);
     return { id: id * 2 + k, site: id, name, from: { x: P.start.x, z: P.start.z }, to: { x: P.end.x, z: P.end.z }, g: (P.period + PASS_EFFORT[name]) * m };
   });
+}
+
+}
+/* ===== patches.js ===== */
+{
+// patches.js - the island's three patches of fruit, points of interest for phase 2's exploring
+// (the CD's phase 2 brief, 2026-12-07: "clusters of harvestable food sources... raspberry bushes,
+// blueberries, bananas"; with fresh water, the four points of interest). Where each patch is on this
+// island and the plants in it, a pure function of the island (so nothing about placement is saved;
+// what has been picked is, in sim.world.patch). The plants are zmh-flora's raspberry, blueberry and
+// banana (flora v2), drawn by render.js.
+//
+// Assumed, not decided (Colony Sim's placement, like steps.js and pier.js): raspberries on grass at a
+// forest edge 110-320 m from camp; blueberries on the highest open grass 180-450 m out; bananas on
+// wet ground 6-30 m from the river or the pond, 120-450 m out; every patch at least 80 m from the
+// others and from the pond; 8, 6 and 5 plants in a patch, within 9-10 m of its middle.
+
+
+
+PATCH = Object.freeze({
+  raspberry: { label: 'raspberries', plants: 8, spread: 9, apart: 2.2, portions: 4, regrowDays: 4, near: [110, 320] },
+  blueberry: { label: 'blueberries', plants: 6, spread: 9, apart: 2.6, portions: 4, regrowDays: 4, near: [180, 450] },
+  banana: { label: 'bananas', plants: 5, spread: 10, apart: 3.5, portions: 6, regrowDays: 10, near: [120, 450] },
+});
+PATCH_KINDS = Object.freeze(Object.keys(PATCH));
+// the four points of interest the exploring goal looks for: fresh water and the three patches
+POIS = Object.freeze(['pond', ...PATCH_KINDS]);
+SEE_PATCH = 35;       // metres: a patch is found by anyone who comes this close
+
+const cache = new WeakMap();
+// [{ kind, x, z, plants: [{ id, kind, x, z, portions }] }] for this island, in PATCH_KINDS order;
+// a kind with nowhere to go is left out.
+patchesOf = function patchesOf(isl, nav) {
+  if (cache.has(isl)) return cache.get(isl);
+  const R = makeRng(isl.seed).stream('patches'), C = isl.CELL, cam = isl.camp, out = [];
+  const cov = (x, z) => { const cx = Math.floor(x / C), cz = Math.floor(z / C); return cx < 0 || cz < 0 || cx >= isl.W || cz >= isl.H ? COVER.SEA : isl.cover[cz * isl.W + cx]; };
+  const hAt = (x, z) => isl.h[Math.min(isl.H - 1, Math.max(0, Math.floor(z / C))) * isl.W + Math.min(isl.W - 1, Math.max(0, Math.floor(x / C)))];
+  const walk = (x, z) => { const c = nav.cellOf(x, z); return c >= 0 && nav.comp[c] === nav.main && Number.isFinite(nav.base[c]); };
+  const near = (x, z, k, r) => { for (let a = 0; a < 8; a++) if (cov(x + Math.cos(a * 0.785) * r, z + Math.sin(a * 0.785) * r) === k) return true; return false; };
+  const water = (x, z) => Math.min(Math.hypot(x - isl.pond.x, z - isl.pond.z) - isl.pond.r, ...isl.river.map((p) => Math.hypot(x - p.x, z - p.z)));
+  const taken = [{ x: isl.pond.x, z: isl.pond.z }];
+  for (const kind of PATCH_KINDS) {
+    const P = PATCH[kind], cand = [];
+    for (let z = 3; z < isl.H * C; z += 6) for (let x = 3; x < isl.W * C; x += 6) {
+      const d = Math.hypot(x - cam.x, z - cam.z), k = cov(x, z);
+      if (d < P.near[0] || d > P.near[1] || !walk(x, z) || taken.some((t) => Math.hypot(t.x - x, t.z - z) < 80)) continue;
+      if (kind === 'raspberry' && !(k === COVER.GRASS && near(x, z, COVER.FOREST, 8))) continue;
+      if (kind === 'blueberry' && k !== COVER.GRASS) continue;
+      if (kind === 'banana') { const w = water(x, z); if (!(k === COVER.GRASS || k === COVER.FOREST) || w < 6 || w > 30) continue; }
+      if (water(x, z) < 6) continue;
+      cand.push({ x, z, score: kind === 'blueberry' ? hAt(x, z) : R.next() });
+    }
+    if (!cand.length) continue;
+    cand.sort((a, b) => b.score - a.score);
+    const at = cand[Math.floor(R.next() * Math.min(cand.length, kind === 'blueberry' ? 12 : 40))];
+    taken.push(at);
+    const plants = [];
+    for (let t = 0; t < 400 && plants.length < P.plants; t++) {
+      const a = R.range(0, 2 * Math.PI), r = P.spread * Math.sqrt(R.next()), x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r;
+      if (!walk(x, z) || water(x, z) < 3 || cov(x, z) === COVER.CLIFF) continue;
+      if (plants.some((p) => Math.hypot(p.x - x, p.z - z) < P.apart) || isl.trees.some((tr) => Math.abs(tr.x - x) < 2 && Math.abs(tr.z - z) < 2 && Math.hypot(tr.x - x, tr.z - z) < 1.6)) continue;
+      plants.push({ id: kind.slice(0, 2) + plants.length, kind, x, z, portions: P.portions });
+    }
+    out.push({ kind, x: at.x, z: at.z, plants });
+  }
+  cache.set(isl, out);
+  return out;
+}
+// every plant of every patch, by id
+patchPlant = function patchPlant(isl, nav, id) {
+  for (const p of patchesOf(isl, nav)) for (const q of p.plants) if (q.id === id) return q;
+  return null;
 }
 
 }
@@ -3892,6 +3964,10 @@ GOALS = {
   // not on the board at first: the leader puts it there once the call's crate has landed with the
   // sledgehammer, the saws and the planer (the CD's phase 2 brief, 2026-12-07: a pier with a ladder)
   pier: { label: 'Pier with a ladder', builds: ['pier'], prereq: ['toolbench'] },
+  // not on the board at first: the leader puts it there once the call's crate has landed (the CD's
+  // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
+  // done when all four are known (patches.js POIS)
+  explore: { label: 'Explore the island', explore: true, prereq: [] },
 };
 DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
@@ -3936,6 +4012,7 @@ LEARNED = {
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
 
 
 
@@ -4077,7 +4154,7 @@ function refuse(sim, s, key) {
 function ensureSites(sim) {
   let opened = 0;
   for (const g of sim.goals) {
-    const G = GOALS[g]; if (!G || G.food || goalDone(sim, g)) continue;
+    const G = GOALS[g]; if (!G || G.food || G.explore || goalDone(sim, g)) continue;
     if (!goalOpen(sim, g)) continue;
     const have = sim.sites.filter((x) => x.goal === g);
     const want = {}; for (const b of G.builds) want[b] = (want[b] || 0) + 1;
@@ -4113,7 +4190,7 @@ function shortfall(sim) {
   const need = {};
   for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
-  const next = sim.goals.find((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
+  const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
   const avail = { ...sim.stock };
   for (const p of sim.piles) addAll(avail, p.load);
@@ -4149,12 +4226,23 @@ const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 leaderTick = function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
+  offerExplore(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
 // Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
 // once (taken off, it stays off; the CD can put it back), if this island has a flight there.
+// Once the call's crate has landed, the leader puts exploring the island on the goals board, once
+// (the CD's phase 2 brief: "others can explore for... POIs"), unless all four are known already.
+function offerExplore(sim) {
+  if (sim.exploreOffered || !sim.tools.sledge || sim.goals.includes('explore') || goalDone(sim, 'explore')) return;
+  sim.exploreOffered = sim.t;
+  sim.goals.push('explore');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
+}
 function offerSteps(sim) {
   if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
   sim.stepsOffered = sim.t;
@@ -4232,8 +4320,13 @@ nextWork = function nextWork(sim, s, o = {}) {
     // not decided: the hunter, every LOOKOUT_DAYS, with food in hand)
     const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
     const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
+    // phase 2's exploring goal (the CD's brief): the hunters set out in the morning to look over ground
+    // nobody has seen, two at most at a time (assumed, not decided)
+    const scout = sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h >= 6 && h < 9
+      && sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').length < 2;
     return pick(
       [explore, 'explore'],
+      [scout, 'scout'],
       [lookout, 'lookout'],
       [food < target + 4, foodJob()],
       [sh.stone > 0, 'gather'],
@@ -4276,7 +4369,7 @@ LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -4422,7 +4515,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'tidy': {
-      const p = nearest(sim.piles, s, (q) => !sim.world.reserved['p' + q.id]);
+      const p = nearest(sim.piles, s, (q) => !sim.world.reserved['f' + q.id]);
       if (!p) return null;
       sim.world.reserved['p' + p.id] = s.id;
       S.push(go(p, 'walk to the loose ' + describe(p.load)), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
@@ -4432,7 +4525,22 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
     }
     case 'forage': {
       const bush = nearest(sim.isl.bushes, fire, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id] && dist(b, fire) < 260);
-      if (!bush) return null;
+      if (!bush) {
+        // the bushes near camp picked bare: a known fruit patch, up to three of its plants in one trip
+        // (patches.js; assumed, not decided: the nearest known patch with fruit, three plants a trip)
+        const pk = patchesOf(sim.isl, sim.nav).filter((p) => known(sim, p.kind))
+          .map((p) => ({ p, ripe: p.plants.filter((q) => (sim.world.patch[q.id] ?? q.portions) >= 2 && !sim.world.reserved['f' + q.id]) }))
+          .filter((o) => o.ripe.length).sort((a, b) => dist(a.p, fire) - dist(b.p, fire))[0];
+        if (!pk) return null;
+        const take = pk.ripe.slice(0, 3), knife = toolFree(sim, 'knife', s) ? 'knife' : null;
+        for (const q of take) {
+          sim.world.reserved['f' + q.id] = s.id;
+          S.push(go(nearestPassable(sim.nav, q), 'walk to the ' + PATCH[q.kind].label), work('forage', 20, 'pick ' + PATCH[q.kind].label, { tool: knife, optTool: true, attr: 'DEX', fx: 'pickPatch', plant: q.id, face: q, role: 'hunter' }));
+        }
+        S.push(go(lay.food, 'carry them to the food store'), work('drop', 1, 'store them', { fx: 'dropFood', outdoor: false, meters: [] }));
+        T.keepCarry = true;
+        break;
+      }
       sim.world.reserved['b' + bush.id] = s.id;
       S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 20, 'pick berries', { tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, attr: 'DEX', fx: 'pickBerries', bush: bush.id, face: bush, role: 'hunter' }),
         go(lay.food, 'carry them to the food store'), work('drop', 1, 'store them', { fx: 'dropFood', outdoor: false, meters: [] }));
@@ -4573,6 +4681,15 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       S.push(go(foot, 'walk to the foot of the steps'), go(top, 'climb the steps'), work('look', 20, 'look out over the island', { fx: 'lookout', outdoor: true, meters: [] }), go(fire, 'walk back to camp'));
       break;
     }
+    case 'scout': {
+      const W = scoutPlan(sim, s);
+      if (!W.length) return null;
+      sim.scoutTrips = (sim.scoutTrips || 0) + 1;
+      const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+      for (const w of W) S.push(go(w, 'explore ground nobody has seen'), work('look', 12, 'look around', { fx: 'look', outdoor: true, meters: [] }));
+      S.push(go(fire, 'walk back to camp' + (lead !== s ? ' to tell ' + lead.name : '')));
+      break;
+    }
     case 'explore': {
       const p = sim.isl.pond, toward = nearestPassable(sim.nav, { x: p.x + (fire.x - p.x) * 0.06, z: p.z + (fire.z - p.z) * 0.06 });
       S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }),
@@ -4590,6 +4707,49 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
 // post lashed to its cap, the ladder bored with the brace, a log set or a plank nailed down (zmh-anim's
 // build, its bench and nail left out: the work is the pier). Null when the part is waiting on
 // materials or the tool is taken.
+/* ------------------------------ scouting ------------------------------ */
+// Where a scout goes (phase 2's exploring goal): up to three points, SCOUT_APART apart, over ground nobody has seen
+// (sim.seen, 16 m cells; a scout marks 32 m round them as they go), each the passable point on a 24 m
+// lattice with the most unseen cells within 40 m, in a sector that turns by the golden angle every
+// trip so trips fan out round the camp, the whole round trip at most SCOUT_REACH as the crow flies.
+// Empty when nothing is left unseen in reach.
+const SCOUT_REACH = 1300, SCOUT_RING = [70, 480], SCOUT_LEGS = 3, SCOUT_APART = 90;
+function scoutPlan(sim, s) {
+  const isl = sim.isl, fire = sim.lay.fire, nav = sim.nav, seen = sim.seen;
+  const heading = (sim.scoutTrips || 0) * 2.39996 + (s.id % 2) * Math.PI;
+  const will = new Set();   // cells the legs chosen so far will show
+  const cells = (x, z, f) => { const cx = Math.floor(x / 16), cz = Math.floor(z / 16); for (let oz = -2; oz <= 2; oz++) for (let ox = -2; ox <= 2; ox++) f((cx + ox) + ',' + (cz + oz)); };
+  const unseen = (x, z) => { let n = 0; cells(x, z, (k) => { if (!seen[k] && !will.has(k)) n++; }); return n; };
+  const pts = [];
+  for (let z = 12; z < isl.H * isl.CELL; z += 24) for (let x = 12; x < isl.W * isl.CELL; x += 24) {
+    const d = Math.hypot(x - fire.x, z - fire.z); if (d < SCOUT_RING[0] || d > SCOUT_RING[1]) continue;
+    const c = nav.cellOf(x, z); if (c < 0 || nav.comp[c] !== nav.main || !Number.isFinite(nav.cost[c])) continue;
+    pts.push({ x, z, d, n: unseen(x, z), a: Math.atan2(z - fire.z, x - fire.x) });
+  }
+  const off = (a) => Math.abs(((a - heading) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+  // not where another scout is already bound
+  const others = sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').flatMap((o) => o.task.steps.filter((q) => q.do === 'go' && q.to && Math.hypot(q.to.x - fire.x, q.to.z - fire.z) > 1).map((q) => q.to));
+  const taken = (p) => others.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 150);
+  const out = [];
+  let at = fire, used = 0;
+  for (let leg = 0; leg < SCOUT_LEGS; leg++) {
+    let best = null, bs = 0;
+    for (const p of pts) {
+      if (p.n === 0 || taken(p) || out.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < SCOUT_APART)) continue;
+      if (leg) p.n = unseen(p.x, p.z);
+      const step = Math.hypot(p.x - at.x, p.z - at.z), back = Math.hypot(p.x - fire.x, p.z - fire.z);
+      if (used + step + back > SCOUT_REACH) continue;
+      // the most unseen ground, in this trip's sector first, not too far from where the scout is
+      const sc = p.n * (off(p.a) < 1.2 ? 2 : 1) - step / 60;
+      if (sc > bs) { bs = sc; best = p; }
+    }
+    if (!best) break;
+    out.push(best); used += Math.hypot(best.x - at.x, best.z - at.z); at = best;
+    cells(best.x, best.z, (k) => will.add(k));
+  }
+  return out.map((p) => ({ x: p.x, z: p.z }));
+}
+
 function pierWork(sim, s, x) {
   const parts = partsOf(x), i = shownOf(x), q = parts[i];
   if (!q || readyParts(x) <= i) return null;
@@ -4829,6 +4989,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 
 
 
+
 TICK = 10;
 const HOUR = 3600, DAYS = 86400;
 DAY = DAYS;
@@ -4900,8 +5061,8 @@ createSim = function createSim(seed, opts = {}) {
     v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
-    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {} },
-    goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {},
+    world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
+    goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {}, known: {}, foundBy: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
@@ -4949,6 +5110,7 @@ built = (sim, type) => sim.sites.some((x) => x.type === type && x.done);
 goalDone = function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
+  if (G.explore) return POIS.every((k) => known(sim, k));
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -5646,6 +5808,16 @@ FX = {
   },
   dropStock(sim, s) { if (s.carry && s.carry.load) { addAll(sim.stock, s.carry.load); s.carry = null; } },
   dropFood(sim, s) { if (s.carry && s.carry.food) { addFood(sim, s.carry.item, s.carry.n); s.carry = null; } },
+  // a plant of a fruit patch (patches.js): up to 4 portions, carried as berries (assumed, not decided:
+  // raspberries, blueberries and bananas are all the stock's berries, a banana hand a portion)
+  pickPatch(sim, s, st) {
+    const q = patchPlant(sim.isl, sim.nav, st.plant); if (!q) return;
+    const b = sim.world.patch[q.id] ?? q.portions, k = Math.min(b, 4);
+    sim.world.patch[q.id] = b - k;
+    if (b - k <= 0) sim.world.patch['~' + q.id] = sim.t + PATCH[q.kind].regrowDays * DAYS;
+    delete sim.world.reserved['f' + q.id];
+    if (s.carry && s.carry.item === 'berries') s.carry.n += k; else if (k) s.carry = { item: 'berries', n: k, food: true };
+  },
   pickBerries(sim, s, st) {
     const b = sim.world.bushes[st.bush] ?? sim.isl.bushes[st.bush].berries;
     const k = Math.min(b, 4); sim.world.bushes[st.bush] = b - k;
@@ -5889,6 +6061,8 @@ function worldHourly(sim) {
   if (lost > 0.5) event(sim, null, 'spoil', lost.toFixed(1) + ' meals worth of food spoiled.');
   // bushes regrow
   for (const k in sim.world.bushes) if (k[0] === 'r' && sim.world.bushes[k] <= sim.t) { const id = +k.slice(1); delete sim.world.bushes[k]; sim.world.bushes[id] = sim.isl.bushes[id].berries; }
+  // and so do the patches' plants (patches.js; ids are two letters and a number, a regrowing one '~' + id)
+  for (const k in sim.world.patch) if (k[0] === '~' && sim.world.patch[k] <= sim.t) { const id = k.slice(1); delete sim.world.patch[k]; delete sim.world.patch[id]; }
   // the grass takes back trodden ground a little each hour; a cell under 2% is grass again
   const keep = Math.pow(1 - TUNE.wearRegrowDay, 1 / 24), wear = sim.world.wear;
   for (const k in wear) { const v = Math.round(wear[k] * keep * 1e4) / 1e4; if (v < 0.02) delete wear[k]; else wear[k] = v; }
@@ -5908,10 +6082,39 @@ discover = function discover(sim, s) {
     say(sim, s, 'A waterfall! And a pond you could swim in!', 'say');
     s.m.mood = Math.min(100, s.m.mood + 15);
   }
+  // the fruit patches (patches.js): found by whoever comes within SEE_PATCH of one, and known to the
+  // camp once the finder has brought the news back to the fire and told the leader (the CD's phase 2
+  // brief: "Once one of these POIs has been identified, it is made known to the leader")
+  const r = lookR(s), cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
+  for (const p of patchesOf(isl, sim.nav)) {
+    // in sight: within SEE_PATCH, or (a scout) in a cell they look over, so ground a scout has seen is
+    // never ground with a patch on it nobody found (traced on seed 4: bananas 40 m off a scout's way)
+    const inSight = Math.hypot(s.x - p.x, s.z - p.z) <= SEE_PATCH || (r && Math.abs(Math.floor(p.x / 16) - cx) <= r && Math.abs(Math.floor(p.z / 16) - cz) <= r);
+    if (sim.discovered[p.kind] || !inSight) continue;
+    sim.discovered[p.kind] = sim.t; sim.foundBy[p.kind] = s.id;
+    const L = PATCH[p.kind].label;
+    event(sim, s, 'discover', s.name + ' found a patch of ' + L + ', ' + Math.round(Math.hypot(p.x - sim.lay.fire.x, p.z - sim.lay.fire.z)) + ' m from camp.');
+    say(sim, s, p.kind === 'banana' ? 'Bananas! A whole stand of them!' : 'Wild ' + L + '! Loads of them!', 'say');
+    s.m.mood = Math.min(100, s.m.mood + 10);
+  }
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  for (const k in sim.foundBy) {
+    if (sim.known[k] || sim.foundBy[k] !== s.id || (s !== lead && Math.hypot(s.x - sim.lay.fire.x, s.z - sim.lay.fire.z) > 25)) continue;
+    sim.known[k] = sim.t;
+    event(sim, s, 'report', s === lead ? s.name + ' marked the ' + PATCH[k].label + ' on the map.' : s.name + ' told ' + lead.name + ' where the ' + PATCH[k].label + ' are.');
+    if (s !== lead) say(sim, s, 'There are ' + PATCH[k].label + ' out there, I can show you the way.', 'say');
+  }
 }
+// Is a point of interest known to the camp? The pond counts as soon as it is found (as before the
+// patches); a patch once its finder has told the leader.
+known = (sim, k) => (k === 'pond' ? !!sim.discovered.pond : !!(sim.known && sim.known[k]));
+// How far round them a settler looks, in 16 m cells: a scout looks about as they go, the cells 32 m
+// round them; the rest see only the cell they are in.
+const lookR = (s) => (s.task && s.task.kind === 'scout' ? 2 : 0);
 function markSeen(sim, s) {
-  const k = Math.floor(s.x / 16) + ',' + Math.floor(s.z / 16);
-  if (!sim.seen[k]) sim.seen[k] = 1;
+  const cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
+  const r = lookR(s);
+  for (let oz = -r; oz <= r; oz++) for (let ox = -r; ox <= r; ox++) { const k = (cx + ox) + ',' + (cz + oz); if (!sim.seen[k]) sim.seen[k] = 1; }
 }
 
 function social(sim) {
@@ -6119,6 +6322,8 @@ validateSnap = function validateSnap(o) {
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
+  for (const k of ['patch']) if (o.world[k] != null && (typeof o.world[k] !== 'object' || Array.isArray(o.world[k]))) bad('world.' + k);
+  for (const k of ['known', 'foundBy']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) bad(k);
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
   for (const id in o.world.limbs || {}) { const L = o.world.limbs[id]; if (!L || !Number.isInteger(L.n) || !Array.isArray(L.down) || L.down.some((d) => !d || !Number.isInteger(d.j) || !Array.isArray(d.bucked) || !Array.isArray(d.taken))) bad('limbs'); }
   if (!o.R) bad('random streams');
@@ -6134,6 +6339,7 @@ restore = function restore(snap) {
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
+  sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all
@@ -14785,7 +14991,7 @@ function FLORA_KIT() {
 /* ===== flora-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/rng.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -14830,7 +15036,7 @@ streams = function streams(seed) {
 /* ===== flora-vec.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/vec.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -14864,7 +15070,7 @@ DEG = Math.PI / 180;
 /* ===== flora-species.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/species.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -14881,7 +15087,7 @@ DEG = Math.PI / 180;
 //   maps   - which texture recipe (lib/textures.mjs) draws its leaves and bark.
 // Sizes are metres unless a key says cm or mm. Colours are display-encoded (sRGB) 0-255.
 
-FLORA_VERSION = 1;
+FLORA_VERSION = 2;
 
 TREES = Object.freeze({
   oak: {
@@ -15000,6 +15206,43 @@ SHRUBS = Object.freeze({
     underRGB: [140, 160, 120],
     habit: { strigs: 6, segs: [6, 3], leafWidth: 1.0, petioleCm: 4, sideShoots: 5 },
   },
+  raspberry: {
+    name: 'raspberry', title: 'Raspberry', latin: 'Rubus idaeus', article: 'flora/shrubs/raspberry.md',
+    kb: {
+      height: 1.6, spread: 0.9, stemCount: 12, stemAngle: 8, droop: -0.4, leafShape: 'ovate-serrate', leafCm: 7,
+      leafRGB: [62, 104, 44], stemDark: [110, 84, 72], stemLight: [120, 140, 70], fruit: 'aggregate',
+      fruitMm: 14, fruitsPerCluster: 5, clusterCm: 8, fruitRGB: [186, 28, 56],
+    },
+    underRGB: [196, 204, 188],
+    // the fruits at the tips of the side shoots on the canes' upper half, one conical fruit a stalk,
+    // drawn as an ellipsoid 1.25 times as long as it is wide (fruitLen)
+    habit: { strigs: 7, segs: [7, 3], leafWidth: 0.62, petioleCm: 1, sideShoots: 4, fruitAt: [0.55, 0.92], fruitLen: 1.25 },
+  },
+  blueberry: {
+    name: 'blueberry', title: 'Highbush blueberry', latin: 'Vaccinium corymbosum', article: 'flora/shrubs/blueberry.md',
+    kb: {
+      height: 1.7, spread: 1.5, stemCount: 14, stemAngle: 22, droop: -0.1, leafShape: 'elliptic', leafCm: 5,
+      leafRGB: [74, 112, 76], stemDark: [104, 88, 80], stemLight: [150, 70, 52], fruit: 'berry-strig',
+      fruitMm: 11, fruitsPerCluster: 8, clusterCm: 5, fruitRGB: [62, 72, 128],
+    },
+    underRGB: [140, 160, 140],
+    // the racemes at and under the shoot tips (fruitAt), not on the old wood as on a currant
+    habit: { strigs: 9, segs: [6, 3], leafWidth: 0.55, petioleCm: 0.4, sideShoots: 7, fruitAt: [0.6, 0.95] },
+  },
+  banana: {
+    name: 'banana', title: 'Banana', latin: 'Musa acuminata', article: 'flora/herbs/banana.md', form: 'banana',
+    kb: {
+      height: 4.0, stemHeight: 2.4, stemCm: 22, leafCount: 10, bladeLength: 2.0, bladeWidth: 0.55, petiole: 0.45,
+      leafShape: 'strip', leafRGB: [70, 130, 46], stemDark: [78, 72, 44], stemLight: [120, 140, 70], fruit: 'bunch',
+      hands: 7, fingersPerHand: 14, fingerCm: 16, fingerMm: 35, fruitRGB: [150, 168, 60],
+    },
+    underRGB: [120, 160, 96],
+    // the blade torn into strips along its veins (strips a side), the oldest leaves hanging
+    // lod: a blade is one leaf cut into strips, so the far levels keep every strip (LOD1) and gather
+    // them blade by blade (LOD2); thinning strips one in six leaves scattered squares (Colony Sim,
+    // 2026-12-08)
+    habit: { strips: 14, segs: [8], leafWidth: 1.0, petioleCm: 0, lod: { keep: 1, clusterBy: 'branch' } },
+  },
 });
 
 GRASSES = Object.freeze({
@@ -15022,7 +15265,7 @@ GRASS_NAMES = Object.freeze(Object.keys(GRASSES));
 /* ===== flora-wind.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/wind.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -15198,7 +15441,7 @@ windMesh = function windMesh(mesh, W, H, o = [0, 0]) {
 /* ===== flora-grass.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/grass.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -15330,7 +15573,7 @@ vec3 floraBlade(vec4 b0, vec4 b1, vec2 st, vec2 worldXZ) {
 /* ===== flora-raster.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/raster.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -15588,7 +15831,7 @@ mul = function mul(a, b) {
 /* ===== flora-tree.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/tree.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -15915,7 +16158,7 @@ growTree = function growTree(name, opts = {}) {
 /* ===== flora-palm.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/palm.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16012,11 +16255,11 @@ growPalm = function growPalm(opts = {}) {
 /* ===== flora-shrub.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shrub.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
-// shrub.mjs - grow a multi-stemmed shrub (red currant): a fan of stems from a crown at ground
+// shrub.mjs - grow a multi-stemmed shrub (red currant, raspberry, blueberry): a fan of stems from a crown at ground
 // level, side shoots (spurs) along them, leaves, and hanging strigs of berries. Same skeleton shape
 // as lib/tree.mjs; the stems are order 1 (on a short order-0 crown), spurs order 2, strig stalks
 // order 3. Berries are returned as a list so a host can hide the eaten ones: strig by strig, the
@@ -16068,16 +16311,32 @@ growShrub = function growShrub(name = 'currant', opts = {}) {
       grow(madd(a.p, d, a.r * 0.4), d, L * R.range(0.18, 0.32), Math.max(0.0035, a.r * 0.5), 0.0025, 2, st.id, hb.segs[1], -0.2, 0.15, a.flex, st.phase + R.range(-0.3, 0.3), st.id);
     }
   }
-  // strigs: short stalks hanging from spurs on the older wood under the leaves
+  // strigs: short stalks hanging from spurs on the older wood under the leaves (a currant), or
+  // nearer the shoot tips (habit.fruitAt, the span of the stem they hang from: a blueberry's
+  // racemes, a raspberry's clusters)
   const berries = [];
-  const nStrig = opts.strigs ?? hb.strigs;
+  const nStrig = opts.strigs ?? hb.strigs, [t0, t1] = hb.fruitAt || [0.35, 0.7];
   for (let i = 0; i < nStrig; i++) {
-    const st = stems[(i * 3 + 1) % stems.length], t = R.range(0.35, 0.7), a = alongBranch(st, t);
-    const out = norm([a.p[0], 0, a.p[2]]);
+    const st = stems[(i * 3 + 1) % stems.length], t = R.range(t0, t1), a = alongBranch(st, t);
+    const out = norm([a.p[0] || 1e-6, 0, a.p[2]]);
+    const n = kb.fruitsPerCluster;
+    if (kb.fruit === 'aggregate') {
+      // one fruit on each stalk, the stalks fanning out from a point and nodding, the fruit hanging
+      // from its stalk's end along it (an ellipsoid habit.fruitLen times as long as it is wide)
+      for (let b = 0; b < n; b++) {
+        const sd = rotate(perp(a.d), a.d, b * 2.4 + R.range(-0.3, 0.3));
+        const dir = norm(add(add(scale(out, 0.55), scale(sd, 0.6)), [0, -0.55 - 0.3 * (b / n), 0]));
+        const L = (kb.clusterCm / 100) * R.range(0.25, 0.45);
+        const sg = grow(madd(a.p, out, a.r), dir, L, 0.0016, 0.0012, 3, st.id, 2, -0.5, 0.05, a.flex, st.phase, st.limb);
+        const tip = sg.nodes[sg.nodes.length - 1], prev = sg.nodes[sg.nodes.length - 2];
+        const ax = norm(add(tip.p, scale(prev.p, -1))), r = (kb.fruitMm / 2000) * R.range(0.88, 1.1), k2 = hb.fruitLen ?? 1;
+        berries.push({ p: madd(tip.p, ax, r * k2 * 0.9), r, axis: ax, len: k2, branch: sg.id, strig: i, index: b, flex: tip.flex, phase: R.range(0, 6.28) });
+      }
+      continue;
+    }
     const dir = norm(add(scale(out, 0.5), [0, -1, 0]));
     const L = (kb.clusterCm / 100) * R.range(0.85, 1.15);
     const sg = grow(madd(a.p, out, a.r), dir, L, 0.0012, 0.0009, 3, st.id, 3, -0.3, 0.05, a.flex, st.phase, st.limb);
-    const n = kb.fruitsPerCluster;
     for (let b = 0; b < n; b++) {
       const q = alongBranch(sg, 0.15 + 0.85 * (b / Math.max(1, n - 1)));
       const sd = rotate(perp(q.d), q.d, b * 2.4);
@@ -16098,10 +16357,122 @@ growShrub = function growShrub(name = 'currant', opts = {}) {
 }
 
 }
+/* ===== flora-banana.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/banana.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
+ */
+// banana.mjs - grow a banana plant: a giant herb, not a tree. A pseudostem of rolled leaf sheaths
+// (order 0), a spiral of huge paddle leaves out of its top, each a petiole and midrib (an order-1
+// branch) with its blade torn along its parallel veins into strips (a leaf card each, the 'strip'
+// leaf shape), and one bunch hanging from the top on its stalk (an order-1 branch), hands of
+// fingers in two rows round it (berries, each an ellipsoid along its finger: berry.axis, berry.len).
+// Same skeleton shape as lib/tree.mjs, so lib/mesh.mjs draws it and makeShrub hosts it
+// (SHRUBS.banana.form === 'banana').
+//
+// From the knowledge base (templates/design/flora/herbs/banana.md): height, pseudostem height and
+// diameter, leaf count, blade length and width, petiole length, hands, fingers a hand, finger length
+// and diameter. The youngest leaf stands rolled in the centre, the oldest hang; the blade halves
+// droop into a shallow V, more with age (assumed, from photographs). The male bud is not modelled.
+
+
+
+
+
+growBanana = function growBanana(opts = {}) {
+  const S = SHRUBS.banana, K = S.kb, seed = opts.seed ?? 1, H = opts.height ?? K.height;
+  const R = streams(seed)('banana'), RL = streams(seed)('strips');
+  const k = H / K.height, branches = [], leaves = [], berries = [];
+  // the pseudostem: a slight lean, tapering a little
+  const az = R.range(0, 2 * Math.PI), lean = R.range(2, 6) * DEG, nseg = S.habit.segs[0], SH = K.stemHeight * k;
+  const r0 = (K.stemCm / 200) * k, nodes = [];
+  for (let i = 0; i <= nseg; i++) {
+    const t = i / nseg;
+    nodes.push({ p: [Math.sin(lean) * Math.cos(az) * SH * t, SH * t, Math.sin(lean) * Math.sin(az) * SH * t], r: r0 * (1 - 0.3 * t), flex: 0.15 * t });
+  }
+  branches.push({ id: 0, parent: -1, order: 0, limb: -1, phase: 0, attachT: 0, length: SH, nodes });
+  const top = nodes[nseg].p, crownR = (K.petiole + K.bladeLength) * k;
+  // the leaves, a golden angle apart, youngest (0) rolled upright, oldest (1) hanging
+  const n = K.leafCount;
+  for (let f = 0; f < n; f++) {
+    const age = f / (n - 1), fa = az + f * 137.508 * DEG;
+    const fromV = (age < 0.15 ? 8 + age * 120 : 26 + (age - 0.15) / 0.85 * 104) * DEG;
+    const P = K.petiole * k, L = K.bladeLength * k * (age < 0.1 ? 0.55 : R.range(0.9, 1.05)), len = P + L;
+    let d = dirFromAngles(fromV, fa);
+    const base = madd(top, [0, -1, 0], (0.05 + age * 0.25) * k);
+    const fn = [{ p: base, r: 0.03 * k, flex: 0 }];
+    const m = 10, phase = R.range(0, 2 * Math.PI);
+    let q = base;
+    for (let s = 1; s <= m; s++) {
+      const t = s / m, side = cross(d, [0, 1, 0]);
+      // the midrib arches over, more along its length and on old leaves
+      if (Math.hypot(...side) > 1e-4) d = norm(rotate(d, norm(side), -(0.03 + 0.12 * age) * (0.3 + t)));
+      q = madd(q, d, len / m);
+      fn.push({ p: q, r: 0.03 * k * (1 - 0.75 * t), flex: (len * t) / crownR });
+    }
+    const id = branches.length;
+    branches.push({ id, parent: 0, order: 1, limb: id, phase, attachT: 1, length: len, nodes: fn });
+    // the blade: strips a side from the petiole's end to the tip, oblong (rounded at both ends)
+    const ns = S.habit.strips, t0 = P / len, rolled = age < 0.1;
+    for (let i = 0; i < ns; i++) {
+      const u = (i + 0.5) / ns, t = t0 + (1 - t0) * u, a = alongBranch(branches[id], t), dd = a.d;
+      const half = (K.bladeWidth / 2) * k * Math.pow(Math.sin(Math.PI * (0.04 + 0.92 * u)), 0.35) * (rolled ? 0.3 : 1);
+      const sideV = norm(cross(dd, [0, 1, 0]));
+      for (const sgn of [-1, 1]) {
+        // out to the side, the halves drooping into a V (more with age), a torn strip twisted a little
+        let ax = norm(add(scale(sideV, sgn), [0, -0.12 - 0.45 * age - RL.range(0, 0.1), 0]));
+        if (rolled) ax = norm(add(scale(sideV, sgn * 0.3), scale(dd, 0.2)));
+        ax = norm(rotate(ax, dd, sgn * RL.range(-0.12, 0.12) * (0.3 + age)));
+        let nn = norm(cross(ax, dd)); if (nn[1] < 0) nn = scale(nn, -1);
+        const side = norm(cross(ax, nn));
+        leaves.push({
+          branch: id, t, p: madd(a.p, ax, a.r * 0.5), axis: ax, side, normal: nn, len: half, width: (L / ns) * 1.1,
+          petiole: 0, flex: a.flex, phase: RL.range(0, 2 * Math.PI), tint: RL.next(), kind: 'leaf',
+        });
+      }
+    }
+  }
+  // the bunch: a stalk out of the top, arching over and hanging, the hands along its lower part
+  if (opts.bunch !== false) {
+    const ba = az + Math.PI * R.range(0.7, 1.3);
+    let d = dirFromAngles(55 * DEG, ba), q = madd(top, [0, -1, 0], 0.1 * k);
+    const pn = [{ p: q, r: 0.035 * k, flex: 0.1 }], m = 10, PL = 1.1 * k;
+    for (let s = 1; s <= m; s++) {
+      const t = s / m, side = cross(d, [0, 1, 0]);
+      if (Math.hypot(...side) > 1e-4) d = norm(rotate(d, norm(side), -0.28));
+      q = madd(q, d, PL / m);
+      pn.push({ p: q, r: 0.035 * k * (1 - 0.3 * t), flex: 0.1 + 0.3 * t });
+    }
+    const pid = branches.length;
+    branches.push({ id: pid, parent: 0, order: 1, limb: pid, phase: R.range(0, 6.28), attachT: 1, length: PL, nodes: pn });
+    const r = (K.fingerMm / 2000) * k, kk = K.fingerCm / (K.fingerMm / 10), nh = K.hands, nf = K.fingersPerHand;
+    for (let h = 0; h < nh; h++) {
+      const a = alongBranch(branches[pid], 0.3 + 0.62 * (h / Math.max(1, nh - 1))), up = norm(add(scale(a.d, -0.4), [0, 1, 0]));   // fingers turn up to the light, whichever way the stalk runs
+      const sv = norm(cross(a.d, [1, 0, 0.3])), sv2 = norm(cross(a.d, sv));
+      const sz = 1 - 0.3 * (h / nh);                       // the lower hands smaller
+      for (let j = 0; j < nf; j++) {
+        // two rows round two-thirds of the stalk
+        const row = j % 2, phi = h * 1.1 + ((Math.floor(j / 2) + row * 0.5) / Math.ceil(nf / 2) - 0.5) * 4.2;
+        const radial = norm(add(scale(sv, Math.cos(phi)), scale(sv2, Math.sin(phi))));
+        const ax = norm(add(scale(radial, 0.55 + row * 0.2), scale(up, 0.85)));
+        const rr = r * R.range(0.9, 1.05) * sz, root = madd(madd(a.p, radial, a.r + rr), up, row * rr * 1.5);
+        berries.push({ p: madd(root, ax, rr * kk * 0.95), r: rr, axis: ax, len: kk, branch: pid, strig: h, index: nh - 1 - h, flex: a.flex, phase: R.range(0, 6.28) });
+      }
+    }
+    // the hand nearest the bottom goes first (makeShrub's fruit keeps the first share)
+    berries.sort((p, q2) => q2.index - p.index);
+  }
+  const mm = measure(branches, leaves);
+  return { species: 'banana', seed, height: H, branches, leaves, berries, info: { height: mm.height, width: mm.width, branchCount: branches.length, leafCount: leaves.length, berryCount: berries.length } };
+}
+
+}
 /* ===== flora-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/mesh.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16259,7 +16630,9 @@ addLeafCard = function addLeafCard(B, leaf, phase0, ao, material = 'leaf', fold 
 }
 
 // A low-poly sphere (an icosahedron split once: 42 vertices, 80 triangles).
-addSphere = function addSphere(B, c, r, material, ao, wind) {
+// stretch: { axis: unit vector, k } draws an ellipsoid k times as long along axis (a raspberry, a
+// banana finger); its normals are the ellipsoid's.
+addSphere = function addSphere(B, c, r, material, ao, wind, stretch = null) {
   const G = B.group(material);
   const t = (1 + Math.sqrt(5)) / 2;
   let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(norm);
@@ -16272,8 +16645,14 @@ addSphere = function addSphere(B, c, r, material, ao, wind) {
   F = F2;
   const base = [];
   for (const v of V) {
-    const p = [c[0] + v[0] * r, c[1] + v[1] * r, c[2] + v[2] * r];
-    base.push(B.vert(G, p, v, perp(v), Math.atan2(v[2], v[0]) / (2 * Math.PI) + 0.5, v[1] * 0.5 + 0.5, ao(p), wind));
+    let q = v, n = v;
+    if (stretch) {
+      const A = stretch.axis, d = v[0] * A[0] + v[1] * A[1] + v[2] * A[2];
+      q = [v[0] + A[0] * d * (stretch.k - 1), v[1] + A[1] * d * (stretch.k - 1), v[2] + A[2] * d * (stretch.k - 1)];
+      n = norm([v[0] + A[0] * d * (1 / stretch.k - 1), v[1] + A[1] * d * (1 / stretch.k - 1), v[2] + A[2] * d * (1 / stretch.k - 1)]);
+    }
+    const p = [c[0] + q[0] * r, c[1] + q[1] * r, c[2] + q[2] * r];
+    base.push(B.vert(G, p, n, perp(n), Math.atan2(v[2], v[0]) / (2 * Math.PI) + 0.5, v[1] * 0.5 + 0.5, ao(p), wind));
   }
   for (const [a, b, c2] of F) G.idx.push(base[a], base[b], base[c2]);
 }
@@ -16294,7 +16673,7 @@ treeMesh = function treeMesh(tree, opts = {}) {
     });
   }
   if (opts.leaves !== false) for (const l of tree.leaves) addLeafCard(B, l, phaseOf(tree.branches[l.branch]), ao, 'leaf', opts.fold ?? 0.22);
-  for (const berry of tree.berries || []) addSphere(B, berry.p, berry.r, 'berry', ao, [berry.flex, phaseOf(tree.branches[berry.branch]), 0.4, berry.phase]);
+  for (const berry of tree.berries || []) addSphere(B, berry.p, berry.r, 'berry', ao, [berry.flex, phaseOf(tree.branches[berry.branch]), 0.4, berry.phase], berry.axis && berry.len !== 1 ? { axis: berry.axis, k: berry.len } : null);
   return B.build();
 }
 
@@ -16302,7 +16681,7 @@ treeMesh = function treeMesh(tree, opts = {}) {
 /* ===== flora-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16377,6 +16756,16 @@ function bladeWidth(shape, t, k) {
     }
     case 'lanceolate': {                       // willow: long, narrow, finely toothed
       return Math.pow(Math.sin(Math.PI * t), 0.55) * (1 - 0.05 * Math.abs(Math.sin(t * 90)));
+    }
+    case 'ovate-serrate': {                    // raspberry leaflet: ovate, pointed, sharply double-toothed
+      const env = t < 0.38 ? Math.pow(Math.sin((t / 0.38) * Math.PI / 2), 0.8) : Math.pow(1 - (t - 0.38) / 0.62, 1.05);
+      return env * (1 - 0.09 * Math.abs(Math.sin(t * 48)) - 0.04 * Math.abs(Math.sin(t * 96 + 1)));
+    }
+    case 'elliptic':                            // blueberry: elliptic, smooth-edged, a short point
+      return Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.97 + 0.015)), 0.75) * (t > 0.9 ? 1 - (t - 0.9) * 2.5 : 1);
+    case 'strip': {                             // a strip of banana blade torn along its veins: full width
+      const torn = 1 - 0.06 * Math.abs(Math.sin(t * 17 + 2)) * (t > 0.6 ? (t - 0.6) * 2.5 : 0);   // from the midrib out, frayed at the edge
+      return (t < 0.04 ? 0.92 + t * 2 : 1) * torn * (t > 0.96 ? 1 - (t - 0.96) * 12 : 1);
     }
     case 'leaflet':                             // palm leaflet: linear, drawn to a point
       return Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.6 + 0.4)), 0.4) * (t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.9 : 1);
@@ -16469,7 +16858,10 @@ leafMaps = function leafMaps(shape, o) {
       xn = hw > 0.01 ? xs / hw : 0; along = t;
       vein = Math.exp(-Math.pow(xn / (shape === 'grass' ? 0.12 : 0.06), 2));
       // lateral veins: slant from the midrib toward the tip
-      if (shape !== 'grass' && shape !== 'leaflet') {
+      if (shape === 'strip') {                // parallel veins running out from the midrib, no vein of its own
+        const rib = Math.abs(Math.sin(xn * Math.PI * 6));
+        vein = Math.pow(1 - rib, 12) * 0.35 + (t < 0.05 ? 0.6 * (1 - t / 0.05) : 0);
+      } else if (shape !== 'grass' && shape !== 'leaflet') {
         const lat = Math.abs(Math.sin((t * (shape === 'lanceolate' ? 26 : 11) - Math.abs(xn) * 0.55) * Math.PI));
         vein = Math.max(vein, Math.pow(1 - lat, 14) * (1 - Math.abs(xn)) * 0.7);
       } else {
@@ -16653,7 +17045,7 @@ barkMaps = function barkMaps(style, o) {
 /* ===== flora-bake.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/bake.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16789,7 +17181,7 @@ bakeImpostor = function bakeImpostor(mesh, materials, opts = {}) {
 /* ===== flora-lod.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/lod.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -16840,6 +17232,23 @@ clusterLeaves = function clusterLeaves(leaves, k, iters = 8) {
   }
   const groups = C.map((c) => ({ c, members: [] }));
   leaves.forEach((l, i) => groups[of[i]].members.push(l));
+  return groupStats(groups);
+}
+
+// The leaves gathered by the branch they grow on: for a plant whose leaf is one blade cut into strips
+// (the banana), a group is a whole blade.
+leavesByBranch = function leavesByBranch(leaves) {
+  const by = new Map();
+  for (const l of leaves) { if (!by.has(l.branch)) by.set(l.branch, []); by.get(l.branch).push(l); }
+  return groupStats([...by.values()].map((members) => {
+    let c = [0, 0, 0];
+    for (const l of members) c = add(c, l.p);
+    return { c: scale(c, 1 / members.length), members };
+  }));
+}
+
+// Each group's spread (RMS distance of its leaves from its centre) and mean flex.
+function groupStats(groups) {
   for (const g of groups) {
     let r2 = 0, fx = 0, fz = 0;
     for (const l of g.members) {
@@ -16860,24 +17269,45 @@ function cardFrame(g, crownC) {
   return { t, b: cross(n, t), n };
 }
 
-// LOD2 mesh and its clump atlas. opts: { clusters, variants, cell, barkMaterial }.
+// A card frame for a whole blade (clusterBy 'branch'): in the blade's own plane, its normal the mean
+// of its strips' normals, its t along the midrib, and a half-size that takes in every strip. Seen
+// out of the crown, a blade that hangs is edge-on and bakes to a sliver. Null if the strips
+// cancel out (a blade folded flat on itself), and the crown frame serves.
+function bladeFrame(g) {
+  let n = [0, 0, 0];
+  for (const l of g.members) n = add(n, l.normal);
+  if (Math.hypot(...n) < 1e-3 * g.members.length) return null;
+  n = norm(n);
+  const ps = g.members.map((l) => l.p).sort((a, b) => a[1] - b[1]);
+  let d = sub(ps[ps.length - 1], ps[0]);
+  d = sub(d, scale(n, d[0] * n[0] + d[1] * n[1] + d[2] * n[2]));
+  const t = Math.hypot(...d) < 1e-4 ? norm(cross([0, 1, 0], n)) : norm(d);
+  let half = 0.05;
+  for (const l of g.members) half = Math.max(half, Math.hypot(...sub(l.p, g.c)) + l.len);
+  return { t, b: cross(n, t), n, half };
+}
+
+// LOD2 mesh and its clump atlas. opts: { clusters, variants, cell, barkMaterial, clusterBy }:
+// clusterBy 'branch' gathers the leaves by the branch they grow on, one sprite a group.
 lod2 = function lod2(tree, materials, opts = {}) {
-  const leaves = tree.leaves;
+  const leaves = tree.leaves, byBranch = opts.clusterBy === 'branch';
   const k = opts.clusters ?? Math.max(24, Math.min(320, Math.round(leaves.length / 120)));
-  const groups = clusterLeaves(leaves, k);
+  const groups = byBranch ? leavesByBranch(leaves) : clusterLeaves(leaves, k);
   let crownC = [0, 0, 0];
   for (const l of leaves) crownC = add(crownC, l.p);
   crownC = scale(crownC, 1 / Math.max(1, leaves.length));
+  const frameOf = (g) => (byBranch && bladeFrame(g)) || { ...cardFrame(g, crownC), half: g.r * 1.6 + 0.05 };
   // the clump sprites: render a few typical clusters' own leaves, seen down their card normal
-  const V = opts.variants ?? 4, sorted = [...groups].sort((a, b) => a.members.length - b.members.length);
+  const V = opts.variants ?? (byBranch ? groups.length : 4), sorted = [...groups].sort((a, b) => a.members.length - b.members.length);
   const picks = [];
-  for (let v = 0; v < V; v++) picks.push(sorted[Math.floor(((v + 0.5) / V) * 0.6 * sorted.length + 0.3 * sorted.length)]);
+  if (byBranch && V === groups.length) picks.push(...groups);   // each group its own sprite
+  else for (let v = 0; v < V; v++) picks.push(sorted[Math.floor(((v + 0.5) / V) * 0.6 * sorted.length + 0.3 * sorted.length)]);
   const leafOnly = { leaf: materials.leaf };
   const cells = picks.map((g) => {
     const B = new MeshBuilder(), ao = crownOcclusion(leaves);
     for (const l of g.members) addLeafCard(B, l, 0, ao, 'leaf', 0.22);
-    const mesh = B.build(), F = cardFrame(g, crownC);
-    const ext = g.r * 1.6 + 0.05;
+    const mesh = B.build(), F = frameOf(g);
+    const ext = F.half;
     return bakeView([{ mesh, materials: leafOnly }], { center: g.c, dir: scale(F.n, -1), up: F.b, extent: ext }, opts.cell ?? 96, F, 2);
   });
   const atlas = packAtlas(cells, V);
@@ -16891,11 +17321,12 @@ lod2 = function lod2(tree, materials, opts = {}) {
   }
   const G = B.group('card');
   groups.forEach((g, gi) => {
-    const F = cardFrame(g, crownC), half = g.r * 1.6 + 0.05, v = gi % V;
+    const F = frameOf(g), half = F.half, v = gi % V;
     const u0 = v / V, u1 = (v + 1) / V;
     const ph = phaseOf(tree.branches[g.members[0].branch]);
     // card 1 faces out; card 2 stands across it, turned about the card's own up axis
-    const n2 = norm(cross(F.b, F.n)), frames = [[F.t, F.b, F.n], [scale(F.n, -1), F.b, n2]];
+    // (a blade is one card: a crossed second card is for a round clump, and on a blade it draws an X)
+    const n2 = norm(cross(F.b, F.n)), frames = byBranch ? [[F.t, F.b, F.n]] : [[F.t, F.b, F.n], [scale(F.n, -1), F.b, n2]];
     for (const [T, Bv, N] of frames) {
       const ids = [];
       for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -16922,10 +17353,13 @@ lodFor = function lodFor(height, preset = 'high') {
 }
 
 // The whole ladder for a grown plant (lib/flora.mjs makeTree / makeShrub output).
+// A plant may carry its own LOD wishes (plant.lod, from its species' habit: { keep, clusterBy });
+// opts win over them.
 makeLods = function makeLods(plant, opts = {}) {
   opts = { ...opts, barkMaterial: opts.barkMaterial ?? plant.barkMaterial };
-  const lod1 = lod1Mesh(plant, { barkMaterial: opts.barkMaterial, keep: opts.keep });
-  const l2 = lod2(plant, plant.materials, { barkMaterial: opts.barkMaterial, clusters: opts.clusters });
+  const keep = opts.keep ?? plant.lod?.keep, clusterBy = opts.clusterBy ?? plant.lod?.clusterBy;
+  const lod1 = lod1Mesh(plant, { barkMaterial: opts.barkMaterial, keep });
+  const l2 = lod2(plant, plant.materials, { barkMaterial: opts.barkMaterial, clusters: opts.clusters, clusterBy });
   const imp = bakeImpostor(lod1, plant.materials, { cell: opts.impostorCell ?? 128 });
   return {
     lod0: plant.lod0, lod1, lod2: l2.mesh, lod2Materials: l2.materials, clumpAtlas: l2.atlas,
@@ -16938,7 +17372,7 @@ makeLods = function makeLods(plant, opts = {}) {
 /* ===== flora-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/shaders.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -17139,7 +17573,7 @@ void main() {
 /* ===== flora-flora.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/flora.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -17151,6 +17585,7 @@ void main() {
 //   t.materials            // { bark, bark2, leaf, berry? } -> { albedo, normal, mat, twoSided, ... }
 //
 // Maps are cached per species and seed, so a forest of one species shares them.
+
 
 
 
@@ -17209,7 +17644,7 @@ shrubMaps = function shrubMaps(name, seed = 1) {
   const key = `shrub:${name}:${seed}`;
   if (mapCache.has(key)) return mapCache.get(key);
   const S = SHRUBS[name], kb = S.kb;
-  const leaf = leafMaps(kb.leafShape, { color: kb.leafRGB, seed, petiole: S.habit.petioleCm / (S.habit.petioleCm + kb.leafCm), roughness: 0.6, translucency: 0.55 });
+  const leaf = leafMaps(kb.leafShape, { color: kb.leafRGB, seed, petiole: S.habit.petioleCm ? S.habit.petioleCm / (S.habit.petioleCm + kb.leafCm) : 0, roughness: 0.6, translucency: 0.55 });
   const under = lin(S.underRGB), top = lin(kb.leafRGB);
   const m = {
     bark: { ...barkMaps('smooth', { dark: kb.stemDark, light: kb.stemLight, seed, w: 128, h: 256 }), kind: 1 },
@@ -17239,11 +17674,12 @@ makeGrass = function makeGrass(name = 'meadow', opts = {}) {
 // opts.fruit: the share of the berries still on the bush, 0..1 (default 1). The last berry of each
 // strig goes first, as picking takes them, so a host can show a bush being stripped.
 makeShrub = function makeShrub(name = 'currant', opts = {}) {
-  const grown = growShrub(name, opts);
+  const grown = SHRUBS[name]?.form === 'banana' ? growBanana(opts) : growShrub(name, opts);
   const keep = Math.round(grown.berries.length * Math.max(0, Math.min(1, opts.fruit ?? 1)));
   const sh = keep === grown.berries.length ? grown : { ...grown, berries: grown.berries.slice(0, keep), info: { ...grown.info, berryCount: keep } };
   const barkMaterial = () => 'bark';
-  return { ...sh, lod0: treeMesh(sh, { flare: false, barkMaterial, sides: (b) => (b.order >= 2 ? 3 : 5) }), barkMaterial, materials: shrubMaps(name, opts.mapSeed ?? 1) };
+  const sides = SHRUBS[name]?.form === 'banana' ? (b) => (b.order === 0 ? 10 : 4) : (b) => (b.order >= 2 ? 3 : 5);
+  return { ...sh, lod0: treeMesh(sh, { flare: false, barkMaterial, sides, fold: SHRUBS[name]?.form === 'banana' ? 0.05 : undefined }), barkMaterial, materials: shrubMaps(name, opts.mapSeed ?? 1), lod: SHRUBS[name]?.habit?.lod };
 }
 
 makeTree = function makeTree(name, opts = {}) {
@@ -17290,7 +17726,7 @@ pruneTree = function pruneTree(tree, { cut = null, only = null } = {}) {
 /* ===== flora-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/gl.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -17568,7 +18004,7 @@ createFloraGL = function createFloraGL(gl, opts = {}) {
 
 }
 }
-FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL";
+FLORA_KIT.names = "hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL";
 FLORA_KIT();
 /* ===== flora-host.js ===== */
 {
@@ -17598,6 +18034,8 @@ FLORA_JOBS = [
   { key: 'oak', variant: 1, species: 'oak', kind: 'tree', opts: { seed: 2, height: 10 } },
   { key: 'pine', variant: 1, species: 'pine', kind: 'tree', opts: { seed: 2, height: 10 } },
   { key: 'palm', variant: 1, species: 'palm', kind: 'tree', opts: { seed: 2, height: 7.5 } },
+  // the fruit patches (patches.js; zmh-flora v2), each in three states of picking like the bush
+  ...['raspberry', 'blueberry', 'banana'].flatMap((sp) => [1, 0.5, 0].map((fruit, variant) => ({ key: sp, variant, species: sp, kind: 'shrub', opts: { seed: 1, fruit } }))),
 ].map((j, i) => ({ ...j, id: i }));
 
 // One plant, grown and taken down its level-of-detail ladder. The result is plain data (typed
@@ -17905,6 +18343,7 @@ limbPieces = function limbPieces(isl, t, j) {
 // (the Combat Simulator approach) until their skin is built. It only reads the simulation.
 // The sky is zmh-sky's (src/sky.js, generated): its sun, moon and ambient light the scene.
 // This file is the only place a calendar date exists; the sim stays date-free.
+
 
 
 
@@ -18541,6 +18980,18 @@ makeRenderer = function makeRenderer(canvas, isl) {
       matCount.ledgesUp = 0;
       for (const [key, id] of MT.meshes) if (/^(rock|stump)\d|^klogs|^ledge:/.test(key)) { const l = MI.stat.get(id) || []; MT.gl.setInstances(id, l); if (key.startsWith('ledge:')) matCount.ledgesUp += l.length; }
     }
+    // the fruit patches (patches.js): zmh-flora's raspberry, blueberry and banana in their state of
+    // picking (full, some picked, bare)
+    for (const pt of sim ? patchesOf(isl, sim.nav) : []) for (const q of pt.plants) {
+      const y = heightAt(isl, q.x, q.z), n = W2.patch?.[q.id] ?? q.portions, P = PATCH[q.kind];
+      // its look (yaw, size, tint) hashed from its whole id, which never moves
+      let h = 0; for (let i = 0; i < q.id.length; i++) h = (h * 31 + q.id.charCodeAt(i)) % 9973;
+      h %= 97;
+      const p = FL.plants[q.kind]?.[n >= P.portions * 0.6 ? 0 : n >= 1 ? 1 : 2];
+      if (p) { (inst[p.id] ??= []).push({ x: q.x, y: y - 0.05, z: q.z, yaw: h * 0.0648, scale: 0.9 + (h % 5) * 0.05, tint: (h * 0.618) % 1 }); continue; }
+      const tall = q.kind === 'banana' ? 3.5 : 1.5;
+      box(S, q.x, y, q.z, q.kind === 'banana' ? 0.3 : 1, tall, q.kind === 'banana' ? 0.3 : 1, 0, [0.18, 0.36, 0.14]);
+    }
     FL.inst = inst;   // kept for checks: which plant each tree and bush is drawn as
     if (FL.gl) for (const vs of Object.values(FL.plants)) for (const p of vs) if (p) FL.gl.setInstances(p.id, inst[p.id] || []);
     // pruned trees nothing draws or waits for any more give their memory back
@@ -18714,7 +19165,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const rt = performance.now() / 1000;
     updateFalls(sim, rt);
     const atTree = Object.keys(sim.world.reserved || {}).filter((k) => k[0] === 't').sort().join();
-    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
+    const sig = Object.keys(sim.world.felled).length + ':' + JSON.stringify(sim.world.fallen) + ':' + JSON.stringify(sim.world.rocks) + ':' + JSON.stringify(sim.world.bushes) + ':' + JSON.stringify(sim.world.patch || {}) + ':' + JSON.stringify(sim.world.limbs || {}) + ':' + atTree;
     if (sig !== staticSig) { staticSig = sig; buildStatic(sim); }
     wearGround(sim, performance.now() / 1000);
     // camera
@@ -19314,6 +19765,7 @@ makeAudio = function makeAudio() {
 
 
 
+
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
@@ -19376,6 +19828,7 @@ makeUI = function makeUI(api) {
       let st = done ? 'done ✓' : !open ? 'waits for ' + G.prereq.filter((p) => !goalDone(sim, p)).map((p) => GOALS[p].label).join(', ') : '';
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
+        else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
         else {
           const xs = sim.sites.filter((x) => x.goal === g);
           if (!xs.length) st = 'not started';
@@ -19537,6 +19990,7 @@ ${['high', 'medium', 'low'].map((v) => `<option value="${v}"${g.choice === v ? '
 /* ===== main.js ===== */
 {
 // main.js — boot, the frame loop, camera input, follow, save/load.
+
 
 
 
@@ -19779,7 +20233,7 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH };
 requestAnimationFrame(frame);
 
 }

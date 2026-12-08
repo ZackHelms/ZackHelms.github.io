@@ -3,7 +3,8 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
+import { patchesOf, PATCH } from './patches.js';
 import { LASH, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
@@ -141,7 +142,7 @@ function refuse(sim, s, key) {
 function ensureSites(sim) {
   let opened = 0;
   for (const g of sim.goals) {
-    const G = GOALS[g]; if (!G || G.food || goalDone(sim, g)) continue;
+    const G = GOALS[g]; if (!G || G.food || G.explore || goalDone(sim, g)) continue;
     if (!goalOpen(sim, g)) continue;
     const have = sim.sites.filter((x) => x.goal === g);
     const want = {}; for (const b of G.builds) want[b] = (want[b] || 0) + 1;
@@ -177,7 +178,7 @@ function shortfall(sim) {
   const need = {};
   for (const x of activeSites(sim)) for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
-  const next = sim.goals.find((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
+  const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
   const avail = { ...sim.stock };
   for (const p of sim.piles) addAll(avail, p.load);
@@ -213,12 +214,23 @@ const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 export function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
+  offerExplore(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
 
 // Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
 // once (taken off, it stays off; the CD can put it back), if this island has a flight there.
+// Once the call's crate has landed, the leader puts exploring the island on the goals board, once
+// (the CD's phase 2 brief: "others can explore for... POIs"), unless all four are known already.
+function offerExplore(sim) {
+  if (sim.exploreOffered || !sim.tools.sledge || sim.goals.includes('explore') || goalDone(sim, 'explore')) return;
+  sim.exploreOffered = sim.t;
+  sim.goals.push('explore');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
+}
 function offerSteps(sim) {
   if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
   sim.stepsOffered = sim.t;
@@ -296,8 +308,13 @@ export function nextWork(sim, s, o = {}) {
     // not decided: the hunter, every LOOKOUT_DAYS, with food in hand)
     const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
     const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
+    // phase 2's exploring goal (the CD's brief): the hunters set out in the morning to look over ground
+    // nobody has seen, two at most at a time (assumed, not decided)
+    const scout = sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h >= 6 && h < 9
+      && sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').length < 2;
     return pick(
       [explore, 'explore'],
+      [scout, 'scout'],
       [lookout, 'lookout'],
       [food < target + 4, foodJob()],
       [sh.stone > 0, 'gather'],
@@ -340,7 +357,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -486,7 +503,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'tidy': {
-      const p = nearest(sim.piles, s, (q) => !sim.world.reserved['p' + q.id]);
+      const p = nearest(sim.piles, s, (q) => !sim.world.reserved['f' + q.id]);
       if (!p) return null;
       sim.world.reserved['p' + p.id] = s.id;
       S.push(go(p, 'walk to the loose ' + describe(p.load)), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
@@ -496,7 +513,22 @@ export function makeTask(sim, s, kind, opts = {}) {
     }
     case 'forage': {
       const bush = nearest(sim.isl.bushes, fire, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id] && dist(b, fire) < 260);
-      if (!bush) return null;
+      if (!bush) {
+        // the bushes near camp picked bare: a known fruit patch, up to three of its plants in one trip
+        // (patches.js; assumed, not decided: the nearest known patch with fruit, three plants a trip)
+        const pk = patchesOf(sim.isl, sim.nav).filter((p) => known(sim, p.kind))
+          .map((p) => ({ p, ripe: p.plants.filter((q) => (sim.world.patch[q.id] ?? q.portions) >= 2 && !sim.world.reserved['f' + q.id]) }))
+          .filter((o) => o.ripe.length).sort((a, b) => dist(a.p, fire) - dist(b.p, fire))[0];
+        if (!pk) return null;
+        const take = pk.ripe.slice(0, 3), knife = toolFree(sim, 'knife', s) ? 'knife' : null;
+        for (const q of take) {
+          sim.world.reserved['f' + q.id] = s.id;
+          S.push(go(nearestPassable(sim.nav, q), 'walk to the ' + PATCH[q.kind].label), work('forage', 20, 'pick ' + PATCH[q.kind].label, { tool: knife, optTool: true, attr: 'DEX', fx: 'pickPatch', plant: q.id, face: q, role: 'hunter' }));
+        }
+        S.push(go(lay.food, 'carry them to the food store'), work('drop', 1, 'store them', { fx: 'dropFood', outdoor: false, meters: [] }));
+        T.keepCarry = true;
+        break;
+      }
       sim.world.reserved['b' + bush.id] = s.id;
       S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 20, 'pick berries', { tool: toolFree(sim, 'knife', s) ? 'knife' : null, optTool: true, attr: 'DEX', fx: 'pickBerries', bush: bush.id, face: bush, role: 'hunter' }),
         go(lay.food, 'carry them to the food store'), work('drop', 1, 'store them', { fx: 'dropFood', outdoor: false, meters: [] }));
@@ -637,6 +669,15 @@ export function makeTask(sim, s, kind, opts = {}) {
       S.push(go(foot, 'walk to the foot of the steps'), go(top, 'climb the steps'), work('look', 20, 'look out over the island', { fx: 'lookout', outdoor: true, meters: [] }), go(fire, 'walk back to camp'));
       break;
     }
+    case 'scout': {
+      const W = scoutPlan(sim, s);
+      if (!W.length) return null;
+      sim.scoutTrips = (sim.scoutTrips || 0) + 1;
+      const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+      for (const w of W) S.push(go(w, 'explore ground nobody has seen'), work('look', 12, 'look around', { fx: 'look', outdoor: true, meters: [] }));
+      S.push(go(fire, 'walk back to camp' + (lead !== s ? ' to tell ' + lead.name : '')));
+      break;
+    }
     case 'explore': {
       const p = sim.isl.pond, toward = nearestPassable(sim.nav, { x: p.x + (fire.x - p.x) * 0.06, z: p.z + (fire.z - p.z) * 0.06 });
       S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }),
@@ -654,6 +695,49 @@ export function makeTask(sim, s, kind, opts = {}) {
 // post lashed to its cap, the ladder bored with the brace, a log set or a plank nailed down (zmh-anim's
 // build, its bench and nail left out: the work is the pier). Null when the part is waiting on
 // materials or the tool is taken.
+/* ------------------------------ scouting ------------------------------ */
+// Where a scout goes (phase 2's exploring goal): up to three points, SCOUT_APART apart, over ground nobody has seen
+// (sim.seen, 16 m cells; a scout marks 32 m round them as they go), each the passable point on a 24 m
+// lattice with the most unseen cells within 40 m, in a sector that turns by the golden angle every
+// trip so trips fan out round the camp, the whole round trip at most SCOUT_REACH as the crow flies.
+// Empty when nothing is left unseen in reach.
+const SCOUT_REACH = 1300, SCOUT_RING = [70, 480], SCOUT_LEGS = 3, SCOUT_APART = 90;
+function scoutPlan(sim, s) {
+  const isl = sim.isl, fire = sim.lay.fire, nav = sim.nav, seen = sim.seen;
+  const heading = (sim.scoutTrips || 0) * 2.39996 + (s.id % 2) * Math.PI;
+  const will = new Set();   // cells the legs chosen so far will show
+  const cells = (x, z, f) => { const cx = Math.floor(x / 16), cz = Math.floor(z / 16); for (let oz = -2; oz <= 2; oz++) for (let ox = -2; ox <= 2; ox++) f((cx + ox) + ',' + (cz + oz)); };
+  const unseen = (x, z) => { let n = 0; cells(x, z, (k) => { if (!seen[k] && !will.has(k)) n++; }); return n; };
+  const pts = [];
+  for (let z = 12; z < isl.H * isl.CELL; z += 24) for (let x = 12; x < isl.W * isl.CELL; x += 24) {
+    const d = Math.hypot(x - fire.x, z - fire.z); if (d < SCOUT_RING[0] || d > SCOUT_RING[1]) continue;
+    const c = nav.cellOf(x, z); if (c < 0 || nav.comp[c] !== nav.main || !Number.isFinite(nav.cost[c])) continue;
+    pts.push({ x, z, d, n: unseen(x, z), a: Math.atan2(z - fire.z, x - fire.x) });
+  }
+  const off = (a) => Math.abs(((a - heading) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+  // not where another scout is already bound
+  const others = sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').flatMap((o) => o.task.steps.filter((q) => q.do === 'go' && q.to && Math.hypot(q.to.x - fire.x, q.to.z - fire.z) > 1).map((q) => q.to));
+  const taken = (p) => others.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 150);
+  const out = [];
+  let at = fire, used = 0;
+  for (let leg = 0; leg < SCOUT_LEGS; leg++) {
+    let best = null, bs = 0;
+    for (const p of pts) {
+      if (p.n === 0 || taken(p) || out.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < SCOUT_APART)) continue;
+      if (leg) p.n = unseen(p.x, p.z);
+      const step = Math.hypot(p.x - at.x, p.z - at.z), back = Math.hypot(p.x - fire.x, p.z - fire.z);
+      if (used + step + back > SCOUT_REACH) continue;
+      // the most unseen ground, in this trip's sector first, not too far from where the scout is
+      const sc = p.n * (off(p.a) < 1.2 ? 2 : 1) - step / 60;
+      if (sc > bs) { bs = sc; best = p; }
+    }
+    if (!best) break;
+    out.push(best); used += Math.hypot(best.x - at.x, best.z - at.z); at = best;
+    cells(best.x, best.z, (k) => will.add(k));
+  }
+  return out.map((p) => ({ x: p.x, z: p.z }));
+}
+
 function pierWork(sim, s, x) {
   const parts = partsOf(x), i = shownOf(x), q = parts[i];
   if (!q || readyParts(x) <= i) return null;

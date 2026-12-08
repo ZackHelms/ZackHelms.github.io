@@ -73,7 +73,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   `fish-deck` (tool use v3) and `ladder-up` / `ladder-down` (moves v8) were built upstream first;
   `src/pier.js` is placement (where on this beach, its bents, stringers, planks and ladder as parts
   of logs, rope and zmh-materials' planks, and its deck as a walking surface), inferred like
-  `steps.js`.
+  `steps.js`. The fruit patches (2026-12-07) likewise: the raspberry, the blueberry and the banana
+  plant were added to zmh-flora first (flora v2, zmhstudio 95be0cb, with their KB articles; the
+  banana's far levels fixed there too, 4377d9a, once Colony Sim showed them), and vendored unchanged; `src/patches.js` is placement only (which ground each kind grows on, how far
+  out, how many plants and how far apart, as portions the sim picks).
 
 ## Future considerations
 

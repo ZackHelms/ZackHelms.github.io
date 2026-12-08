@@ -1545,7 +1545,8 @@ section('pier', async () => {
     for (let i = 0; i < 2 * 86400 / S.TICK && w.task && w.task.kind === 'bathe'; i++) {
       for (const v of o.settlers) { for (const k of ['hunger', 'energy', 'bladder', 'bowels', 'mood', 'health']) if (k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
       S.step(o);
-      if (w.pass && passes.at(-1) !== w.pass.name) { passes.push(w.pass.name); top.push(+(w.pass.h * w.pass.sc).toFixed(3)); }
+      // the ladder's passes (a duck under a rack or a lean-to on the way there is the way, not the wash)
+      if (w.pass && /^ladder/.test(w.pass.name) && passes.at(-1) !== w.pass.name) { passes.push(w.pass.name); top.push(+(w.pass.h * w.pass.sc).toFixed(3)); }
     }
     check('…and a wash: down its ladder into the sea and back up it, zmh-anim’s ladder passes made for its height', passes.join() === 'ladder-down,ladder-up' && top.every((h) => Math.abs(h - x.pier.ladder.h) < 1e-3) && w.m.clean > 30, JSON.stringify({ passes, top, h: x.pier.ladder.h, clean: w.m.clean }));
     // ways on and off: out along it from its root, off it by its root
@@ -1560,6 +1561,122 @@ section('pier', async () => {
     const snap = JSON.parse(JSON.stringify(S.snapshot(m))), r = S.restore(snap);
     S.runFor(m, 86400); S.runFor(r, 86400);
     check('a save with a pier under way restores and plays on identically (a day on, the same state)', mx && !mx.done && S.simHash(m) === S.simHash(r), JSON.stringify({ shown: mx && PR.shownOf(mx), of: mx && PR.partsOf(mx).length }));
+  }
+});
+
+/* ---------------- exploring: the four points of interest (phase 2) ---------------- */
+section('explore', async () => {
+  const S = await simAshore(), PA = await import('../src/patches.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
+  const BR = await import('../src/brain.js');
+  // where: three patches on every island, each its kind's ground, apart from the others and the pond
+  const bad = [];
+  for (let seed = 1; seed <= 10; seed++) {
+    const o = S.createSim(seed), isl = o.isl, P = PA.patchesOf(isl, o.nav), cam = isl.camp;
+    const water = (x, z) => Math.min(Math.hypot(x - isl.pond.x, z - isl.pond.z) - isl.pond.r, ...isl.river.map((q) => Math.hypot(x - q.x, z - q.z)));
+    if (P.map((p) => p.kind).join() !== PA.PATCH_KINDS.join()) { bad.push(seed + ' kinds'); continue; }
+    for (const p of P) {
+      const K = PA.PATCH[p.kind], d = Math.hypot(p.x - cam.x, p.z - cam.z), c = I.coverAt(isl, p.x, p.z);
+      if (d < K.near[0] || d > K.near[1]) bad.push(seed + ' ' + p.kind + ' at ' + d.toFixed(0) + ' m');
+      if (p.kind === 'raspberry' && c !== I.COVER.GRASS) bad.push(seed + ' raspberry not on grass');
+      if (p.kind === 'banana' && !(water(p.x, p.z) >= 6 && water(p.x, p.z) <= 30)) bad.push(seed + ' banana ' + water(p.x, p.z).toFixed(0) + ' m from water');
+      if (P.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < 80) || Math.hypot(isl.pond.x - p.x, isl.pond.z - p.z) < 80) bad.push(seed + ' ' + p.kind + ' crowded');
+      if (p.plants.length !== K.plants) bad.push(seed + ' ' + p.kind + ' ' + p.plants.length + ' plants');
+      for (const q of p.plants) {
+        const cell = o.nav.cellOf(q.x, q.z);
+        if (o.nav.comp[cell] !== o.nav.main || water(q.x, q.z) < 3 || Math.hypot(q.x - p.x, q.z - p.z) > K.spread + 1e-9) bad.push(seed + ' ' + q.id + ' off its ground');
+        if (p.plants.some((r) => r !== q && Math.hypot(r.x - q.x, r.z - q.z) < K.apart)) bad.push(seed + ' ' + q.id + ' crowded');
+        if (isl.trees.some((t) => Math.hypot(t.x - q.x, t.z - q.z) < 1.6)) bad.push(seed + ' ' + q.id + ' on a trunk');
+      }
+    }
+  }
+  check('a raspberry, a blueberry and a banana patch on seeds 1-10: each on its own ground at its distance, 80 m from the others and the pond, its plants on walkable land, apart, off the trunks', bad.length === 0, bad.slice(0, 6).join('; '));
+  // found by whoever comes near, known once the finder has told the leader at the fire
+  {
+    const o = S.createSim(1), P = PA.patchesOf(o.isl, o.nav)[0], kit = o.settlers.find((q) => q.role === 'hunter'), lead = o.settlers.find((q) => q.role === 'leader');
+    kit.x = P.x + PA.SEE_PATCH - 5; kit.z = P.z; S.discover(o, kit);
+    const found = o.discovered[P.kind], early = !!o.known[P.kind];
+    kit.x = o.lay.fire.x + 3; kit.z = o.lay.fire.z; S.discover(o, kit);
+    const told = o.events.find((e) => e.type === 'report');
+    const b = PA.patchesOf(o.isl, o.nav)[1]; lead.x = b.x; lead.z = b.z + PA.SEE_PATCH - 2; S.discover(o, lead);
+    check('a patch is found by whoever comes within SEE_PATCH of it, known only once its finder is back at the fire and has told the leader (the leader knows at once)', found && !early && !!o.known[P.kind] && told && told.text.includes(lead.name) && !!o.known[b.kind],
+      JSON.stringify({ found, early, known: o.known, told: told && told.text }));
+    o.settlers.forEach((q) => { q.x = o.lay.fire.x; q.z = o.lay.fire.z; });
+    const far = S.createSim(1), k2 = far.settlers[2]; k2.x = P.x + PA.SEE_PATCH + 3; k2.z = P.z; S.discover(far, k2);
+    check('…and not from further off', !far.discovered[P.kind]);
+    // a scout finds one in any cell they look over (so ground a scout has seen hides no patch)
+    const sc = S.createSim(1), k3 = sc.settlers[2], gx = (Math.floor(P.x / 16) + 2) * 16 + 15, gz = (Math.floor(P.z / 16) + 2) * 16 + 15;
+    k3.x = gx; k3.z = gz; k3.task = { kind: 'scout', steps: [], i: 0 }; S.discover(sc, k3);
+    check('…but a scout finds one in any cell they look over, ' + Math.round(Math.hypot(gx - P.x, gz - P.z)) + ' m off', Math.hypot(gx - P.x, gz - P.z) > PA.SEE_PATCH && !!sc.discovered[P.kind]);
+  }
+  // the goal: on the board once the crate has landed, done when all four are known
+  {
+    const o = S.createSim(1);
+    BR.leaderTick(o); const before = o.goals.includes('explore');
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    BR.leaderTick(o); BR.leaderTick(o);
+    const n = o.goals.filter((g) => g === 'explore').length, open = !S.goalDone(o, 'explore');
+    for (const k of PA.PATCH_KINDS) o.known[k] = 1;
+    const noWater = !S.goalDone(o, 'explore');
+    o.discovered.pond = 1;
+    check('the leader puts exploring the island on the goals board once the crate has landed, once; it is done when fresh water and the three patches are known (not without the water)', !before && n === 1 && open && noWater && S.goalDone(o, 'explore'), JSON.stringify({ before, n, open, noWater }));
+  }
+  // a camp in phase 2 with food in hand: the hunter scouts ground nobody has seen and finds them all
+  const phase2 = (seed) => {
+    const o = S.createSim(seed);
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (const b of D.PHASE1_BUILDS.concat(['dryrack'])) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 4; i++) o.food.push({ kind: 'meal', n: 20, exp: 60 * 86400 });
+    o.goals = o.goals.filter((g) => g !== 'food3');
+    return o;
+  };
+  {
+    const o = phase2(1), trips = new Set(), clash = [];
+    let day = null, seen0 = Object.keys(o.seen).length;
+    const spots = [];   // where scouts were, now and then: the cells 32 m round each must end up seen
+    for (let i = 0; i < 30 * 86400 / S.TICK && day == null; i++) {
+      S.step(o);
+      if (o.t % 3600 === 0) for (const k of o.food) k.exp = Math.max(k.exp, o.t + 5 * 86400);   // food is not what is under test
+      const sc = o.settlers.filter((q) => q.task && q.task.kind === 'scout');
+      for (const q of sc) trips.add(q.id + ':' + q.task.started);
+      if (i % 97 === 0) for (const q of sc) spots.push([Math.floor(q.x / 16), Math.floor(q.z / 16)]);
+      if (sc.length > 1) for (const a of sc[0].task.steps) for (const b of sc[1].task.steps) if (a.do === 'go' && b.do === 'go' && Math.hypot(a.to.x - o.lay.fire.x, a.to.z - o.lay.fire.z) > 1 && Math.hypot(a.to.x - b.to.x, a.to.z - b.to.z) < 150) clash.push(1);
+      if (S.goalDone(o, 'explore')) day = o.t / 86400;
+    }
+    const reports = o.events.filter((e) => e.type === 'report').length;
+    let round = 0, roundSeen = 0;
+    for (const [cx, cz] of spots) for (let oz = -2; oz <= 2; oz++) for (let ox = -2; ox <= 2; ox++) { round++; if (o.seen[(cx + ox) + ',' + (cz + oz)]) roundSeen++; }
+    const look = round ? roundSeen / round : 0;
+    check('phase 2: the hunters scout ground nobody had seen (looking over the cells 32 m round them as they go) and the camp learns of all four points of interest within 30 days, each patch reported at the fire', day != null && trips.size >= 2 && reports === 3 && Object.keys(o.seen).length > seen0 + 200 && clash.length === 0 && spots.length > 20 && look > 0.97,
+      JSON.stringify({ day: day && +day.toFixed(1), trips: trips.size, reports, seen: Object.keys(o.seen).length - seen0, clash: clash.length, spots: spots.length, look: +look.toFixed(3) }));
+  }
+  // foraging: with the bushes near camp bare, a known patch is picked, three plants a trip, and regrows
+  {
+    const o = phase2(1), P = PA.patchesOf(o.isl, o.nav)[0], g = o.settlers.find((q) => q.role === 'gatherer');
+    o.known[P.kind] = 1; o.discovered[P.kind] = 1;
+    for (const b of o.isl.bushes) o.world.bushes[b.id] = 0;
+    g.plan = []; g.task = BR.makeTask(o, g, 'forage');
+    const plants = g.task ? g.task.steps.filter((q) => q.fx === 'pickPatch').map((q) => q.plant) : [];
+    const berries0 = S.foodCount(o, 'berries');
+    const stored = () => S.foodCount(o, 'berries') >= berries0 + 12 - 4 && !o.settlers.some((q) => q.carry && q.carry.item === 'berries');
+    for (let i = 0; i < 2 * 86400 / S.TICK && !(plants.every((id) => o.world.patch[id] != null) && stored()); i++) S.step(o);
+    const picked = plants.map((id) => o.world.patch[id]);
+    check('with the bushes near camp bare, a forager walks to a known patch, picks three of its plants and stores the fruit as berries', plants.length === 3 && picked.every((n) => n === PA.PATCH[P.kind].portions - 4) && S.foodCount(o, 'berries') >= berries0 + 12 - 4,
+      JSON.stringify({ plants, picked, berries: [berries0, S.foodCount(o, 'berries')] }));
+    const q = P.plants[0]; o.world.patch[q.id] = 0; o.world.patch['~' + q.id] = o.t + 10;
+    S.runFor(o, 86400);
+    check('…and a picked-bare plant regrows', o.world.patch[q.id] === undefined && !('~' + q.id in o.world.patch));
+  }
+  // saves: one mid-scout plays on as the unbroken game does; one from before the patches restores
+  {
+    const o = phase2(2);
+    for (let i = 0; i < 20 * 86400 / S.TICK && !o.settlers.some((q) => q.task && q.task.kind === 'scout' && q.task.i > 0); i++) S.step(o);
+    const mid = o.settlers.some((q) => q.task && q.task.kind === 'scout');
+    const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 86400); S.runFor(r, 86400);
+    const old = JSON.parse(JSON.stringify(S.snapshot(S.createSim(3)))); delete old.world.patch; delete old.known; delete old.foundBy;
+    const ro = S.restore(old);
+    check('a save mid-scout restores and plays on identically; a save from before the patches restores with none found or picked', mid && S.simHash(o) === S.simHash(r) && JSON.stringify(ro.world.patch) === '{}' && JSON.stringify(ro.known) === '{}',
+      JSON.stringify({ mid }));
   }
 });
 

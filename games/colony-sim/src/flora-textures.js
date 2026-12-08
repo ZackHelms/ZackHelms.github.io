@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 0e4ed65 (the zmh-flora foliage kit, skill zmh-flora:foliage).
+ * VENDORED from zmhstudio plugins/zmh-flora/lib/textures.mjs at commit 4377d9a (the zmh-flora foliage kit, skill zmh-flora:foliage).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./flora-x.js). Copied by tools/vendor-flora.mjs.
  */
@@ -75,6 +75,16 @@ function bladeWidth(shape, t, k) {
     }
     case 'lanceolate': {                       // willow: long, narrow, finely toothed
       return Math.pow(Math.sin(Math.PI * t), 0.55) * (1 - 0.05 * Math.abs(Math.sin(t * 90)));
+    }
+    case 'ovate-serrate': {                    // raspberry leaflet: ovate, pointed, sharply double-toothed
+      const env = t < 0.38 ? Math.pow(Math.sin((t / 0.38) * Math.PI / 2), 0.8) : Math.pow(1 - (t - 0.38) / 0.62, 1.05);
+      return env * (1 - 0.09 * Math.abs(Math.sin(t * 48)) - 0.04 * Math.abs(Math.sin(t * 96 + 1)));
+    }
+    case 'elliptic':                            // blueberry: elliptic, smooth-edged, a short point
+      return Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.97 + 0.015)), 0.75) * (t > 0.9 ? 1 - (t - 0.9) * 2.5 : 1);
+    case 'strip': {                             // a strip of banana blade torn along its veins: full width
+      const torn = 1 - 0.06 * Math.abs(Math.sin(t * 17 + 2)) * (t > 0.6 ? (t - 0.6) * 2.5 : 0);   // from the midrib out, frayed at the edge
+      return (t < 0.04 ? 0.92 + t * 2 : 1) * torn * (t > 0.96 ? 1 - (t - 0.96) * 12 : 1);
     }
     case 'leaflet':                             // palm leaflet: linear, drawn to a point
       return Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.6 + 0.4)), 0.4) * (t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.9 : 1);
@@ -167,7 +177,10 @@ export function leafMaps(shape, o) {
       xn = hw > 0.01 ? xs / hw : 0; along = t;
       vein = Math.exp(-Math.pow(xn / (shape === 'grass' ? 0.12 : 0.06), 2));
       // lateral veins: slant from the midrib toward the tip
-      if (shape !== 'grass' && shape !== 'leaflet') {
+      if (shape === 'strip') {                // parallel veins running out from the midrib, no vein of its own
+        const rib = Math.abs(Math.sin(xn * Math.PI * 6));
+        vein = Math.pow(1 - rib, 12) * 0.35 + (t < 0.05 ? 0.6 * (1 - t / 0.05) : 0);
+      } else if (shape !== 'grass' && shape !== 'leaflet') {
         const lat = Math.abs(Math.sin((t * (shape === 'lanceolate' ? 26 : 11) - Math.abs(xn) * 0.55) * Math.PI));
         vein = Math.max(vein, Math.pow(1 - lat, 14) * (1 - Math.abs(xn)) * 0.7);
       } else {
