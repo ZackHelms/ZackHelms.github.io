@@ -1121,7 +1121,9 @@ and the rowboat lands four newcomers, rations and a crate of tools. Every trip c
 they walk up the boat and over its bow onto the beach. Rope is rolled from palm husk fibre at the fire
 and lashes the lean-tos' post tops and the drying rack's heads (zmh-materials' lashings, zmh-anim's
 `make-rope` and `lash`). The call's crate also holds the pier's and the paths' tools, a brace and bit, a twist tiller, a
-rake and a tamper (zmh-3d's hand tools v2, worked with zmh-anim's `drill`, `till`, `rake` and `tamp`). Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
+rake and a tamper (zmh-3d's hand tools v2, worked with zmh-anim's `drill`, `till`, `rake` and `tamp`). Once it has landed they build a pier off the beach: planks ripped and planed at the tool bench, posts
+driven with the sledgehammer, a ladder off the end; the hunter gigs off it and a wash goes down its
+ladder and back up (zmh-3d's hand tools v3, zmh-anim's tool use v3 and its `ladder-up` / `ladder-down`). Hand-written WebGL2: the ground (sand, turf, soil, basalt), rocks, logs and
 buildings (going up part by part) are zmh-materials meshes and maps; bodies are zmh-anim's skinned mesh v1 over the Animation Rigs skeleton, posed on the GPU
 (capsules until each skin is built); trees, berry bushes and grass are zmh-flora plants with levels of
 detail and wind, grown in a Web Worker in the first seconds (boxes until then). `index.html` is

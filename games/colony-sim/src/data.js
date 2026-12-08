@@ -33,7 +33,10 @@ export const TUNE = {
   // sitting on bare ground (before the log seats): cleanliness lost per hour, soreness gained per
   // minute sat and lost per hour up, and the minutes a day that make it a lesson
   groundDirty: 2.5, soreFade: 40, groundLesson: 60,
-  stepHours: 0.08,   // working hours a tread of the steps up the scarp (assumed, not decided)
+  stepHours: 0.08,
+  pierPartHours: 0.2,   // working hours a part of the pier, on average (assumed, not decided)
+  planksPerLog: 3,      // planks ripped from a large 4 ft log (30 cm across: 25 x 4 cm boards, assumed)
+  pierFish: 1.6,        // the catch from the pier's end against the shore's (deeper water, assumed)   // working hours a tread of the steps up the scarp (assumed, not decided)
   // trodden ground: wear a 2 m cell gains per metre walked across it (25 crossings of a cell wear
   // it bare), and the share of its wear the grass takes back each day it is left alone
   wearPerM: 0.02, wearRegrowDay: 0.1,
@@ -153,6 +156,8 @@ export const BUILDINGS = {
   dryrack: B({ label: 'Drying rack', hours: 3.0, f: -9, r: 1, size: [2.4, 1, 1.7] }, 'dryrack'),
   // far from camp, where steps.js finds the flight: no slot; its hours go by its treads (TUNE.stepHours)
   steps: B({ label: 'Steps up the scarp', hours: 0, size: [1.2, 40, 20] }, 'steps'),
+  // off the landing beach, where pier.js finds the place: no slot; its hours go by its parts (TUNE.pierPartHours)
+  pier: B({ label: 'Pier', hours: 0, size: [1.2, 10, 1] }, 'pier'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -176,6 +181,9 @@ export const GOALS = {
   // not on the board at first: the leader puts it there once phase 1 is done and the scarp has been
   // seen (the CD, 2026-12-07: steps the settlers build, up the scarp first); the CD can add it sooner
   steps: { label: 'Steps up the scarp', builds: ['steps'], prereq: ['campfire'] },
+  // not on the board at first: the leader puts it there once the call's crate has landed with the
+  // sledgehammer, the saws and the planer (the CD's phase 2 brief, 2026-12-07: a pier with a ladder)
+  pier: { label: 'Pier with a ladder', builds: ['pier'], prereq: ['toolbench'] },
 };
 export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come

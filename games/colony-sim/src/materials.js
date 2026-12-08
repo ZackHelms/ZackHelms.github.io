@@ -41,13 +41,18 @@ export function classOf(dia) { for (const c of LOG_CLASSES) if (dia >= LOGS[c].m
 // Rope: a length of sennit (zmh-materials' rope, 12 mm husk fibre), about 5 m, coiled; the stock key
 // 'rope'. 0.5 kg (assumed: 0.1 kg a metre).
 export const ROPE_KG = 0.5;
+// A plank (the pier's deck, phase 2): a 4 ft board 25 cm wide and 4 cm thick, ripped from a medium log
+// with the crate's saw and planed; the stock key 'plank' (assumed sizes: zmh-materials' SIZES.board).
+export const PLANK = Object.freeze({ length: 4 * 0.3048, width: 0.25, thickness: 0.04 });
 export function kgOf(k) {
   if (k === 'rope') return ROPE_KG;
+  if (k === 'plank') return PLANK.length * PLANK.width * PLANK.thickness * WOOD_KG;
   if (isStone(k)) { const s = STONES[k].size; return s[0] * s[1] * s[2] * STONE_KG; }
   const r = logR(k); return Math.PI * r * r * logLen(k) * WOOD_KG;
 }
 export function labelOf(k) {
   if (k === 'rope') return 'rope';
+  if (k === 'plank') return 'plank';
   if (isStone(k)) return STONES[k].label;
   return LOGS[k[0]].label + ' ' + logFt(k) + ' ft';
 }
@@ -57,6 +62,7 @@ export function describe(map) {
   for (const k of sortKeys(Object.keys(map))) {
     const n = map[k]; if (!(n > 0)) continue;
     if (k === 'rope') parts.push(n + (n > 1 ? ' lengths' : ' length') + ' of rope');
+    else if (k === 'plank') parts.push(n + ' plank' + (n > 1 ? 's' : ''));
     else if (isStone(k)) parts.push(n + ' ' + STONES[k].label + (n > 1 && k !== 'sG' ? 's' : ''));
     else if (k[0] === 'K') parts.push(n + ' ' + logFt(k) + ' ft stick' + (n > 1 ? 's' : ''));
     else parts.push(n + ' ' + LOGS[k[0]].label + ' ' + logFt(k) + ' ft log' + (n > 1 ? 's' : ''));
@@ -65,7 +71,7 @@ export function describe(map) {
 }
 // Keys in a fixed order: logs by class (large first) and length (longest first), then stone by size
 export function sortKeys(keys) {
-  const rank = (k) => k === 'rope' ? 2000 : isStone(k) ? 1000 + ['sL', 'sM', 'sS', 'sG'].indexOf(k) : LOG_CLASSES.indexOf(k[0]) * 100 + (MAX_FT - logFt(k));
+  const rank = (k) => k === 'rope' ? 2000 : k === 'plank' ? 1900 : isStone(k) ? 1000 + ['sL', 'sM', 'sS', 'sG'].indexOf(k) : LOG_CLASSES.indexOf(k[0]) * 100 + (MAX_FT - logFt(k));
   return keys.slice().sort((a, b) => rank(a) - rank(b));
 }
 

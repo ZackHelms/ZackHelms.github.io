@@ -451,6 +451,7 @@ listed under § Calls made while building.
 | `src/boat.js` | the rowboat in the island's world (§ The rowboat): where trips go and beach (`boatPath`), the boat's pose on each leg (`boatPose`), the seats, the passengers' way out, the boat's deck for a walker (`deckAt`), the frames the rower, passengers and oars are drawn in, the swell |
 | `src/boat-rowboat.js` | **vendored, do not edit**: zmh-3d's boats kit `boats/lib/rowboat.mjs` (skill `zmh-3d:boats`, library `library/3d/rowboat.md`): the 14 ft rowboat and its oars as meshes, `ROWBOAT` (seats, oarlocks, oar), `hullAt`, `oarFrame`. Its one import is the hand tools' mesh builder (`handtools-mesh.js`) |
 | `tools/vendor-boats.mjs` | copies the boats kit into `src/boat-rowboat.js` |
+| `src/pier.js` | the pier off the landing beach: where it goes on this island (`pierPlan`), its parts in the order they go up (`pierParts`, `partsOf` and `shownOf` for every site), its deck as far as the planks are laid (`deckEnd`, `deckTop`) and its ladder as zmh-anim's passes see it (`ladderOf`) (§ The pier) |
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
@@ -592,8 +593,9 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   `till`, `rake`, `tamp`), vendored with `tools/vendor-handtools.mjs` and `tools/vendor-anim.mjs`.
   They come in the call's crate with the sledgehammer, planer and saws (`CRATE_TOOLS`, `CRATE_LIST`);
   a save whose crate had already landed finds them in it (`restore`; assumed, not decided: no second
-  trip). Nothing in the sim does those acts yet: the pier (step 4) bores its holes with the brace, and
-  the paths (step 6) till, rake and tamp. The rig poses them already, and the tools suite checks each
+  trip). The pier (step 4, § The pier) bores its ladder with the brace, drives its posts with the
+  sledgehammer (`drive`) and has its planks ripped (`rip`) and planed (`plane`) from zmh-anim's tool use
+  v3; the paths (step 6) will till, rake and tamp. The rig poses them already, and the tools suite checks each
   through the rig with its tool in closed hands like every other act.
 - **Bare hands.** `viewOf(s, prev, a, mult, sim)` reads the settler's current work step: `bare` is a
   step with no tool, which only matters for the acts whose tool is optional (build, forage, trap,
@@ -1434,6 +1436,72 @@ a coil) and zmh-anim's moves v7 (`make-rope` seated on a log, `make-rope-ground`
   coils for four lengths).
 - Measured with it (run.mjs, 30 days): seeds 1-30 30/30, median day 13.3 (8.5-19); seeds 31-60 30/30,
   median 12.5 (8.4-17); seeds 31-60 bad player 30/30, median 14 (8.9-22.8).
+
+### The pier (2026-12-07)
+Step 4 of the CD's phase 2 brief: "a simple pier with a ladder", of logs, planks and rope, "for
+spear fishing in deeper water". Built plugin first: zmh-3d's hand tools v3 (a sledgehammer, a rip saw,
+a jack plane: zmhstudio f6c6416), zmh-anim's tool use v3 (`drive`, `rip`, `plane`, and `fish-deck`,
+gigging down from a deck) and moves v8 (`ladder-up`, `ladder-down`, made for a ladder 1.2-2.6 m high:
+db7140f).
+- **Where** (`pierPlan`): straight out to sea, parallel to the camp's line down to the beach, 9, 13, 17
+  or 22 m to one side of it (the first that works, clear of the rowboat's lane), from where the sand is
+  low enough for the sill to lie under the stringers to the first row of posts standing in water 1 m
+  deep (`PIER.depth`), in 2.4 m bays (an 8 ft stringer), at most 8. Rejected where the floor comes back
+  up under the deck, where there is no beach behind the root, or where the ladder would be out of
+  zmh-anim's fit or need a rail longer than 8 ft. Seeds 1-10 all have one, 2-6 bays.
+- **What** (`pierParts`, in the site's frame like every building, so `render.js buildParts` draws it):
+  medium posts in pairs driven 0.45 m into the floor (whole feet, so deeper where the foot is
+  rounded up), a small 4 ft log across each pair (on the sand, the sill), each post lashed to its cap
+  with a length of rope, two medium 8 ft stringers a bay, and planks (`materials.js PLANK`, a 4 ft board
+  25 x 4 cm, zmh-materials' `plankMesh`) across them 0.3 m apart, the deck's top 0.45 m over the sea
+  (what `fish-deck` is made for). The ladder hangs off the seaward end: two small logs for rails from
+  0.1 m under the lowest rung to 0.9 m over the deck (`LADDER.rail`, the handholds), and 2 ft sticks for
+  rungs at zmh-anim's `rungsOf` heights. Seed 1: 3 bays, 52 parts, 24 planks, 6 lengths of rope. Its
+  cost is counted off its parts (`pierCost`) and kept in the site with the plan (`x.pier`), which
+  `validateSnap` checks.
+- **Planks** (`makeTask` `planks`): a stock key `plank` (8.5 kg; carried flat on the shoulder, stacked
+  two wide beside the stone in storage). `shortfall` turns planks the stack lacks into large 4 ft logs
+  (`TUNE.planksPerLog`, 3 a log), so the woodcutters fell for them; the architect, with a tool bench and
+  the crate's saw and planer free, fetches a large log from storage (carried, dragged when heavy),
+  rips it on sawhorses off the bench's end (`rip`, zmh-anim's own sawhorses and board drawn as props)
+  and planes the boards on the bench (`plane`, standing with the bench at their right), and three
+  planks go on the stack (`makePlanks`).
+- **The goal**: once the crate has landed (the sledgehammer is in the tools) and the tool bench stands,
+  the leader puts "Pier with a ladder" on the goals board, once (`offerPier`, like the steps).
+- **The work** (`pierWork`): one part a task, in order: every post first, wading, the builder a stride
+  (their own height) landward of it with the sledgehammer (`drive`); then the sill and caps and the
+  lashings (`lash` at the joint's height over the floor) and the stringers, still wading, under where
+  the deck will be; then the planks from the beach outward, each nailed (`build`, its bench and nail
+  left out: `props: false`) standing on the deck already laid; then the ladder, bored with the brace
+  (`drill`) from the deck's end. 0.2 working hours a part (`TUNE.pierPartHours`). Seed 1: offered day
+  20, done day 31, the planks the slow part.
+- **Walking on it**: `trees.js setPiers` (one set a page, reset by a new game, set from `sim.js
+  updatePiers` whenever a plank goes down, the pier is finished or a game is loaded) puts the deck in
+  `surfaceAt` as far as its planks go, with a 0.8 m ramp up from the sand at the root; a figure at work
+  stands on it too (`rig.js toolPose` asks `workGround`). The sea is not on the walking map, so a
+  `go` with `pier: id` walks to the beach behind the root and then straight out along the pier
+  (`pierRoute`), and anyone out on a pier (`onPier`, wading beside it included) leaves by its root
+  first, never off its side.
+- **Using it**: the hunter fishes off its end with `fish-deck`, facing out to the side, the catch
+  `TUNE.pierFish` (1.6) times the shore's; and a wash goes out along it and down the ladder
+  (`{ do: 'climb', site, down }`, zmh-anim's `ladder-down` made for its height and scaled to the
+  climber), washes at its foot, swims back to the ladder (`straight`) and climbs up (`ladder-up`).
+- **Assumed, not decided**: where it goes and how long (1 m of water at its end, 9-22 m to the side of
+  the boat's lane); its make (bents of two posts and a cap, lashed; stringers; planks 0.3 m apart; a
+  ladder hung from the end); 3 planks a large log; the architect makes them; 0.2 h a part; everyone
+  washes off it once it is built; the catch 1.6 times the shore's; a ramp onto it from the sand drawn
+  as nothing; a builder wading under the deck before the deck is laid. Known: the bather at the
+  ladder's foot stands in 1-1.3 m of water with zmh-anim's `bathe` made for 0.55 m, so the hands wash
+  under the surface (zmhstudio TODO: bathing at a depth); a task broken off mid-rip loses its log.
+- **Tests**: `test-sim.mjs` section `pier` (11 rows: a pier on seeds 1-10 in the ladder's fit; every
+  part resting on the one under it, the rails and rungs where the ladder has them, the lashings on
+  their logs, the order and the cost; the deck and its ramp as the walking surface; a phase 2 camp puts
+  it on the board and builds it in order; planks ripped and planed at the bench; posts driven wading a
+  stride landward; planks and ladder worked from the deck; fishing off its end; a wash down the ladder
+  and up; off it by its root; a save mid-build restored and played on identically), negative-tested
+  (no deck, stringers sunk, never down the ladder, no root, a shallow catch, a driver standing too
+  far); the drive's pier row (none of its parts at the start, half at half, all done with lashings, the
+  beach's picture changed; planks in storage drawn one a plank).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

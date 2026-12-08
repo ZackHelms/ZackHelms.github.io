@@ -68,7 +68,12 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   `structures.js` only says which joints are lashed. The pier and path tools (2026-12-07: a brace,
   a tiller, a rake, a tamper, and the acts that work them) went into zmh-3d's hand tools v2 and
   zmh-anim's tool use v2 first; Colony Sim only puts them in the crate. The hand-tool kit now has
-  its own copier, `tools/vendor-handtools.mjs`, like the other kits.
+  its own copier, `tools/vendor-handtools.mjs`, like the other kits. The pier (2026-12-07) is the
+  same: the sledgehammer, rip saw and jack plane (hand tools v3), `drive`, `rip`, `plane` and
+  `fish-deck` (tool use v3) and `ladder-up` / `ladder-down` (moves v8) were built upstream first;
+  `src/pier.js` is placement (where on this beach, its bents, stringers, planks and ladder as parts
+  of logs, rope and zmh-materials' planks, and its deck as a walking surface), inferred like
+  `steps.js`.
 
 ## Future considerations
 

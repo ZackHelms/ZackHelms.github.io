@@ -12,6 +12,7 @@ import { limbsOf } from './flora-flora.js';
 import { FLORA_JOBS } from './flora-host.js';
 import { FT, MAX_FT, classOf, logKey, logR, LOGS } from './materials.js';
 import { heightAt, ledgeAt } from './island-terrain.js';
+import { deckTop } from './pier.js';
 
 export const STUMP_H = 0.4;
 // The shortest piece worth carrying home (assumed): a stick under 4 ft and a log under 2 ft are brush
@@ -127,9 +128,17 @@ export function setFallen(pieces) {
 // its hull a walker stands on its floor, its thwarts and the top of its stem (boat.js deckAt).
 let DECK = null;
 export function setDeck(P) { DECK = P; }
+// The piers' decks as far as their planks are laid (sim.js updatePiers, whenever that changes, and
+// after a load or a new game: one set a page): [{ P (the site's plan), end }]
+let PIERS = [];
+export function setPiers(list) { PIERS = list; }
+export function pierDeckAt(x, z) { for (const d of PIERS) { const y = deckTop(d.P, d.end, x, z); if (y != null) return y; } return null; }
+// The ground a figure at work stands on: a pier's deck, or the island's ground (or the sea floor)
+export const workGround = (isl, x, z) => pierDeckAt(x, z) ?? heightAt(isl, x, z);
 // A rock ledge's flat top counts too (the island kit's version 2): a walker on one stands on it.
 export function surfaceAt(isl, x, z) {
   if (DECK) { const d = deckAt(DECK, x, z); if (d != null) return d; }
+  const pd = pierDeckAt(x, z); if (pd != null) return pd;
   const Lg = ledgeAt(isl, x, z), g = Lg ? Math.max(Lg.top, heightAt(isl, x, z)) : heightAt(isl, x, z), list = SURF.get(cellKey(x, z));
   if (!list) return g;
   let top = g;

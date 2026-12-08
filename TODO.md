@@ -515,7 +515,11 @@ and every call made for them: `.claude/colony-sim.md`.
      zmh-anim's tool use v2 acts `drill`, `till`, `rake` and `tamp`; in the call's crate, and in an
      older save's crate that had already landed. The buckets' makings (planks and rope) are step 7's.
   4. **The pier with a ladder** (logs, planks, rope): spear fishing in deeper water from it; the net
-     later.
+     later (*done 2026-12-07*: zmh-3d hand tools v3 and zmh-anim tool use v3 and moves v8 first; planks
+     ripped and planed at the tool bench from large logs; the leader puts it on the board once the
+     crate has landed; posts driven wading, the deck laid from the beach out, a ladder off the end;
+     the hunter gigs off its end (`fish-deck`, a better catch) and a wash goes down its ladder and up;
+     `.claude/colony-sim.md` § The pier).
   5. **Exploring for the four points of interest**: fresh water and a patch each of raspberries,
      blueberries and bananas (zmh-flora); the waterfall and the cave too, outside the four; each one
      found goes to the leader.

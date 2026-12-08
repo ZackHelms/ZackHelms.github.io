@@ -4,11 +4,11 @@ import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER,
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland } from './sim.js';
-import { LASH } from './anim-moves.js';
+import { LASH, passPlace } from './anim-moves.js';
+import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
-import { STRUCTURES } from './structures.js';
 
 const HOUR = 3600, DAYS = 86400;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -149,7 +149,13 @@ function ensureSites(sim) {
       let n = have.filter((x) => x.type === b).length;
       while (n < want[b]) {
         const B = BUILDINGS[b];
-        if (b === 'steps') {
+        if (b === 'pier') {
+          // the pier off the landing beach (pier.js), its plan kept in the site: hours by its parts
+          const P = pierPlan(sim.isl, sim.lay); if (!P) break;
+          const site0 = { id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, pier: P, need: pierCost(P), have: {}, prog: 0, hours: 0, done: false };
+          site0.hours = Math.round(partsOf(site0).length * TUNE.pierPartHours * 10) / 10;
+          sim.sites.push(site0);
+        } else if (b === 'steps') {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
@@ -176,6 +182,9 @@ function shortfall(sim) {
   const avail = { ...sim.stock };
   for (const p of sim.piles) addAll(avail, p.load);
   for (const s of sim.settlers) if (s.carry && s.carry.load) addAll(avail, s.carry.load);
+  // planks the stack lacks are large 4 ft logs to rip at the tool bench (TUNE.planksPerLog a log)
+  const plank = Math.max(0, (need.plank || 0) - (avail.plank || 0));
+  if (plank) addTo(need, 'L4', Math.ceil(plank / TUNE.planksPerLog));
   const logs = { L: 0, M: 0, S: 0, K: 0 };
   const keys = Object.keys(need).filter(isLog).sort((a, b) => +b.slice(1) - +a.slice(1));   // longest first
   for (const k of keys) for (let n = need[k]; n > 0; n--) if (!takeFromStock(avail, k)) logs[logClass(k)]++;
@@ -189,7 +198,7 @@ function shortfall(sim) {
     if (k === 'sL') avail.sL = Math.max(0, (avail.sL || 0) - (need.sL || 0));
     lack += n / per;
   }
-  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9), rope: Math.max(0, (need.rope || 0) - (avail.rope || 0)) };
+  return { logs, wood: logs.L + logs.M + logs.S + logs.K, stone: Math.ceil(lack - 1e-9), rope: Math.max(0, (need.rope || 0) - (avail.rope || 0)), plank };
 }
 // Logs by size worth cutting now: what the builds lack, or, if the stack is low, the buffer
 function woodWanted(sim, sh) {
@@ -203,6 +212,7 @@ function woodWanted(sim, sh) {
 const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
 export function leaderTick(sim) {
   offerSteps(sim);
+  offerPier(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
@@ -218,6 +228,18 @@ function offerSteps(sim) {
   say(sim, lead, 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.', 'say');
   event(sim, lead, 'goal', lead.name + ' put steps up the scarp on the goals board.');
 }
+// Once the call's crate has landed (its sledgehammer, saws and planer) and the tool bench stands, the
+// leader puts a pier with a ladder on the goals board, once (the CD's phase 2 brief), if this beach
+// has a place for one (pier.js).
+function offerPier(sim) {
+  if (sim.pierOffered || !sim.tools.sledge || !built(sim, 'toolbench') || sim.goals.includes('pier') || goalDone(sim, 'pier')) return;
+  sim.pierOffered = sim.t;
+  if (!pierPlan(sim.isl, sim.lay)) return;
+  sim.goals.push('pier');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put a pier with a ladder on the goals board.');
+}
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
 export const buildable = (sim) => activeSites(sim).filter((x) => readyFrac(x) * x.hours > x.prog + 0.05 || (readyFrac(x) === 1 && x.prog < x.hours));
@@ -227,6 +249,8 @@ const readyFrac = (x) => readyParts(x) / partCount(x);
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const deliverable = (sim) => activeSites(sim).find((x) => wanted(x).some((k) => canSupply(sim, k)));
 const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
+// Planks wanted, a bench to make them at, its saw and planer free and a large log to rip
+const canPlank = (sim, s, sh) => sh.plank > 0 && built(sim, 'toolbench') && !!sim.tools.saw && toolFree(sim, 'saw', s) && toolFree(sim, 'planer', s) && !!sourceOf(sim.stock, 'L4');
 const anyPile = (sim) => sim.piles.some((p) => !sim.world.reserved['p' + p.id]);
 const trapsReady = (sim) => sim.traps.some((t) => t.catch || sim.t - (t.checked || t.set) > 20 * HOUR);
 const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
@@ -299,6 +323,7 @@ export function nextWork(sim, s, o = {}) {
   return pick(
     [B.length, 'build'],
     [D, 'deliver'],
+    [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
     [built(sim, 'toolbench') && lowTool, 'maintain'],
     [sh.stone > 0, 'gather'],
@@ -315,7 +340,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', rope: 'Make rope', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
@@ -398,6 +423,19 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'bathe': {
+      // once the pier is built, down its ladder into the deep water and back up it (assumed, not
+      // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height)
+      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier);
+      if (pier) {
+        const P = pier.pier, D = ladderOf(P), sc = (s.look && s.look.height) || 1, up = passPlace('ladder-up', D.at, D.yaw, sc, D.h / sc).start;
+        S.push(go(pierAt(P, P.ladder.edge - 0.6, 0), 'walk out to the end of the pier', { pier: pier.id }),
+          { do: 'climb', site: pier.id, down: true, label: 'climb down the ladder' },
+          work('bathe', 30, 'wash in the sea off the pier', { fx: 'bathe', outdoor: false, meters: [] }),
+          go({ x: up.x, z: up.z }, 'swim back to the ladder', { straight: true }),
+          { do: 'climb', site: pier.id, down: false, label: 'climb up the ladder' },
+          go(fire, 'walk back up'));
+        break;
+      }
       S.push(go(lay.bath, 'walk down to the sea'));
       const wade = lay.wadeFor(BATH_DEPTH * (s.look.height || 1));
       if (wade) S.push(go(wade, 'wade in', { wade: true }));
@@ -467,6 +505,16 @@ export function makeTask(sim, s, kind, opts = {}) {
     }
     case 'fish': {
       if (!toolFree(sim, 'spear', s)) return null;
+      // off the end of the pier once it is built: deeper water, a better catch (TUNE.pierFish), with
+      // zmh-anim's fish-deck (gigging down from a deck 0.45 m over the sea), facing out to the side
+      const pier = sim.sites.find((q) => q.type === 'pier' && q.done && q.pier);
+      if (pier) {
+        const P = pier.pier, at = pierAt(P, P.ladder.edge - 1.2, 0.12);
+        S.push(go(at, 'walk out to the end of the pier', { pier: pier.id }), work('fish-deck', 90, 'fish with the spear off the pier', { tool: 'spear', attr: 'DEX', each: 'fishEach', fx: 'fishDone', deep: true, face: pierAt(P, P.ladder.edge - 1.2, 3), role: 'hunter' }),
+          go(lay.food, 'carry the catch home'), work('drop', 1, 'store it', { fx: 'dropFood', outdoor: false, meters: [] }));
+        T.keepCarry = true;
+        break;
+      }
       const spots = lay.fishing.slice().sort((a, b) => dist(a, fire) - dist(b, fire));
       const sp = spots[(sim.tick >> 6) % Math.min(3, spots.length)] || lay.bath;
       S.push(go(nearestPassable(sim.nav, sp), 'walk to the shore'), work('fish', 75, 'fish with the spear', { tool: 'spear', attr: 'DEX', each: 'fishEach', fx: 'fishDone', face: { x: sp.x + (sp.x - fire.x), z: sp.z + (sp.z - fire.z) }, role: 'hunter' }),
@@ -525,21 +573,34 @@ export function makeTask(sim, s, kind, opts = {}) {
       const x = (opts.site && site(sim, opts.site)) || buildable(sim)[0];
       if (!x || x.done) return null;
       T.site = x.id; T.label = 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
+      if (x.type === 'pier') { const W = pierWork(sim, s, x); if (!W) return null; S.push(...W); break; }
       // a lashing next: to its joint, standing on the side toward the fire, and tie it (zmh-anim's
       // lash, at the joint's height over the ground stood on)
       const q = nextPart(x);
-      if (q && q.lash && readyParts(x) > STRUCTURES[x.type].indexOf(q)) {
+      if (q && q.lash && readyParts(x) > partsOf(x).indexOf(q)) {
         const L = sim.lay, J = { x: x.x + L.right.x * q.x + L.fwd.x * q.z, z: x.z + L.right.z * q.x + L.fwd.z * q.z };
         const d = Math.hypot(fire.x - J.x, fire.z - J.z) || 1, k = LASH.ahead * ((s.look && s.look.height) || 1) / d, at = { x: J.x + (fire.x - J.x) * k, z: J.z + (fire.z - J.z) * k };
         const h = heightAt(sim.isl, x.x, x.z) + q.y - heightAt(sim.isl, at.x, at.z);
         T.label = 'Lash the ' + BUILDINGS[x.type].label.toLowerCase();
-        S.push(go(at, 'walk to the joint'), work('lash', 60, 'lash the joint', { attr: 'DEX', each: 'buildEach', until: 'buildStep', part: STRUCTURES[x.type].indexOf(q), h, site: x.id, face: J, role: 'architect', outdoor: true }));
+        S.push(go(at, 'walk to the joint'), work('lash', 60, 'lash the joint', { attr: 'DEX', each: 'buildEach', until: 'buildStep', part: partsOf(x).indexOf(q), h, site: x.id, face: J, role: 'architect', outdoor: true }));
         break;
       }
       // the steps are built from their foot, up as they go (assumed, not decided: the builder works at the foot)
       const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
       S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
         work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'buildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
+      break;
+    }
+    case 'planks': {
+      // at the tool bench: a large log ripped into boards on sawhorses beside it (zmh-anim's rip, the
+      // crate's saw), then the boards planed on the bench (plane, the crate's planer), TUNE.planksPerLog
+      // planks to the stack (assumed, not decided: the architects, a log at a time)
+      const b = sim.sites.find((q) => q.type === 'toolbench' && q.done); if (!b) return null;
+      const R = lay.right, F = lay.fwd, at = (r, f) => ({ x: b.x + R.x * r + F.x * f, z: b.z + R.z * r + F.z * f });
+      const rip = at(2.0, 0.6), plane = at(-0.35, 0.455);
+      S.push(go(lay.pile, 'fetch a large log from storage'), work('pick', 1, 'shoulder the log', { start: 'takePlankLog', outdoor: false, meters: [] }),
+        go(rip, 'carry it to the tool bench'), work('rip', 50, 'rip the log into boards', { start: 'ripLog', tool: 'saw', attr: 'STR', face: at(3.0, 0.6), heavy: true, outdoor: true }),
+        go(plane, 'step up to the bench'), work('plane', 40, 'plane the boards smooth', { tool: 'planer', attr: 'DEX', fx: 'makePlanks', face: at(0.65, 0.455), outdoor: true }));
       break;
     }
     case 'rope': {
@@ -585,6 +646,40 @@ export function makeTask(sim, s, kind, opts = {}) {
     default: return null;
   }
   return T;
+}
+
+/* ------------------------------ the pier ------------------------------ */
+// The next part of the pier and how it goes up (pier.js): walk out along the pier (or the line it will
+// take, wading) to stand landward of the part, and work it: a post driven with the sledgehammer, a
+// post lashed to its cap, the ladder bored with the brace, a log set or a plank nailed down (zmh-anim's
+// build, its bench and nail left out: the work is the pier). Null when the part is waiting on
+// materials or the tool is taken.
+function pierWork(sim, s, x) {
+  const parts = partsOf(x), i = shownOf(x), q = parts[i];
+  if (!q || readyParts(x) <= i) return null;
+  const P = x.pier, ht = (s.look && s.look.height) || 1, W = (sv, av) => pierAt(P, sv, av), part = W(q.s, q.x);
+  const base = { attr: 'DEX', each: 'buildEach', until: 'buildStep', part: i, site: x.id, role: 'architect', outdoor: true };
+  const hammer = toolFree(sim, 'hammer', s) ? 'hammer' : null;
+  let at, w;
+  if (q.job === 'post') {
+    if (!toolFree(sim, 'sledge', s)) return null;
+    at = W(q.s - 1.0 * ht, q.x * 0.6);
+    w = work('drive', 45, 'drive a post with the sledgehammer', { ...base, attr: 'STR', tool: 'sledge', face: part, heavy: true });
+  } else if (q.job === 'lash') {
+    at = W(q.s - LASH.ahead * ht, q.x);
+    w = work('lash', 60, 'lash the post to its cap', { ...base, h: P.h0 + q.y - heightAt(sim.isl, at.x, at.z), face: part });
+  } else if (q.job === 'rail' || q.job === 'rung') {
+    if (!toolFree(sim, 'brace', s)) return null;
+    at = W(P.ladder.edge - 0.55 * ht, 0);
+    w = work('drill', 40, q.job === 'rail' ? 'bore the ladder rail for its rungs' : 'set a rung in the ladder', { ...base, tool: 'brace', face: W(P.ladder.edge + 1, 0) });
+  } else if (q.job === 'plank') {
+    at = W(q.s - 0.6 * ht, 0);
+    w = work('build', 30, 'nail a plank down', { ...base, tool: hammer, optTool: true, face: part, props: false });
+  } else {
+    at = W(q.s - 0.8 * ht, 0);
+    w = work('build', 40, 'set the ' + (q.job === 'sill' ? 'sill on the sand' : q.job === 'cap' ? 'cap across the posts' : 'stringer on the caps'), { ...base, tool: hammer, optTool: true, face: part, props: false, heavy: true });
+  }
+  return [go(at, 'walk out to the pier', { pier: x.id }), w];
 }
 
 /* ------------------------------ wood ------------------------------ */

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit c48771b (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -43,8 +43,10 @@ const frac = (x) => x - Math.floor(x);
 
 // The module's version: bump it when a change alters a pose, and say what changed in the plan.
 // 2: drill, till, rake and tamp (zmh-3d handtools v2's brace, tiller, rake and tamper); the v1 acts
-// are unchanged.
-export const TOOLUSE_VERSION = 2;
+// are unchanged. 3: drive (a sledgehammer on a post), rip (a rip saw down a board on trestles) and
+// plane (a jack plane along a board on a bench), with handtools v3, and fish-deck (the gig from a
+// pier's deck); the earlier acts are unchanged.
+export const TOOLUSE_VERSION = 3;
 
 // From zmh-3d handtools v2 (toolInfo): per tool, its grips { y, r } (r the handle's mean
 // half-size there; at [x, z] and axis as the kit gives them for a grip off the main axis or
@@ -60,6 +62,9 @@ export const TOOL_GRIPS = Object.freeze({
   tiller: { grips: { left: { y: 0.012, r: 0.016, at: [-0.13, 0], axis: [1, 0, 0] }, right: { y: 0.012, r: 0.016, at: [0.13, 0], axis: [1, 0, 0] } }, strike: [0.0528, 1.0248, -0.0707] },
   rake: { grips: { rear: { y: 0.12, r: 0.0145 }, front: { y: 0.6, r: 0.0145 } }, strike: [0.079, 1.5485, 0.0123] },
   tamper: { grips: { top: { y: 0.08, r: 0.0165 }, low: { y: 0.32, r: 0.0165 } }, strike: [0, 1.112, 0] },
+  sledge: { grips: { butt: { y: 0.07, r: 0.0147 }, slide: { y: 0.55, r: 0.01415 } }, strike: [0.0825, 0.86, 0] },
+  saw: { grips: { grip: { y: 0.043, r: 0.0135, at: [-0.077, 0], axis: [-0.94, -0.34, 0] } }, strike: [0, 0.47, 0] },
+  plane: { grips: { tote: { y: 0.03575, r: 0.0135, at: [-0.09675, 0], axis: [-0.94, -0.34, 0] }, knob: { y: 0.3, r: 0.025, at: [-0.08, 0], axis: [-1, 0, 0] } }, strike: [0, 0.17, 0] },
 });
 
 /* ============================== KEYFRAMES ============================== */
@@ -349,6 +354,27 @@ function fish(t, s) {
   return { J, tool: 'spear', frame: F, items: [{ kind: 'water', y: WATER_Y * s }] };
 }
 
+// Fish from a deck: the same spear-fishing from the edge of a pier, the water DECK_WATER (0.45 m)
+// below the boards. The gig is held nearer its butt (the right hand 15 cm up the shaft, the left
+// sliding at about half its length), pointed down more steeply, and thrust 20 cm so the tines go a
+// hand's depth under.
+const DECK_WATER = -0.45;
+const DECK_D = norm(V(0.4, -0.92, 0.0)), DECK_R = V(0.16, 1.22, 0.07), DECK_GRIP = 0.15;
+const deckKeys = track([
+  { t: 0, R: DECK_R, D: DECK_D, front: 0.55, pelvis: V(0, 0.93, 0), lean: 0.34, headPitch: 0.65, twist: 0.0 },
+  { t: 0.3, R: madd(DECK_R, V(0.01, -0.02, -0.05), 1), D: norm(V(0.4, -0.91, -0.06)), front: 0.55, pelvis: V(0, 0.925, -0.01), lean: 0.36, headPitch: 0.68, twist: -0.04 },
+  { t: 0.56, R: madd(DECK_R, V(0.02, -0.01, 0.04), 1), D: norm(V(0.38, -0.92, 0.05)), front: 0.55, pelvis: V(0, 0.925, 0.01), lean: 0.37, headPitch: 0.68, twist: 0.03 },
+  { t: 0.7, hold: true, R: madd(DECK_R, V(-0.04, 0.08, 0.0), 1), D: norm(V(0.38, -0.93, 0.0)), front: 0.58, pelvis: V(-0.02, 0.94, 0), lean: 0.3, headPitch: 0.68, twist: 0.02 },
+  { t: 0.76, hit: true, R: madd(DECK_R, DECK_D, 0.2), D: DECK_D, front: 0.5, pelvis: V(0.04, 0.86, 0), lean: 0.52, headPitch: 0.6, twist: -0.2 },
+  { t: 0.84, hold: true, R: madd(DECK_R, DECK_D, 0.19), D: DECK_D, front: 0.5, pelvis: V(0.04, 0.865, 0), lean: 0.51, headPitch: 0.6, twist: -0.2 },
+]);
+function fishDeck(t, s) {
+  const A = ACTS['fish-deck'], K = deckKeys(t / A.period), P = base(s, A.stance, K, t, A.period);
+  const F = frameAt(mul(K.R, s), DECK_GRIP * s, K.D, V(0, 0, 1));
+  const J = solveHands(s, P, [onGrip(F, 'spear', DECK_GRIP, 'R', s), onGrip(F, 'spear', K.front, 'L', s)]);
+  return { J, tool: 'spear', frame: F, items: [{ kind: 'water', y: DECK_WATER * s }] };
+}
+
 // The knife in the right hand: a hammer grip, thumb toward the blade, the blade along D with its
 // edge toward X; G the grip point.
 function knifeIn(G, D, X, s, curl = 1) {
@@ -558,6 +584,63 @@ function tamp(t, s) {
   return { J, tool: 'tamper', frame: F, items: [] };
 }
 
+// Drive: a sledgehammer brought down on the top of a post in front, two-handed like the pickaxe:
+// the left hand at the knob, the right sliding from near the head to meet it; raised to about head
+// height and dropped, the face landing square on the post's top.
+const DRIVE_S = V(1.0, 0.55, 0.02);
+const DRIVE_D = norm(V(0.9, -0.35, 0)), DRIVE_X = V(-0.35, -0.9, 0);
+const DRIVE_H = madd(madd(DRIVE_S, DRIVE_D, -(0.86 - 0.07)), ortho(DRIVE_X, DRIVE_D), -0.0825);
+const driveKeys = track([
+  { t: 0, hit: true, L: DRIVE_H, D: DRIVE_D, X: DRIVE_X, slide: 0.3, pelvis: V(0.02, 0.84, 0.02), lean: 0.55, twist: 0.06, headPitch: 0.35 },
+  { t: 0.1, hold: true, L: DRIVE_H, D: DRIVE_D, X: DRIVE_X, slide: 0.3, pelvis: V(0.02, 0.84, 0.02), lean: 0.55, twist: 0.06, headPitch: 0.35 },
+  { t: 0.28, L: madd(DRIVE_H, V(-0.08, 0.2, 0), 1), D: norm(V(0.75, 0.66, 0)), X: V(0.66, -0.75, 0), slide: 0.42, pelvis: V(0.0, 0.9, 0.02), lean: 0.38, twist: 0.0, headPitch: 0.3 },
+  { t: 0.55, L: V(0.14, 1.34, 0.1), D: norm(V(-0.25, 0.97, 0.02)), X: V(0.97, 0.25, 0), slide: 0.55, pelvis: V(-0.03, 0.96, 0.02), lean: 0.1, twist: -0.12, headPitch: 0.35 },
+  { t: 0.68, hold: true, L: V(0.12, 1.37, 0.1), D: norm(V(-0.36, 0.93, 0.02)), X: V(0.93, 0.36, 0), slide: 0.55, pelvis: V(-0.04, 0.965, 0.02), lean: 0.08, twist: -0.15, headPitch: 0.35 },
+  { t: 0.85, L: V(0.36, 1.12, 0.07), D: norm(V(0.4, 0.92, 0)), X: V(0.92, -0.4, 0), slide: 0.4, pelvis: V(0.0, 0.92, 0.02), lean: 0.32, twist: -0.02, headPitch: 0.3 },
+]);
+function drive(t, s) {
+  const K = driveKeys(t / ACTS.drive.period), P = base(s, ACTS.drive.stance, K, t, ACTS.drive.period);
+  const F = frameAt(mul(K.L, s), 0.07 * s, K.D, K.X);
+  const J = solveHands(s, P, [onGrip(F, 'sledge', 'butt', 'L', s), onGrip(F, 'sledge', K.slide, 'R', s)]);
+  return { J, tool: 'sledge', frame: F, items: [] };
+}
+
+// Rip: a board on sawhorses (its top RIP_Y, 0.62 m, up) sawn along its length with the rip saw held at 60
+// degrees, toe down and away, the forearm in line with the blade; the teeth face back and down,
+// so the kerf grows toward the sawyer. The teeth stay on the kerf's end through the stroke (its
+// point at the board's top is RIP_K), pushed down to cut and drawn back; the left hand holds the
+// board beside the cut and the body bends over it.
+const RIP_Y = 0.62, RIP_K = V(0.7, RIP_Y, 0.17);
+const RIP_D = V(0.5, -Math.sqrt(3) / 2, 0), RIP_X = V(-Math.sqrt(3) / 2, -0.5, 0);
+const ripKeys = track([
+  { t: 0, hold: true, k: 0.6, pelvis: V(-0.02, 0.88, 0.02), lean: 0.52, twist: -0.12, headPitch: 0.45 },
+  { t: 0.5, k: 0.34, pelvis: V(0.03, 0.86, 0.02), lean: 0.6, twist: -0.06, headPitch: 0.45 },
+  { t: 0.56, hold: true, k: 0.33, pelvis: V(0.03, 0.86, 0.02), lean: 0.6, twist: -0.06, headPitch: 0.45 },
+]);
+function rip(t, s) {
+  const K = ripKeys(t / ACTS.rip.period), P = base(s, ACTS.rip.stance, K, t, ACTS.rip.period);
+  const F = frameOf(mul(madd(RIP_K, RIP_D, -K.k), s), RIP_X, RIP_D);
+  const J = solveHands(s, P, [onGrip(F, 'saw', 'grip', 'R', s, 1, 1), freeHand('L', V(0.44, RIP_Y + 0.03, -0.02), V(1, 0, 0.2), 0.03, 0.4, s)]);
+  return { J, tool: 'saw', frame: F, items: [] };
+}
+
+// Plane: a board on a bench beside the figure, to its right (the bench's front edge 0.16 m out, its
+// top PLANE_TOP up), a jack plane pushed along it, the right hand
+// on the tote and the left on the knob; down on the cut, lifted a little to come back.
+const PLANE_TOP = BENCH_Y + 0.04, PLANE_Z = 0.25;
+const planeKeys = track([
+  { t: 0, hold: true, x: 0.1, lift: 0, pelvis: V(-0.06, 0.93, 0.04), lean: 0.38, twist: -0.08, sideLean: 0.03, headPitch: 0.5 },
+  { t: 0.5, x: 0.44, lift: 0, pelvis: V(0.12, 0.89, 0.05), lean: 0.58, twist: 0.0, sideLean: 0.06, headPitch: 0.5 },
+  { t: 0.58, hold: true, x: 0.45, lift: 0.015, pelvis: V(0.12, 0.89, 0.05), lean: 0.58, twist: 0.0, sideLean: 0.06, headPitch: 0.5 },
+  { t: 0.92, x: 0.11, lift: 0.015, pelvis: V(-0.05, 0.93, 0.04), lean: 0.4, twist: -0.08, sideLean: 0.03, headPitch: 0.5 },
+]);
+function planeAct(t, s) {
+  const K = planeKeys(t / ACTS.plane.period), P = base(s, ACTS.plane.stance, K, t, ACTS.plane.period);
+  const F = frameOf(mul(V(K.x, PLANE_TOP + Math.max(0, K.lift), PLANE_Z), s), V(0, -1, 0), V(1, 0, 0));   // the sole never sinks into the board
+  const J = solveHands(s, P, [onGrip(F, 'plane', 'tote', 'R', s, 1, 1), onGrip(F, 'plane', 'knob', 'L', s, 1, 0.5)]);
+  return { J, tool: 'plane', frame: F, items: [{ kind: 'bench', y: BENCH_Y * s }] };
+}
+
 /* ============================== REGISTRY ============================== */
 
 // Each act: its tool (null: bare hands), whether the tool is optional, its cycle (s), stance
@@ -587,6 +670,14 @@ export const ACTS = {
     stance: { L: V(0.1, 0.08, -0.17), R: V(-0.14, 0.08, 0.17), out: 0.25 } },
   tamp: { tool: 'tamper', period: 1.6, fn: tamp, target: TAMP_S,
     stance: { L: V(0.02, 0.08, -0.19), R: V(-0.06, 0.08, 0.19), out: 0.25 } },
+  'fish-deck': { tool: 'spear', period: 4.0, fn: fishDeck, target: V(0.85, DECK_WATER, 0.07),
+    stance: { L: V(0.12, 0.08, -0.15), R: V(-0.12, 0.08, 0.17), out: 0.25 } },
+  drive: { tool: 'sledge', period: 1.8, fn: drive, target: DRIVE_S,
+    stance: { L: V(0.12, 0.08, -0.18), R: V(-0.1, 0.08, 0.19), out: 0.25 } },
+  rip: { tool: 'saw', period: 1.3, fn: rip, target: RIP_K,
+    stance: { L: V(0.1, 0.08, -0.2), R: V(-0.16, 0.08, 0.14), out: 0.25 } },
+  plane: { tool: 'plane', period: 1.8, fn: planeAct, target: V(0.3, PLANE_TOP, PLANE_Z),
+    stance: { L: V(0.08, 0.08, -0.22), R: V(-0.14, 0.08, 0.06), out: 0.2 } },
 };
 
 // The pose of act at time t (seconds) for a figure of scale s:

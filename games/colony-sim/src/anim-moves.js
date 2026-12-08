@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit c48771b (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit db7140f (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 7;   // 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 8;   // 8 (2026-12-07): ladder-up and ladder-down; 2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -600,6 +600,13 @@ export const SHIN_WALL = { kind: 'wall', x0: 0, x1: 0.2, h: 0.3 };
 export const WAIST_WALL = { kind: 'wall', x0: 0, x1: 0.24, h: 0.95 };
 export const SHIN_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.3 };
 export const WAIST_LEDGE = { kind: 'ledge', x0: 0, x1: 3, h: 0.95 };
+// A ladder against a face (a pier's end, a loft): its rungs a hand's width out from the face (x =
+// -off), even from the ground to the top floor at h (rung: the spacing it aims for, 0.25-0.33 m), its
+// rails width apart and running rail on up past the top as handholds. The top floor is the last step. LADDER_FIT: the heights the ladder passes are
+// made for (measured clean, tests/moves.test.mjs).
+export const LADDER = { kind: 'ladder', x0: 0, x1: 3, h: 1.6, off: 0.18, rung: 0.3, width: 0.5, r: 0.016, rail: 0.9 };
+export const LADDER_FIT = [1.2, 2.6];
+export const rungsOf = (S) => { const n = Math.max(2, Math.round(S.h / S.rung)); return Array.from({ length: n - 1 }, (_, i) => ((i + 1) * S.h) / n); };
 export const STAIRS = { kind: 'stairs', x0: 0, rise: 0.18, tread: 0.28, n: 4, top: 2.2 };
 // A flight of stairs a host builds: { rises, tread }, tread i (0 to n - 1) running from x0 + i tread to
 // the next, rises[i] its step up from the one before (the first from the ground before x0), the last
@@ -1011,6 +1018,111 @@ function climbUpScript(S) {
   };
 }
 
+// Climb a ladder up a face onto its top: walk up to it, hands onto the rungs at chest height, then a
+// rung at a time, the hand on one side up a rung and then the foot on the other (each hand and foot
+// two rungs a move, hand over hand), the body upright a forearm out from the rungs; at the top the
+// hands go onto the floor beside the ladder's head, the feet come up to the last rung, the right foot
+// goes up onto the top (knee to the chest), the weight over it, and up to standing as the left
+// comes up beside it. ladder-down is this backwards (its window `mount`), backing down facing the
+// rungs, as a ladder is climbed down.
+function ladderScript(S) {
+  const h = S.h, ys = rungsOf(S), n = ys.length + 1, gap = h / n, rx = -S.off, rz = S.width / 2, railTop = h + S.rail;
+  const L = [{ at: V(START, ANK, -0.1) }], R = [{ at: V(START, ANK, 0.1) }];
+  // walk up to the ladder, the toes a hand short of its rungs
+  const stand = rx - 0.38;
+  const wa = walk({ x0: START, L, R, steps: [0.6, 0.6, stand - START - 1.2, 0.0], first: 'R', T: 0.6 });
+  const fx = stand, t0 = wa.t;
+  const keys = [...wa.keys];
+  const K = (t, o) => keys.push({ t, ...o });
+  const rungY = (i) => (i <= 0 ? 0 : i < n ? ys[i - 1] : h);
+  // a foot on a rung: the ball of the foot on it, the ankle behind and above it
+  const onRung = (i, z) => V(rx - 0.11, rungY(i) + ANK, z);
+  const footDir = norm(V(1, -0.25, 0));
+  // a hand at height index j: on a rung below the top, on a rail above it (the rails run on up past
+  // the top as handholds)
+  // (the wrist behind the rung, the fingers hooked over it)
+  const handAt = (j, z) => (j < n ? { at: V(rx - 0.075, rungY(j) + 0.035, z * 0.19), dir: norm(V(1, -0.25, 0)) }
+    : { at: V(rx - 0.075, Math.min(railTop - 0.05, j * gap), z * rz), dir: norm(V(1, 0.05, -z * 0.35)) });
+  const reachIx = (py) => Math.min(Math.floor((railTop - 0.05) / gap), Math.floor((py + 0.6) / gap));
+  K(t0 + 0.4, { pel: V(stand - 0.06, 0.93, 0), lean: 0.05, headPitch: -0.1 });
+  const HL = [{ at: V(fx + 0.15, 0.85, -0.24) }], HR = [{ at: V(fx + 0.15, 0.85, 0.24) }];
+  let hL = reachIx(0.93) - 1, hR = reachIx(0.93);
+  HL.push({ ...handAt(hL, -1), t0: t0 + 0.3, t1: t0 + 0.8 });
+  HR.push({ ...handAt(hR, 1), t0: t0 + 0.4, t1: t0 + 0.9 });
+  let t = t0 + 1.0, fL = 0, fR = 0, side = 'R';
+  // the hips half a metre back from the rungs: any nearer and the stepping knee drives its shin into
+  // the rung above the foot (measured: 0.33 m put a shin 7 cm into it)
+  const PX = 0.5;
+  const P = 0.9;   // a rung every P seconds: the hand moves in the first 0.35 s, the foot in the next 0.45
+  const SIT = 0.86;   // the pelvis over the lower foot's rung, its leg near straight, the other bent
+  K(t, { pel: V(stand - 0.04, 0.92, 0), lean: 0.04, headPitch: -0.2 });
+  // climb until both feet are on the last rung below the top
+  while (fL < n - 1 || fR < n - 1) {
+    const other = side === 'R' ? 'L' : 'R', next = Math.min(n - 1, Math.max(fL, fR) + 1);
+    const lowAfter = Math.min(side === 'L' ? next : fL, side === 'R' ? next : fR), py = rungY(lowAfter) + SIT;
+    // the hand on the other side up as far as the body will be able to reach
+    const moveHand = (sd, want, a, b) => {
+      const z = sd === 'L' ? -1 : 1, pl = sd === 'L' ? HL : HR, from = pl[pl.length - 1].at, to = handAt(want, z);
+      pl.push({ ...to, t0: a, t1: b, via: V(Math.min(from.x, to.at.x) - 0.08, (from.y + to.at.y) / 2 + 0.04, (from.z + to.at.z) / 2) });
+      if (sd === 'L') hL = want; else hR = want;
+    };
+    const cur = other === 'L' ? hL : hR, want = Math.max(cur, reachIx(rungY(Math.min(fL, fR)) + SIT));
+    if (want > cur) moveHand(other, want, t, t + 0.35);
+    // and the hand on this side too, before the foot, if the body rising would leave it out of reach
+    const mine = side === 'L' ? hL : hR, low = Math.ceil((py + 0.45) / gap);
+    let d = 0;
+    if (mine < low) { moveHand(side, Math.max(mine, Math.min(reachIx(rungY(Math.min(fL, fR)) + SIT), low)), t + 0.35, t + 0.7); d = 0.35; }
+    const lower = Math.min(fL, fR), lowY = rungY(lower);
+    const pl = side === 'L' ? L : R, z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at, to = onRung(next, z);
+    pl.push({ at: to, dir: footDir, t0: t + d + 0.35, t1: t + d + 0.8, via: V(Math.min(from.x, to.x) - 0.1, Math.max(from.y, to.y) + 0.06, z), roll: 0 });
+    if (side === 'L') fL = next; else fR = next;
+    // the body sinks onto the stepping leg's knee as the foot goes up, then rises over it
+    K(t + d + 0.35, { pel: V(rx - PX - 0.03, rungY(lower) + SIT, 0.015 * (side === 'L' ? 1 : -1)), lean: 0.06, headPitch: -0.15 });
+    K(t + d + P, { pel: V(rx - PX, py, 0), lean: 0.05, headPitch: -0.1 });
+    t += d;
+    t += P; side = other;
+    void lowY;
+  }
+  // the hands both up the rails as high as they reach
+  const pyTop = rungY(n - 1) + SIT;
+  for (const [sd, z] of [['L', -1], ['R', 1]]) {
+    const pl = sd === 'L' ? HL : HR, ix = sd === 'L' ? hL : hR, want = reachIx(pyTop + 0.1);
+    if (want > ix) { const from = pl[pl.length - 1].at, to = handAt(want, z); pl.push({ ...to, t0: t + (sd === 'L' ? 0 : 0.2), t1: t + (sd === 'L' ? 0.35 : 0.55), via: V(from.x - 0.06, (from.y + to.at.y) / 2 + 0.03, to.at.z) }); }
+  }
+  t += 0.6;
+  // up onto the top: the right foot up onto it between the rails, the weight over it, the left up
+  // beside it, and standing, the hands letting go of the rails
+  const top = h + ANK, tUp = t;
+  K(t, { pel: V(rx - 0.33, pyTop, 0), lean: 0.08, headPitch: 0.1 });
+  R.push({ at: V(0.18, top, 0.1), t0: t + 0.1, t1: t + 0.7, via: [V(rx - 0.16, h - gap + 0.3, 0.12), V(-0.02, top + 0.1, 0.11)], roll: 0 });
+  K(t + 0.7, { pel: V(rx - 0.26, pyTop + 0.06, 0.02), lean: 0.25, headPitch: 0.25 });
+  K(t + 1.25, { pel: V(-0.08, h + 0.56, 0.03), lean: 0.4, headPitch: 0.25 });
+  L.push({ at: V(0.26, top, -0.11), t0: t + 1.2, t1: t + 1.8, via: [V(rx - 0.14, h - gap + 0.3, -0.13), V(0.0, top + 0.12, -0.12)], roll: 0 });
+  K(t + 1.85, { pel: V(0.16, h + 0.86, 0), lean: 0.12, headPitch: 0.12 });
+  HL.push({ at: V(0.3, h + 0.82, -0.28), t0: t + 1.15, t1: t + 1.6, lift: 0.06 });
+  HR.push({ at: V(0.3, h + 0.82, 0.28), t0: t + 1.2, t1: t + 1.65, lift: 0.06 });
+  K(t + 2.3, { pel: V(0.22, h + 0.93, 0), lean: 0.04, chestLean: 0, headPitch: 0.1 });
+  const wb = walk({ x0: 0.22, L, R, first: 'R', t0: t + 2.45, steps: [0.6, 0.62, 0.0], T: 0.56, y: h });
+  keys.push(...wb.keys.slice(1));
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((k) => ({ lean: 0.03, chestLean: 0, headPitch: 0.1, ...k }))));
+  const tw0 = t0 + 0.1, tw1 = tUp + 1.25;
+  return {
+    feet: { L, R }, hands: { L: HL, R: HR },
+    body: (tt) => {
+      const b = c(tt), w = smooth((tt - tw0) / 0.35) * (1 - smooth((tt - tw1) / 0.3));
+      b.wL = w; b.wR = w; b.cL = lerp(0.35, 0.9, w); b.cR = lerp(0.35, 0.9, w);
+      if (w > 0) { b.poleL = V(-0.3, -0.7, -1); b.poleR = V(-0.3, -0.7, 1); }   // elbows down and out
+      // knees forward and a little out round the rungs on the ladder; up toward the chest onto the top
+      const on = smooth((tt - t0 - 0.9) / 0.3) * (1 - smooth((tt - tUp - 1.6) / 0.3));
+      b.kR = norm(V(1, 0.25 * on, 0.12 + 0.2 * on));
+      b.kL = norm(V(1, 0.25 * on, -0.12 - 0.2 * on));
+      return b;
+    },
+    end: wb.t, x: wb.x, y: h,
+    mount: [t0, tUp + 2.4],
+  };
+}
+
 function walkScript() {
   const w = walk({ x0: START, steps: [0.66, 0.68, 0.68, 0.68, 0.68, 0.68, 0.0], T: 0.55 });
   return { feet: { L: w.L, R: w.R }, body: curve(withBody(w.keys)), end: w.t, x: w.x };
@@ -1156,6 +1268,11 @@ export const MOVES = {
   stairs: { loop: false, obstacle: STAIRS, flight: true, script: () => stepUpScript(STAIRS), made: (F) => stepUpScript(F), fn: (t, s, F) => pass('stairs', t, s, fitted('stairs', F)) },
   'stairs-down': { loop: false, obstacle: STAIRS, flight: true, turned: true, script: () => stepDownScript(STAIRS), made: (F) => stepDownScript(F), fn: (t, s, F) => turnedPass('stairs-down', t, s, fitted('stairs-down', F)) },
   'climb-up': { loop: false, obstacle: WAIST_LEDGE, fit: [0.95, 1.02], script: () => climbUpScript(WAIST_LEDGE), made: (h) => climbUpScript({ ...WAIST_LEDGE, h }), fn: (t, s, h) => pass('climb-up', t, s, fitted('climb-up', h)) },
+  // up and down a ladder against a face, made for its height (LADDER_FIT); the ladder-down is the
+  // ladder-up backwards, placed like it (yaw into the face), backing down facing the rungs
+  'ladder-up': { loop: false, obstacle: LADDER, fit: LADDER_FIT, script: () => ladderScript(LADDER), made: (h) => ladderScript({ ...LADDER, h }), fn: (t, s, h) => pass('ladder-up', t, s, fitted('ladder-up', h)) },
+  'ladder-down': { loop: false, obstacle: LADDER, fit: LADDER_FIT, reverse: 'ladder-up',
+    fn: (t, s, h) => { const k = fitted('ladder-down', h), [a, b] = scriptOf('ladder-up', k).mount; return pass('ladder-up', b - Math.min(Math.max(0, t), b - a), s, k); } },
   // Climbing down a waist-high ledge is the climb-up backwards, from standing on the top to standing
   // before the face (its walks on and off left out): facing the face all the way, as people climb down
   // a ledge that high, lowering on the hands. Placed like the climb-up of the same face.
@@ -1235,7 +1352,9 @@ export function passPose(place, t, s = 1) {
 // Which pass gets past an obstruction, from its heights over the ground at scale s (metres at scale 1,
 // for a 1.75 m figure): { under, top } for a thing across the way (under its underside, 0 for a thing
 // lying on the ground; top its highest point), { rise } for a step up in the ground (a ledge, a rock),
-// { drop } for a step down off one, { stairs: true } for a flight. Returns the move's name, 'walk' for
+// { drop } for a step down off one, { stairs: true } for a flight, { ladder: h } (down: true for the
+// way down) for a ladder h high that someone has built (a host chooses a ladder; no height of ground
+// calls for one): ladder-up / ladder-down where h is in their fit, null elsewhere. Returns the move's name, 'walk' for
 // a thing the walk clears (a ledge under a stride's clearance or a drop of up to STEP_DOWN, which the
 // gait walks down; a bar above the head), or null for one no move gets past (a wall over the waist; a
 // ledge or a drop no pass is made for: step-up fits rises of 0.12-0.32 m and climb-up and climb-down
@@ -1247,6 +1366,7 @@ export const STEP_DOWN = 0.45;
 export function passFor(o, s = 1) {
   const L = PASS_LIMITS, h = (v) => v / s;
   if (o.stairs) return o.down ? 'stairs-down' : 'stairs';
+  if (o.ladder != null) { const r = h(o.ladder); return r >= LADDER_FIT[0] && r <= LADDER_FIT[1] ? (o.down ? 'ladder-down' : 'ladder-up') : null; }
   if (o.rise != null) {
     const r = h(o.rise);
     return r <= L.stride ? 'walk' : r <= L.stepUp ? 'step-up' : r >= L.climbFrom && r <= L.climbUp ? 'climb-up' : null;
@@ -1265,7 +1385,7 @@ export function passFor(o, s = 1) {
 // What a pass costs a router, in seconds over walking the same ground at `speed` m/s (scale 1): the
 // pass's own time less the walk it replaces, plus a little for the effort (PASS_EFFORT, assumed: a
 // stoop or a step is cheap, a crawl or a mantle is work), so a router takes the quicker way overall.
-export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'stairs-down': 0.3, 'climb-up': 3, 'climb-down': 2 });
+export const PASS_EFFORT = Object.freeze({ 'duck-head': 0.5, 'duck-chest': 1.5, 'crawl-under': 4, 'step-over': 0.5, 'climb-over': 2.5, 'step-up': 0.5, stairs: 0.5, 'stairs-down': 0.3, 'climb-up': 3, 'climb-down': 2, 'ladder-up': 2, 'ladder-down': 2 });
 export function passCost(name, speed = 1.4, h = null) {
   const M = MOVES[name];
   if (!M || M.loop || !(name in PASS_EFFORT)) throw new Error(`passCost: "${name}" is not a pass past something`);

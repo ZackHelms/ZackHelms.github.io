@@ -460,6 +460,27 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   });
   check('a lean-to’s post tops are lashed with rope: none drawn before the build reaches them, all three after, changing 1,500+ pixels round a joint; rope in storage is coils, one a length',
     rope.before === 0 && rope.after === rope.want && rope.want === 3 && rope.changed > 1500 && rope.coils === 4, JSON.stringify(rope));
+  // the pier (2026-12-07): its parts drawn as the work reaches them (none at the start, half at half,
+  // all done, posts and planks and lashings and the ladder), changing the picture of the beach; planks
+  // in storage are drawn as a pile
+  const pier = await sky((T) => {
+    const G = window.__CS.G, R = G.R, sim = G.sim, k = R.cam, was = { ...k, fly: null }, P = window.__CS.pierPlan(sim.isl, sim.lay);
+    if (!P) return { none: true };
+    const x = { id: 997, type: 'pier', goal: 'none', x: P.x, z: P.z, yaw: sim.lay.yaw, pier: P, prog: 0, hours: 10, done: false, have: {}, need: {} };
+    const n = window.__CS.partsOf(x).length, mid = { x: P.x + P.ux * P.n * 1.2, z: P.z + P.uz * P.n * 1.2 };
+    const draw = (prog, done) => { x.prog = prog; x.done = done; Object.assign(k, { fly: null, tx: mid.x, ty: 0.3, tz: mid.z, dist: P.n * 2.4 + 6, pitch: 0.45, yaw: Math.atan2(P.rz, P.rx) + 0.6 }); G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 11 * 3600; let o; for (let i = 0; i < 2; i++) o = R.frame(sim, [], () => [], 1, { colors: G.colors, selected: null, skins: [] }); return { parts: o.mat.parts, lash: o.mat.lashings, loose: o.mat.loose, px: T.px().data }; };
+    sim.sites.push(x);
+    const a = draw(0, false), b = draw(5, false), c = draw(10, true);
+    sim.sites.pop();
+    let changed = 0; for (let i = 0; i < a.px.length; i += 4) if (Math.abs(a.px[i] - c.px[i]) + Math.abs(a.px[i + 1] - c.px[i + 1]) + Math.abs(a.px[i + 2] - c.px[i + 2]) > 30) changed++;
+    const had = sim.stock.plank; sim.stock.plank = 10; Object.assign(k, was);
+    let o; for (let i = 0; i < 2; i++) o = R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); const withPlanks = o.mat.loose;
+    if (had) sim.stock.plank = had; else delete sim.stock.plank;
+    for (let i = 0; i < 2; i++) o = R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] });
+    return { n, at0: a.parts - c.parts + n, half: b.parts - a.parts, full: c.parts - a.parts, lash: c.lash - a.lash, changed, planks: withPlanks - o.mat.loose };
+  });
+  check('the pier is drawn as it is built: none of its parts at the start, half at half the work, all once done (its lashings among them), changing 3,000+ pixels of the beach; planks in storage are drawn, one a plank',
+    !pier.none && pier.half === Math.floor(pier.n / 2) && pier.full === pier.n && pier.lash > 0 && pier.changed > 3000 && pier.planks === 10, JSON.stringify(pier));
   check('the ground is textured (sand seen from above is not one flat colour)', plants.sandStd > 3, JSON.stringify({ std: plants.sandStd, at: plants.sandAt }), true);
   // trodden ground: the terrain under a cell the sim has worn turns from turf to soil, and back when the
   // wear is gone; no wear is painted where the sim has none (the camp's old fixed ring of soil is gone)

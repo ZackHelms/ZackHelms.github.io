@@ -28,12 +28,13 @@ import { GRASSES } from './flora-species.js';
 import { FLORA_JOBS, startFlora } from './flora-host.js';
 import { createMaterialsGL } from './mat-gl.js';
 import { rockMesh } from './mat-rocks.js';
-import { logMesh, stumpMesh } from './mat-lumber.js';
+import { logMesh, plankMesh, stumpMesh } from './mat-lumber.js';
 import { structureParts, partMesh, partKey } from './mat-structures.js';
 import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
-import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks } from './materials.js';
-import { STRUCTURES, partsAt, DECK_TOP } from './structures.js';
-import { fallenPieces, treePieces, treeLimbs, limbPieces } from './trees.js';
+import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks, PLANK } from './materials.js';
+import { STRUCTURES, DECK_TOP } from './structures.js';
+import { partsOf, shownOf } from './pier.js';
+import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
 import { lashMesh, coilMesh } from './mat-rope.js';
 
@@ -516,6 +517,8 @@ export function makeRenderer(canvas, isl) {
   // (the site frame is a mirror of the world's, so it cannot be turned into place): one mesh per
   // building, part and frame, shared by every site of that type facing the same way
   const lashId = (type, i, F, a, b) => matId('lash:' + type + ':' + i + ':' + [F.rx, F.rz, F.fx, F.fz].map((v) => v.toFixed(4)).join(), () => lashMesh({ a, b, seed: i + 1 }));
+  // a plank (materials.js PLANK, zmh-materials' plankMesh): three of each, centred, its length along x
+  const plankId = (v, pass) => matId('plank' + pass + ':' + v, () => plankMesh({ length: PLANK.length, width: PLANK.width, thickness: PLANK.thickness, seed: v + 1 }));
   const coilId = (v, pass) => matId('coil' + pass + ':' + v, () => coilMesh({ seed: v + 1 }));
   const hewnId = (k, v, pass) => matId('hewn' + pass + ':' + k + ':' + v, () => hewnMesh(STONES[k].size, v + 1));
   // a rock ledge (the island kit's version 2): zmh-materials' hewn basalt the ledge's length and depth,
@@ -939,7 +942,7 @@ export function makeRenderer(canvas, isl) {
     gl.bindVertexArray(wVAO); gl.drawArrays(gl.TRIANGLES, 0, wCount);
     // shadows and the selection ring
     discs.length = 0;
-    for (let i = 0; i < rigs.length; i++) { if (opts.inBoat && opts.inBoat.has(i)) continue; const r = rigs[i], p = r.J[0]; discs.push(p.x, standAt(isl, p.x, p.z) + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, standAt(isl, p.x, p.z) + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
+    for (let i = 0; i < rigs.length; i++) { if (opts.inBoat && opts.inBoat.has(i)) continue; const r = rigs[i], p = r.J[0], gy = pierDeckAt(p.x, p.z) ?? standAt(isl, p.x, p.z); discs.push(p.x, gy + 0.04, p.z, 0.5, 0, 0, 0, 0.45 * (1 - night * 0.6)); if (opts.selected === i) discs.push(p.x, gy + 0.05, p.z, 0.85, 1, 0.82, 0.3, -0.95); }
     gl.useProgram(P.disc.p); gl.uniformMatrix4fv(P.disc.U.uVP, false, VP);
     gl.bindBuffer(gl.ARRAY_BUFFER, discI.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(discs), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(discI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, discs.length / 8);
@@ -980,11 +983,11 @@ export function makeRenderer(canvas, isl) {
   const CRATE_C = [0.62, 0.47, 0.3], STEP_ROCK = [0.42, 0.41, 0.4], WOOD = [0.52, 0.36, 0.2], LOG = [0.44, 0.3, 0.17], STONE = [0.52, 0.51, 0.48], THATCH = [0.66, 0.58, 0.32], CLOTH = [0.55, 0.45, 0.35];
   // The buildings, part by part (structures.js): a site's frame has x along the camp's right and z
   // along fwd (inland); a log part's axis (cos tilt cos yaw, sin tilt, cos tilt sin yaw) is in that
-  // frame, so its world yaw turns with the frame. The parts that stand are the first partsAt(progress).
+  // frame, so its world yaw turns with the frame. The parts that stand are the first shownOf(site) (pier.js).
   const frameOf = (L, o, gy) => ({ x: o.x, z: o.z, gy, rx: L.right.x, rz: L.right.z, fx: L.fwd.x, fz: L.fwd.z });
   const toW = (F, px, pz) => [F.x + F.rx * px + F.fx * pz, F.z + F.rz * px + F.fz * pz];
   const wyaw = (F, a) => Math.atan2(F.rz * Math.cos(a) + F.fz * Math.sin(a), F.rx * Math.cos(a) + F.fx * Math.sin(a));
-  const shown = (x) => (!STRUCTURES[x.type] ? 0 : x.done ? STRUCTURES[x.type].length : partsAt(x.type, x.prog / x.hours));
+  const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
   function buildParts(sim) {
     const sig = sim.sites.map((x) => x.type + ':' + shown(x)).join();
@@ -992,16 +995,19 @@ export function makeRenderer(canvas, isl) {
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
     for (const x of sim.sites) {
-      const P = STRUCTURES[x.type]; if (!P) continue;
+      const P = partsOf(x); if (!P.length) continue;
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
+      // (a pier's lashings are its own: its parts are made for its beach)
+      const lt = x.type === 'pier' ? 'pier' + x.x.toFixed(2) + ',' + x.z.toFixed(2) : x.type;
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
         if (p.lash) {
           // the two logs' segments in world directions, about the joint
           const W = (q) => [F.rx * (q[0] - p.x) + F.fx * (q[2] - p.z), q[1] - p.y, F.rz * (q[0] - p.x) + F.fz * (q[2] - p.z)];
           const seg = (g) => ({ p0: W(g.p0), p1: W(g.p1), r: g.r });
-          push(MI.parts, lashId(x.type, i, F, seg(p.a), seg(p.b)), { x: wx, y: F.gy + p.y, z: wz, yaw: 0, tilt: 0, scale: 1 }); matCount.lashings++;
+          push(MI.parts, lashId(lt, i, F, seg(p.a), seg(p.b)), { x: wx, y: F.gy + p.y, z: wz, yaw: 0, tilt: 0, scale: 1 }); matCount.lashings++;
         } else if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
+        else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;
@@ -1046,6 +1052,12 @@ export function makeRenderer(canvas, isl) {
       }
       sx += 3 * (a + 0.02) + 0.15;
     }
+    // planks: a pile beside the stone, lying along the frame's z, two side by side, up to 20 high
+    for (let i = 0, m = Math.min(map.plank || 0, 40); i < m; i++) {
+      const [wx, wz] = toW(F, sx + (i % 2) * (PLANK.width + 0.02) + PLANK.width / 2, o.z0 + o.dz * (PLANK.length / 2 + 0.05));
+      out.push({ k: 'plank', v: i % 3, x: wx, y: F.gy + PLANK.thickness * (Math.floor(i / 2) + 0.5), z: wz, yaw: wyaw(F, Math.PI / 2), tilt: 0 });
+    }
+    if (map.plank > 0) sx += 2 * (PLANK.width + 0.02) + 0.15;
     // rope: coils on the ground beside the stone, four to a row
     for (let i = 0, m = Math.min(map.rope || 0, 12); i < m; i++) {
       const [wx, wz] = toW(F, sx + (i % 4) * 0.3 + 0.15, o.z0 + o.dz * (0.15 + Math.floor(i / 4) * 0.3));
@@ -1068,6 +1080,11 @@ export function makeRenderer(canvas, isl) {
       else box(dyn, p.x, p.y, p.z, 0.26, 0.03, 0.26, p.yaw, CLOTH);
       return;
     }
+    if (p.k === 'plank') {
+      if (MT.gl) { push(MI.dyn, plankId(p.v != null ? p.v % 3 : Math.abs((p.x * 13.1 + p.z * 7.7) | 0) % 3, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt || 0, scale: 1 }); matCount.loose++; }
+      else box(dyn, p.x, p.y - PLANK.thickness / 2, p.z, PLANK.length, PLANK.thickness, PLANK.width, p.yaw, LOG, p.tilt);
+      return;
+    }
     if (MT.gl) { push(MI.dyn, p.stone ? hewnId(p.k, p.v != null ? p.v % 3 : Math.abs((p.x * 7.3 + p.z * 3.1) | 0) % 3, 'd') : klogId(p.k, p.v != null ? p.v % 2 : (Math.abs(p.x * 13.1 + p.z * 7.7) | 0) % 2, 'd'), { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tilt: p.tilt, scale: 1 }); matCount.loose++; return; }
     if (p.stone) { const sz = STONES[p.k].size; box(dyn, p.x, p.y, p.z, sz[0], sz[1], sz[2], p.yaw, STONE); }
     else { const r = logR(p.k); box(dyn, p.x, p.y - r, p.z, logLen(p.k), r * 2, r * 2, p.yaw, LOG, p.tilt); }
@@ -1082,12 +1099,15 @@ export function makeRenderer(canvas, isl) {
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);
     };
     for (const x of sim.sites) {
-      const P = STRUCTURES[x.type]; if (!P || x.done || x.type === 'steps') continue;
-      // what has been brought and not yet put up, stacked in front of the site (its -z side)
+      if (!STRUCTURES[x.type] || x.done || x.type === 'steps') continue;
+      const P = partsOf(x);
+      // what has been brought and not yet put up, stacked in front of the site (its -z side; a pier's
+      // up the beach beside its root)
       const n = shown(x), wait = { ...x.have };
       for (let i = 0; i < n; i++) if (P[i].k) addTo(wait, P[i].k, -1);
       const d = BUILDINGS[x.type].size[1], F = frameOf(L, x, heightAt(isl, x.x, x.z));
-      for (const p of stacked('site' + x.id, F, wait, { x0: -0.6, z0: -d / 2 - 0.9, dz: -1, stoneX: 1.0, max: 60 })) emit(p);
+      const o = x.type === 'pier' ? { x0: 2.2, z0: 1.2, dz: 1, stoneX: 3.4, max: 60 } : { x0: -0.6, z0: -d / 2 - 0.9, dz: -1, stoneX: 1.0, max: 60 };
+      for (const p of stacked('site' + x.id, F, wait, o)) emit(p);
       if (!kit && n === 0) { local({ ...x, yaw: L.yaw }, 0, -1, 0, 0.08, 0.5, 0.08, [0.8, 0.7, 0.4]); }
     }
     // the steps up the scarp (steps.js): a block of hewn rock a tread, from the lowest ground under it

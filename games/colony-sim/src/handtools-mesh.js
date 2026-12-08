@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/mesh.mjs at commit c48771b (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/mesh.mjs at commit db7140f (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./mesh.mjs -> ./handtools-mesh.js). Copied by tools/vendor-handtools.mjs.
  */

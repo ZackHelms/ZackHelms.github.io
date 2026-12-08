@@ -14,8 +14,8 @@ import { MOVES, move, carryArms, setDownArms, passPlace, passPose } from './anim
 import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
-import { treePieces, surfaceAt } from './trees.js';
-import { rockBlocks, isLog, isStone, logLen, logR, STONES, sortKeys } from './materials.js';
+import { treePieces, surfaceAt, workGround } from './trees.js';
+import { rockBlocks, isLog, isStone, logLen, logR, STONES, sortKeys, PLANK } from './materials.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -90,7 +90,8 @@ export function viewOf(s, prev, a, mult, sim) {
   const T = s.task, st = T && T.steps ? T.steps[T.i] : null, work = st && st.do === 'work' && st.act === s.act ? st : null;
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
-    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null };
+    seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null,
+    props: !(work && work.props === false) };
 }
 // A pass under way (sim.js s.pass), its clock carried between ticks like the position. Before its
 // clock reaches 0 the settler is turning on the spot to face it: no pass yet, the gait turns them.
@@ -272,7 +273,7 @@ function toolPose(rig, st, isl, fw, rt) {
     const dx = an.x - fw.x * an.r - tx, dz = an.z - fw.z * an.r - tz;
     if (Math.hypot(an.x - rig.x, an.z - rig.z) < an.r + 1.6) { ox += dx; oz += dz; slid = Math.hypot(dx, dz); }
   }
-  const g = heightAt(isl, ox, oz);
+  const g = workGround(isl, ox, oz);   // a pier's deck where the work is on one
   const W = (p) => V(ox + fw.x * p.x + rt.x * p.z, g + p.y, oz + fw.z * p.x + rt.z * p.z);
   const Wd = (d) => V(fw.x * d.x + rt.x * d.z, d.y, fw.z * d.x + rt.z * d.z);
   const Wa = (a) => { const q = W(V(a[0], a[1], a[2])); return [q.x, q.y, q.z]; };
@@ -290,7 +291,7 @@ function toolPose(rig, st, isl, fw, rt) {
   const frame = r.frame && frameW(r.frame);
   // the hand nearest the handle's butt carries the tool while a blend is under way
   const hand = frame ? (Math.hypot(J[8].x - frame.o[0], J[8].y - frame.o[1], J[8].z - frame.o[2]) < Math.hypot(J[12].x - frame.o[0], J[12].y - frame.o[1], J[12].z - frame.o[2]) ? 8 : 12) : 12;
-  rig.work = { act, tool: rig.axeDown && r.tool ? 'axe' : r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand };
+  rig.work = { act, tool: rig.axeDown && r.tool ? 'axe' : r.tool, frame, items, o: V(ox, g, oz), yaw: rig.yaw, bare, slid, hand, props: st.props !== false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
   rig.py = J[0].y; rig.pyV = 0;
   return J;
@@ -361,6 +362,10 @@ export function groundFrame(isl, x, z, yaw, s = 1) {
 const BOARD_C = [0.72, 0.6, 0.42], TRESTLE_C = [0.5, 0.4, 0.28], BARK_C = [0.42, 0.33, 0.25];
 const PROPS = {
   build: [[0.3, 0.72, 0.775, 0.8, -0.55, 0.45, BOARD_C], [0.36, 0.66, 0, 0.775, -0.45, -0.4, TRESTLE_C], [0.36, 0.66, 0, 0.775, 0.3, 0.35, TRESTLE_C]],
+  // the board being ripped on its sawhorses, and the one being planed on the tool bench (the bench is
+  // the camp's own, to the figure's right: brain.js stands them there); zmh-anim's tool-use props
+  rip: [[0.3, 1.9, 0.57, 0.62, 0.05, 0.3, BOARD_C], [1.0, 1.05, 0, 0.57, 0, 0.35, TRESTLE_C], [1.6, 1.65, 0, 0.57, 0, 0.35, TRESTLE_C]],
+  plane: [[-0.1, 1.0, 0.82, 0.86, 0.18, 0.32, BOARD_C]],
   cook: [[-0.25, 0.15, 0.02, 0.42, -0.4, 0.4, BARK_C], [0.22, 0.5, 0.57, 0.59, -0.16, 0.16, [0.74, 0.62, 0.45]]],
 };
 // The props and loose items of a rig at work, as boxes for render.js: [x, y, z, sx, sy, sz, yaw, colour, pitch]
@@ -369,7 +374,7 @@ export function workBoxes(rig) {
   const w = rig.work, out = [];
   if (!w) return out;
   const fw = V(Math.cos(w.yaw), 0, Math.sin(w.yaw)), rt = V(-fw.z, 0, fw.x), s = rig.s;
-  for (const [x0, x1, y0, y1, z0, z1, c] of PROPS[w.act] || []) {
+  for (const [x0, x1, y0, y1, z0, z1, c] of (w.props ? PROPS[w.act] : null) || []) {
     const cx = (x0 + x1) / 2 * s, cz = (z0 + z1) / 2 * s;
     out.push([w.o.x + fw.x * cx + rt.x * cz, w.o.y + y0 * s, w.o.z + fw.z * cx + rt.z * cz, (x1 - x0) * s, (y1 - y0) * s, (z1 - z0) * s, w.yaw, c, 0]);
   }
@@ -468,7 +473,7 @@ export function carryStyle(c) {
   if (c.drag) return 'drag';
   // rope alone is a coil over the shoulder (not drawn): the arms swing free
   if (Object.keys(c.load).every((k) => k === 'rope')) return 'none';
-  return Object.keys(c.load).some((k) => c.load[k] > 0 && isLog(k) && logLen(k) > SHOULDER_LEN) ? 'shoulder' : 'arms';
+  return Object.keys(c.load).some((k) => c.load[k] > 0 && (k === 'plank' || (isLog(k) && logLen(k) > SHOULDER_LEN))) ? 'shoulder' : 'arms';
 }
 export function carryLayout(c) {
   const out = [], style = carryStyle(c);
@@ -478,6 +483,13 @@ export function carryLayout(c) {
   for (const k of keys) {
     const n = Math.min(c.load[k], 12);
     if (k === 'rope') continue;
+    if (k === 'plank') {
+      // planks flat on the shoulder, along the way walked, one on another
+      const T = PLANK.thickness;
+      for (let i = 0; i < n; i++) out.push({ k, v: v++, at: 'sh', f: 0.1, r: 0.04, u: shU + T * (i + 0.5), yaw: 0 });
+      shU += n * T;
+      continue;
+    }
     if (isStone(k)) {
       // stone on the forearms (or, with a log on the shoulder, in the left hand by the hip)
       const [a, h] = STONES[k].size, cols = Math.max(1, Math.floor(0.3 / (a + 0.01)));

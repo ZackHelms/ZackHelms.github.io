@@ -1457,6 +1457,112 @@ section('rope', async () => {
   check('a save from before rope: its unfinished sites want their rope, and are finished', open.length > 0 && open.every((x) => x.need.rope === D.BUILDINGS[x.type].cost.rope) && open.every((x) => !S.site(r, x.id) || S.site(r, x.id).done || !r.goals.includes(x.goal)), open.map((x) => x.type + ':' + x.need.rope + ':' + (S.site(r, x.id) || {}).done).join(' '));
 });
 
+section('pier', async () => {
+  const S = await simAshore(), PR = await import('../src/pier.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
+  const M = await import('../src/materials.js'), AM = await import('../src/anim-moves.js'), TR = await import('../src/trees.js'), BR = await import('../src/brain.js');
+  // where: on most islands a pier off the landing beach, from sand at the deck's underside out to where
+  // the sea is PIER.depth deep, its ladder made for a height zmh-anim's ladder passes fit
+  const plans = {}, miss = [];
+  for (let seed = 1; seed <= 10; seed++) { const o = S.createSim(seed); plans[seed] = PR.pierPlan(o.isl, o.lay); if (!plans[seed]) miss.push(seed); }
+  const isl1 = S.createSim(1).isl;
+  check('a pier on at least 8 of seeds 1-10, each 1-8 bays, its end PIER.depth deep or more and its ladder in zmh-anim’s fit', miss.length <= 2 && Object.values(plans).filter(Boolean).every((P) => P.n >= 1 && P.n <= PR.PIER.maxBays && P.floors[P.n] <= -PR.PIER.depth + 1e-9 && P.ladder.h >= AM.LADDER_FIT[0] && P.ladder.h <= AM.LADDER_FIT[1]),
+    JSON.stringify({ miss, n: Object.values(plans).map((P) => P && P.n) }));
+  // what: each part rests on the one under it, as the work puts them up
+  const seg = (p) => { const L = M.logLen(p.k) / 2, ax = [Math.cos(p.tilt) * Math.cos(p.yaw), Math.sin(p.tilt), Math.cos(p.tilt) * Math.sin(p.yaw)]; return { p0: [p.x - ax[0] * L, p.y - ax[1] * L, p.z - ax[2] * L], p1: [p.x + ax[0] * L, p.y + ax[1] * L, p.z + ax[2] * L], r: M.logR(p.k) }; };
+  const off = (c, q) => { const d = [q.p1[0] - q.p0[0], q.p1[1] - q.p0[1], q.p1[2] - q.p0[2]], L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, t = Math.max(0, Math.min(1, ((c[0] - q.p0[0]) * d[0] + (c[1] - q.p0[1]) * d[1] + (c[2] - q.p0[2]) * d[2]) / L2)); return Math.hypot(c[0] - q.p0[0] - d[0] * t, c[1] - q.p0[1] - d[1] * t, c[2] - q.p0[2] - d[2] * t) - q.r; };
+  const geo = [];
+  for (const seed in plans) {
+    const P = plans[seed]; if (!P) continue;
+    const parts = PR.pierParts(P), W = (p) => p.y + P.h0, of = (job) => parts.filter((p) => p.job === job);
+    const capTop = W(of('cap')[0] || of('sill')[0]) + M.logR('S4'), strBot = W(of('stringer')[0]) - M.logR('M8'), strTop = strBot + 2 * M.logR('M8');
+    for (const p of of('post')) { const i = Math.round(p.s / PR.PIER.bay), L = M.logLen(p.k); if (Math.abs(W(p) + L / 2 - (capTop - 2 * M.logR('S4'))) > 0.01 || W(p) - L / 2 > P.floors[i] - PR.PIER.sink + 0.01) geo.push(seed + ' post ' + p.s); }
+    if (Math.abs(capTop - strBot) > 0.01) geo.push(seed + ' caps under the stringers ' + (capTop - strBot).toFixed(3));
+    for (const p of of('plank')) if (Math.abs(W(p) - M.PLANK.thickness / 2 - strTop) > 0.01 || Math.abs(W(p) + M.PLANK.thickness / 2 - PR.PIER.top) > 0.005) geo.push(seed + ' plank ' + p.s.toFixed(2));
+    const last = of('plank').at(-1); if (!last || last.s + PR.PIER.pitch / 2 < P.n * PR.PIER.bay) geo.push(seed + ' deck short');
+    const rungs = of('rung').map((p) => +(W(p) - P.ladder.floor).toFixed(4)), want = AM.rungsOf({ h: P.ladder.h, rung: AM.LADDER.rung }).map((v) => +v.toFixed(4));
+    for (const p of of('rail')) { const L = M.logLen(p.k); if (W(p) - L / 2 > P.ladder.floor + want[0] - 0.05 || W(p) - L / 2 < P.ladder.floor - 0.35 || Math.abs(W(p) + L / 2 - (PR.PIER.top + AM.LADDER.rail)) > 0.01) geo.push(seed + ' rail'); }
+    if (rungs.join() !== want.join()) geo.push(seed + ' rungs ' + rungs + ' / ' + want);
+    for (const [i, p] of parts.entries()) if (p.lash) { const [a, b] = p.lash, c = [p.x, p.y, p.z]; if (!(a < i && b < i) || off(c, seg(parts[a])) > 0.03 || off(c, seg(parts[b])) > 0.03 || parts[a].job !== 'post' || parts[b].job !== 'cap') geo.push(seed + ' lash ' + i); }
+    const order = parts.map((p) => p.job[0] === 's' && p.job !== 'stringer' ? 'S' : p.job === 'stringer' ? 'T' : p.job[0]).join('');
+    if (!/^p+Sc+l+T+p+r{2}r+$/.test(order.replace(/^p+/, (m) => m).replace(/rr+$/, (m) => m))) geo.push(seed + ' order ' + order);
+    const ps = of('plank').map((p) => p.s); if (ps.some((v, j) => j && v <= ps[j - 1])) geo.push(seed + ' planks out of order');
+    const cost = PR.pierCost(P), n = parts.filter((p) => p.k).length; if (Object.values(cost).reduce((a, v) => a + v, 0) !== n || cost.rope !== of('lash').length || cost.plank !== of('plank').length) geo.push(seed + ' cost');
+  }
+  check('its parts: posts driven PIER.sink into the floor with their tops under the caps, stringers on the caps, planks on the stringers at the deck’s top to its end, the rails from under the lowest rung (at most a foot into the sand) to a handhold over the deck, rungs where zmh-anim’s ladder has them, each post lashed to its cap, in the order they go up and costed off the parts', !geo.length, geo.slice(0, 6).join('; '));
+  // the deck: walked on as far as the planks are laid, a ramp up onto it from the sand
+  {
+    const P = plans[1], parts = PR.pierParts(P), half = parts.findIndex((p) => p.job === 'plank' && p.s > P.n * PR.PIER.bay / 2);
+    const end = PR.deckEnd(P, half), at = (sv) => PR.pierAt(P, sv, 0.2);
+    const on = PR.deckTop(P, end, at(end - 0.1).x, at(end - 0.1).z), past = PR.deckTop(P, end, at(end + 0.2).x, at(end + 0.2).z), ramp = PR.deckTop(P, end, at(-PR.RAMP / 2).x, at(-PR.RAMP / 2).z);
+    TR.setPiers([{ P, end }]); const surf = TR.surfaceAt(isl1, at(end - 0.1).x, at(end - 0.1).z); TR.setPiers([]);
+    check('the deck: its top where the planks are laid (and so the walking surface), nothing past the last, a ramp up onto it from the sand', on === PR.PIER.top && past === null && ramp > P.h0 && ramp < PR.PIER.top && surf === PR.PIER.top && PR.deckEnd(P, parts.findIndex((p) => p.job === 'plank')) === 0,
+      JSON.stringify({ on, past, ramp, surf }));
+  }
+  // a camp in phase 2 (the crate landed, the camp built) with the makings of a pier in storage but its
+  // planks, to be ripped from large logs: the leader puts the pier on the board and it is built
+  const phase2 = (seed) => {
+    const o = S.createSim(seed);
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (const b of D.PHASE1_BUILDS.concat(['dryrack'])) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    const P = PR.pierPlan(o.isl, o.lay), c = PR.pierCost(P);
+    for (const k in c) if (k !== 'plank') M.addTo(o.stock, k, c[k] + 2);
+    M.addTo(o.stock, 'L4', Math.ceil(c.plank / D.TUNE.planksPerLog) + 1);
+    M.addTo(o.stock, 'rope', 4);
+    for (const k of ['meal']) for (let i = 0; i < 3; i++) o.food.push({ kind: k, n: 20, exp: 30 * 86400 });
+    return { o, P };
+  };
+  {
+    const { o } = phase2(1), seen = { drive: 0, driveFar: 0, driveDry: 0, plank: 0, plankOff: 0, drill: 0, drillOff: 0, rip: 0, plane: 0, benchFar: 0, made: 0, order: 0 };
+    let last = 0, x = null;
+    for (let i = 0; i < 12 * 86400 / S.TICK && !(x && x.done); i++) {
+      S.step(o);
+      x = o.sites.find((q) => q.type === 'pier');
+      if (!x) continue;
+      const n = PR.shownOf(x); if (n < last) seen.order++; last = n;
+      const P = x.pier, parts = PR.partsOf(x);
+      for (const s of o.settlers) {
+        const T = s.task, st = T && T.steps[T.i]; if (!st || st.do !== 'work' || s.act !== st.act) continue;
+        const ht = s.look.height || 1, q = st.part != null && st.site === x.id ? parts[st.part] : null, lc = PR.pierLocal(P, s.x, s.z), ground = TR.surfaceAt(o.isl, s.x, s.z);
+        if (s.act === 'drive' && q) { seen.drive++; if (Math.abs(q.s - lc.s - ht) > 0.05) seen.driveFar++; if (I.heightAt(o.isl, s.x, s.z) > 0.2) seen.driveDry++; }
+        if (s.act === 'build' && q && q.job === 'plank') { seen.plank++; if (lc.s > 0 && ground !== PR.PIER.top) seen.plankOff++; }
+        if (s.act === 'drill' && q) { seen.drill++; if (ground !== PR.PIER.top) seen.drillOff++; }
+        if (s.act === 'rip' || s.act === 'plane') { seen[s.act]++; const b = o.sites.find((y) => y.type === 'toolbench'); if (Math.hypot(s.x - b.x, s.z - b.z) > 2.6) seen.benchFar++; }
+      }
+    }
+    seen.made = o.settlers.reduce((a, s) => a + (s.stats.planks || 0), 0);
+    seen.logs = o.events.filter((e) => e.type === 'planks').length;
+    check('in phase 2 the leader puts a pier on the goals board and it is built, its parts going up in order', o.goals.includes('pier') && x && x.done && !seen.order, JSON.stringify({ goals: o.goals.slice(-2), done: x && x.done, shown: x && PR.shownOf(x) }));
+    check('…its planks ripped from large logs on sawhorses beside the tool bench and planed on it, by the crate’s saw and planer', seen.rip > 10 && seen.plane > 10 && !seen.benchFar && seen.made >= PR.pierCost(x.pier).plank && seen.made === seen.logs * D.TUNE.planksPerLog, JSON.stringify(seen));
+    check('…its posts driven with the sledgehammer by a builder wading a stride (their own height) landward of each', seen.drive > 10 && !seen.driveFar && !seen.driveDry, JSON.stringify(seen));
+    check('…its planks nailed and its ladder bored standing on the deck already laid', seen.plank > 10 && !seen.plankOff && seen.drill > 3 && !seen.drillOff, JSON.stringify(seen));
+    // done: the fisher gigs off its end, and a wash goes down the ladder and back up it
+    const hunter = o.settlers.find((s) => s.role === 'hunter'), F = BR.makeTask(o, hunter, 'fish'), fw = F && F.steps.find((q) => q.do === 'work');
+    const end = PR.pierLocal(x.pier, F.steps[0].to.x, F.steps[0].to.z);
+    check('…the hunter fishes off its end with zmh-anim’s fish-deck, the catch TUNE.pierFish times the shore’s', fw && fw.act === 'fish-deck' && fw.deep === true && F.steps[0].pier === x.id && end.s > x.pier.ladder.edge - 1.5 && D.TUNE.pierFish > 1, JSON.stringify({ act: fw && fw.act, end }));
+    const w = o.settlers[2]; w.plan = []; w.task = BR.makeTask(o, w, 'bathe'); w.m.clean = 30;
+    for (const v of o.settlers) if (v !== w) { v.plan = []; v.task = null; v.x = o.lay.fire.x + 3; v.z = o.lay.fire.z; }
+    const passes = [], top = [];
+    for (let i = 0; i < 2 * 86400 / S.TICK && w.task && w.task.kind === 'bathe'; i++) {
+      for (const v of o.settlers) { for (const k of ['hunger', 'energy', 'bladder', 'bowels', 'mood', 'health']) if (k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
+      S.step(o);
+      if (w.pass && passes.at(-1) !== w.pass.name) { passes.push(w.pass.name); top.push(+(w.pass.h * w.pass.sc).toFixed(3)); }
+    }
+    check('…and a wash: down its ladder into the sea and back up it, zmh-anim’s ladder passes made for its height', passes.join() === 'ladder-down,ladder-up' && top.every((h) => Math.abs(h - x.pier.ladder.h) < 1e-3) && w.m.clean > 30, JSON.stringify({ passes, top, h: x.pier.ladder.h, clean: w.m.clean }));
+    // ways on and off: out along it from its root, off it by its root
+    const home = S.createSim(1); home.sites = o.sites; const a = PR.pierAt(x.pier, x.pier.ladder.edge - 1, 0);
+    const v = home.settlers[0]; v.x = a.x; v.z = a.z; v.plan = []; v.task = { kind: 'wander', label: 't', steps: [{ do: 'go', to: { x: home.lay.fire.x, z: home.lay.fire.z } }], i: 0, started: 0 };
+    S.step(home);
+    const st0 = v.task && v.task.steps[0], p0 = st0 && st0.path && st0.path[0];
+    check('…off the pier, the way goes back along it to its root first (never off its side into the sea)', p0 && Math.hypot(p0.x - x.x, p0.z - x.z) < 1e-6, JSON.stringify(p0));
+    // a save mid-build plays on as the unbroken game does
+    const { o: m } = phase2(3); S.runFor(m, 3 * 86400);
+    const mx = m.sites.find((q) => q.type === 'pier');
+    const snap = JSON.parse(JSON.stringify(S.snapshot(m))), r = S.restore(snap);
+    S.runFor(m, 86400); S.runFor(r, 86400);
+    check('a save with a pier under way restores and plays on identically (a day on, the same state)', mx && !mx.done && S.simHash(m) === S.simHash(r), JSON.stringify({ shown: mx && PR.shownOf(mx), of: mx && PR.partsOf(mx).length }));
+  }
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');

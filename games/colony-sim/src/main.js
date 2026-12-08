@@ -1,5 +1,6 @@
 // main.js — boot, the frame loop, camera input, follow, save/load.
-import { createSim, step, applyInput, snapshot, restore, TICK, clockOf, pathOf } from './sim.js';
+import { createSim, step, applyInput, snapshot, restore, TICK, clockOf, pathOf, updatePiers } from './sim.js';
+import { makeTask } from './brain.js';
 import { BOAT, SEATS, ROWER_SEAT, CRATE, boatPose, rowing, seatFrame, oarGrips, toWorld, swell } from './boat.js';
 import { ROW } from './anim-moves.js';
 import { ROWER } from './data.js';
@@ -12,6 +13,7 @@ import { makeAudio } from './audio.js';
 import { treeLimbs } from './trees.js';
 import { scarpStairs } from './steps.js';
 import { STRUCTURES } from './structures.js';
+import { pierPlan, partsOf } from './pier.js';
 
 const SAVE = 'colonySim.v1';
 const canvas = document.getElementById('view');
@@ -239,5 +241,5 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt };
+window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask };
 requestAnimationFrame(frame);

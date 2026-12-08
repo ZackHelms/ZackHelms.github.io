@@ -7,9 +7,10 @@ import { makeNav, findPath, nearestPassable, setObstacles, setLinks, WALK, NAV_C
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS, partsAt } from './structures.js';
+import { STRUCTURES, SEAT_SPOTS } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
-import { fallenPieces, setFallen, setDeck, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
+import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
+import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace } from './anim-moves.js';
 
@@ -95,7 +96,7 @@ export function createSim(seed, opts = {}) {
   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page), and the router
   // knows the ledges' costs from the start (a restored game sets both in restore(); a new one left
   // them until the first tree fell, so a save taken before then routed differently when loaded)
-  updateObstacles(sim); setDeck(null);
+  updateObstacles(sim); setDeck(null); setPiers([]);
   // they come in by rowboat (the CD, 2026-12-07), and step ashore when it beaches
   if (!opts.ashore) launchBoat(sim, 'founders', sim.settlers.map((s) => s.id), { crate: true });
   return sim;
@@ -441,18 +442,20 @@ function advancePass(sim, s, dt) {
   }
 }
 function moveAlong(sim, s, step, dt) {
+  if (!step.path && step.straight) { step.path = [{ x: step.to.x, z: step.to.z }]; step.pi = 0; step.cross = null; step.look = null; }
   if (!step.path && step.wade) {
     // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
     // water or the beach spot, and by the map to the beach spot first from anywhere else (a wash taken
     // up again after something else). Out of the water needs no wade: findPath starts at the nearest
     // walkable cell
-    const shore = sim.lay.bath, from = Math.hypot(s.x - shore.x, s.z - shore.z) < 2 || !Number.isFinite(sim.nav.costAt(s.x, s.z));
-    step.path = from ? [] : (findPath(sim.nav, s, shore) || []);
+    const shore = sim.lay.bath, on = onPier(sim, s), from = !on && (Math.hypot(s.x - shore.x, s.z - shore.z) < 2 || !Number.isFinite(sim.nav.costAt(s.x, s.z)));
+    step.path = on ? [{ x: on.x, z: on.z }, ...(findPath(sim.nav, on, shore) || [])] : from ? [] : (findPath(sim.nav, s, shore) || []);
     step.path.push({ x: step.to.x, z: step.to.z }); step.pi = 0; step.cross = null; step.look = null;
   }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
-    step.path = findPath(sim.nav, s, to) || null;
+    step.path = pierRoute(sim, s, to, step.pier);
+    if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
@@ -510,6 +513,24 @@ function moveAlong(sim, s, step, dt) {
   return 'go';
 }
 
+// The way to `to` when a pier is part of it (undefined when none is): off a pier by its root, back
+// along it as it was come out; out along one from its root, straight, the last leg (the sea is not on
+// the walking map). pierId: the pier `to` is on.
+function pierRoute(sim, s, to, pierId) {
+  const on = onPier(sim, s), dest = pierId != null ? site(sim, pierId) : null;
+  if (!on && !dest) return undefined;
+  if (on && dest && on === dest) return [{ x: to.x, z: to.z }];
+  const out = []; let from = s;
+  if (on) { const r = { x: on.x, z: on.z }; out.push(r); from = r; }
+  // to a metre up the beach from the root, then out along the pier
+  const foot = dest ? { x: dest.x - dest.pier.ux, z: dest.z - dest.pier.uz } : to;
+  const p = findPath(sim.nav, from, foot);
+  if (!p) return null;
+  out.push(...p);
+  if (dest) out.push({ x: dest.x, z: dest.z }, { x: to.x, z: to.z });
+  return out;
+}
+
 // Trodden ground: every metre walked wears the 2 m cell it crosses (sampled each half metre), so
 // paths, the camp's yard and the ways to work wear down where the settlers actually go. Kept in the
 // save as world.wear { cell index: 0..1 }, thousandths; the grass takes it back slowly (worldHourly).
@@ -546,6 +567,19 @@ function execStep(sim, s, dt) {
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
     return r === 'done' ? 'next' : 'busy';
+  }
+  if (st.do === 'climb') {
+    // up or down the pier's ladder (pier.js ladderOf): zmh-anim's ladder pass made for its height,
+    // scaled to the climber; done once the pass has ended
+    if (st.began) return 'next';
+    const x = site(sim, st.site); if (!x || !x.done || !x.pier) return 'fail';
+    const D = ladderOf(x.pier), sc = (s.look && s.look.height) || 1, name = st.down ? 'ladder-down' : 'ladder-up', h = D.h / sc;
+    const P = passPlace(name, D.at, D.yaw, sc, h);
+    const face = facing(name, D.yaw), turn = -TURN_S * Math.abs(Math.atan2(Math.sin(face - s.yaw), Math.cos(face - s.yaw))) / Math.PI;
+    s.x = P.start.x; s.z = P.start.z;
+    s.pass = { name, at: D.at, yaw: D.yaw, sc, h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: turn };
+    st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = face;
+    return 'busy';
   }
   if (st.do === 'work') {
     s.speed = 0; s.act = st.act; if (st.face) s.yaw = Math.atan2(st.face.z - s.z, st.face.x - s.x);
@@ -651,7 +685,7 @@ const UNTIL = {
   // lashing until that one is tied (st.part)
   buildStep(sim, s, st) {
     const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
-    if (st.part != null) return partsAt(x.type, x.prog / x.hours) > st.part;
+    if (st.part != null) return shownOf(x) > st.part;
     const q = nextPart(x); return !!(q && q.lash);
   },
   fixed(sim, s, st) { return TOOLS.every((k) => sim.tools[k].cond >= 98 || (sim.tools[k].by != null && sim.tools[k].by !== s.id)) || st.done >= st.mins * 60; },
@@ -805,7 +839,7 @@ export const FX = {
     if (s.carry && s.carry.item === 'berries') s.carry.n += k; else if (k) s.carry = { item: 'berries', n: k, food: true };
   },
   fishEach(sim, s, st, T, dt, rate) {
-    if (sim.R.food.next() < TUNE.fishPerHour * dt / HOUR * rate) st.caught = (st.caught || 0) + 1;
+    if (sim.R.food.next() < TUNE.fishPerHour * (st.deep ? TUNE.pierFish : 1) * dt / HOUR * rate) st.caught = (st.caught || 0) + 1;
   },
   fishDone(sim, s, st) {
     if (st.caught) { s.carry = { item: 'fish', n: st.caught, food: true }; event(sim, s, 'fish', s.name + ' caught ' + st.caught + ' fish.'); }
@@ -823,6 +857,18 @@ export const FX = {
     let ber = 0; if (meals < 4) { ber = takeFood(sim, 'berries', Math.floor(foodCount(sim, 'berries') / 3) * 3); }
     const total = meals + ber / 3;
     if (total) { addFood(sim, 'meal', total); event(sim, s, 'cook', s.name + ' cooked ' + total.toFixed(0) + ' meals.'); }
+  },
+  // a large log taken from the stack to the tool bench to be ripped (a longer one cut down, the rest
+  // back on the stack), and the boards planed and stacked as planks (TUNE.planksPerLog)
+  takePlankLog(sim, s, st) {
+    if (!takeFromStock(sim.stock, 'L4')) return false;
+    s.carry = { load: { L4: 1 } }; if (dragged(s, s.carry.load)) s.carry.drag = true;
+  },
+  // the log goes up on the sawhorses (a task broken off before this drops it where it is, as any load)
+  ripLog(sim, s) { if (s.carry && s.carry.load && s.carry.load.L4) s.carry = null; },
+  makePlanks(sim, s, st) {
+    addTo(sim.stock, 'plank', TUNE.planksPerLog); s.stats.planks = (s.stats.planks || 0) + TUNE.planksPerLog;
+    event(sim, s, 'planks', s.name + ' ripped a log into boards and planed ' + TUNE.planksPerLog + ' planks.');
   },
   // rope rolled at the fire goes in with the stock (st.n lengths)
   makeRope(sim, s, st) { addTo(sim.stock, 'rope', st.n || 1); s.stats.rope = (s.stats.rope || 0) + (st.n || 1); },
@@ -857,8 +903,10 @@ export const FX = {
     const x = site(sim, st.site); if (!x || x.done) return;
     const allowed = readyParts(x) / partCount(x) * x.hours + 1e-9;
     if (x.prog >= allowed) { st.done = st.mins * 60; return; }
+    const was = x.type === 'pier' ? shownOf(x) : 0;
     x.prog = Math.min(allowed, x.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
+    else if (x.type === 'pier' && shownOf(x) !== was) updatePiers(sim);
   },
   rest(sim, s) { s.m.mood = Math.min(100, s.m.mood + 4); },
   restEach(sim, s, st, T, dt) { s.m.energy = Math.min(85, s.m.energy + 3 * dt / HOUR); },
@@ -892,13 +940,13 @@ export const FX = {
 // The part a site puts up next (null for the steps, or when it is done)
 export function nextPart(x) {
   if (x.type === 'steps' || x.done) return null;
-  return STRUCTURES[x.type][partsAt(x.type, x.prog / x.hours)] || null;
+  return partsOf(x)[shownOf(x)] || null;
 }
-export const partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : STRUCTURES[x.type].length);
+export const partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : partsOf(x).length);
 export function readyParts(x) {
   if (x.type === 'steps') return partCount(x);
   const used = {}; let n = 0;
-  for (const p of STRUCTURES[x.type]) {
+  for (const p of partsOf(x)) {
     if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
     n++;
   }
@@ -908,7 +956,7 @@ export function readyParts(x) {
 export function wanted(x) {
   if (x.type === 'steps') return [];
   const used = {}, out = [];
-  for (const p of STRUCTURES[x.type]) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
+  for (const p of partsOf(x)) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
   return out;
 }
 // The stock a log of key k can be cut from: k itself, or the shortest longer log of its size
@@ -979,6 +1027,18 @@ function ledgeCosts(sim) {
   return out;
 }
 
+// The piers' decks as far as their planks are laid, for what walkers stand on (trees.js setPiers)
+export function updatePiers(sim) {
+  setPiers(sim.sites.filter((x) => x.type === 'pier' && x.pier).map((x) => ({ P: x.pier, end: deckEnd(x.pier, shownOf(x)) })).filter((d) => d.end > 0));
+}
+// The pier a settler is out on (or wading beside, building it), or null
+export function onPier(sim, p) {
+  for (const x of sim.sites) if (x.type === 'pier' && x.pier) {
+    const q = pierLocal(x.pier, p.x, p.z);
+    if (Math.abs(q.a) < 1.3 && q.s > -0.4 && q.s < x.pier.ladder.edge + 3) return x;
+  }
+  return null;
+}
 // The ways up and down the flights that are built (steps.js), in the walking map.
 export function updateLinks(sim) {
   setLinks(sim.nav, sim.sites.filter((x) => x.type === 'steps' && x.done && x.stair).flatMap((x) => stairLinks(x.stair, x.id)));
@@ -988,6 +1048,7 @@ export function completeSite(sim, x, s) {
   event(sim, s, 'built', (BUILDINGS[x.type].label) + ' finished.');
   say(sim, s, BUILDINGS[x.type].label + ' is done!', 'say');
   if (x.type === 'steps') updateLinks(sim);
+  if (x.type === 'pier') updatePiers(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
   for (const o of sim.settlers) o.m.mood = Math.min(100, o.m.mood + 2);
 }
@@ -1236,9 +1297,10 @@ export function validateSnap(o) {
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
   if (!o.tools || TOOLS.some((k) => !o.tools[k] || !Number.isFinite(o.tools[k].cond))) bad('tools');
-  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k) || k === 'rope') && Number.isInteger(m[k]) && m[k] >= 0);
+  const isMap = (m) => m && typeof m === 'object' && Object.keys(m).every((k) => (isLog(k) || isStone(k) || k === 'rope' || k === 'plank') && Number.isInteger(m[k]) && m[k] >= 0);
   if (!isMap(o.stock)) bad('stock');
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
+  for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -1267,6 +1329,7 @@ export function restore(snap) {
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updateObstacles(sim);
   updateLinks(sim);
+  updatePiers(sim);
   return sim;
 }
 export function simHash(sim) { return hashState(snapshot(sim)); }

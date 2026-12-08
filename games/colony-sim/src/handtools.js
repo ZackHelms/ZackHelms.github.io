@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/handtools.mjs at commit c48771b (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
+ * VENDORED from zmhstudio plugins/zmh-3d/handtools/lib/handtools.mjs at commit db7140f (the zmh-3d hand-tool kit, skill zmh-3d:hand-tools).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./mesh.mjs -> ./handtools-mesh.js). Copied by tools/vendor-handtools.mjs.
  */
@@ -35,7 +35,7 @@ import { newMesh, patch, loft, capRing, plate, stationRings, dome, packMesh, pat
 
 // Bumped whenever a change alters a tool's mesh or info; say what changed in the plan.
 // 2: the brace, tiller, rake and tamper (Colony Sim's phase 2 tools), grips off the main axis.
-export const HANDTOOLS_VERSION = 2;
+export const HANDTOOLS_VERSION = 3;
 
 // Materials: display-encoded sRGB colour (0..1) and a specular highlight [power, strength].
 export const TOOL_MATERIALS = Object.freeze([
@@ -334,16 +334,97 @@ function tamper() {
   return m;
 }
 
-const BUILDERS = { axe, pick, hammer, knife, spear, puck, brace, tiller, rake, tamper };
+// Sledgehammer, 8 lb: a 36 in hickory handle and a double-faced head, 165 mm face to face and
+// 64 mm square with rounded corners, its faces chamfered and ground bright; +x one face.
+const SLEDGE_Y = 0.86, SLEDGE_L = 0.0825, SLEDGE_H = 0.032;
+function sledge() {
+  const m = newMesh();
+  const R = stationRings([[0, 0.016, 0.012], [0.02, 0.0185, 0.0135], [0.07, 0.0172, 0.0122], [0.55, 0.0165, 0.0118], [0.8, 0.018, 0.013],
+    [SLEDGE_Y + SLEDGE_H - 0.004, 0.0195, 0.014]], 40, 2.4);
+  loft(m, [...dome(R[0], [0, -1, 0], 0.005).reverse(), ...R], SEG, M.hickory);
+  capRing(m, R[R.length - 1], SEG, M.end_grain, R[R.length - 2].c);
+  const X = [0, 1, 0], Z = [0, 0, 1], sq = (x, h, e = 3.2) => ({ c: [x, SLEDGE_Y, 0], X, Y: Z, a: h, b: h, e });
+  const H = [sq(-SLEDGE_L, 0.025), sq(-SLEDGE_L + 0.006, SLEDGE_H, 3.2), sq(SLEDGE_L - 0.006, SLEDGE_H, 3.2), sq(SLEDGE_L, 0.025)];
+  loft(m, H, 28, (i) => (i === 1 ? M.forged_steel : M.forged_steel));
+  capRing(m, H[0], 28, M.bright_steel, [0, SLEDGE_Y, 0]);
+  capRing(m, H[3], 28, M.bright_steel, [0, SLEDGE_Y, 0]);
+  return m;
+}
+
+// Rip saw, 26 in: a taper-ground blade 150 mm deep at the heel and 60 at the toe, 1 mm thick, its
+// teeth (5 to the inch) along x = 0 working toward +x; a closed walnut handle behind the heel whose
+// grip runs from the teeth side up and back. The frame's origin is under the handle; y runs along
+// the blade to the toe.
+const SAW_HEEL = 0.14, SAW_TOE = 0.8, SAW_P = 0.0025;
+const SAW_GRIP = { p1: [-0.03, 0.06], d: [-0.94, -0.34] };
+function saw() {
+  const m = newMesh(), rings = [];
+  const n = Math.round((SAW_TOE - SAW_HEEL) / SAW_P);
+  for (let k = 0; k <= n; k++) {
+    const y = SAW_HEEL + k * SAW_P, xs = -(0.15 - 0.09 * (y - SAW_HEEL) / (SAW_TOE - SAW_HEEL)), xt = k % 2 ? -0.004 : 0;
+    rings.push({ c: [(xt + xs) / 2, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: (xt - xs) / 2, b: 0.0005, e: 10 });
+  }
+  loft(m, rings, 8, M.polished_steel);
+  capRing(m, rings[0], 8, M.polished_steel, [rings[0].c[0], SAW_HEEL + 0.01, 0]);
+  capRing(m, rings[n], 8, M.polished_steel, [rings[n].c[0], SAW_TOE - 0.01, 0]);
+  // the handle: cheeks over the heel, the grip, the bar below it and the horn above it
+  const ch = [0.11, 0.125, 0.15, 0.165].map((y, i) => ({ c: [-0.0875, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: i % 3 ? 0.0675 : 0.06, b: i % 3 ? 0.012 : 0.009, e: 5 }));
+  loft(m, ch, 24, M.walnut);
+  capRing(m, ch[0], 24, M.walnut, ch[1].c);
+  capRing(m, ch[3], 24, M.walnut, ch[2].c);
+  const [g1x, g1y] = SAW_GRIP.p1, [dx, dy] = SAW_GRIP.d, g2 = [g1x + 0.1 * dx, g1y + 0.1 * dy];
+  rod(m, [[g1x - 0.012 * dx, g1y - 0.012 * dy, 0], ...[0, 0.25, 0.5, 0.75, 1].map((w) => [g1x + 0.1 * w * dx, g1y + 0.1 * w * dy, 0]), [g2[0] + 0.012 * dx, g2[1] + 0.012 * dy, 0]],
+    0.0135, 0.0135, M.walnut, 16);
+  rod(m, roundPath([[g1x, g1y, 0], [-0.022, 0.085, 0], [-0.02, 0.115, 0]], 0.01), 0.011, 0.011, M.walnut, 12);
+  rod(m, roundPath([[g2[0], g2[1], 0], [-0.152, 0.022, 0], [-0.17, 0.06, 0], [-0.16, 0.115, 0]], 0.012), 0.012, 0.012, M.walnut, 12);
+  return m;
+}
+
+// Jack plane, No. 5: a 14 in cast iron body with a flat sole (x = 0) and cheeks rising to the
+// middle, a 2 in iron bedded at 45 degrees with its edge at the mouth, a lever cap, a rosewood tote
+// at the heel leaning back and a turned knob at the toe. The sole is the working face (+x into the
+// wood); y runs from the heel to the toe, the way the plane is pushed.
+const PLANE_L = 0.356, PLANE_MOUTH = 0.17, PLANE_TOTE = { y: 0.04, x: -0.085, d: [-0.94, -0.34] }, PLANE_KNOB = { y: 0.3, x: -0.08 };
+function plane() {
+  const m = newMesh(), body = [];
+  for (let k = 0; k <= 14; k++) {
+    const y = (PLANE_L * k) / 14, w = Math.sin((Math.PI * y) / PLANE_L), h = 0.03 + 0.018 * Math.min(1, w * 1.6);
+    body.push({ c: [-h / 2, y, 0], X: [1, 0, 0], Y: [0, 0, 1], a: h / 2, b: 0.03 - 0.002 * (1 - w), e: 8 });
+  }
+  loft(m, body, 24, M.forged_steel);
+  capRing(m, body[0], 24, M.forged_steel, body[1].c);
+  capRing(m, body[14], 24, M.forged_steel, body[13].c);
+  // the iron and the lever cap over it, up and back from the mouth at 45 degrees
+  const up = v3.norm([-1, -1, 0]), nrm = v3.norm([-1, 1, 0]);
+  const strip = (s0, s1, t, w, off, mat) => {
+    const R = [0, 1, 2, 3].map((i) => { const s = s0 + ((s1 - s0) * i) / 3; return { c: [up[0] * s + nrm[0] * off, PLANE_MOUTH + up[1] * s + nrm[1] * off, 0], X: nrm, Y: [0, 0, 1], a: t, b: w, e: 10 }; });
+    loft(m, R, 12, mat); capRing(m, R[0], 12, mat, R[1].c); capRing(m, R[3], 12, mat, R[2].c);
+  };
+  strip(0, 0.14, 0.0013, 0.025, 0, M.bright_steel);
+  strip(0.03, 0.12, 0.0025, 0.0235, 0.0038, M.polished_steel);
+  // the tote, leaning back from the heel, and the knob
+  const [tx, ty] = [PLANE_TOTE.x, PLANE_TOTE.y], [dx, dy] = PLANE_TOTE.d;
+  rod(m, [-0.06, -0.035, -0.01, 0.015, 0.04, 0.065].map((s) => [tx + s * dx, ty + s * dy, 0]), 0.0135, 0.0135, M.walnut, 16);
+  const kr = (x, r) => ({ c: [x, PLANE_KNOB.y, 0], X: [0, 1, 0], Y: [0, 0, 1], a: r, b: r });
+  const K = [kr(-0.045, 0.018), kr(-0.055, 0.0235), kr(-0.07, 0.025), kr(-0.09, 0.025), kr(-0.104, 0.022), kr(-0.11, 0.014)];
+  loft(m, K, 20, M.walnut);
+  capRing(m, K[0], 20, M.walnut, K[1].c);
+  capRing(m, K[5], 20, M.walnut, K[4].c);
+  return m;
+}
+
+const BUILDERS = { axe, pick, hammer, knife, spear, puck, brace, tiller, rake, tamper, sledge, saw, plane };
 export const TOOL_NAMES = Object.freeze(Object.keys(BUILDERS));
 
 /* ============================== INFO ============================== */
 
 // grips: name -> { y, a, b } (on the handle axis at height y; a, b the handle's half-sizes along
 // x and z there), with at: [x, z] for a grip off the main axis and axis: [x, y, z] for one whose
-// handle runs another way (then a is its half-size along y, b along z). strike: { p, dir } in the
+// handle runs another way (then a is its half-size along y made square to the axis, b along the
+// third direction: z for an axis in the x-y plane). strike: { p, dir } in the
 // tool frame. mass in kg. down: the tool is used with its y pointing down (the head, or the T
-// handle, at the top: the brace, the tiller, the tamper).
+// handle, at the top: the brace, the tiller, the tamper). flat: it is used lying on its +x face
+// (the plane on its sole).
 const INFO = {
   axe: {
     title: 'Felling axe', length: 0.927, mass: 2.3,
@@ -402,6 +483,27 @@ const INFO = {
     grips: { rear: { y: 0.12, a: 0.0145, b: 0.0145 }, front: { y: 0.6, a: 0.0145, b: 0.0145 } },
     strike: { p: null, dir: [0, -1, 0] },
     sources: ['True Temper and Ames bow rakes: 14-16 tines on a 14-16 in head, 3 in tines, a 54-60 in handle, about 66 in overall (assumed: 16 tines, 0.39 m head, 1.56 m overall)'],
+  },
+  sledge: {
+    title: 'Sledgehammer, 8 lb', length: SLEDGE_Y + SLEDGE_H, mass: 4.6,
+    grips: { butt: { y: 0.07, a: 0.0172, b: 0.0122 }, slide: { y: 0.55, a: 0.0165, b: 0.0118 } },
+    strike: { p: [SLEDGE_L, SLEDGE_Y, 0], dir: [1, 0, 0] },
+    sources: ['Estwing, Fiskars and Truper 8 lb sledgehammers: 32-36 in hickory or fibreglass handles, about 10-11 lb overall, double faces about 2 1/2 in square (assumed: 36 in hickory, 165 mm head)'],
+  },
+  saw: {
+    title: 'Rip saw, 26 in', length: SAW_TOE, mass: 0.75,
+    grips: { grip: { y: SAW_GRIP.p1[1] + 0.05 * SAW_GRIP.d[1], a: 0.0135, b: 0.0135, at: [SAW_GRIP.p1[0] + 0.05 * SAW_GRIP.d[0], 0], axis: [...SAW_GRIP.d, 0] } },
+    strike: { p: [0, 0.47, 0], dir: [1, 0, 0] },
+    sources: ['Disston D-8 and Bahco rip saws: a 26 in taper-ground blade, 5 1/2 points to the inch for ripping, a closed wooden handle; held with the forearm in line with the blade, ripping at about 60 degrees to the board'],
+  },
+  plane: {
+    title: 'Jack plane, No. 5', length: PLANE_L, mass: 2.6, flat: true,
+    grips: {
+      tote: { y: PLANE_TOTE.y + 0.0125 * PLANE_TOTE.d[1], a: 0.0135, b: 0.0135, at: [PLANE_TOTE.x + 0.0125 * PLANE_TOTE.d[0], 0], axis: [...PLANE_TOTE.d, 0] },
+      knob: { y: PLANE_KNOB.y, a: 0.025, b: 0.025, at: [PLANE_KNOB.x, 0], axis: [-1, 0, 0] },
+    },
+    strike: { p: [0, PLANE_MOUTH, 0], dir: [0, 1, 0] },
+    sources: ['Stanley and WoodRiver No. 5 jack planes: 14 in long, a 2 in iron bedded at 45 degrees, about 5-6 lb, a rear tote and a front knob'],
   },
   tamper: {
     title: 'Hand tamper', length: TAMP_Y, mass: 4.5, down: true,

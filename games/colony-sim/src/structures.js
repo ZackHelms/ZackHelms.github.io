@@ -22,7 +22,7 @@ import { lashPath } from './mat-rope.js';
 
 const PI = Math.PI;
 
-function builder() {
+export function builder() {
   const parts = [];
   const api = {
     parts,
@@ -177,6 +177,8 @@ export const STRUCTURES = {
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
+  // the pier: its parts are made for the beach it is built off (pier.js pierParts), kept in its site
+  pier: [],
 };
 // What a building costs: its parts counted by key
 export function costOf(type) {
