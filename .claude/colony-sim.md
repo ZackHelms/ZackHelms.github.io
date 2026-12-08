@@ -1,7 +1,9 @@
 # Colony Sim — design and context
 
 `games/colony-sim/`. CD commission 2026-11-26, designed in a brainstorm the same
-day. **Status: first draft of phase 1 built 2026-11-26 (see § As built); awaiting the CD's play.**
+day. **Status (2026-12-08): phase 1 built (first draft 2026-11-26, see § As built); phase 2 steps 1-6 of
+the CD's brief built (the rowboat, rope, the crate's tools, the pier, exploring, paths; TODO.md § Colony
+Sim); buckets next.**
 
 **Commands:** `/colony-testbed` moves a building block into a zmhstudio plugin or builds the next
 roadmap step plugin-first; `/colony-harden` is the now-and-then hardening and cleanup pass over
@@ -396,6 +398,16 @@ modules instead of growing one file.
   game hour.
 - A browser drive suite in `.claude/tests/` for the rendered page (camera, follow,
   panel, reorder, speed), following the repo's test conventions.
+- **Whole games past phase 1** (2026-12-08, `/colony-harden`): `node games/colony-sim/tools/soak.mjs
+  --seeds 1 --days 70`, one process a seed (30-50 s each). It reports failed and abandoned tasks by
+  what was being done, hours by task, the food store's low after phase 1 (checked every tick, with
+  when it came and the hours under 10 meals), the stock's largest entries, each goal's progress and
+  goals flat for 8 days. Every game day it checks for non-finite numbers and runs `validateSnap`.
+  Every tenth day it restores a save and plays it a day beside the original; the two must match.
+  `/colony-testbed` runs it before shipping a step that changes the sim.
+- **Vendoring and dead code**: `tools/vendor-check.mjs` (every copier against `../zmhstudio`,
+  compared with `src/` and put back) and `tools/dead-exports.mjs` (exports nothing else names).
+  Hardening runs and what they carry over: `.claude/notes/colony-harden-log.md`.
 
 ## Build steps (the roadmap; mirrored in TODO.md § Colony Sim)
 
@@ -868,7 +880,7 @@ from zmh-anim's tool use v1, every act and the bare-handed fallback, landed in z
   sticks. Storage: a deck of small logs on two medium sleepers on six blocks. Food store: a raised
   floor, wattle walls of sticks, a ridge and thatch. Latrine, tool bench, drying rack likewise. Huts
   and beds are gone (phase 2). A site's progress can only reach the share of parts whose materials
-  are there (`readyParts`), and `partsAt` draws that many.
+  are there (`readyParts`), and the renderer draws `shownOf(x)` (`src/pier.js`) of them.
 - **Seats and the lesson.** Before the seats, a settler eating or resting sits on the ground
   (`st.ground`): dirt (`groundDirty` 2.5 an hour), soreness (mood falls past 30, fades 40 an hour up),
   and minutes counted; an hour in a day without seats is the `groundSit` lesson at the nightly
@@ -1618,10 +1630,16 @@ slabs are zmh-materials' meshes already vendored, the acts zmh-anim's.
   logs half sunk and the waiting slab and logs through `MI.parts`; a grubbed bush not drawn. The goals
   board reads "N / M stretches" and ", waits for food" while held.
 - **Measured** (whole games to day 70, seeds 1-6, scratch runner `paths3.mjs` of 2026-12-08): the
-  store stays at 33-64 meals after day 12 on every seed; the first path is done by day 40-68 (seed 1's
-  raspberries by day 40; seeds 4 and 5's pond by 56-68) and the second is 40-88% done by day 68. With no
-  hold the camp went hungry for good (seed 1: 0 meals from day 24 to 60); with a hold at 50/70% seed 2
-  sat at 0 for weeks.
+  first path is done by day 40-68 (seed 1's raspberries by day 40; seeds 4 and 5's pond by 56-68) and
+  the second is 40-88% done by day 68. With no hold the camp went hungry for good (seed 1: 0 meals from
+  day 24 to 60); with a hold at 50/70% seed 2 sat at 0 for weeks. **Corrected by /colony-harden the
+  same day:** this paragraph said the store "stays at 33-64 meals after day 12". That runner looked
+  every fourth day. Checked every tick (`tools/soak.mjs`, seeds 1-10, after phase 1, with that run's
+  fixes), the store dips to 0-31 meals at its lowest and is under 10 meals for 0-96 hours a game. The
+  lowest hunger meter of anyone is 7-30, against 0-14 before the fixes: the camp eats what it brings
+  in while the paths wait. Paths go a stretch at a time; on most seeds the pond's is half to all done
+  by day 70. The last stage waits on 8 ft small logs for the edges, so a path's hours run out long
+  before its stretches do.
 - **Tests**: `test-sim.mjs` section `paths` (9 rows: 24 plans on seeds 1-6 on their ground; the offer
   in order once the tiller has come; a whole path built stage by stage with its tools, the brush
   grubbed and limbs cut, every slab and log used, quicker ground and a save that keeps it; the hold,
@@ -1732,9 +1750,9 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - Settlers walk through buildings and each other.
 - No weather, seasons, visible animals (rabbits are a number in a snare) or animals that hurt
   (CS-4).
-- After the call: the newcomers gather and forage (phase 2 has nothing to build yet), and nothing uses
-  the crate's tools. Settlers do not duck under a raised limb (they walk through it), and a fallen
-  tree's limbs are only slower to walk, never a wall.
+- Settlers do not duck under a raised limb (they walk through it), and a fallen tree's limbs are only
+  slower to walk, never a wall. (Corrected 2026-12-08 by /colony-harden: this line also said phase 2 had
+  nothing to build and nobody used the crate's tools, untrue since the pier and the paths.)
 - Wood: the stack overflows behind the deck as more pyramids; it is never sorted or tidied.
 - Above 4x (10x, 100x, 1000x) the gait and the work play at 4x tempo and stance feet slide (4 strides a real second is the readable limit at 60 fps).
 - Left from the final review, as minors: starting a new island does not free the old

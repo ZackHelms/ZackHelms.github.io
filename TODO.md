@@ -561,7 +561,10 @@ and every call made for them: `.claude/colony-sim.md`.
   from the lessons each run leaves. Research how teams run such sprints to shape the first draft.
   *First draft written 2026-12-08* (`.claude/commands/colony-harden.md`; runs logged in
   `.claude/notes/colony-harden-log.md`, which starts with five carried-over findings from the paths
-  session). Not yet run: the CD runs it when ready, and its first run will reshape it.
+  session). **Run 1 done 2026-12-08** (the whole survey): saves that restore exactly, tools claimed
+  for the trip (failed tasks halved), a sawhorse log no longer lost, three tools
+  (`soak.mjs`, `vendor-check.mjs`, `dead-exports.mjs`), the docs' food claim corrected, and the
+  command reshaped from it. Its carried-over list (the context file's size first) is in the log.
 - [colony-sim] **Torches (phase 2 addition)**. For exploring, and for the odd trip after dark when
   someone pushes on past dinner to explore further away; they should look good carried along the
   forest paths at dusk. A torch is lit at a campfire, carried from one place to another, then put

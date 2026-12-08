@@ -139,7 +139,7 @@ available there — verify the Pages run instead, per `.claude/zmh/producer.md`
   Deliberately not the neon aesthetic, and the only game bundling a
   third-party renderer; both are documented exceptions, not precedents. See
   `.claude/interlock.md`
-- `games/colony-sim/` — **Colony Sim** (CD commission 2026-11-26; first draft of phase 1).
+- `games/colony-sim/` — **Colony Sim** (CD commission 2026-11-26; phase 1 built, phase 2 under way).
   Four founders on a seeded island, watched more than played: needs on the CD's 0/50/80/100
   scale, lessons learned by trial and error, a goals board the leader delegates from and
   reorderable plans. `src/` is the source (ES modules; the simulation is DOM-free and runs in

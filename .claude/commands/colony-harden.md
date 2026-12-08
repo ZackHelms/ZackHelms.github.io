@@ -61,14 +61,17 @@ the raw output in the scratchpad. Run the heavy suites **alone** (the timing row
 
 **A. Hotspots** - changes per file over the last 60 days times its size, for `games/colony-sim/src/`
 (Colony Sim's own files, not vendored ones) and for the zmhstudio plugin files it vendors:
-`git log --since=60.days --name-only --format= -- <dir> | sort | uniq -c | sort -rn`, then `wc -l`.
-In the top five, look for: functions over ~150 lines, the same rule written in two places (one
-helper, two copies drifting), comments whose numbers no longer match the constants, private helpers
-duplicated across modules, dead exports (exported and imported by nobody).
+`git log --since=60.days --name-only --format= -- <dir> | sort | uniq -c | sort -rn`, then the size
+in **bytes** (`wc -c`: these files have long lines, so line counts rank them wrong). In the top five,
+look for: functions over ~150 lines, the same rule written in two places (one helper, two copies
+drifting), comments whose numbers no longer match the constants, private helpers duplicated across
+modules. Dead exports: `node games/colony-sim/tools/dead-exports.mjs` (exit 1 if any is unused).
 
-**B. Bugs in the running game** - whole headless games on seeds 1-10 to day 70
-(`node games/colony-sim/tools/run.mjs`, plus a scratch runner if run.mjs does not report these), and
-look at what a watcher would see as wrong:
+**B. Bugs in the running game** - whole headless games on seeds 1-10 to day 70 with
+`node games/colony-sim/tools/soak.mjs --seeds <s> --days 70`, one process a seed in parallel (about
+30-50 s each; `run.mjs` stops at phase 1). It reports most of the list below; look at what a watcher
+would see as wrong. **Trace a finding before fixing it** (a scratch runner printing the thing every
+few game hours): two of run 1's six findings were the measuring, not the game.
 - tasks that fail over and over (`events` of type `fail` per task kind per day: a high, steady count
   is a settler trying the same thing all day), settlers idle or resting most of a day with work open;
 - a meter, a stock or a store pinned at 0 or growing without bound (seed 2's 1,250 kindling logs in
@@ -100,9 +103,9 @@ look at what a watcher would see as wrong:
   usage line, so the next measurement is one command.
 
 **E. The plugins and the vendoring**
-- every vendored file still byte-equal to what its `tools/vendor-*.mjs` writes from the zmhstudio
-  commit named in its header (re-vendor into a scratch copy and diff), and whether zmhstudio has moved
-  on since (newer commits in the plugin's files): re-vendor if it has, run the suites;
+- `node games/colony-sim/tools/vendor-check.mjs`: every copier run against `../zmhstudio`, compared
+  with `src/` (the commit stamp left out) and put back. RED means a plugin moved on or a vendored file
+  was edited by hand: re-vendor with the copier, run the suites;
 - ADR 0001's gap list: blocks still written in Colony Sim that a plugin should own; pick at most one
   small one to move if the run has room (otherwise it goes on the carried-over list);
 - each plugin's own tests and library `--check` gates still green in zmhstudio;
@@ -137,7 +140,12 @@ Print the scored list and the pick before fixing anything.
   README, skill), pushed, then vendored unchanged (`tools/vendor-*.mjs`). Never hand-edit a vendored
   file or the generated `index.html`.
 - Refactors change no behaviour: the whole-game `simHash` over seeds 1-3 to day 30 must be identical
-  before and after, unless the refactor is a bug fix and says so.
+  before and after, unless the refactor is a bug fix and says so. A fix that changes only what is
+  saved (not what happens) is proved the same way on a normalised snapshot: hash it with the changed
+  field mapped to its new form, before and after (run 1: `face` objects reduced to `{x, z}`).
+- A fix that changes behaviour is measured both ways in one tree: break it back through
+  `negtest.sh save`, run `run.mjs` on seeds 1-30 and 31-60 and `soak.mjs` on seeds 1-6, restore, run
+  them again. Quote both sets.
 - A behaviour change (a fixed bug that changes the game) is re-measured on seeds 1-6 and the numbers
   quoted in `.claude/colony-sim.md` § Measured are updated.
 
@@ -172,7 +180,25 @@ over, and what this command changed about itself.
 
 ## Lessons from earlier runs
 
-*(Each run adds dated lines here in Step 7. None yet: the first draft is from 2026-12-08, before
-any run, and was shaped from the phase 2 step 6 session, whose bugs were found the hard way: a path
-starving the pier of large logs, a food hold that let seed 2 sit at 0 meals for weeks, three test
-rows that could not fail.)*
+*(Each run adds dated lines here in Step 7. The first draft is from 2026-12-08, shaped from the
+phase 2 step 6 session, whose bugs were found the hard way: a path starving the pier of large logs, a
+food hold that let seed 2 sit at 0 meals for weeks, three test rows that could not fail.)*
+
+- **2026-12-08, run 1 (whole survey).** Whole games past phase 1 found what no suite did: a restored
+  save that drifted (steps held live trees, rocks and the fire, which a save copies), and settlers
+  walking out for a tool another had already set off with (half of all failed tasks). So B is
+  `soak.mjs` now, and `/colony-testbed` runs it before shipping a step that changes the sim.
+- **Same run: measure minima every tick, not on samples.** The docs said food "stays at 33-64 meals
+  after day 12". That came from a runner that looked every fourth day; every tick showed dips to
+  0-6. Then trace before fixing: the soak's first goal history was indexed from the day a goal joined
+  the board, and a path's hours run out long before its edge logs come. Both looked like a path stuck
+  at 99%.
+- **Same run: scenes keyed to a fixed day go stale when the camp gets faster.** The pier save row
+  saved at day 3. After the tool fix the pier was done by then, and the row failed for that reason
+  alone. Key a scene to state (a third of the pier up), as the repo's rule on waiting already says.
+- **Same run: put scripts in files.** A `node -e` inside the bash tool lost the `` from a regex,
+  and the dead-export finder called every export dead. The finder, the soak and the vendor check now
+  live in `games/colony-sim/tools/`.
+- **Same run: look at `git status` for the whole repo after any tool that writes files.** The copiers
+  also write `tools/anim-snaps.mjs`. The first vendor check put back only `src/` and left that file's
+  stamp changed, and only `git status` before the commit showed it.

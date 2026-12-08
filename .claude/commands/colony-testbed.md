@@ -81,6 +81,13 @@ shippable step per run.
   block goes where). Never hand-edit a vendored file or the generated `index.html`.
 - `node games/colony-sim/build.mjs`, then the Colony Sim checks (`node games/colony-sim/tools/run.mjs`
   and the suites named in `.claude/colony-sim.md`) and the repo gate in `.claude/zmh/producer.md`.
+- If the step changes the simulation, also play whole games past phase 1:
+  `node games/colony-sim/tools/soak.mjs --seeds <s> --days 70`, one process a seed for seeds 1-6
+  (about 30 s each). Compare its failed tasks, food low and goals with the last numbers in
+  `.claude/notes/colony-harden-log.md`. Any FAIL line (a non-finite number, a bad save, a restored
+  save that plays differently) stops the ship. No suite saw the two bugs this catches (2026-12-08):
+  saves that drifted after loading, and settlers walking out for a spear someone else had.
+- If the step re-vendored a kit, `node games/colony-sim/tools/vendor-check.mjs` must say GREEN.
 - Look at it running (Playwright screenshot of the game) before calling it done.
 
 ## Step 6 - Record and ship

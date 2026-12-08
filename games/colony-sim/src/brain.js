@@ -313,7 +313,12 @@ const readyFrac = (x) => readyParts(x) / partCount(x);
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const notPathFirst = (xs) => xs.filter((x) => x.type !== 'path').concat(xs.filter((x) => x.type === 'path'));
 const deliverable = (sim, s) => notPathFirst(activeSites(sim, archOn(sim, s))).find((x) => wanted(x).some((k) => canSupply(sim, k)));
-const toolFree = (sim, k, s) => sim.tools[k].by == null || sim.tools[k].by === s.id;
+// A tool is free if nobody holds it and no one else's task still has a step that needs it. A step takes its
+// tool only when it starts, so without the second half two settlers both set off to fish with the one spear
+// and the second gave up at the shore: 100-140 failed fishing trips a game (found by /colony-harden,
+// 2026-12-08).
+const claimed = (sim, k, s) => sim.settlers.some((q) => q !== s && q.task && q.task.steps.some((st, j) => j >= q.task.i && st.tool === k));
+const toolFree = (sim, k, s) => (sim.tools[k].by == null || sim.tools[k].by === s.id) && !claimed(sim, k, s);
 // Planks wanted, a bench to make them at, its saw and planer free and a large log to rip
 const canPlank = (sim, s, sh) => sh.plank > 0 && built(sim, 'toolbench') && !!sim.tools.saw && toolFree(sim, 'saw', s) && toolFree(sim, 'planer', s) && !!sourceOf(sim.stock, 'L4');
 const anyPile = (sim) => sim.piles.some((p) => !sim.world.reserved['p' + p.id]);
@@ -429,7 +434,10 @@ export const LABEL = {
   maintain: 'Sharpen the tools', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
-const work = (act, mins, label, extra) => ({ do: 'work', act, mins, label, ...extra });
+// A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
+// every save as a copy, so a loaded game no longer matched the one saved (found by /colony-harden,
+// 2026-12-08). A settler to face is named by id (faceSid) and looked up when it is used, since they move.
+const work = (act, mins, label, extra) => { const w = { do: 'work', act, mins, label, ...extra }; if (w.face) w.face = { x: w.face.x, z: w.face.z }; return w; };
 const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr) { if (!ok(o)) continue; const d = dist(o, p); if (d < bd) { bd = d; best = o; } } return best; };
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
@@ -722,7 +730,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       const o = sim.settlers.filter((q) => q !== s && q.act !== 'sleep' && q.act !== 'collapsed').sort((a, b) => a.m.mood - b.m.mood)[0];
       if (!o) return null;
       T.label = 'Talk with ' + o.name;
-      S.push(go(o, 'go and find ' + o.name, { toId: o.id }), work('talk', 15, 'talk it through', { fx: 'cheer', toId: o.id, face: o, outdoor: false, meters: ['mood'] }));
+      S.push(go(o, 'go and find ' + o.name, { toId: o.id }), work('talk', 15, 'talk it through', { fx: 'cheer', toId: o.id, faceSid: o.id, outdoor: false, meters: ['mood'] }));
       break;
     }
     case 'maintain': {

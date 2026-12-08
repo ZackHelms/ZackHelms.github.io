@@ -258,7 +258,6 @@ export function setAcross(sim, pieces) {
   }
   ACROSS.set(sim, { pieces, grid });
 }
-export const acrossOf = (sim) => (ACROSS.get(sim) || { pieces: [] }).pieces;
 // The low limbs still on standing trees (the CD: low branches across a path), found near the walk when
 // it looks ahead rather than for the whole island (17,777 pieces on seed 1, 2.8 s to work out): the
 // trees by nav cell (once an island), each tree's limbs in reach not yet cut, thicker than a stick and
@@ -585,7 +584,7 @@ function execStep(sim, s, dt) {
     return 'busy';
   }
   if (st.do === 'work') {
-    s.speed = 0; s.act = st.act; if (st.face) s.yaw = Math.atan2(st.face.z - s.z, st.face.x - s.x);
+    s.speed = 0; s.act = st.act; const fc = st.faceSid != null ? sim.settlers.find((q) => q.id === st.faceSid) : st.face; if (fc) s.yaw = Math.atan2(fc.z - s.z, fc.x - s.x);
     if (st.tool && sim.tools[st.tool].by !== s.id) {
       if (sim.tools[st.tool].by != null) { if (!st.optTool) return 'fail'; st.tool = null; st.slow = 0.6; }
       else sim.tools[st.tool].by = s.id;
@@ -629,6 +628,7 @@ export function dropCarry(sim, s) {
 
 function releaseTask(sim, s, T) {
   if (!T) return;
+  if (T.horses) { sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: T.horses }); T.horses = null; }   // a log left on the sawhorses
   for (const k in sim.tools) if (sim.tools[k].by === s.id) sim.tools[k].by = null;
   for (const k in sim.world.reserved) if (sim.world.reserved[k] === s.id) delete sim.world.reserved[k];
 }
@@ -882,9 +882,12 @@ export const FX = {
     if (!takeFromStock(sim.stock, 'L4')) return false;
     s.carry = { load: { L4: 1 } }; if (dragged(s, s.carry.load)) s.carry.drag = true;
   },
-  // the log goes up on the sawhorses (a task broken off before this drops it where it is, as any load)
-  ripLog(sim, s) { if (s.carry && s.carry.load && s.carry.load.L4) s.carry = null; },
-  makePlanks(sim, s, st) {
+  // the log goes up on the sawhorses and stays the task's (T.horses) until it is planks: a task broken off
+  // after this (a need, the night) leaves it there as a pile for tidying, as a load carried is dropped
+  // (it was lost before: /colony-harden 2026-12-08)
+  ripLog(sim, s, st, T) { if (s.carry && s.carry.load && s.carry.load.L4) { if (T) T.horses = s.carry.load; s.carry = null; } },
+  makePlanks(sim, s, st, T) {
+    if (T) T.horses = null;
     addTo(sim.stock, 'plank', TUNE.planksPerLog); s.stats.planks = (s.stats.planks || 0) + TUNE.planksPerLog;
     event(sim, s, 'planks', s.name + ' ripped a log into boards and planed ' + TUNE.planksPerLog + ' planks.');
   },

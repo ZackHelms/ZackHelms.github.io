@@ -159,7 +159,7 @@ section('sim', async () => {
   runFor(s1, DAY); runFor(s2, DAY);
   check('snapshot/restore round trip replays identically', simHash(s1) === simHash(s2));
 
-  const bad = [], cad = [], longT = [];
+  const bad = [], cad = [], longT = [], liveFace = [];
   const t0 = Date.now();
   for (let seed = 1; seed <= 5; seed++) {
     const sim = createSim(seed);
@@ -171,6 +171,7 @@ section('sim', async () => {
       if (tk % 60 === 0) for (const s of sim.settlers) {
         if (!Number.isFinite(s.x) || !Number.isFinite(s.z) || Object.values(s.m).some(v => !Number.isFinite(v))) bad.push(seed + ':' + s.name + '@' + tk);
         if (s.task) maxTask = Math.max(maxTask, sim.t - s.task.started);
+        for (const st of s.task ? s.task.steps : []) if (st.face && (Object.keys(st.face).join() !== 'x,z' || !Number.isFinite(st.face.x + st.face.z))) liveFace.push(seed + ':' + s.task.kind + '/' + st.act + ' ' + Object.keys(st.face).slice(0, 4).join(','));
       }
     }
     if (maxTask > 12 * 3600) longT.push(seed + ':' + (maxTask / 3600).toFixed(1) + 'h');
@@ -182,6 +183,9 @@ section('sim', async () => {
   check('2 pees a day (1.5-2.5) days 2-6', !offPee.length, offPee.map(c => c.seed + c.n + ':' + c.pee).join(' '));
   check('1 poo a day (0.7-1.3) days 2-6', !offPoo.length, offPoo.map(c => c.seed + c.n + ':' + c.poo).join(' '));
   check('no task runs longer than 12 game hours', !longT.length, longT.join(' '));
+  // a step keeps the point it faces, never the thing (a tree, rock or fire held there went into each save as a
+  // copy, so a loaded game drifted from the one saved: seed 1 at day 20, found by /colony-harden 2026-12-08)
+  check('a work step faces a point {x, z}, never a live object (5 seeds x 10 days)', !liveFace.length, liveFace.slice(0, 4).join(' | '));
 
   // ocean bath caps at 70
   const sb = S.createSim(2), sbs = sb.settlers[1];
@@ -197,6 +201,21 @@ section('sim', async () => {
   for (let i = 0; i < 16 * 3600 / S.TICK; i++) { step(sc); if (sct.act === 'collapsed') slept = true; if (slept && sct.act !== 'collapsed') { woke = sct.m.energy; break; } }
   check('exhausted settler sleeps where they fell', slept);
   check('…and wakes at ≤ 50% energy', woke !== null && woke <= 50.0001, woke);
+
+  // a tool is taken from the moment a settler sets off with a task that needs it, not only once they hold it:
+  // two settlers both walked to fish with the one spear and the second gave up at the water (100-140 failed
+  // trips a game; /colony-harden 2026-12-08)
+  {
+    const B = await import('../src/brain.js');
+    const sf = S.createSim(2), [, A, Bq] = sf.settlers;
+    for (const q of sf.settlers) { q.task = null; q.plan = []; }
+    const tA = B.makeTask(sf, A, 'fish'); S.replaceTask(sf, A, tA);
+    const walking = tA && tA.i === 0 && sf.tools.spear.by == null;
+    const other = B.makeTask(sf, Bq, 'fish'), own = B.makeTask(sf, A, 'fish');
+    A.task = null; const after = B.makeTask(sf, Bq, 'fish');
+    check('a settler walking out to fish holds the spear for the trip: no one else sets off to fish meanwhile; once done, they can',
+      walking && other === null && own !== null && after !== null, `walking ${walking}, other ${!!other}, own ${!!own}, after ${!!after}`);
+  }
 });
 
 /* ---------------- minds ---------------- */
@@ -1511,6 +1530,26 @@ section('pier', async () => {
     for (const k of ['meal']) for (let i = 0; i < 3; i++) o.food.push({ kind: k, n: 20, exp: 30 * 86400 });
     return { o, P };
   };
+  // a plank task broken off with its log on the sawhorses leaves the log there as a pile, not lost (it was
+  // dropped from the carry as the rip began, and nothing gave it back: /colony-harden 2026-12-08)
+  {
+    const run = (brk) => {
+      const { o } = phase2(2), a = o.settlers.find((q) => q.role === 'architect');
+      for (const q of o.settlers) { q.task = null; q.plan = []; }
+      S.replaceTask(o, a, BR.makeTask(o, a, 'planks'));
+      const piles0 = o.piles.length, planks0 = o.stock.plank || 0;
+      let ripping = false;
+      for (let i = 0; i < 4 * 3600 / S.TICK && a.task && a.task.kind === 'planks'; i++) {
+        for (const q of o.settlers) { if (q !== a) { q.task = null; q.plan = []; } for (const k in q.m) q.m[k] = 100; }
+        S.step(o);
+        if (a.task && a.act === 'rip') { ripping = true; if (brk) { S.replaceTask(o, a, BR.makeTask(o, a, 'rest')); break; } }
+      }
+      return { ripping, left: o.piles.slice(piles0).filter((p) => p.load.L4 === 1).length, planks: (o.stock.plank || 0) - planks0 };
+    };
+    const broke = run(true), whole = run(false);
+    check('a plank task broken off with the log on the sawhorses leaves it lying by the bench; one run through makes planks and leaves nothing',
+      broke.ripping && broke.left === 1 && whole.ripping && whole.left === 0 && whole.planks === D.TUNE.planksPerLog, JSON.stringify({ broke, whole }));
+  }
   {
     const { o } = phase2(1), seen = { drive: 0, driveFar: 0, driveDry: 0, plank: 0, plankOff: 0, drill: 0, drillOff: 0, rip: 0, plane: 0, benchFar: 0, made: 0, order: 0 };
     let last = 0, x = null;
@@ -1557,11 +1596,13 @@ section('pier', async () => {
     const st0 = v.task && v.task.steps[0], p0 = st0 && st0.path && st0.path[0];
     check('…off the pier, the way goes back along it to its root first (never off its side into the sea)', p0 && Math.hypot(p0.x - x.x, p0.z - x.z) < 1e-6, JSON.stringify(p0));
     // a save mid-build plays on as the unbroken game does
-    const { o: m } = phase2(3); S.runFor(m, 3 * 86400);
-    const mx = m.sites.find((q) => q.type === 'pier');
+    // saved once a third of it stands (a fixed day went stale when the builders got quicker: 2026-12-08)
+    const { o: m } = phase2(3); let mx = null;
+    for (let h = 0; h < 6 * 24 && !(mx && PR.shownOf(mx) >= PR.partsOf(mx).length / 3); h++) { S.runFor(m, 3600); mx = m.sites.find((q) => q.type === 'pier'); }
+    const midway = !!mx && !mx.done;   // under way when saved (it may finish in the day after)
     const snap = JSON.parse(JSON.stringify(S.snapshot(m))), r = S.restore(snap);
     S.runFor(m, 86400); S.runFor(r, 86400);
-    check('a save with a pier under way restores and plays on identically (a day on, the same state)', mx && !mx.done && S.simHash(m) === S.simHash(r), JSON.stringify({ shown: mx && PR.shownOf(mx), of: mx && PR.partsOf(mx).length }));
+    check('a save with a pier under way restores and plays on identically (a day on, the same state)', midway && S.simHash(m) === S.simHash(r), JSON.stringify({ shown: mx && PR.shownOf(mx), of: mx && PR.partsOf(mx).length }));
   }
 });
 

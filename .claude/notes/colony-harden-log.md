@@ -6,28 +6,93 @@ way each time, and the **Carried over** list the next run starts from.
 
 ## Carried over (the next run starts here)
 
-Seeded on 2026-12-08, before the first run, from what the phase 2 step 6 session (paths) saw but did
-not fix:
+From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough guess.
 
-- **Bugs: repeated task failures.** Seed 2 logged about 190 `fail` events in 18 game days of phase 2
-  (days 26-44). Which tasks, and is a settler retrying the same impossible thing? (interest: high,
-  a watcher sees settlers dithering; cost: a session)
-- **Bugs: a plank log lost when its task breaks off.** `FX.ripLog` drops the large log off the
-  carry as it goes on the sawhorses, so a plank task broken off after that step (a need, the end of
-  the day) loses the log without planks (`sim.js takePlankLog` / `ripLog` / `makePlanks`); seen on
-  seed 1 in the pier scene, where planks tasks often ended at step 5 of 6. (interest: medium;
+- **Context: `.claude/colony-sim.md` is 153 KB (1,747 lines)**, more than a session reads in one go,
+  and the As built sections grow by one a step. Split it: the design and calls first, the as-built
+  sections per feature in their own file. (interest: high, every Colony Sim session; cost: a session)
+- **Bugs: someone gets very hungry once a game.** After phase 1, the lowest hunger meter of anyone is
+  7-30 on seeds 1-10 (0-14 before run 1), even while the store holds food. Who, where, doing what?
+  Perhaps a scout far out, or work that puts off a meal. (interest: medium, a watcher may see a
+  collapse; cost: an hour to trace)
+- **Bugs: the failures left.** 183-290 failed or abandoned tasks a game after run 1's fix, about 3-4 a
+  day. The largest kinds: `deliver/pick` 14-64, `fish/fish-deck` 23-40, `build/mine`, `gather/mine`,
+  `build/till`, `chop/buck`. Trace each with a failure tracer (run 1's scratch `failwhy.mjs` prints
+  the step, its tool and who held it). (interest: medium; cost: a session)
+- **Debt: kindling without bounds.** K4-K8 logs reach 1,800-2,700 a game by day 70 (seeds 1-10):
+  limbs are cut up whatever the stack holds. Measure the frame time on a day-70 save before deciding
+  on a cap. (interest: medium; cost: an hour)
+- **Pace: paths wait on 8 ft small logs.** The pond's path is gravelled far ahead of its edging. Its
+  last stage needs two S8 logs a stretch (308 on seed 3's), and they come slowly. A tuning question
+  for the CD's eye, not a bug. (interest: low-medium; cost: an hour)
+- **Tests: a cheap food gate.** The soak measures food and hunger in about 50 s for ten seeds, run in
+  parallel. Decide whether a short version (seeds 1-3 to day 40) belongs in `gates.sh`, or stays in
+  `/colony-testbed` Step 5. (interest: medium; cost: an hour)
+- **Debt: the giant closures.** `render.js makeRenderer` is 994 lines (73 KB); `brain.js makeTask` is
+  a 313-line switch. They are the hottest files (27 and 10 changes in 60 days). Split them only with a
+  reason in hand, such as a feature that needs a seam. (interest: medium; cost: more than a session)
+- **Debt, small: copiers stamp zmhstudio's HEAD**, not the commit the file came from, so
+  re-vendoring an unchanged kit rewrites its headers (31 files on run 1). A copier could keep the old
+  stamp when the body is the same. That is a change to the 8 `tools/vendor-*.mjs`. (interest: low;
   cost: an hour)
-- **Debt: stock without bounds.** Kindling (`K*`) logs reach 1,000-1,250 on seed 2 by day 36:
-  limbs are cut up whatever the stack holds. A buffer cap, or limbs left where they fall once the
-  stack is full? (interest: medium, perf and the storage pile drawing; cost: an hour)
-- **Tests: promote the scratch runners.** `paths3.mjs` (whole games, per-day path stages, food and
-  hours by task) and `food2.mjs` (events and per-settler hours over a window) measured what
-  `.claude/colony-sim.md` § Paths quotes; neither is in `games/colony-sim/tools/`. (interest: high
-  for every tuning session; cost: an hour)
-- **Tests: the whole-game food measurement is not a gate.** The rule "the food store stays above
-  about 30 meals after day 12 on seeds 1-6 with paths" is measured by hand (about 20 minutes);
-  decide whether a cheaper proxy belongs in `test-sim.mjs`. (interest: medium; cost: a session)
 
 ## Runs
 
-*(none yet)*
+### Run 1 - 2026-12-08, whole survey (no focus)
+
+**Found** (A hotspots, B running game, C perf, D tests, E vendoring, F context):
+- A: `render.js`, `sim.js` and `brain.js` are the hotspots, 96, 90 and 68 KB with 27, 15 and 10
+  changes. Two dead exports (`sim.js acrossOf`, `structures.js partsAt`); a doc line still credited
+  `partsAt` with drawing the buildings.
+- B1 (high): **a loaded save drifted from the game it saved.** Work steps held the live tree, rock,
+  bush, fire or settler they faced. A save copies them, so after loading the copies went stale (seed 1,
+  day 20, a day on). It also bloated every save with tree and rock records.
+- B2: a path "stuck at 99%" was the soak's own mistake twice over. Goal history was indexed from the
+  day the goal joined, and a path's hours run out before its stretches.
+- B3 (high): **settlers set off for a tool another had already set off with**: 97-143 failed pier
+  fishing trips a game, and many failed chops and bucks. Failed or abandoned tasks were 353-597 a game.
+- B4 (high, docs): the paths section claimed the store "stays at 33-64 meals after day 12". It came
+  from samples every fourth day; every tick showed 0-31.
+- B5: a plank log on the sawhorses was lost if its task broke off before planing. Real but rare: 0
+  lost in seeds 1-3 to day 45; the code's own comment said otherwise.
+- B6: kindling without bounds (above).
+- C: no number over budget (below).
+- D: no test was flaky over the run's repeats. One row went stale (the pier save scene, saved at a
+  fixed day that the faster camp had passed). No suite played whole games past phase 1.
+- E: all 48 vendored files match zmhstudio 4377d9a byte for byte (bar the commit stamp). No copier
+  had a check mode.
+- F: three stale status lines (root `CLAUDE.md`, the context file's status, a known limit saying phase
+  2 had nothing to build); the context file's size (above).
+
+**Fixed** (site repo, commit "fix(colony-sim): saves that restore exactly, tools claimed for the
+trip, ... (/colony-harden run 1)"; zmhstudio untouched):
+- B1: a step keeps only the `{x, z}` it faces (a settler to face goes by id). Behaviour is the same:
+  a normalised-snapshot hash over seeds 1-3 at day 30 is identical before and after. Seed 1's save
+  now plays a whole day identically. Row: *a work step faces a point {x, z}, never a live object*.
+- B3: `toolFree` counts a tool as taken while another settler's current task still has a step that
+  needs it. Failed or abandoned tasks went from 353-597 to 183-290 a game (seeds 1-10), pier fishing
+  failures from 97-143 to 23-40. Phase 1 medians: 12.5 days (was 12.8) on seeds 1-30 and 12.0 (was
+  13.5) on held-out seeds 31-60. Row: *a settler walking out to fish holds the spear for the trip*.
+- B5: the log on the sawhorses stays with the task (`T.horses`) and is left as a pile if the task
+  breaks off. Row: *a plank task broken off with the log on the sawhorses leaves it lying by the
+  bench*.
+- B4 and F: the docs corrected. The two dead exports deleted. The pier save row saves once a third
+  is up, not at day 3.
+- Tools: `tools/soak.mjs` (whole games with invariants, food, hunger, failures and goals),
+  `tools/vendor-check.mjs`, `tools/dead-exports.mjs`. `/colony-testbed` Step 5 now runs the soak and
+  the vendor check.
+- Every new row was negative-tested through `negtest.sh` (scan green). So were the soak's restore
+  check (it found B1) and the vendor check (RED on a hand-edited `anim-rig.js`).
+
+**Measured** (Step 3 C, each taken alone on the CD's PC):
+| | before (6da3196) | after |
+|---|---|---|
+| headless ms a game day, seeds 1/2/3, days 0-10 | 154 / 102 / 91 | 146 / 99 / 147 (seed 3 plays out differently) |
+| headless ms a game day, seeds 1/2/3, days 30-40 | 231 / 228 / 242 | 228 / 223 / 260 |
+| `build.mjs` | - | 247 ms, `index.html` 1,293,378 bytes |
+| live page frame time (frame-budget.cjs, camp view, real GPU) | - | median 16.7 ms, p95 16.8, 0/149 over |
+| `test-sim.mjs` alone | 200 rows | 203 rows, 76 s |
+| `drive-colony-sim.cjs` | 66 | 66 |
+| soak, seeds 1-10, one process a seed in parallel | - | 44-49 s a seed |
+| failed or abandoned tasks a game (seeds 1-10) | 353-597 | 183-290 |
+| food after phase 1, store's low / lowest hunger meter | 4-30 meals / 0-14 | 0-31 meals / 7-30 |

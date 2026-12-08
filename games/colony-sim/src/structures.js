@@ -188,5 +188,3 @@ export function costOf(type) {
   for (const p of STRUCTURES[type]) if (p.k) m[p.k] = (m[p.k] || 0) + 1;
   return m;
 }
-// How many of a building's parts stand at progress k (0..1): thatch counts as a part
-export const partsAt = (type, k) => Math.floor(STRUCTURES[type].length * Math.min(1, Math.max(0, k)) + 1e-9);
