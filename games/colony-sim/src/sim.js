@@ -14,7 +14,7 @@ import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js'
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
 import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
-import { passFor, passCost, passPlace } from './anim-moves.js';
+import { passFor, passCost, passPlace, SWIM } from './anim-moves.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -165,7 +165,7 @@ export function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 export function moodTarget(sim, s) {
@@ -506,7 +506,7 @@ function moveAlong(sim, s, step, dt) {
     const x0 = s.x, z0 = s.z;
     if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; step.pi++; }
     else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
-    tread(sim, x0, z0, s.x, s.z);
+    if (!step.wet) tread(sim, x0, z0, s.x, s.z);   // no path worn through the pond
     if (d > 1e-4) s.yaw = Math.atan2(dz, dx);
   }
   s.speed = moved / dt;
@@ -581,6 +581,32 @@ function execStep(sim, s, dt) {
     s.x = P.start.x; s.z = P.start.z;
     s.pass = { name, at: D.at, yaw: D.yaw, sc, h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: turn };
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = face;
+    return 'busy';
+  }
+  if (st.do === 'pass') {
+    // a pass the brain placed itself (zmh-anim's swim-off and swim-stand: brain.js pondSwim), its floor
+    // at.y and made for h, played from where the settler is: done once it has ended
+    if (st.began) return 'next';
+    const sc = (s.look && s.look.height) || 1, P = passPlace(st.name, st.at, st.yaw, sc, st.h);
+    s.x = P.start.x; s.z = P.start.z;
+    s.pass = { name: st.name, at: { ...st.at }, yaw: st.yaw, sc, h: st.h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+    st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
+    return 'busy';
+  }
+  if (st.do === 'swim') {
+    // swimming (zmh-anim's swim, a stroke in place): along the waypoints at SWIM.speed at the swimmer's
+    // scale, in real metres a second (REAL_S game seconds each), at the surface st.y
+    if (st.pi == null) st.pi = 0;
+    const sc = (s.look && s.look.height) || 1;
+    let left = SWIM.speed * sc / REAL_S * dt, moved = 0;
+    while (left > 1e-9 && st.pi < st.path.length) {
+      const q = st.path[st.pi], dx = q.x - s.x, dz = q.z - s.z, d = Math.hypot(dx, dz);
+      if (d > 1e-4) s.yaw = Math.atan2(dz, dx);
+      if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; st.pi++; }
+      else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
+    }
+    s.speed = moved / dt; s.act = 'swim';
+    if (st.pi >= st.path.length) { s.speed = 0; return 'next'; }
     return 'busy';
   }
   if (st.do === 'work') {

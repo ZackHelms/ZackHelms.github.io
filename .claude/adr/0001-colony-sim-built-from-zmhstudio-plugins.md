@@ -78,7 +78,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   banana's far levels fixed there too, 4377d9a, once Colony Sim showed them), and vendored unchanged; `src/patches.js` is placement only (which ground each kind grows on, how far
   out, how many plants and how far apart, as portions the sim picks). The wash at the foot of the pier's ladder
   (2026-12-08) likewise: zmh-anim's `bathe` was made for the water's depth upstream first (moves v9);
-  `rig.js` only says how deep the sea is where the bather stands.
+  `rig.js` only says how deep the sea is where the bather stands. The pond swim (2026-12-08) likewise:
+  zmh-anim's swim, tread and the ways in and out were made upstream first (moves v10, zmhstudio
+  33d5d9a); `brain.js pondSwim` only says where (the bank toward camp, a lap 9.5 m from the middle) and
+  `rig.js swimRig` puts the floor under the pond's surface.
 
 ## Future considerations
 

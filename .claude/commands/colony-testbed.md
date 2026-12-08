@@ -87,6 +87,13 @@ shippable step per run.
   `.claude/notes/colony-harden-log.md`. Any FAIL line (a non-finite number, a bad save, a restored
   save that plays differently) stops the ship. No suite saw the two bugs this catches (2026-12-08):
   saves that drifted after loading, and settlers walking out for a spear someone else had.
+  Those numbers are chaotic: anything that moves one trip by an hour reshuffles the rest of the game.
+  On 2026-12-08 the pond swim (one trip about an hour longer) moved failed tasks by -68 to +57 a seed
+  and the lowest hunger meter down to 3. A control did the same: the old build with only its pond
+  wash lengthened by an hour, 189-246 failed tasks, hunger down to 4. To judge a shift, soak the
+  previous commit too (a scratch `git worktree add --detach`; the sim is deterministic) and, if
+  in doubt, a control that changes only the timing. Look at *which* tasks fail
+  (`failed/abandoned tasks: ...; by what`), not only how many.
 - If the step re-vendored a kit, `node games/colony-sim/tools/vendor-check.mjs` must say GREEN.
 - Look at it running (Playwright screenshot of the game) before calling it done.
 

@@ -473,7 +473,7 @@ listed under § Calls made while building.
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
-| `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
+| `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
@@ -1072,9 +1072,27 @@ each held to 0.6). The hands blend in and out through the same `blendHands` as t
   version 8's wash scooped under the surface. On dry ground (the pond's bank, a beach with no water
   deep enough) it is below the fit and the wash is version 2's. `brain.js` sends a wash off the pier
   only where the ladder's foot fits the bather (none of seeds 1-30 is too deep); otherwise to the
-  beach. Known: the pond is 1.7 m deep from its edge, and "swim in the pond" (`brain.js` explore) is
-  played on dry ground 10-12 m from the water (seeds 1-6), version 2's wash in the air; it wants a
-  swim and a way into the pond (zmhstudio TODO: a swim).
+  beach. Until 2026-12-08 the pond's "swim" was version 2's wash on dry ground 10-12 m from the water.
+- **A swim in the pond** (2026-12-08, moves version 10 at zmhstudio 33d5d9a; the CD's four answers: a
+  head-up breaststroke and treading water; wade in to the chest and push off, swim until the feet
+  touch and stand; a lap, a tread and back; a weak swimmer stays where she can stand). The explore
+  trip's "swim in the pond" is `brain.js pondSwim`: from the look spot, straight down the bank to the
+  water's edge on the camp side, a straight wade to where the water is 1.25 times the swimmer's height
+  deep (inside the kit's `SWIM.from`), zmh-anim's `swim-off` there (a `{ do: 'pass' }` step: the
+  brain places it, `at.y` the pond's bed and `h` the depth, and `sim.js execStep` plays it like the
+  ladder's), a lap of 24 waypoints 9.5 m from the pond's middle (`SWIM_LAP`; 1.7 m deep on every seed,
+  past `SWIM.deep` for every body), ten minutes treading water (the wash: `fx: 'bathe'`, `pond`), back
+  along the same line to `SWIM.stand` short of the place it went in, `swim-stand` made for that depth,
+  and a wade out. A swim leg is `{ do: 'swim' }` (`sim.js`: its own mover at `SWIM.speed` times the
+  swimmer's scale in real metres a second, no path worn); every step in the water is `wet`, and
+  `checkInterrupts` leaves a wet step alone, so no need pulls a swimmer out across the pond. The rig
+  (`viewOf` `swim`, `rig.js swimRig`) poses `swim` or `tread` with the floor `SWIM.water` times the
+  scale under the surface, the stroke from phase 0 as it begins (where the push-off ends, exactly), the
+  facing turning at most 1.2 rad/s so the lap's corners round off. About 1.5 game hours in the water
+  (seeds 1-3). Ada, a weak swimmer (`FOUNDERS` weaknesses), wades in to the chest and washes there
+  (`bathe` given the pond's surface, `work.water` -> `rig.water`). Rows: `test-sim.mjs` § swimming.
+  Assumed, not decided: the camp side of the pond is where they go in; the lap is the whole way round
+  once; a newcomer swims like a founder.
 - **Assumed, not decided:** which settlers sit cross-legged (half, by look); a sit on a slope tips
   with it; the log seat's top (0.41 m) is within a centimetre of the kit's `LOG_H` (0.40), so the
   move is not adjusted to it.

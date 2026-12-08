@@ -1,12 +1,12 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
-import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, hhmm } from './data.js';
+import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, hhmm } from './data.js';
 import { nearestPassable } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
-import { BATHE_FIT, LASH, passPlace } from './anim-moves.js';
+import { BATHE_FIT, LASH, SWIM, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -100,6 +100,7 @@ function forecast(sim, s) {
 // Called every 5 game minutes: urgent needs interrupt work, unless the player pinned it.
 export function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
+  if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
   // out late, far from camp
   if (dist(s, sim.lay.fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
@@ -456,6 +457,45 @@ export function seatOf(sim, s) {
   const p = (on ? sim.lay.seats : sim.lay.groundSeats)[i % 8];
   return { x: p.x, z: p.z, yaw: p.yaw, ground: !on };
 }
+// A swim in the pond (the CD's four answers, 2026-12-08): wade straight down the bank to water to
+// the chest (SWIM.from: 1.25 m at the settler's scale), push off (zmh-anim's swim-off), a lap round the
+// pond SWIM_LAP m from its middle (1.7 m deep on every seed: deep enough for the tread, SWIM.deep), tread
+// water a while, swim back to where they went in, stand up where the feet touch (swim-stand, made for
+// that depth) and wade out. A weak swimmer (Ada) stays where she can stand: she wades in to the chest
+// and washes there. Each step in the water is `wet`, so no need pulls a settler out across it.
+// Null where the bank on that side is not found (the wash on the bank, as before).
+export const SWIM_LAP = 9.5;
+const traitsOf = (s) => [...FOUNDERS, ...NEWCOMERS].find((f) => f.name === s.name);
+export function pondSwim(sim, s, from) {
+  const isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1, sc = (s.look && s.look.height) || 1;
+  const a = Math.atan2(from.z - p.z, from.x - p.x), ux = Math.cos(a), uz = Math.sin(a), at = (r) => ({ x: p.x + ux * r, z: p.z + uz * r });
+  const deep = (r) => { const q = at(r); return wy - heightAt(isl, q.x, q.z); };
+  // the rim (the water's edge) out from the lap, and the place in the bank where the water is to the chest
+  let rim = SWIM_LAP; while (rim < p.r + 8 && deep(rim) > 0) rim += 0.02;
+  if (deep(rim) > 0) return null;
+  let r = rim; while (r > SWIM_LAP + 0.5 && deep(r) < 1.25 * sc) r -= 0.02;
+  const d = deep(r) / sc;
+  if (d < SWIM.from[0] || d > SWIM.from[1] || r - SWIM.stand * sc - SWIM.push * sc < SWIM_LAP) return null;
+  const edge = at(rim + 0.15), W = at(r), y = wy - d * sc, wet = { wet: true };
+  const inward = a + Math.PI, out = { x: W.x, z: W.z };
+  const steps = [go(edge, 'walk down to the water', { straight: true }), go(W, 'wade in to the chest', { straight: true, ...wet })];
+  const weak = (traitsOf(s)?.weaknesses || []).includes('Weak swimmer');
+  if (weak) {
+    steps.push(work('bathe', 30, 'wash standing in the pond', { fx: 'bathe', pond: true, water: wy, outdoor: false, meters: [], ...wet }));
+  } else {
+    const lap = [];
+    for (let k = 1; k <= 24; k++) { const b = a + (k / 24) * 2 * Math.PI; lap.push({ x: p.x + Math.cos(b) * SWIM_LAP, z: p.z + Math.sin(b) * SWIM_LAP }); }
+    const stand = at(r - SWIM.stand * sc);
+    steps.push({ do: 'pass', name: 'swim-off', at: { x: W.x, y, z: W.z }, yaw: inward, h: d, label: 'push off into a swim', ...wet },
+      { do: 'swim', path: lap, y: wy, label: 'swim a lap of the pond', ...wet },
+      work('tread', 10, 'tread water', { fx: 'bathe', pond: true, swimY: wy, outdoor: false, meters: [], ...wet }),
+      { do: 'swim', path: [stand], y: wy, label: 'swim back to where they went in', ...wet },
+      { do: 'pass', name: 'swim-stand', at: { x: stand.x, y, z: stand.z }, yaw: a, h: d, label: 'stand up where the feet touch', ...wet });
+  }
+  steps.push(go(edge, 'wade out', { straight: true, ...wet }));
+  return steps;
+}
+
 function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
   if (dist(s, sim.lay.fire) < 70) {
@@ -761,8 +801,11 @@ export function makeTask(sim, s, kind, opts = {}) {
     }
     case 'explore': {
       const p = sim.isl.pond, toward = nearestPassable(sim.nav, { x: p.x + (fire.x - p.x) * 0.06, z: p.z + (fire.z - p.z) * 0.06 });
-      S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }),
-        work('bathe', 30, 'swim in the pond', { fx: 'bathe', pond: true, outdoor: false, meters: [] }), go(fire, 'walk back to camp'));
+      S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }));
+      const swim = pondSwim(sim, s, toward);
+      if (swim) S.push(...swim);
+      else S.push(work('bathe', 30, 'swim in the pond', { fx: 'bathe', pond: true, outdoor: false, meters: [] }));
+      S.push(go(fire, 'walk back to camp'));
       break;
     }
     default: return null;

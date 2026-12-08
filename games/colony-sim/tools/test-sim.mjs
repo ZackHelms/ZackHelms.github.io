@@ -1243,6 +1243,63 @@ section('bathing', async () => {
     !bad.length && -dry.dip > 0.3, bad.length ? bad.join(' | ') : 'beach ' + (-dry.dip).toFixed(2) + ' m', true);
 });
 
+/* ---------------- swimming ---------------- */
+// The pond swim (brain.js pondSwim; the CD's four answers, 2026-12-08): wade down the bank to the chest,
+// push off (zmh-anim's swim-off made for that depth), a lap round the pond, tread water, swim back,
+// stand up where the feet touch (swim-stand) and wade out; a weak swimmer washes standing at the chest.
+section('swimming', async () => {
+  const S = await simAshore(), MV = await import('../src/anim-moves.js'), BR = await import('../src/brain.js');
+  const R = await import('../src/rig.js'), I = await import('../src/island-terrain.js');
+  const swimOf = (seed, who) => {
+    const sim = S.createSim(seed), s = sim.settlers.find((x) => x.name === who), isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1, sc = s.look.height || 1;
+    for (const v of sim.settlers) if (v !== s) { v.plan = []; v.task = null; }
+    s.plan = []; s.m.clean = 20; S.assignTask(sim, s, 'explore', { pinned: true });
+    const q = { passes: [], depth: [], swim: 0, tread: 0, bathe: 0, shallow: 0, lap: new Set(), wash: [9, -9] };
+    for (let i = 0; i < 16 * 3600 / S.TICK && s.task && s.task.kind === 'explore'; i++) {
+      for (const v of sim.settlers) for (const k of ['hunger', 'energy', 'bladder', 'bowel', 'health']) v.m[k] = 100;
+      S.step(sim);
+      const wet = s.task && s.task.steps[s.task.i] && s.task.steps[s.task.i].wet;
+      if (wet) { q.wetFrom ??= sim.t; q.wetTo = sim.t; }
+      if (s.pass && /^swim/.test(s.pass.name) && q.passes.at(-1) !== s.pass.name) { q.passes.push(s.pass.name); q.depth.push(+(wy - s.pass.at.y - s.pass.h * sc).toFixed(4)); }
+      const deep = wy - I.heightAt(isl, s.x, s.z);
+      if (s.act === 'swim') { q.swim++; q.lap.add(Math.floor((Math.atan2(s.z - p.z, s.x - p.x) + Math.PI) / (Math.PI / 6))); if (deep < 1.0 * sc) q.shallow++; }
+      if (s.act === 'tread') { q.tread++; if (deep < MV.SWIM.deep * sc) q.shallow++; }
+      if (s.act === 'bathe') { q.bathe++; q.wash = [Math.min(q.wash[0], deep / sc), Math.max(q.wash[1], deep / sc)]; }
+    }
+    q.hours = +(((q.wetTo ?? 0) - (q.wetFrom ?? 0)) / 3600).toFixed(2); delete q.wetFrom; delete q.wetTo; q.lap = q.lap.size;
+    q.done = !s.task || s.task.kind !== 'explore'; q.dry = Number.isFinite(sim.nav.costAt(s.x, s.z)); q.baths = s.stats.baths; q.pondUntil = s.pondUntil > sim.t;
+    return q;
+  };
+  const bad = [], hours = [];
+  for (const [seed, who] of [[1, 'Kit'], [2, 'Bram'], [3, 'Kit'], [3, 'Ines']]) {
+    const q = swimOf(seed, who), lapped = q.lap;
+    if (!(q.done && q.passes.join() === 'swim-off,swim-stand' && q.depth.every((d) => Math.abs(d) < 1e-6) && q.swim > 0 && lapped === 12 && q.tread > 0 && !q.shallow && q.dry && q.baths === 1 && q.pondUntil))
+      bad.push(seed + '/' + who + ': ' + JSON.stringify(q));
+    else hours.push(q.hours);
+  }
+  check('a swim in the pond (seeds 1-3): pushes off and stands up by zmh-anim’s swim-off and swim-stand made for the depth they stand in, swims a lap all the way round and treads water, never where the water is too shallow (the tread SWIM.deep), and ends on walkable ground, washed',
+    !bad.length, bad.length ? bad.join(' | ') : 'in the water ' + Math.min(...hours) + '-' + Math.max(...hours) + ' game hours', true);
+  if (hours.length) console.log('       in the water ' + Math.min(...hours) + '-' + Math.max(...hours) + ' game hours');
+  const ada = swimOf(1, 'Ada');
+  check('a weak swimmer (Ada) does not swim: she wades in and washes standing with the water at her chest (1.2-1.3 of her height in the pond), and comes out',
+    ada.done && !ada.passes.length && !ada.swim && !ada.tread && ada.bathe > 0 && ada.wash[0] > 1.2 && ada.wash[1] < 1.3 && ada.dry && ada.baths === 1, JSON.stringify(ada), true);
+
+  // drawn: the swimmer on the pond's surface with the head out of it, the stroke from phase 0 where the
+  // push-off leaves off (so the hand-over is seamless), and Ada's wash scooping at the pond's surface
+  const sim = S.createSim(1), isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1, bads = [];
+  for (const look of [...(await import('../src/data.js')).FOUNDERS].map((f) => f.look)) {
+    const st = { x: p.x + 5, z: p.z, yaw: 0, speed: 0.65, mult: 1, act: 'swim', look, carry: null, bare: false, anchor: null, seat: null, swim: { move: 'swim', y: wy } };
+    const rig = R.makeRig(st, isl); let head = 9, pel = -9;
+    for (let i = 0; i < 60 * (MV.SWIM.period + 1); i++) { R.updateRig(rig, st, 1 / 60, isl); if (i < 30) continue; head = Math.min(head, rig.J[4].y - wy); pel = Math.max(pel, rig.J[0].y - wy); }
+    const st2 = { ...st, act: 'tread', speed: 0, swim: { move: 'tread', y: wy } }, rig2 = R.makeRig(st2, isl); let head2 = 9;
+    for (let i = 0; i < 60 * (MV.SWIM.tread + 1); i++) { R.updateRig(rig2, st2, 1 / 60, isl); if (i < 30) continue; head2 = Math.min(head2, rig2.J[4].y - wy); }
+    const s = look.height || 1;
+    if (!(head >= 0.1 * s - 1e-3 && pel <= -0.1 * s && head2 >= 0.1 * s - 1e-3)) bads.push(look.height + ': ' + JSON.stringify({ head: +head.toFixed(3), pel: +pel.toFixed(3), head2: +head2.toFixed(3) }));
+  }
+  check('drawn swimming and treading water in the pond, every founder has the head out (its centre 10 cm or more over the surface, at their scale) and the body in the water',
+    !bads.length, bads.join(' | '));
+});
+
 /* ---------------- gait ---------------- */
 // How the settlers' bodies move, measured on the real simulation by tools/gait.mjs (one run per
 // seed and game speed, shared by the six rows). Every threshold is a target from the plan

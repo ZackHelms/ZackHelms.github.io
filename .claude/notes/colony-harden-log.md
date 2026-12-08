@@ -15,6 +15,15 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   7-30 on seeds 1-10 (0-14 before run 1), even while the store holds food. Who, where, doing what?
   Perhaps a scout far out, or work that puts off a meal. (interest: medium, a watcher may see a
   collapse; cost: an hour to trace)
+- **Tests: the firelight row is flaky inside `gates.sh`** (found 2026-12-08, two testbed runs in a
+  row). `drive-colony-sim.cjs` asks the lit ground in front of the fire for 2x the unlit ground + 20;
+  inside the full gate it read 155.3 and 148.8 (need 157-160), alone 185.7. It samples nine points
+  on a live page where settlers walk through them and the camera's yaw is left by earlier rows.
+  Pin the camera's yaw and clear the ring of settlers, or measure the same pixels with the light on
+  and off. (interest: medium, a red gate every other ship; cost: an hour)
+- **Bugs: the hunger low also moves with timing.** The pond swim (one trip an hour longer) put the
+  lowest hunger meter at 3-29 on seeds 1-10, and a control with only a longer pond wash at 4-15:
+  any trace of the hunger low has to follow one seed's game, not compare runs.
 - **Bugs: the failures left.** 183-290 failed or abandoned tasks a game after run 1's fix, about 3-4 a
   day. The largest kinds: `deliver/pick` 14-64, `fish/fish-deck` 23-40, `build/mine`, `gather/mine`,
   `build/till`, `chop/buck`. Trace each with a failure tracer (run 1's scratch `failwhy.mjs` prints

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 9;   // 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 10;   // 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -529,6 +529,114 @@ function batheKeysAt(d) {
 function bathePose(t, s, d) {
   const K = batheKeysAt(d ?? WATER_Y);
   return cycle('bathe', t, s, { keys: (ph) => ({ ...K(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) });
+}
+
+/* ============================== SWIMMING ============================== */
+
+// Swimming (version 10, 2026-12-08, made for Colony Sim's pond, which is too deep to stand in; the CD:
+// a breaststroke with the head out, treading water, in by wading down to the chest and pushing off,
+// out by swimming until the feet touch and standing). swim and tread are posed about the water's
+// surface, which their frame puts SWIM.water over the floor (the library's pool, deeper than anyone
+// stands in): a host puts a swimmer's floor SWIM.water x s under the surface, wherever the water is
+// at least SWIM.deep x s deep (the lowest the feet go, and room under them). swim is a breaststroke in
+// place: the host moves the figure along its way at SWIM.speed x s m/s and the stroke surges about
+// that (the pelvis ahead after the kick, behind in the recovery). swim-off (push off from standing in
+// water `d` deep, d in SWIM.from) ends on the stroke's glide, its phase 0, at `travel`; swim-stand
+// starts on it and ends standing: a host plays swim-off, then swim from its phase 0 at the end of the
+// push, and swim-stand from where the swim leaves off (passPlace / passPose, made for d like a ledge).
+export const SWIM = Object.freeze({ water: 2.0, period: 2.0, speed: 0.65, tread: 1.6, deep: 1.45, from: Object.freeze([1.0, 1.4]), push: 0.9, stand: 0.45 });
+const SW = SWIM.water;
+// Breaststroke over phase [0, 1): glide (arms out in front under the surface, legs together trailing,
+// toes pointed); pull (the hands sweep out, then in and down under the chest, the elbows high, the
+// shoulders and head rising for the breath); recovery (the hands together under the chin and shot
+// forward while the heels draw up behind, knees down and out, feet turned out); kick (the feet sweep
+// out and round and together) and glide again. Body pitched 1.1-1.25 rad from upright (head-up
+// breaststroke: 20-30 degrees off level), the head tipped back so the face looks ahead over the water.
+const bsLeg = (pel, pitch, side, k) => {
+  // legs trailing from the hips along the body (k 0), or drawn up with the heels behind the buttocks
+  // and the feet turned out (k 1)
+  const sg = side === 'L' ? -1 : 1, u = V(Math.sin(pitch), Math.cos(pitch), 0);
+  const straight = madd(V(pel.x, pel.y, sg * 0.07), u, -0.84), drawn = V(pel.x - 0.4, pel.y - 0.06, sg * 0.2);
+  return lerpV(straight, drawn, k);
+};
+const bsToe = (pitch, side, k) => { const sg = side === 'L' ? -1 : 1; return norm(lerpV(V(-Math.sin(pitch), -Math.cos(pitch), sg * 0.05), V(-0.15, -0.45, sg * 0.88), k)); };
+function bsKey(t, o) {
+  const { x, y, pitch, lean, head, gx, gy, gz, d, leg, kick = 0, c = 0.2 } = o, pel = V(x, SW + y, 0);
+  const ank = (side) => { const sg = side === 'L' ? -1 : 1, a = bsLeg(pel, pitch, side, leg); return V(a.x, a.y, a.z + sg * kick); };
+  return { t, pel, pitch, lean, chestLean: 0, headPitch: head,
+    gL: V(x + gx, SW + gy, -gz), gR: V(x + gx, SW + gy, gz), dL: V(d.x, d.y, -d.z), dR: d, dwL: 1, dwR: 1, cL: c, cR: c,
+    ankL: ank('L'), ankR: ank('R'), toeL: bsToe(pitch, 'L', Math.min(1, leg + kick * 1.5)), toeR: bsToe(pitch, 'R', Math.min(1, leg + kick * 1.5)),
+    kL: V(0.35, -1, -0.15 - 0.4 * leg), kR: V(0.35, -1, 0.15 + 0.4 * leg), poleL: V(0, 0.35, -1), poleR: V(0, 0.35, 1) };
+}
+const FWD = norm(V(1, -0.08, 0.04)), OUT = norm(V(0.55, -0.1, 0.83)), IN = norm(V(0.5, -0.45, -0.75)), UPF = norm(V(1, 0.1, -0.1));
+const BS_KEYS = [
+  bsKey(0, { x: 0, y: -0.19, pitch: 1.2, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0 }),
+  bsKey(0.15, { x: -0.03, y: -0.18, pitch: 1.18, lean: 0, head: -0.8, gx: 0.86, gy: -0.12, gz: 0.4, d: OUT, leg: 0 }),
+  bsKey(0.32, { x: 0, y: -0.14, pitch: 1.05, lean: -0.08, head: -0.95, gx: 0.5, gy: -0.27, gz: 0.14, d: IN, leg: 0.15, c: 0.3 }),
+  bsKey(0.45, { x: -0.11, y: -0.15, pitch: 1.08, lean: -0.05, head: -0.9, gx: 0.6, gy: -0.14, gz: 0.05, d: UPF, leg: 0.85 }),
+  bsKey(0.55, { x: -0.13, y: -0.18, pitch: 1.18, lean: 0, head: -0.8, gx: 0.9, gy: -0.1, gz: 0.06, d: FWD, leg: 1, kick: 0.05 }),
+  bsKey(0.66, { x: 0, y: -0.19, pitch: 1.22, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0.35, kick: 0.16 }),
+  bsKey(0.8, { x: 0.06, y: -0.19, pitch: 1.21, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0 }),
+];
+const bsTrack = track(BS_KEYS);
+// The breaststroke's body at phase ph, moved by (dx, dy) (a host's transitions place its glide).
+function bsAt(ph, dx = 0, dy = 0) {
+  const K = bsTrack(ph), sh = (p) => V(p.x + dx, p.y + dy, p.z);
+  for (const k of ['pel', 'gL', 'gR', 'ankL', 'ankR']) K[k] = sh(K[k]);
+  return { ...K, wL: 1, wR: 1 };
+}
+// Treading water: upright, the head and shoulders out, the hands sculling flat at the chest out and
+// back in, the legs cycling under the hips by turns (one down while the other comes round), the body
+// bobbing twice a cycle.
+const TR_KEYS = Array.from({ length: 8 }, (_, i) => {
+  const ph = i / 8, a = 2 * Math.PI * ph, pel = V(-0.02, SW - 0.5 + 0.02 * Math.cos(2 * a), 0);
+  const leg = (sg, b) => V(0.2 + 0.15 * Math.cos(b), pel.y - 0.52 + 0.12 * Math.sin(b), sg * 0.14);
+  const sc = 0.34 + 0.13 * Math.sin(a), tilt = Math.cos(a);
+  return { t: ph, pel, pitch: 0.12, lean: 0.05, chestLean: 0, headPitch: 0.1, headYaw: 0.25 * Math.sin(a / 2) * Math.sin(a / 2) - 0.1,
+    gL: V(0.26, SW - 0.17, -sc), gR: V(0.26, SW - 0.17, sc), dL: norm(V(0.8, -0.15, 0.6 * tilt)), dR: norm(V(0.8, -0.15, -0.6 * tilt)), dwL: 1, dwR: 1, cL: 0.15, cR: 0.15,
+    ankL: leg(-1, a), ankR: leg(1, a + Math.PI), toeL: norm(V(0.25, -1, -0.15)), toeR: norm(V(0.25, -1, 0.15)),
+    kL: V(1, 0.1, -0.2), kR: V(1, 0.1, 0.2), poleL: V(-0.2, 0.3, -1), poleR: V(-0.2, 0.3, 1), wL: 1, wR: 1 };
+});
+const trTrack = track(TR_KEYS);
+function swimCycle(name, t, s, K) {
+  const B = { ...BODY, ...K(frac(t / MOVES[name].period)) };
+  B.breath = breathOf(t, MOVES[name].period, s);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [], contacts };
+}
+// Push off from standing in water d deep: the arms come forward onto the surface, the knees bend and
+// the body leans into the water, then the feet push off the floor and it glides out into the stroke's
+// phase 0, SWIM.push ahead (its legs coming up behind it as it goes).
+function swimOffScript(d) {
+  // the deeper the water the less it crouches and leans (k 1 at 1.0 m, 0 at 1.4 m), keeping the head out
+  const G = bsAt(0, SWIM.push, d - SW), keys = [], k = clamp01((1.4 - d) / 0.4), low = lerp(0.88, 0.72, k);
+  const K = (t, o) => keys.push({ t, ...o });
+  const rest = { gL: V(0.05, 0.45, -0.22), gR: V(0.05, 0.45, 0.22), wL: 0, wR: 0, dL: FWD, dR: FWD, dwL: 0, dwR: 0, cL: 0.35, cR: 0.35 };
+  K(0, { pel: V(-0.01, 0.93, 0), pitch: 0, lean: 0.03, chestLean: 0, headPitch: 0.05, ...rest, kL: V(0, 0, 0), kR: V(0, 0, 0), poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(0.25, { pel: V(-0.01, 0.93, 0), lean: 0.05, headPitch: 0, ...rest });
+  K(0.65, { pel: V(-0.03, lerp(0.9, 0.85, k), 0), lean: lerp(0.15, 0.3, k), headPitch: 0.1, gL: V(0.42, d - 0.03, -0.15), gR: V(0.42, d - 0.03, 0.15), wL: 1, wR: 1, dwL: 1, dwR: 1, cL: 0.2, cR: 0.2, poleL: V(0, 0.35, -1), poleR: V(0, 0.35, 1) });
+  K(1.05, { pel: V(-0.08, low, 0), pitch: 0.15, lean: lerp(0.2, 0.4, k), headPitch: -0.2, gL: V(0.62, d - 0.07, -0.1), gR: V(0.62, d - 0.07, 0.1), kL: V(1, 0, -0.1), kR: V(1, 0, 0.1) });
+  K(1.45, { pel: V(SWIM.push * 0.45, lerp(low, G.pel.y, 0.8), 0), pitch: 0.85, lean: 0.12, headPitch: -0.55, gL: lerpV(V(0.62, d - 0.07, -0.1), G.gL, 0.6), gR: lerpV(V(0.62, d - 0.07, 0.1), G.gR, 0.6) });
+  K(1.95, { pel: G.pel, pitch: G.pitch, lean: G.lean, chestLean: G.chestLean, headPitch: G.headPitch, gL: G.gL, gR: G.gR, dL: G.dL, dR: G.dR, cL: G.cL, cR: G.cR, kL: G.kL, kR: G.kR, poleL: G.poleL, poleR: G.poleR });
+  const L = [{ at: V(0, ANK, -0.11) }, { at: G.ankL, dir: G.toeL, t0: 1.2, t1: 1.95, free: true }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { at: G.ankR, dir: G.toeR, t0: 1.25, t1: 1.95, free: true }];
+  const c = curve(withBody(keys));
+  return { feet: { L, R }, body: (tt) => c(tt), end: 1.95, x: SWIM.push, x0: 0, y: 0 };
+}
+// Stand up out of the stroke's glide in water d deep: the arms sweep down and back, the knees come
+// forward under the body and the feet down onto the floor SWIM.stand ahead, and up to standing.
+function swimStandScript(d) {
+  const G = bsAt(0, 0, d - SW), X = SWIM.stand, keys = [];
+  const K = (t, o) => keys.push({ t, ...o });
+  K(0, { pel: G.pel, pitch: G.pitch, lean: G.lean, chestLean: G.chestLean, headPitch: G.headPitch, gL: G.gL, gR: G.gR, wL: 1, wR: 1, dL: G.dL, dR: G.dR, dwL: 1, dwR: 1, cL: G.cL, cR: G.cR, kL: G.kL, kR: G.kR, poleL: G.poleL, poleR: G.poleR });
+  K(0.5, { pel: V(X * 0.35, Math.max(lerp(G.pel.y, 0.8, 0.4), d - 0.32), 0), pitch: 0.75, lean: 0.1, headPitch: -0.4, gL: V(0.35, d - 0.3, -0.34), gR: V(0.35, d - 0.3, 0.34), dL: OUT, dR: OUT, kL: V(1, -0.2, -0.1), kR: V(1, -0.2, 0.1) });
+  K(1.0, { pel: V(X * 0.85, Math.max(0.84, d - 0.5), 0), pitch: 0.2, lean: 0.12, headPitch: -0.05, gL: V(X + 0.15, d - 0.12, -0.3), gR: V(X + 0.15, d - 0.12, 0.3), wL: 0.7, wR: 0.7, dwL: 0.5, dwR: 0.5, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(1.5, { pel: V(X, 0.93, 0), pitch: 0, lean: 0.03, headPitch: 0.05, gL: V(X + 0.05, 0.45, -0.22), gR: V(X + 0.05, 0.45, 0.22), wL: 0, wR: 0, dwL: 0, dwR: 0, cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(1.7, { hold: true });
+  const L = [{ at: G.ankL, dir: G.toeL, free: true }, { at: V(X + 0.01, ANK, -0.11), t0: 0.2, t1: 1.05, roll: 0 }];
+  const R = [{ at: G.ankR, dir: G.toeR, free: true }, { at: V(X - 0.01, ANK, 0.11), t0: 0.25, t1: 1.1, roll: 0 }];
+  const c = curve(withBody(keys));
+  return { feet: { L, R }, body: (tt) => c(tt), end: 1.7, x: X, x0: 0, y: 0 };
 }
 
 /* ============================== CARRYING ============================== */
@@ -1286,6 +1394,12 @@ export const MOVES = {
     hands: (B) => { const hd = V(0.12, 1.62, 0.02); B.wR = 1; B.gR = madd(madd(hd, Z, 0.08), X, -0.12 + 0.0); B.cR = 0.1; B.poleR = V(0.2, 0, 1); } }) },
   // made for the water's depth (BATHE_FIT); `water` is the depth of its own prop, the default
   bathe: { period: 5, loop: true, water: WATER_Y, at: BATHE_FIT, fn: (t, s, d) => bathePose(t, s, d) },
+  // swimming (version 10): posed about the surface, SWIM.water over the floor; swim-off and swim-stand
+  // made for the depth stood in (SWIM.from), joining the stroke at its phase 0
+  swim: { period: SWIM.period, loop: true, swim: true, water: SWIM.water, speed: SWIM.speed, fn: (t, s) => swimCycle('swim', t, s, (ph) => bsAt(ph)) },
+  tread: { period: SWIM.tread, loop: true, swim: true, water: SWIM.water, fn: (t, s) => swimCycle('tread', t, s, trTrack) },
+  'swim-off': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimOffScript(1.25), made: (d) => swimOffScript(d), fn: (t, s, h) => pass('swim-off', t, s, fitted('swim-off', h)) },
+  'swim-stand': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimStandScript(1.25), made: (d) => swimStandScript(d), fn: (t, s, h) => pass('swim-stand', t, s, fitted('swim-stand', h)) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -1323,7 +1437,8 @@ export function passSpan(name, h = null) {
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
   const k = M.fit || M.flight ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
-  if (!M.reverse) { const W = scriptOf(name, k); return { period: W.end, from: V(START, 0, 0), travel: V(W.x - START, W.y || 0, 0) }; }
+  // (a pass that starts somewhere other than START, the swimming ones, names its x0)
+  if (!M.reverse) { const W = scriptOf(name, k), x0 = W.x0 ?? START; return { period: W.end, from: V(x0, 0, 0), travel: V(W.x - x0, W.y || 0, 0) }; }
   const W = scriptOf(M.reverse, k), [a, b] = W.mount, top = W.y;
   const xa = pass(M.reverse, a, 1, k).J[0].x, xb = pass(M.reverse, b, 1, k).J[0].x;
   return { period: b - a, from: V(xb, top, 0), travel: V(xa - xb, -top, 0), back: { of: M.reverse, from: b } };

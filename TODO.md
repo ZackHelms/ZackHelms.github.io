@@ -423,6 +423,12 @@ and every call made for them: `.claude/colony-sim.md`.
        for the water's depth (0.55-1.4 m of a figure 1 tall), so a settler down the pier's ladder, in
        0.9-1.3 m of sea, washes at the surface rather than under it (`.claude/colony-sim.md` § Motion, A
        wash at any depth). Next upstream: a swim, for the pond, which is too deep to stand in.
+     - [x] **A swim in the pond.** *Done 2026-12-08* (the CD's four answers: a head-up breaststroke and
+       treading water; in by wading to the chest and pushing off, out by swimming until the feet touch
+       and standing; a lap round the pond, a tread and back; a weak swimmer stays where she can stand):
+       zmh-anim's moves version 10 (`swim`, `tread`, `swim-off`, `swim-stand`), played by the explore
+       trip's "swim in the pond" (`brain.js pondSwim`, about 1.5 game hours in the water); Ada wades in
+       to the chest and washes there (`.claude/colony-sim.md` § Motion, A swim in the pond).
   2. [x] **Vendor zmh-anim `lib/gait.mjs`** in place of the locomotion in `src/rig.js` it was
      extracted from. *Done 2026-12-06*: the kit reproduced Colony Sim's locomotion bit for bit before
      two deliberate changes (tool work and moves hold the gait; the lean and the 10x sliding feet keep

@@ -10,7 +10,7 @@ import { heightAt, standAt } from './island-terrain.js';
 import { buildPose } from './anim-rig.js';
 import { createGait, advanceGait, gaitPose, teleportGait, plantFoot } from './anim-gait.js';
 import { ACTS, toolUse } from './anim-tooluse.js';
-import { MOVES, move, carryArms, setDownArms, passPlace, passPose } from './anim-moves.js';
+import { MOVES, SWIM, move, carryArms, setDownArms, passPlace, passPose } from './anim-moves.js';
 import { bodyFrames } from './anim-figure.js';
 import { handFrameOf } from './anim-shapes.js';
 import { BUILDINGS } from './data.js';
@@ -91,7 +91,15 @@ export function viewOf(s, prev, a, mult, sim) {
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
     seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null,
-    props: !(work && work.props === false) };
+    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null };
+}
+// Swimming (brain.js pondSwim): the stroke along a swim step, treading water at a tread step; y is
+// the water's surface.
+function swimOf(s, st) {
+  if (!st) return null;
+  if (st.do === 'swim' && s.act === 'swim') return { move: 'swim', y: st.y };
+  if (st.do === 'work' && st.swimY != null && s.act === st.act) return { move: 'tread', y: st.swimY };
+  return null;
 }
 // A pass under way (sim.js s.pass), its clock carried between ticks like the position. Before its
 // clock reaches 0 the settler is turning on the spot to face it: no pass yet, the gait turns them.
@@ -131,15 +139,15 @@ export function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
+  let act = st.swim ? st.swim.move : st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
-  rig.seat = st.seat; rig.moveH = st.h ?? null;
+  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
   // drop's crouch does not apply, and the load leaving the arms blends like a new act
-  const group = st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
+  const group = st.swim ? 'swim:' + st.swim.move : st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
@@ -156,10 +164,10 @@ export function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = st.boat ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = st.boat || st.swim ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
-  rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
+  rig.wt += mdt; rig.swimDt = mdt;                                     // work time: swings, stirring, eating at the gait's tempo, still when paused
   let J = pose(rig, st, isl);
   if (rig.blendT < 1 && rig.snap) {
     rig.blendT = Math.min(1, rig.blendT + dt / 0.35); rig.blendM += mdt;
@@ -236,6 +244,7 @@ function pose(rig, st, isl) {
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
   if (st.boat) return boatRig(rig, st.boat);
+  if (st.swim) return swimRig(rig, st);
   if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
@@ -328,16 +337,35 @@ function boatRig(rig, B) {
   rig.py = J[0].y; rig.pyV = 0;
   return J;
 }
+// Swimming and treading water (zmh-anim's swim and tread, moves v10, posed about the surface with the
+// floor SWIM.water under it): the floor put SWIM.water at the figure's scale under the pond's surface,
+// at the sim's point. The stroke is in place (the sim moves the swimmer at SWIM.speed) from phase 0 as
+// it begins, where the push-off ends; the facing turns toward the sim's at most 1.2 rad a second, so
+// the lap's corners round off.
+function swimRig(rig, st) {
+  const name = st.swim.move, s = rig.s, r = move(name, Math.max(0, rig.wt - rig.actWt), s);
+  const d = Math.atan2(Math.sin(st.yaw - rig.yaw), Math.cos(st.yaw - rig.yaw));
+  rig.yaw += clamp(d, -1.2 * rig.swimDt, 1.2 * rig.swimDt);
+  const c = Math.cos(rig.yaw), sn = Math.sin(rig.yaw), y0 = st.swim.y - SWIM.water * s;
+  const Wd = (v) => V(c * v.x - sn * v.z, v.y, sn * v.x + c * v.z);
+  const J = r.J.map((p) => { const q = Wd(p); return V(st.x + q.x, y0 + q.y, st.z + q.z); });
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  rig.x = st.x; rig.z = st.z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   // a move made for a height (lash: the joint's, in metres) is given it in the figure's own units
   // (a move made for a figure 1 tall and scaled by s), held inside the heights it is made for. A wash
   // (zmh-anim's bathe, moves v9) is made for the water's depth: the sea's surface (y = 0) over the
-  // ground the figure stands on, so a bather off the pier's ladder washes at the surface there. On
+  // ground the figure stands on (or the pond's, rig.water, for a wash standing in it: brain.js
+  // pondSwim), so a bather off the pier's ladder washes at the surface there. On
   // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
   // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
-  const want = name === 'bathe' ? -g : rig.moveH;
+  const want = name === 'bathe' ? (rig.water ?? 0) - g : rig.moveH;
   const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];

@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 12:51 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 15:06 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4357,6 +4357,7 @@ function forecast(sim, s) {
 // Called every 5 game minutes: urgent needs interrupt work, unless the player pinned it.
 checkInterrupts = function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
+  if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
   // out late, far from camp
   if (dist(s, sim.lay.fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
@@ -4713,6 +4714,45 @@ seatOf = function seatOf(sim, s) {
   const p = (on ? sim.lay.seats : sim.lay.groundSeats)[i % 8];
   return { x: p.x, z: p.z, yaw: p.yaw, ground: !on };
 }
+// A swim in the pond (the CD's four answers, 2026-12-08): wade straight down the bank to water to
+// the chest (SWIM.from: 1.25 m at the settler's scale), push off (zmh-anim's swim-off), a lap round the
+// pond SWIM_LAP m from its middle (1.7 m deep on every seed: deep enough for the tread, SWIM.deep), tread
+// water a while, swim back to where they went in, stand up where the feet touch (swim-stand, made for
+// that depth) and wade out. A weak swimmer (Ada) stays where she can stand: she wades in to the chest
+// and washes there. Each step in the water is `wet`, so no need pulls a settler out across it.
+// Null where the bank on that side is not found (the wash on the bank, as before).
+SWIM_LAP = 9.5;
+const traitsOf = (s) => [...FOUNDERS, ...NEWCOMERS].find((f) => f.name === s.name);
+pondSwim = function pondSwim(sim, s, from) {
+  const isl = sim.isl, p = isl.pond, wy = isl.falls.bottom.y + 0.1, sc = (s.look && s.look.height) || 1;
+  const a = Math.atan2(from.z - p.z, from.x - p.x), ux = Math.cos(a), uz = Math.sin(a), at = (r) => ({ x: p.x + ux * r, z: p.z + uz * r });
+  const deep = (r) => { const q = at(r); return wy - heightAt(isl, q.x, q.z); };
+  // the rim (the water's edge) out from the lap, and the place in the bank where the water is to the chest
+  let rim = SWIM_LAP; while (rim < p.r + 8 && deep(rim) > 0) rim += 0.02;
+  if (deep(rim) > 0) return null;
+  let r = rim; while (r > SWIM_LAP + 0.5 && deep(r) < 1.25 * sc) r -= 0.02;
+  const d = deep(r) / sc;
+  if (d < SWIM.from[0] || d > SWIM.from[1] || r - SWIM.stand * sc - SWIM.push * sc < SWIM_LAP) return null;
+  const edge = at(rim + 0.15), W = at(r), y = wy - d * sc, wet = { wet: true };
+  const inward = a + Math.PI, out = { x: W.x, z: W.z };
+  const steps = [go(edge, 'walk down to the water', { straight: true }), go(W, 'wade in to the chest', { straight: true, ...wet })];
+  const weak = (traitsOf(s)?.weaknesses || []).includes('Weak swimmer');
+  if (weak) {
+    steps.push(work('bathe', 30, 'wash standing in the pond', { fx: 'bathe', pond: true, water: wy, outdoor: false, meters: [], ...wet }));
+  } else {
+    const lap = [];
+    for (let k = 1; k <= 24; k++) { const b = a + (k / 24) * 2 * Math.PI; lap.push({ x: p.x + Math.cos(b) * SWIM_LAP, z: p.z + Math.sin(b) * SWIM_LAP }); }
+    const stand = at(r - SWIM.stand * sc);
+    steps.push({ do: 'pass', name: 'swim-off', at: { x: W.x, y, z: W.z }, yaw: inward, h: d, label: 'push off into a swim', ...wet },
+      { do: 'swim', path: lap, y: wy, label: 'swim a lap of the pond', ...wet },
+      work('tread', 10, 'tread water', { fx: 'bathe', pond: true, swimY: wy, outdoor: false, meters: [], ...wet }),
+      { do: 'swim', path: [stand], y: wy, label: 'swim back to where they went in', ...wet },
+      { do: 'pass', name: 'swim-stand', at: { x: stand.x, y, z: stand.z }, yaw: a, h: d, label: 'stand up where the feet touch', ...wet });
+  }
+  steps.push(go(edge, 'wade out', { straight: true, ...wet }));
+  return steps;
+}
+
 function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
   if (dist(s, sim.lay.fire) < 70) {
@@ -5018,8 +5058,11 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
     }
     case 'explore': {
       const p = sim.isl.pond, toward = nearestPassable(sim.nav, { x: p.x + (fire.x - p.x) * 0.06, z: p.z + (fire.z - p.z) * 0.06 });
-      S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }),
-        work('bathe', 30, 'swim in the pond', { fx: 'bathe', pond: true, outdoor: false, meters: [] }), go(fire, 'walk back to camp'));
+      S.push(go(toward, 'head inland toward the sound of water'), work('look', 15, 'look around', { fx: 'look', outdoor: true, meters: [] }));
+      const swim = pondSwim(sim, s, toward);
+      if (swim) S.push(...swim);
+      else S.push(work('bathe', 30, 'swim in the pond', { fx: 'bathe', pond: true, outdoor: false, meters: [] }));
+      S.push(go(fire, 'walk back to camp'));
       break;
     }
     default: return null;
@@ -5492,7 +5535,7 @@ toolEff = function toolEff(sim, name) { return name ? sim.tools[name].cond / 100
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 moodTarget = function moodTarget(sim, s) {
@@ -5833,7 +5876,7 @@ function moveAlong(sim, s, step, dt) {
     const x0 = s.x, z0 = s.z;
     if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; step.pi++; }
     else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
-    tread(sim, x0, z0, s.x, s.z);
+    if (!step.wet) tread(sim, x0, z0, s.x, s.z);   // no path worn through the pond
     if (d > 1e-4) s.yaw = Math.atan2(dz, dx);
   }
   s.speed = moved / dt;
@@ -5908,6 +5951,32 @@ function execStep(sim, s, dt) {
     s.x = P.start.x; s.z = P.start.z;
     s.pass = { name, at: D.at, yaw: D.yaw, sc, h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: turn };
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = face;
+    return 'busy';
+  }
+  if (st.do === 'pass') {
+    // a pass the brain placed itself (zmh-anim's swim-off and swim-stand: brain.js pondSwim), its floor
+    // at.y and made for h, played from where the settler is: done once it has ended
+    if (st.began) return 'next';
+    const sc = (s.look && s.look.height) || 1, P = passPlace(st.name, st.at, st.yaw, sc, st.h);
+    s.x = P.start.x; s.z = P.start.z;
+    s.pass = { name: st.name, at: { ...st.at }, yaw: st.yaw, sc, h: st.h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+    st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
+    return 'busy';
+  }
+  if (st.do === 'swim') {
+    // swimming (zmh-anim's swim, a stroke in place): along the waypoints at SWIM.speed at the swimmer's
+    // scale, in real metres a second (REAL_S game seconds each), at the surface st.y
+    if (st.pi == null) st.pi = 0;
+    const sc = (s.look && s.look.height) || 1;
+    let left = SWIM.speed * sc / REAL_S * dt, moved = 0;
+    while (left > 1e-9 && st.pi < st.path.length) {
+      const q = st.path[st.pi], dx = q.x - s.x, dz = q.z - s.z, d = Math.hypot(dx, dz);
+      if (d > 1e-4) s.yaw = Math.atan2(dz, dx);
+      if (d <= left) { s.x = q.x; s.z = q.z; left -= d; moved += d; st.pi++; }
+      else { s.x += dx / d * left; s.z += dz / d * left; moved += left; left = 0; }
+    }
+    s.speed = moved / dt; s.act = 'swim';
+    if (st.pi >= st.path.length) { s.speed = 0; return 'next'; }
     return 'busy';
   }
   if (st.do === 'work') {
@@ -6772,7 +6841,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7034,7 +7103,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7365,7 +7434,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7570,7 +7639,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7924,7 +7993,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8428,7 +8497,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8547,7 +8616,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9241,7 +9310,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9287,7 +9356,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 9;   // 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 10;   // 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -9770,6 +9839,114 @@ function batheKeysAt(d) {
 function bathePose(t, s, d) {
   const K = batheKeysAt(d ?? WATER_Y);
   return cycle('bathe', t, s, { keys: (ph) => ({ ...K(ph), wL: 1, wR: 1 }), feet: standFeet(V(0.02, ANK, -0.13), V(-0.04, ANK, 0.13), 0.2) });
+}
+
+/* ============================== SWIMMING ============================== */
+
+// Swimming (version 10, 2026-12-08, made for Colony Sim's pond, which is too deep to stand in; the CD:
+// a breaststroke with the head out, treading water, in by wading down to the chest and pushing off,
+// out by swimming until the feet touch and standing). swim and tread are posed about the water's
+// surface, which their frame puts SWIM.water over the floor (the library's pool, deeper than anyone
+// stands in): a host puts a swimmer's floor SWIM.water x s under the surface, wherever the water is
+// at least SWIM.deep x s deep (the lowest the feet go, and room under them). swim is a breaststroke in
+// place: the host moves the figure along its way at SWIM.speed x s m/s and the stroke surges about
+// that (the pelvis ahead after the kick, behind in the recovery). swim-off (push off from standing in
+// water `d` deep, d in SWIM.from) ends on the stroke's glide, its phase 0, at `travel`; swim-stand
+// starts on it and ends standing: a host plays swim-off, then swim from its phase 0 at the end of the
+// push, and swim-stand from where the swim leaves off (passPlace / passPose, made for d like a ledge).
+SWIM = Object.freeze({ water: 2.0, period: 2.0, speed: 0.65, tread: 1.6, deep: 1.45, from: Object.freeze([1.0, 1.4]), push: 0.9, stand: 0.45 });
+const SW = SWIM.water;
+// Breaststroke over phase [0, 1): glide (arms out in front under the surface, legs together trailing,
+// toes pointed); pull (the hands sweep out, then in and down under the chest, the elbows high, the
+// shoulders and head rising for the breath); recovery (the hands together under the chin and shot
+// forward while the heels draw up behind, knees down and out, feet turned out); kick (the feet sweep
+// out and round and together) and glide again. Body pitched 1.1-1.25 rad from upright (head-up
+// breaststroke: 20-30 degrees off level), the head tipped back so the face looks ahead over the water.
+const bsLeg = (pel, pitch, side, k) => {
+  // legs trailing from the hips along the body (k 0), or drawn up with the heels behind the buttocks
+  // and the feet turned out (k 1)
+  const sg = side === 'L' ? -1 : 1, u = V(Math.sin(pitch), Math.cos(pitch), 0);
+  const straight = madd(V(pel.x, pel.y, sg * 0.07), u, -0.84), drawn = V(pel.x - 0.4, pel.y - 0.06, sg * 0.2);
+  return lerpV(straight, drawn, k);
+};
+const bsToe = (pitch, side, k) => { const sg = side === 'L' ? -1 : 1; return norm(lerpV(V(-Math.sin(pitch), -Math.cos(pitch), sg * 0.05), V(-0.15, -0.45, sg * 0.88), k)); };
+function bsKey(t, o) {
+  const { x, y, pitch, lean, head, gx, gy, gz, d, leg, kick = 0, c = 0.2 } = o, pel = V(x, SW + y, 0);
+  const ank = (side) => { const sg = side === 'L' ? -1 : 1, a = bsLeg(pel, pitch, side, leg); return V(a.x, a.y, a.z + sg * kick); };
+  return { t, pel, pitch, lean, chestLean: 0, headPitch: head,
+    gL: V(x + gx, SW + gy, -gz), gR: V(x + gx, SW + gy, gz), dL: V(d.x, d.y, -d.z), dR: d, dwL: 1, dwR: 1, cL: c, cR: c,
+    ankL: ank('L'), ankR: ank('R'), toeL: bsToe(pitch, 'L', Math.min(1, leg + kick * 1.5)), toeR: bsToe(pitch, 'R', Math.min(1, leg + kick * 1.5)),
+    kL: V(0.35, -1, -0.15 - 0.4 * leg), kR: V(0.35, -1, 0.15 + 0.4 * leg), poleL: V(0, 0.35, -1), poleR: V(0, 0.35, 1) };
+}
+const FWD = norm(V(1, -0.08, 0.04)), OUT = norm(V(0.55, -0.1, 0.83)), IN = norm(V(0.5, -0.45, -0.75)), UPF = norm(V(1, 0.1, -0.1));
+const BS_KEYS = [
+  bsKey(0, { x: 0, y: -0.19, pitch: 1.2, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0 }),
+  bsKey(0.15, { x: -0.03, y: -0.18, pitch: 1.18, lean: 0, head: -0.8, gx: 0.86, gy: -0.12, gz: 0.4, d: OUT, leg: 0 }),
+  bsKey(0.32, { x: 0, y: -0.14, pitch: 1.05, lean: -0.08, head: -0.95, gx: 0.5, gy: -0.27, gz: 0.14, d: IN, leg: 0.15, c: 0.3 }),
+  bsKey(0.45, { x: -0.11, y: -0.15, pitch: 1.08, lean: -0.05, head: -0.9, gx: 0.6, gy: -0.14, gz: 0.05, d: UPF, leg: 0.85 }),
+  bsKey(0.55, { x: -0.13, y: -0.18, pitch: 1.18, lean: 0, head: -0.8, gx: 0.9, gy: -0.1, gz: 0.06, d: FWD, leg: 1, kick: 0.05 }),
+  bsKey(0.66, { x: 0, y: -0.19, pitch: 1.22, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0.35, kick: 0.16 }),
+  bsKey(0.8, { x: 0.06, y: -0.19, pitch: 1.21, lean: 0, head: -0.75, gx: 0.98, gy: -0.1, gz: 0.08, d: FWD, leg: 0 }),
+];
+const bsTrack = track(BS_KEYS);
+// The breaststroke's body at phase ph, moved by (dx, dy) (a host's transitions place its glide).
+function bsAt(ph, dx = 0, dy = 0) {
+  const K = bsTrack(ph), sh = (p) => V(p.x + dx, p.y + dy, p.z);
+  for (const k of ['pel', 'gL', 'gR', 'ankL', 'ankR']) K[k] = sh(K[k]);
+  return { ...K, wL: 1, wR: 1 };
+}
+// Treading water: upright, the head and shoulders out, the hands sculling flat at the chest out and
+// back in, the legs cycling under the hips by turns (one down while the other comes round), the body
+// bobbing twice a cycle.
+const TR_KEYS = Array.from({ length: 8 }, (_, i) => {
+  const ph = i / 8, a = 2 * Math.PI * ph, pel = V(-0.02, SW - 0.5 + 0.02 * Math.cos(2 * a), 0);
+  const leg = (sg, b) => V(0.2 + 0.15 * Math.cos(b), pel.y - 0.52 + 0.12 * Math.sin(b), sg * 0.14);
+  const sc = 0.34 + 0.13 * Math.sin(a), tilt = Math.cos(a);
+  return { t: ph, pel, pitch: 0.12, lean: 0.05, chestLean: 0, headPitch: 0.1, headYaw: 0.25 * Math.sin(a / 2) * Math.sin(a / 2) - 0.1,
+    gL: V(0.26, SW - 0.17, -sc), gR: V(0.26, SW - 0.17, sc), dL: norm(V(0.8, -0.15, 0.6 * tilt)), dR: norm(V(0.8, -0.15, -0.6 * tilt)), dwL: 1, dwR: 1, cL: 0.15, cR: 0.15,
+    ankL: leg(-1, a), ankR: leg(1, a + Math.PI), toeL: norm(V(0.25, -1, -0.15)), toeR: norm(V(0.25, -1, 0.15)),
+    kL: V(1, 0.1, -0.2), kR: V(1, 0.1, 0.2), poleL: V(-0.2, 0.3, -1), poleR: V(-0.2, 0.3, 1), wL: 1, wR: 1 };
+});
+const trTrack = track(TR_KEYS);
+function swimCycle(name, t, s, K) {
+  const B = { ...BODY, ...K(frac(t / MOVES[name].period)) };
+  B.breath = breathOf(t, MOVES[name].period, s);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [], contacts };
+}
+// Push off from standing in water d deep: the arms come forward onto the surface, the knees bend and
+// the body leans into the water, then the feet push off the floor and it glides out into the stroke's
+// phase 0, SWIM.push ahead (its legs coming up behind it as it goes).
+function swimOffScript(d) {
+  // the deeper the water the less it crouches and leans (k 1 at 1.0 m, 0 at 1.4 m), keeping the head out
+  const G = bsAt(0, SWIM.push, d - SW), keys = [], k = clamp01((1.4 - d) / 0.4), low = lerp(0.88, 0.72, k);
+  const K = (t, o) => keys.push({ t, ...o });
+  const rest = { gL: V(0.05, 0.45, -0.22), gR: V(0.05, 0.45, 0.22), wL: 0, wR: 0, dL: FWD, dR: FWD, dwL: 0, dwR: 0, cL: 0.35, cR: 0.35 };
+  K(0, { pel: V(-0.01, 0.93, 0), pitch: 0, lean: 0.03, chestLean: 0, headPitch: 0.05, ...rest, kL: V(0, 0, 0), kR: V(0, 0, 0), poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(0.25, { pel: V(-0.01, 0.93, 0), lean: 0.05, headPitch: 0, ...rest });
+  K(0.65, { pel: V(-0.03, lerp(0.9, 0.85, k), 0), lean: lerp(0.15, 0.3, k), headPitch: 0.1, gL: V(0.42, d - 0.03, -0.15), gR: V(0.42, d - 0.03, 0.15), wL: 1, wR: 1, dwL: 1, dwR: 1, cL: 0.2, cR: 0.2, poleL: V(0, 0.35, -1), poleR: V(0, 0.35, 1) });
+  K(1.05, { pel: V(-0.08, low, 0), pitch: 0.15, lean: lerp(0.2, 0.4, k), headPitch: -0.2, gL: V(0.62, d - 0.07, -0.1), gR: V(0.62, d - 0.07, 0.1), kL: V(1, 0, -0.1), kR: V(1, 0, 0.1) });
+  K(1.45, { pel: V(SWIM.push * 0.45, lerp(low, G.pel.y, 0.8), 0), pitch: 0.85, lean: 0.12, headPitch: -0.55, gL: lerpV(V(0.62, d - 0.07, -0.1), G.gL, 0.6), gR: lerpV(V(0.62, d - 0.07, 0.1), G.gR, 0.6) });
+  K(1.95, { pel: G.pel, pitch: G.pitch, lean: G.lean, chestLean: G.chestLean, headPitch: G.headPitch, gL: G.gL, gR: G.gR, dL: G.dL, dR: G.dR, cL: G.cL, cR: G.cR, kL: G.kL, kR: G.kR, poleL: G.poleL, poleR: G.poleR });
+  const L = [{ at: V(0, ANK, -0.11) }, { at: G.ankL, dir: G.toeL, t0: 1.2, t1: 1.95, free: true }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { at: G.ankR, dir: G.toeR, t0: 1.25, t1: 1.95, free: true }];
+  const c = curve(withBody(keys));
+  return { feet: { L, R }, body: (tt) => c(tt), end: 1.95, x: SWIM.push, x0: 0, y: 0 };
+}
+// Stand up out of the stroke's glide in water d deep: the arms sweep down and back, the knees come
+// forward under the body and the feet down onto the floor SWIM.stand ahead, and up to standing.
+function swimStandScript(d) {
+  const G = bsAt(0, 0, d - SW), X = SWIM.stand, keys = [];
+  const K = (t, o) => keys.push({ t, ...o });
+  K(0, { pel: G.pel, pitch: G.pitch, lean: G.lean, chestLean: G.chestLean, headPitch: G.headPitch, gL: G.gL, gR: G.gR, wL: 1, wR: 1, dL: G.dL, dR: G.dR, dwL: 1, dwR: 1, cL: G.cL, cR: G.cR, kL: G.kL, kR: G.kR, poleL: G.poleL, poleR: G.poleR });
+  K(0.5, { pel: V(X * 0.35, Math.max(lerp(G.pel.y, 0.8, 0.4), d - 0.32), 0), pitch: 0.75, lean: 0.1, headPitch: -0.4, gL: V(0.35, d - 0.3, -0.34), gR: V(0.35, d - 0.3, 0.34), dL: OUT, dR: OUT, kL: V(1, -0.2, -0.1), kR: V(1, -0.2, 0.1) });
+  K(1.0, { pel: V(X * 0.85, Math.max(0.84, d - 0.5), 0), pitch: 0.2, lean: 0.12, headPitch: -0.05, gL: V(X + 0.15, d - 0.12, -0.3), gR: V(X + 0.15, d - 0.12, 0.3), wL: 0.7, wR: 0.7, dwL: 0.5, dwR: 0.5, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(1.5, { pel: V(X, 0.93, 0), pitch: 0, lean: 0.03, headPitch: 0.05, gL: V(X + 0.05, 0.45, -0.22), gR: V(X + 0.05, 0.45, 0.22), wL: 0, wR: 0, dwL: 0, dwR: 0, cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(1.7, { hold: true });
+  const L = [{ at: G.ankL, dir: G.toeL, free: true }, { at: V(X + 0.01, ANK, -0.11), t0: 0.2, t1: 1.05, roll: 0 }];
+  const R = [{ at: G.ankR, dir: G.toeR, free: true }, { at: V(X - 0.01, ANK, 0.11), t0: 0.25, t1: 1.1, roll: 0 }];
+  const c = curve(withBody(keys));
+  return { feet: { L, R }, body: (tt) => c(tt), end: 1.7, x: X, x0: 0, y: 0 };
 }
 
 /* ============================== CARRYING ============================== */
@@ -10527,6 +10704,12 @@ MOVES = {
     hands: (B) => { const hd = V(0.12, 1.62, 0.02); B.wR = 1; B.gR = madd(madd(hd, Z, 0.08), X, -0.12 + 0.0); B.cR = 0.1; B.poleR = V(0.2, 0, 1); } }) },
   // made for the water's depth (BATHE_FIT); `water` is the depth of its own prop, the default
   bathe: { period: 5, loop: true, water: WATER_Y, at: BATHE_FIT, fn: (t, s, d) => bathePose(t, s, d) },
+  // swimming (version 10): posed about the surface, SWIM.water over the floor; swim-off and swim-stand
+  // made for the depth stood in (SWIM.from), joining the stroke at its phase 0
+  swim: { period: SWIM.period, loop: true, swim: true, water: SWIM.water, speed: SWIM.speed, fn: (t, s) => swimCycle('swim', t, s, (ph) => bsAt(ph)) },
+  tread: { period: SWIM.tread, loop: true, swim: true, water: SWIM.water, fn: (t, s) => swimCycle('tread', t, s, trTrack) },
+  'swim-off': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimOffScript(1.25), made: (d) => swimOffScript(d), fn: (t, s, h) => pass('swim-off', t, s, fitted('swim-off', h)) },
+  'swim-stand': { loop: false, swim: true, water: 1.25, fit: SWIM.from, script: () => swimStandScript(1.25), made: (d) => swimStandScript(d), fn: (t, s, h) => pass('swim-stand', t, s, fitted('swim-stand', h)) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -10564,7 +10747,8 @@ passSpan = function passSpan(name, h = null) {
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
   const k = M.fit || M.flight ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
-  if (!M.reverse) { const W = scriptOf(name, k); return { period: W.end, from: V(START, 0, 0), travel: V(W.x - START, W.y || 0, 0) }; }
+  // (a pass that starts somewhere other than START, the swimming ones, names its x0)
+  if (!M.reverse) { const W = scriptOf(name, k), x0 = W.x0 ?? START; return { period: W.end, from: V(x0, 0, 0), travel: V(W.x - x0, W.y || 0, 0) }; }
   const W = scriptOf(M.reverse, k), [a, b] = W.mount, top = W.y;
   const xa = pass(M.reverse, a, 1, k).J[0].x, xb = pass(M.reverse, b, 1, k).J[0].x;
   return { period: b - a, from: V(xb, top, 0), travel: V(xa - xb, -top, 0), back: { of: M.reverse, from: b } };
@@ -10689,7 +10873,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit c7544a0 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 33d5d9a (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -12149,7 +12333,15 @@ viewOf = function viewOf(s, prev, a, mult, sim) {
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
     seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null,
-    props: !(work && work.props === false) };
+    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null };
+}
+// Swimming (brain.js pondSwim): the stroke along a swim step, treading water at a tread step; y is
+// the water's surface.
+function swimOf(s, st) {
+  if (!st) return null;
+  if (st.do === 'swim' && s.act === 'swim') return { move: 'swim', y: st.y };
+  if (st.do === 'work' && st.swimY != null && s.act === st.act) return { move: 'tread', y: st.swimY };
+  return null;
 }
 // A pass under way (sim.js s.pass), its clock carried between ticks like the position. Before its
 // clock reaches 0 the settler is turning on the spot to face it: no pass yet, the gait turns them.
@@ -12189,15 +12381,15 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // a teleport resets everything
   if (Math.hypot(st.x - rig.x, st.z - rig.z) > 6) teleportGait(rig, st.x, st.z, st.yaw);
   // bucking is the pick's downward swing with the axe in hand (zmh-anim has no buck of its own)
-  let act = st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
+  let act = st.swim ? st.swim.move : st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
-  rig.seat = st.seat; rig.moveH = st.h ?? null;
+  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
   // drop's crouch does not apply, and the load leaving the arms blends like a new act
-  const group = st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
+  const group = st.swim ? 'swim:' + st.swim.move : st.boat ? 'boat:' + st.boat.move : st.pass ? 'pass:' + st.pass.name : LIE.has(act) ? 'lie' : SIT.has(act) ? 'sit' : ACTS[act] ? act + (ACTS[act].optional && st.bare ? ':bare' : '') + (st.carry ? ':carry' : '') : act === 'drop' && carryStyle(st.carry) === 'arms' ? 'drop:set' : act;
   if (rig.act !== null && group !== rig.group) {
     // blend from the last drawn pose, carried on at its own velocity (a frozen snapshot is a snap)
     rig.snap = rig.J.map((p) => V(p.x, p.y, p.z)); rig.snapHands = rig.J.hands || null; rig.handQ = {};
@@ -12214,10 +12406,10 @@ updateRig = function updateRig(rig, st, dt, isl) {
   // arms free) is held, its feet planted where that pose puts them (toolPose, movePose); anything
   // else stands, taking settle steps, crouched for its work. advanceGait plays the frame in substeps
   // toward the sim point interpolated across it; the pose is built once, after the last.
-  const mode = st.boat ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
+  const mode = st.boat || st.swim ? 'held' : LOCO.has(act) ? 'move' : st.pass || moveOf(rig, act) || (ACTS[act] && !st.carry) ? 'held' : 'stand';
   const { mdt, slide } = advanceGait(rig, dt, st.mult, { tx: st.x, tz: st.z, pace: st.speed || 0, heading: st.yaw, mode, pelvisDrop: CROUCH[group] || 0 });
   rig.skate = slide;                                                   // read-only annotation: the sliding cycle
-  rig.wt += mdt;                                                       // work time: swings, stirring, eating at the gait's tempo, still when paused
+  rig.wt += mdt; rig.swimDt = mdt;                                     // work time: swings, stirring, eating at the gait's tempo, still when paused
   let J = pose(rig, st, isl);
   if (rig.blendT < 1 && rig.snap) {
     rig.blendT = Math.min(1, rig.blendT + dt / 0.35); rig.blendM += mdt;
@@ -12294,6 +12486,7 @@ function pose(rig, st, isl) {
   const P = { f: fw, u: UP, softIK: true, sagPoles: true, breath: Math.sin(t * 1.6) * 0.004 * s };
   rig.work = null;
   if (st.boat) return boatRig(rig, st.boat);
+  if (st.swim) return swimRig(rig, st);
   if (st.pass) return passRig(rig, st.pass);
   if (ACTS[act] && !st.carry) return toolPose(rig, st, isl, fw, rt);
 
@@ -12386,16 +12579,35 @@ function boatRig(rig, B) {
   rig.py = J[0].y; rig.pyV = 0;
   return J;
 }
+// Swimming and treading water (zmh-anim's swim and tread, moves v10, posed about the surface with the
+// floor SWIM.water under it): the floor put SWIM.water at the figure's scale under the pond's surface,
+// at the sim's point. The stroke is in place (the sim moves the swimmer at SWIM.speed) from phase 0 as
+// it begins, where the push-off ends; the facing turns toward the sim's at most 1.2 rad a second, so
+// the lap's corners round off.
+function swimRig(rig, st) {
+  const name = st.swim.move, s = rig.s, r = move(name, Math.max(0, rig.wt - rig.actWt), s);
+  const d = Math.atan2(Math.sin(st.yaw - rig.yaw), Math.cos(st.yaw - rig.yaw));
+  rig.yaw += clamp(d, -1.2 * rig.swimDt, 1.2 * rig.swimDt);
+  const c = Math.cos(rig.yaw), sn = Math.sin(rig.yaw), y0 = st.swim.y - SWIM.water * s;
+  const Wd = (v) => V(c * v.x - sn * v.z, v.y, sn * v.x + c * v.z);
+  const J = r.J.map((p) => { const q = Wd(p); return V(st.x + q.x, y0 + q.y, st.z + q.z); });
+  if (r.J.hands) { const h = (x) => x && { ...x, dir: Wd(x.dir), thumb: Wd(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
+  rig.x = st.x; rig.z = st.z;
+  for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
+  rig.py = J[0].y; rig.pyV = 0;
+  return J;
+}
 function movePose(rig, isl, fw, rt, name) {
   const s = rig.s, M = MOVES[name];
   // a move made for a height (lash: the joint's, in metres) is given it in the figure's own units
   // (a move made for a figure 1 tall and scaled by s), held inside the heights it is made for. A wash
   // (zmh-anim's bathe, moves v9) is made for the water's depth: the sea's surface (y = 0) over the
-  // ground the figure stands on, so a bather off the pier's ladder washes at the surface there. On
+  // ground the figure stands on (or the pond's, rig.water, for a wash standing in it: brain.js
+  // pondSwim), so a bather off the pier's ladder washes at the surface there. On
   // dry ground (the pond's bank, a beach with no water deep enough) that is below the fit, and the
   // wash is version 2's, made for 0.55 m
   const ox = rig.x, oz = rig.z, g = standAt(isl, ox, oz);
-  const want = name === 'bathe' ? -g : rig.moveH;
+  const want = name === 'bathe' ? (rig.water ?? 0) - g : rig.moveH;
   const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   const r = move(name, rig.wt + rig.vary * M.period, s, h);
   const [F, U, Rt] = ON_GROUND.has(name) ? groundFrame(isl, ox, oz, rig.yaw, s) : [fw, UP, rt];
