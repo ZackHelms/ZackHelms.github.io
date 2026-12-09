@@ -511,6 +511,8 @@ export const SHOULDER_LEN = 1.0;
 // Where the hands go for each carry is zmh-anim's (anim-moves.js carryArms); the items are laid out
 // from the joints the pose put there (render.js).
 export function carryStyle(c) {
+  // buckets by their bails, one in each hand (or one in the right): zmh-anim's bucket carry, moves v12
+  if (c && c.buckets) return c.buckets.length > 1 ? 'buckets' : 'bucket';
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';
   // rope alone is a coil over the shoulder (not drawn): the arms swing free

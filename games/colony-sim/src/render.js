@@ -19,7 +19,8 @@ import { SKIN_GLSL, SKIN_UNIFORM_FLOATS, packSkinBones } from './anim-skin-gpu.j
 import { TOOL_MATERIALS, toolMesh } from './handtools.js';
 import { BOAT_MATERIALS, boatMesh, oarMesh, oarFrame } from './boat-rowboat.js';
 import { BOAT, CRATE } from './boat.js';
-import { workBoxes, workTools, carryLayout } from './rig.js';
+import { workBoxes, workTools, carryLayout, carryStyle } from './rig.js';
+import { bucketHang } from './anim-moves.js';
 import { potsOf } from './brain.js';
 import { campfireParticles, campfireParticlesInstances, CAMPFIRE_PARTICLES_SHADERS, CAMPFIRE_PARTICLES_QUAD } from './campfire-particles.js';
 import { campfireBoxesLight, CAMPFIRE_BOXES_GLSL } from './campfire-boxes.js';
@@ -34,13 +35,13 @@ import { logMesh, plankMesh, stumpMesh } from './mat-lumber.js';
 import { structureParts, partMesh, partKey } from './mat-structures.js';
 import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks, PLANK } from './materials.js';
-import { STRUCTURES, DECK_TOP } from './structures.js';
+import { STRUCTURES, DECK_TOP, BENCH_TOP } from './structures.js';
 import { partsOf, shownOf } from './pier.js';
 import { ST, DONE, PATH, segFrame, segDist, edgeLogs, blockAt, pathWaiting } from './paths.js';
 import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
 import { lashMesh, coilMesh } from './mat-rope.js';
-import { caskMesh, potMesh, cupMesh, stillMesh, VESSELS } from './mat-vessels.js';
+import { caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING } from './mat-vessels.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -1178,6 +1179,7 @@ export function makeRenderer(canvas, isl) {
   // the point it is held by (`at`: a cup's base, a vessel's rim) and its axis (`up`), which turns the
   // mesh's +y: yaw toward the axis's lean, tilt down from upright.
   const vesselIds = { cask: () => matId('cask', () => caskMesh({ seed: 1 })), pot: () => matId('pot', () => potMesh({ seed: 1 })), cup: () => matId('cup', () => cupMesh({ seed: 1 })),
+    bucket: () => matId('bucket', () => bucketMesh({ seed: 1 })),
     still: () => matId('still:cask', () => stillMesh({ rim: STILL_RIM, reach: VESSELS.still.reach, into: 'cask', seed: 1 })), hearth: () => matId('hearth', () => hewnMesh([0.26, STILL_RIM - VESSELS.pot.h, 0.1], 41, 0.12)) };
   const POT_GRIP = potMesh({ seed: 1 }).info.grip[1] - 0.02;   // the bail's top, less the hand's grip on it
   // whether a still task has pot k away from its hearth: until the step that sets it on is done
@@ -1206,11 +1208,56 @@ export function makeRenderer(canvas, isl) {
         const h = r.J[j ? 12 : 8]; put('pot', { x: h.x, y: h.y - POT_GRIP, z: h.z, yaw: s.yaw || 0 });
       });
     });
-    for (const r of rigs) for (const it of (r.work && r.work.items) || []) {
-      if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
-      const u = it.up, base = it.kind === 'cup' ? it.at : { x: it.at.x - u.x * VESSELS.pot.h, y: it.at.y - u.y * VESSELS.pot.h, z: it.at.z - u.z * VESSELS.pot.h };
-      put(it.kind === 'cup' ? 'cup' : 'pot', { x: base.x, y: base.y, z: base.z, ...axis(u) });
-    }
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], st = s && s.task && s.task.steps[s.task.i];
+      for (const it of (r.work && r.work.items) || []) {
+        if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
+        // the vessel a move holds by its rim (zmh-anim's fill and pour): the step's, a pot or a bucket
+        const k = it.kind === 'cup' ? 'cup' : st && st.vessel === 'bucket' ? 'bucket' : 'pot', h = k === 'bucket' ? VESSELS.bucket.h : VESSELS.pot.h;
+        const u = it.up, base = k === 'cup' ? it.at : { x: it.at.x - u.x * h, y: it.at.y - u.y * h, z: it.at.z - u.z * h };
+        put(k, { x: base.x, y: base.y, z: base.z, ...axis(u) });
+      }
+    });
+    buckets(sim, rigs, put);
+  }
+  // The buckets (brain.js § buckets): at home by the cask, put down where they were left, hanging by
+  // their bails from a carrier's hands (zmh-anim's bucketHang), or, while the carrier works one at the
+  // water or the cask, sits or lies, set on the ground at their side; and one being coopered, raised
+  // stave by stave on the tool bench (zmh-materials' bucketMesh made, in twentieths).
+  const MADE_STEPS = 20;
+  const madeId = (q) => matId('bucket:made:' + q, () => bucketMesh({ seed: 1, made: q / MADE_STEPS }));
+  function buckets(sim, rigs, put) {
+    const L = sim.lay, carried = new Set();
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], ids = s && s.carry && s.carry.buckets; if (!ids || !r.J) return;
+      const st = s.task && s.task.steps[s.task.i], held = st && r.work && r.work.items && r.work.items.some((it) => it.kind === 'vessel') ? st.bucket : null;
+      const hanging = ['walk', 'run', 'idle', 'pick', 'squat'].includes(s.act);
+      ids.forEach((id, j) => {
+        carried.add(id);
+        if (id === held) return;   // the move holds it
+        if (hanging) {
+          const side = carryStyle(s.carry) === 'bucket' ? 'R' : j ? 'R' : 'L', h = bucketHang(r.J, side, r.s || 1);
+          put('bucket', { x: h.base.x, y: h.base.y, z: h.base.z, yaw: s.yaw || 0 }); return;
+        }
+        const y = s.yaw || 0, sd = j ? 1 : -1, x = s.x - Math.sin(y) * 0.45 * sd, z = s.z + Math.cos(y) * 0.45 * sd;
+        put('bucket', { x, y: heightAt(isl, x, z), z, yaw: y });
+      });
+    });
+    sim.buckets.forEach((b, k) => {
+      if (carried.has(b.id)) return;
+      const p = b.x == null ? L.at(...WATER_AT.bucket(k)) : { x: b.x, z: b.z };
+      put('bucket', { x: p.x, y: heightAt(isl, p.x, p.z), z: p.z, yaw: L.yaw + k * 0.7 });
+    });
+    // the one being coopered stands on the work top in front of its maker (zmh-anim tool use's bench
+    // height), where the hammer and the brace come down
+    sim.settlers.forEach((s, i) => {
+      const T = s.task, st = T && T.kind === 'cooper' && T.steps[T.i], r = rigs[i];
+      if (!st || st.do !== 'work' || !st.cooper || !T.makings || !r) return;
+      const f = Math.min(1, (st.done || 0) / (st.mins * 60)), made = st.cooper[0] + (st.cooper[1] - st.cooper[0]) * f, q = Math.floor(made * MADE_STEPS);
+      if (q / MADE_STEPS < BUCKET_MAKING.staves / VESSELS.bucket.staves) return;   // not a stave up yet
+      const x = s.x + Math.cos(r.yaw) * 0.5, z = s.z + Math.sin(r.yaw) * 0.5;
+      push(MI.dyn, madeId(q), { x, y: heightAt(isl, s.x, s.z) + BENCH_TOP, z, yaw: r.yaw, tilt: 0, scale: 1 }); matCount.water++;
+    });
   }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
@@ -1264,7 +1311,7 @@ export function makeRenderer(canvas, isl) {
     // what each settler carries (rig.js carryLayout): long logs on the right shoulder, short ones, sticks
     // and stone across the forearms, a log too heavy to lift dragged from the hands
     sim.settlers.forEach((s, i) => {
-      if (!s.carry) return; const r = rigs[i]; if (!r) return;
+      if (!s.carry || s.carry.buckets) return; const r = rigs[i]; if (!r) return;   // buckets: water() draws them
       const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
       const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {

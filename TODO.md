@@ -555,8 +555,13 @@ and every call made for them: `.claude/colony-sim.md`.
        still's pot filled at the sea and set on its hearth at the fire's edge, boiling into the cask, and
        a second still once the call's crate has landed, both pots carried down in one trip;
        drinking from the hands at the pond for whoever is near it; `.claude/colony-sim.md` § Water).
-     - 7b. **Buckets** of planks and rope, made by the architect and carried in each hand by anyone,
-       bringing the pond's water to the cask along the path (next).
+     - 7b. **Buckets** (*done 2026-12-08*: zmh-anim moves v12's bucket carries and zmh-materials'
+       bucket being made, zmhstudio 8ba7736; the leader puts a pair on the board once the pond is known,
+       the architect coopers them from a plank and rope each, and pond water is fetched only when the
+       camp's state calls for it, a dry cask or no fire, so in an ordinary game it never is (the CD's
+       expectation); another pair when two go to the pond with none to carry; `.claude/colony-sim.md`
+       § Buckets). **Still to do, by the CD's call:** the leader takes the stills down once he sees
+       buckets doing better, which belongs with phase 3's camp by the pond (item 8).
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
      reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
      the walk.

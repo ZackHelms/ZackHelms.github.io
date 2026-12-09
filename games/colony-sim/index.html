@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-08 19:52 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-09 00:46 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, stillMesh, VESSELS, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, pondEdge, waterFor, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, caskAt, potAt, potsOf, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, potsOf, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1278,11 +1278,11 @@ SMALL_ROCK = 0.3;
 
 }
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, cupMesh, litres, stillMesh, stillFaults, VESSELS, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, cupMesh, litres, waterLevel, stillMesh, stillFaults, VESSELS, BUCKET_MAKING, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1322,7 +1322,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1408,7 +1408,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1815,7 +1815,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1963,7 +1963,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-rope.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2186,7 +2186,7 @@ coilMesh = function coilMesh(o = {}) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2346,15 +2346,16 @@ stumpMesh = function stumpMesh(o = {}) {
 /* ===== mat-vessels.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
 // vessels.mjs - things that hold water: a coopered bucket and cask, an iron pot, a wooden cup, and a
 // still of a leaf over a pot that turns sea water into drinking water.
 //
-//   bucketMesh({ seed, bail: 'up' | 'down' })   a coopered bucket of planks and rope, ~10 L: staves
-//       round a plank base, two rope hoops, a rope bail through two taller staves (the ears)
+//   bucketMesh({ seed, bail: 'up' | 'down', made })   a coopered bucket of planks and rope, ~10 L:
+//       staves round a plank base, two rope hoops, a rope bail through two taller staves (the ears);
+//       `made` (0-1, default 1) draws it as a cooper raises it (BUCKET_MAKING)
 //   caskMesh({ seed })                          a coopered water cask, ~50 L, iron-hooped, its head on
 //   potMesh({ seed })                           a cast-iron cooking pot on three legs, ~5 L, iron bail
 //   cupMesh({ seed })                           a turned wooden cup, ~0.3 L
@@ -2362,6 +2363,8 @@ stumpMesh = function stumpMesh(o = {}) {
 //       angled over a pot whose rim is `rim` above the ground (the pot is the host's: potMesh), its
 //       tip dripping into a cup `reach` from the pot's centre (the cup too: cupMesh)
 //   litres(kind)                                what a vessel holds, from its own inside profile
+//   waterLevel(kind, litres)                    where water that much stands in it: { y, r }, its
+//       surface's height over the vessel's base and its radius there (a host draws its own surface)
 //   stillFaults(info)                           what is wrong with a still (an empty list: nothing)
 //
 // Every mesh stands on y = 0, centred on the y axis (the still: the pot's centre at the origin and the
@@ -2433,8 +2436,9 @@ function ring(B, mat, y, r0, r1, a0, a1, cols, up, uOff = 0) {
 // stave its own strip of board (its grain offset, so the joints read), its top end grain; `ears`: the
 // staves at angles 0 and pi run `ear` higher (a bucket's bail goes through them).
 function staves(B, o) {
-  const { n, h, R, wall, seed, ears = 0, rows = 6 } = o, R1 = rng(hash32(seed, 'staves'));
+  const { n, h, R, wall, seed, ears = 0, rows = 6, upTo = n } = o, R1 = rng(hash32(seed, 'staves'));
   for (let i = 0; i < n; i++) {
+    if (i >= upTo) break;   // not yet raised (the staves go up in order, so each keeps its own grain)
     const a0 = (TAU * i) / n, a1 = (TAU * (i + 1)) / n, am = (a0 + a1) / 2;
     const ear = ears && (Math.abs(Math.sin(am)) < Math.sin(Math.PI / n) * 1.01) ? ears : 0;
     const top = h + ear;
@@ -2461,16 +2465,30 @@ const bucketR = (y) => lerp(VESSELS.bucket.rBase, VESSELS.bucket.rTop, y / VESSE
 const caskR = (y) => { const C = VESSELS.cask, k = (2 * y) / C.h - 1; return C.rBilge - (C.rBilge - C.rHead) * k * k; };
 const ring3 = (r, y, n = 28) => Array.from({ length: n }, (_, i) => [r * Math.cos((TAU * i) / n), y, r * Math.sin((TAU * i) / n)]);
 
+// How a cooper raises a bucket (bucketMesh's `made`, 0-1): the staves stood up one by one round the
+// base to `staves` (each one once made reaches its share), the base set in the croze at `base`, the
+// lower and upper hoops bound on at `hoops`, the bail knotted through the ears at `bail` (assumed: the
+// order of the work, not its times).
+BUCKET_MAKING = Object.freeze({ staves: 0.6, base: 0.7, hoops: Object.freeze([0.8, 0.9]), bail: 1 });
 bucketMesh = function bucketMesh(o = {}) {
-  const V = VESSELS.bucket, seed = o.seed ?? 1, bail = o.bail ?? 'up';
+  const V = VESSELS.bucket, seed = o.seed ?? 1, bail = o.bail ?? 'up', made = Math.min(1, Math.max(0, o.made ?? 1)), K = BUCKET_MAKING;
+  const up = Math.min(V.staves, Math.floor((made / K.staves) * V.staves + 1e-9));
   const B = new MeshBuilder();
-  staves(B, { n: V.staves, h: V.h, R: bucketR, wall: V.wall, seed, ears: V.ear });
+  staves(B, { n: V.staves, h: V.h, R: bucketR, wall: V.wall, seed, ears: V.ear, upTo: up });
   // the base: a disc of plank set in the croze, its top V.base up
-  ring(B, 'sawn', V.base, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, 1, 0.3);
-  ring(B, 'sawn', V.base - 0.018, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, -1, 0.6);
-  const body = B.build(['sawn', 'endgrain']);
+  if (made >= K.base) {
+    ring(B, 'sawn', V.base, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, 1, 0.3);
+    ring(B, 'sawn', V.base - 0.018, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, -1, 0.6);
+  }
+  const parts = up ? [B.build(['sawn', 'endgrain'])] : [];
   // the hoops: rope bound round the staves, lying on them
-  const parts = [body, ...V.hoops.map((y) => ropeMesh(ring3(bucketR(y) + ROPE.radius, y), { closed: true }))];
+  V.hoops.forEach((y, i) => { if (made >= K.hoops[i]) parts.push(ropeMesh(ring3(bucketR(y) + ROPE.radius, y), { closed: true })); });
+  const done = made >= K.bail;
+  if (!done) {
+    const M = parts.length ? mergeMeshes(parts) : null;
+    if (M) M.info = { kind: 'bucket', made, staves: up, base: made >= K.base, hoops: K.hoops.filter((k) => made >= k).length, bail: null, litres: 0, h: V.h, rim: { y: V.h, r: V.rTop }, mouth: null, grip: null };
+    return M;
+  }
   // the bail: through the ears (+x and -x, just under their tops), up over the middle (or down on the rim)
   const ey = V.h + V.ear - 0.02, ex = bucketR(V.h) + 0.004, path = [];
   for (let i = 0; i <= 16; i++) {
@@ -2479,7 +2497,7 @@ bucketMesh = function bucketMesh(o = {}) {
   }
   parts.push(ropeMesh([[-ex - 0.012, ey, 0], ...path, [ex + 0.012, ey, 0]], { radius: ROPE.radius * 0.9 }));
   const M = mergeMeshes(parts);
-  M.info = { kind: 'bucket', litres: litres('bucket'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], grip: bail === 'up' ? [0, ey + V.bail, 0] : null, bail };
+  M.info = { kind: 'bucket', made: 1, staves: V.staves, base: true, hoops: V.hoops.length, litres: litres('bucket'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], grip: bail === 'up' ? [0, ey + V.bail, 0] : null, bail };
   return M;
 }
 
@@ -2547,13 +2565,26 @@ cupMesh = function cupMesh(o = {}) {
   return M;
 }
 
-// What each vessel holds, from its own inside profile (to its rim; a host fills it a little short).
-litres = function litres(kind) {
-  if (kind === 'bucket') { const V = VESSELS.bucket; return volume([0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; })); }
-  if (kind === 'cask') { const V = VESSELS.cask; return volume(Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; })); }
-  if (kind === 'pot') return volume(potInner());
-  if (kind === 'cup') return volume(cupInner());
+// A vessel's inside, [r, y] from its floor up to its rim (the inner radius).
+function inside(kind) {
+  if (kind === 'bucket') { const V = VESSELS.bucket; return [0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; }); }
+  if (kind === 'cask') { const V = VESSELS.cask; return Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; }); }
+  if (kind === 'pot') return potInner();
+  if (kind === 'cup') return cupInner();
   throw new Error(`zmh-materials: no vessel '${kind}'`);
+}
+// What each vessel holds, from its own inside profile (to its rim; a host fills it a little short).
+litres = function litres(kind) { return volume(inside(kind)); }
+// Where `L` litres stand in a vessel upright on the ground: { y, r }, the surface's height over the
+// vessel's base (y = 0 of its mesh) and its radius there; L at most what it holds (litres), 0 its floor.
+waterLevel = function waterLevel(kind, L) {
+  const P = inside(kind), full = volume(P), want = Math.min(full, Math.max(0, L));
+  const rAt = (y) => { for (let i = 0; i + 1 < P.length; i++) if (y <= P[i + 1][1] || i + 2 === P.length) return lerp(P[i][0], P[i + 1][0], (y - P[i][1]) / (P[i + 1][1] - P[i][1] || 1)); return P[0][0]; };
+  const upTo = (y) => volume(P.filter((q) => q[1] < y).concat([[rAt(y), y]]));
+  let lo = P[0][1], hi = P[P.length - 1][1];
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (upTo(m) < want) lo = m; else hi = m; }
+  const y = want <= 0 ? P[0][1] : (lo + hi) / 2;
+  return { y, r: rAt(y) };
 }
 
 /* ------------------------------ the still ------------------------------ */
@@ -2639,7 +2670,7 @@ stillFaults = function stillFaults(I) {
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2796,7 +2827,7 @@ rockMesh = function rockMesh(o = {}) {
 /* ===== mat-hewn.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2880,7 +2911,7 @@ hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12, material = 'basalt') 
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2942,7 +2973,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3202,7 +3233,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3391,7 +3422,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3458,7 +3489,7 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3586,9 +3617,9 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
 }
 
 }
-return { lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, stillMesh, VESSELS };
+return { lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING };
 })();
-lashPath = MAT_KIT.lashPath; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh; caskMesh = MAT_KIT.caskMesh; potMesh = MAT_KIT.potMesh; cupMesh = MAT_KIT.cupMesh; stillMesh = MAT_KIT.stillMesh; VESSELS = MAT_KIT.VESSELS;
+lashPath = MAT_KIT.lashPath; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; structureParts = MAT_KIT.structureParts; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh; caskMesh = MAT_KIT.caskMesh; potMesh = MAT_KIT.potMesh; cupMesh = MAT_KIT.cupMesh; bucketMesh = MAT_KIT.bucketMesh; stillMesh = MAT_KIT.stillMesh; VESSELS = MAT_KIT.VESSELS; BUCKET_MAKING = MAT_KIT.BUCKET_MAKING;
 /* ===== structures.js ===== */
 {
 // structures.js — the camp's buildings as the logs and stones they are made of (CD, 2026-12-05: "we
@@ -4162,6 +4193,12 @@ TUNE = {
   thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
   litrePerThirst: 0.05, caskL: 50, startWater: 30,
   stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
+  // Buckets (phase 2 step 7b; the CD, 2026-12-08: coopered of planks and rope by the architect, one in
+  // each hand, anyone fetches; "one pair of buckets initially", more when the leader sees a need; pond
+  // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
+  // not decided: a bucket of one plank and one length of rope, filled to 10 L (12.7 to the rim), more
+  // buckets a pair at a time to 8 when two trips to the pond in 3 days had none to carry.
+  bucketL: 10, bucketsFirst: 2, bucketsMax: 8, bucketShortN: 2, bucketShortDays: 3,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -4170,10 +4207,12 @@ TUNE = {
 // the line to the fire, so both leaves drip into the one cask (the second pot comes in the call's
 // crate: brain.js potsOf); where the one filling a pot squats to set it on, beside it on the side away
 // from the other; and where a settler stands to drink, on the cask's far side from the stills
-// (standing by the cask's near side put them through the leaf).
+// (standing by the cask's near side put them through the leaf); where one pours a bucket into it, the
+// cask's mouth zmh-anim's POUR.ahead in front; and where the buckets stand, a pair either side of that.
 const CASK_AT = [0, -1.57], POT_ARC = 0.4, STILL_REACH = 0.72;
 const potAt = (k) => [k * STILL_REACH * Math.sin(POT_ARC), CASK_AT[1] + STILL_REACH * Math.cos(POT_ARC)];
-WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2] };
+WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2], pour: [0, CASK_AT[1] - 0.45],
+  bucket: (k) => [(k & 1 ? 1 : -1) * (0.42 + 0.34 * (k >> 1)), CASK_AT[1] - 0.42] };
 STILL_RIM = 0.45;
 
 // look.body names the zmh-anim library preset each founder's skinned body is built from
@@ -4325,6 +4364,11 @@ GOALS = {
   // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
   // done when all four are known (patches.js POIS)
   explore: { label: 'Explore the island', explore: true, prereq: [] },
+  // not on the board at first: the leader puts it there once the pond is known and the tool bench and the
+  // crate's saw and planer are there (the CD's phase 2 brief: "Once they find freshwater source, they
+  // will build buckets using planks and rope"), a pair; and again, a pair more, when a need is seen;
+  // done when the camp has the buckets wanted (sim.bucketsWanted)
+  buckets: { label: 'Buckets', buckets: true, prereq: ['toolbench'] },
   // not on the board at first: the leader puts each there once its point of interest is known and the
   // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
   // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)
@@ -4754,7 +4798,7 @@ function refuse(sim, s, key) {
 function ensureSites(sim) {
   let opened = 0;
   for (const g of sim.goals) {
-    const G = GOALS[g]; if (!G || G.food || G.explore || goalDone(sim, g)) continue;
+    const G = GOALS[g]; if (!G || !G.builds || goalDone(sim, g)) continue;
     if (!goalOpen(sim, g)) continue;
     const have = sim.sites.filter((x) => x.goal === g);
     const want = {}; for (const b of G.builds) want[b] = (want[b] || 0) + 1;
@@ -4822,6 +4866,8 @@ function shortOf(sim, paths) {
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
+  // the buckets still to make: a plank and a length of rope each (one being made has taken its own)
+  if (!paths) { const n = bucketsToMake(sim); if (n) { addTo(need, 'plank', n); addTo(need, 'rope', n); } }
   const avail = { ...sim.stock };
   for (const p of sim.piles) addAll(avail, p.load);
   for (const s of sim.settlers) if (s.carry && s.carry.load) addAll(avail, s.carry.load);
@@ -4857,6 +4903,7 @@ leaderTick = function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
   offerExplore(sim);
+  offerBuckets(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -4914,6 +4961,28 @@ function offerPier(sim) {
   say(sim, lead, 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.', 'say');
   event(sim, lead, 'goal', lead.name + ' put a pier with a ladder on the goals board.');
 }
+// Once the pond is known and the tool bench and the crate's saws and planer are there, the leader puts a
+// pair of buckets on the goals board (the CD's phase 2 brief: "Once they find freshwater source, they will
+// build buckets using planks and rope"; the CD, 2026-12-08: "One pair of buckets initially"). Another
+// pair, to TUNE.bucketsMax, once settlers have gone to the pond for water with none to carry it in
+// TUNE.bucketShortN times in TUNE.bucketShortDays days ("if they learn of any reasons they might need
+// more buckets, then the leader might identify this high-level need and add the task").
+function offerBuckets(sim) {
+  const lead = () => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  if (!sim.bucketsOffered && known(sim, 'pond') && built(sim, 'toolbench') && sim.tools.planer) {
+    sim.bucketsOffered = sim.t; sim.bucketsWanted = Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
+    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+    say(sim, lead(), 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.', 'say');
+    event(sim, lead(), 'goal', lead().name + ' put a pair of buckets on the goals board.');
+  }
+  sim.bucketShort = (sim.bucketShort || []).filter((t) => sim.t - t < TUNE.bucketShortDays * DAYS);
+  if (sim.bucketShort.length >= TUNE.bucketShortN && sim.bucketsWanted < TUNE.bucketsMax && sim.buckets.length >= sim.bucketsWanted) {
+    sim.bucketsWanted = Math.min(TUNE.bucketsMax, sim.bucketsWanted + 2); sim.bucketShort = [];
+    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+    say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
+    event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
+  }
+}
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
 const archOn = (sim, s) => !!s && s.role === 'architect' && mealUnits(sim) >= foodTarget(sim) * 0.7;
@@ -4950,7 +5019,7 @@ nextWork = function nextWork(sim, s, o = {}) {
     return 'forage';
   };
   const W = woodWanted(sim, sh), wood = anyWanted(W);
-  const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g));
+  const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !GOALS[g].buckets && !goalDone(sim, g));
   if (allBuilt && s.role !== 'leader' && s.role !== 'hunter' && food < target + 10 && !skip('forage')) {
     if (s.role === 'gatherer' && toolFree(sim, 'spear', s) && h < 17.5 && !skip('fish')) return { kind: 'fish' };
     return { kind: 'forage' };
@@ -4959,6 +5028,8 @@ nextWork = function nextWork(sim, s, o = {}) {
   // water for the cask before anything else on the list (assumed, not decided): the still's pot filled
   // by whoever is free first but the hunter, who is out after food
   if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
+  // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
+  if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
     return pick(
@@ -5022,6 +5093,7 @@ nextWork = function nextWork(sim, s, o = {}) {
     [D && D.type !== 'path', 'deliver'],
     [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
+    [canCooper(sim, s), 'cooper'],
     // and the stone and wood they lack (the pier's large logs are felled by the architects as much as the
     // gatherers: with the architects on a path the pier waited weeks for them)
     [!sh.paths && sh.stone > 0, 'gather'],
@@ -5045,7 +5117,7 @@ LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', drink: 'Drink', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 // A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
@@ -5139,13 +5211,64 @@ pondEdge = function pondEdge(sim, from) {
   return null;
 }
 // Where a settler would drink now: the pond's bank once it is known, for a settler nearer it than the
-// camp (out that way already: the pond is a long walk from camp until a path is built), and the cask
-// while it holds a cupful; null when there is no water to be had.
+// camp (out that way already: the pond is a long walk from camp until a path is built) or for anyone
+// once the cask is dry (the CD, 2026-12-08: "if they ... desperately need freshwater, then they might
+// choose to go to the pond"), and the cask while it holds a cupful; null when there is no water to be had.
 waterFor = function waterFor(sim, s) {
   const cask = caskAt(sim), wet = (sim.water || 0) >= 0.2;
   const pond = known(sim, 'pond') ? sim.isl.pond : null;
-  if (pond && dist(s, pond) < dist(s, cask) && (dist(s, pond) < 150 || !wet)) return 'pond';
+  if (pond && (!wet || (dist(s, pond) < dist(s, cask) && dist(s, pond) < 150))) return 'pond';
   return wet ? 'cask' : null;
+}
+/* ------------------------------ buckets ------------------------------ */
+// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (offerBuckets); pond
+// water is fetched in them only when the camp's state calls for it, "it should be easy enough in general
+// to distill their own water from the beach, so they won't really be fetching fresh water and hauling it
+// back to the beach camp": a thirsty settler at camp whose cask is dry takes them along to the pond (the
+// drink task), and anyone takes them when the stills cannot keep the cask, with no fire to boil on and
+// not enough in it for the camp to drink while someone walks there and back (fetchWanted). The stills
+// stay: the leader takes them down only once he sees buckets doing better, which this camp, a three hour
+// walk from the pond, cannot show (phase 3's camp by the pond, TODO.md).
+bucketsToMake = (sim) => (sim.goals.includes('buckets') ? Math.max(0, bucketsWant(sim) - sim.buckets.length - sim.settlers.filter((o) => o.task && o.task.kind === 'cooper' && o.task.makings).length) : 0);
+const canCooper = (sim, s) => bucketsToMake(sim) > 0 && built(sim, 'toolbench') && !!sim.tools.saw && (sim.stock.plank || 0) >= 1 && (sim.stock.rope || 0) >= 1
+  && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'cooper' && bucketsToMake(sim) <= 1);
+// The buckets s may take: not carried, not another's to take, nearest first, two (a hand each)
+bucketsFor = function bucketsFor(sim, s) {
+  const taken = new Set(sim.settlers.filter((o) => o !== s).flatMap((o) => [o.task, ...o.plan].filter((T) => T && T.buckets).flatMap((T) => T.buckets)));
+  const where = (b, k) => (b.x == null ? sim.lay.at(...WATER_AT.bucket(k)) : { x: b.x, z: b.z });
+  return sim.buckets.map((b, k) => ({ b, at: where(b, k) })).filter(({ b }) => !carriedBy(sim, b.id) && !taken.has(b.id))
+    .sort((p, q) => dist(s, p.at) - dist(s, q.at)).slice(0, 2).map(({ b }) => b.id);
+}
+// Whether to fetch pond water now (as work): the pond known, a bucket free, by day, and the stills unable
+// to keep the cask: dry, or no fire to boil on (the campfire not built; when fuel comes in, a fire out)
+// and less in the cask than the camp drinks while a trip there and back is walked, half again.
+stillsUp = (sim) => built(sim, 'campfire');
+fetchWanted = function fetchWanted(sim, s) {
+  if (!known(sim, 'pond') || !bucketsFor(sim, s).length) return false;
+  const h = hourOf(sim); if (h < 6 || h >= 18) return false;
+  const w = sim.water || 0;
+  if (w < 0.2) return true;
+  if (stillsUp(sim)) return false;
+  const trip = (2 * 1.3 * dist(caskAt(sim), sim.isl.pond)) / (WALK * HOUR), drink = sim.settlers.length * TUNE.thirstAwake * TUNE.litrePerThirst;
+  return w < drink * trip * 1.5;
+}
+// The steps of a water run: the buckets taken up where they stand (at home by the cask, or where they
+// were put down), carried to the pond's bank, a drink there if wanted, each filled (zmh-anim's fill,
+// made for the water's level), carried home and poured into the cask (pour, made for its mouth: the
+// cask's head, POUR.h), and set down at home.
+function fetchSteps(sim, s, T, S, ids, E, drink) {
+  const lay = sim.lay, home = [], out = [];
+  for (const id of ids) { const b = sim.buckets.find((q) => q.id === id); (b.x == null ? home : out).push(b); }
+  T.label = 'Fetch water from the pond'; T.buckets = ids.slice(); T.keepCarry = true;
+  if (home.length) S.push(go(lay.at(...WATER_AT.pour), home.length > 1 ? 'pick up the buckets' : 'pick up a bucket'), work('pick', 1, 'take them by the bails', { start: 'takeBuckets', ids: home.map((b) => b.id), outdoor: false, meters: [] }));
+  for (const b of out) S.push(go(nearestPassable(sim.nav, b), 'go for the bucket left out'), work('pick', 1, 'take it by the bail', { start: 'takeBuckets', ids: [b.id], outdoor: true, meters: [] }));
+  if (dist(caskAt(sim), E.edge) > 30) S.push(go(E.toward, 'carry the buckets to the pond'));
+  S.push(go(E.edge, 'kneel at the water', { straight: true }));
+  if (drink) S.push(work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
+  for (const id of ids) S.push(work('fill', 2, 'fill a bucket', { bucket: id, vessel: 'bucket', fx: 'fillBucket', face: E.face, water: E.water, outdoor: true, meters: [] }));
+  S.push(go(lay.at(...WATER_AT.pour), 'carry the water home'));
+  for (const id of ids) S.push(work('pour', 1, 'pour a bucket into the cask', { bucket: id, vessel: 'bucket', fx: 'pourBucket', face: caskAt(sim), h: POUR.h, outdoor: false, meters: [] }));
+  S.push(work('squat', 1, 'set the buckets down', { fx: 'setBuckets', outdoor: false, meters: [] }));
 }
 const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
 // The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
@@ -5223,10 +5346,40 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       } else if (where === 'pond') {
         const E = pondEdge(sim, s);
         if (!E) return null;
+        // the cask dry and the pond the only water: from camp, take the buckets and bring some home (or,
+        // with none free, note it for the leader: bucketShort)
+        if ((sim.water || 0) < 0.2 && dist(s, caskAt(sim)) < 40) {
+          const ids = bucketsFor(sim, s);
+          if (ids.length) { fetchSteps(sim, s, T, S, ids, E, true); break; }
+          if (sim.buckets.length) sim.bucketShort.push(sim.t);
+        }
         T.label = 'Drink at the pond';
         if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
         S.push(go(E.edge, 'kneel at the water', { straight: true }), work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
       } else return null;
+      break;
+    }
+    case 'fetch': {
+      // pond water home in the buckets (fetchWanted), a drink at the pond on the way if wanted
+      const E = pondEdge(sim, s), ids = bucketsFor(sim, s);
+      if (!E || !ids.length) return null;
+      fetchSteps(sim, s, T, S, ids, E, s.m.thirst < 80);
+      break;
+    }
+    case 'cooper': {
+      // a bucket coopered at the tool bench (the CD, 2026-12-08: of planks and rope, by the architect):
+      // the plank ripped into staves on the sawhorses (the crate's saw), the staves shaved and hollowed
+      // on the bench (the planer), raised round the base and the rope hoops driven down (the hammer), the
+      // ears bored for the bail (the brace and bit). About an hour and a half a bucket (assumed, not
+      // decided); a half-made bucket is drawn on the bench (render.js, zmh-materials' bucketMesh made)
+      const b = sim.sites.find((q) => q.type === 'toolbench' && q.done); if (!b) return null;
+      const R = lay.right, F = lay.fwd, at = (r, f) => ({ x: b.x + R.x * r + F.x * f, z: b.z + R.z * r + F.z * f });
+      const rip = at(2.0, 0.6), plane = at(-0.35, 0.455), top = at(0.65, 0.455);
+      S.push(go(lay.pile, 'fetch a plank and a length of rope'), work('pick', 1, 'take a plank and some rope', { start: 'takeMakings', outdoor: false, meters: [] }),
+        go(rip, 'carry them to the tool bench'), work('rip', 15, 'rip the plank into staves', { tool: 'saw', attr: 'STR', face: at(3.0, 0.6), outdoor: true }),
+        go(plane, 'step up to the bench'), work('plane', 25, 'shave and hollow the staves', { tool: 'planer', attr: 'DEX', face: top, outdoor: true }),
+        work('build', 40, 'raise the staves and drive the hoops down', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', face: top, outdoor: true, cooper: [0.02, 0.9] }),
+        work('drill', 10, 'bore the ears for the bail', { tool: toolFree(sim, 'brace', s) ? 'brace' : null, optTool: true, attr: 'DEX', face: top, fx: 'makeBucket', outdoor: true, cooper: [0.9, 0.99] }));
       break;
     }
     case 'still': {
@@ -5896,6 +6049,10 @@ createSim = function createSim(seed, opts = {}) {
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
     water: TUNE.startWater,   // litres in the cask by the fire (brain.js caskAt), landed with the founders
     still: { sea: [0, 0] },    // the stills at the fire: sea water in each pot (stillTick; the second's pot comes in the call's crate)
+    // the buckets the architect has made (brain.js § buckets): each { id, water (litres), x, z } (x and z
+    // null: at home by the cask; a bucket carried is in its carrier's carry.buckets); how many the camp
+    // wants (the leader's goal); and when someone went to the pond for water with none to carry it in
+    buckets: [], bucketsWanted: 0, bucketShort: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -5943,6 +6100,7 @@ goalDone = function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
+  if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -6454,12 +6612,22 @@ function maybeInjure(sim, s, st, dt) {
 
 dropCarry = function dropCarry(sim, s) {
   if (!s.carry) return;
-  if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
+  if (s.carry.buckets) setBucketsDown(sim, s, s.x, s.z);   // buckets put down where they are, water and all
+  else if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
   else if (countOf(s.carry.load)) sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: s.carry.load });
   s.carry = null;
 }
 
+// how many buckets the camp wants: the leader's count, or a first pair for a goal put on the board by hand
+bucketsWant = (sim) => Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
+// who carries bucket id, or null
+carriedBy = (sim, id) => sim.settlers.find((q) => q.carry && q.carry.buckets && q.carry.buckets.includes(id)) || null;
+function setBucketsDown(sim, s, x, z) {
+  for (const id of s.carry.buckets) { const b = sim.buckets.find((q) => q.id === id); if (b) { b.x = x; b.z = z; } }
+  s.carry = null;
+}
 function releaseTask(sim, s, T) {
+  if (T && T.makings) { addTo(sim.stock, 'plank', 1); addTo(sim.stock, 'rope', 1); T.makings = false; }   // a bucket left half made: its plank and rope back on the stack
   if (!T) return;
   if (T.horses) { sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: T.horses }); T.horses = null; }   // a log left on the sawhorses
   for (const k in sim.tools) if (sim.tools[k].by === s.id) sim.tools[k].by = null;
@@ -6575,6 +6743,32 @@ FX = {
   drinkCask(sim, s) { drinkFrom(sim, s); },
   drinkPond(sim, s) { s.m.thirst = 100; s.drankAt = sim.t; },
   potOn(sim, s, st) { sim.still.sea[st.pot ?? 0] = TUNE.potL; say(sim, s, 'Sea water on to boil. The leaf catches the steam.', 'say'); },
+  // buckets (brain.js § buckets): a plank and a length of rope taken from the stack to cooper one at the
+  // tool bench; the bucket made; taken up by the bail, filled at the pond, poured into the cask and set
+  // down at home
+  takeMakings(sim, s, st, T) {
+    if (!((sim.stock.plank || 0) >= 1 && (sim.stock.rope || 0) >= 1)) return false;
+    addTo(sim.stock, 'plank', -1); addTo(sim.stock, 'rope', -1); if (T) T.makings = true;
+  },
+  makeBucket(sim, s, st, T) {
+    if (T && !T.makings) return false;   // broken off and resumed: its plank and rope went back on the stack
+    if (T) T.makings = false;
+    sim.buckets.push({ id: sim.nextId++, water: 0, x: null, z: null }); s.stats.buckets = (s.stats.buckets || 0) + 1;
+    event(sim, s, 'bucket', s.name + ' finished a bucket (' + sim.buckets.length + ' now).');
+  },
+  takeBuckets(sim, s, st) {
+    const ids = (st.ids || []).filter((id) => { const b = sim.buckets.find((q) => q.id === id); return b && !carriedBy(sim, id); });
+    if (!ids.length) return false;
+    for (const id of ids) { const b = sim.buckets.find((q) => q.id === id); b.x = null; b.z = null; }
+    s.carry = { buckets: [...((s.carry && s.carry.buckets) || []), ...ids] };
+  },
+  fillBucket(sim, s, st) { const b = sim.buckets.find((q) => q.id === st.bucket); if (b) b.water = TUNE.bucketL; },
+  pourBucket(sim, s, st) {
+    const b = sim.buckets.find((q) => q.id === st.bucket); if (!b) return;
+    const k = Math.min(b.water, TUNE.caskL - (sim.water || 0));
+    sim.water = (sim.water || 0) + k; b.water -= k; sim.fetched = (sim.fetched || 0) + k;
+  },
+  setBuckets(sim, s) { setBucketsDown(sim, s, null, null); },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
   bathe(sim, s, st) {
@@ -7253,11 +7447,15 @@ validateSnap = function validateSnap(o) {
     for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
   }
   if (o.water != null && !(Number.isFinite(o.water) && o.water >= 0)) bad('water');
+  if (o.buckets != null && !(Array.isArray(o.buckets) && o.buckets.every((b) => b && Number.isInteger(b.id) && Number.isFinite(b.water) && b.water >= 0 && b.water <= TUNE.bucketL && (b.x === null ? b.z === null : Number.isFinite(b.x) && Number.isFinite(b.z))))) bad('buckets');
+  if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
+  if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
+    if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
@@ -7294,6 +7492,7 @@ restore = function restore(snap) {
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed
   if (!('water' in snap)) { sim.water = TUNE.startWater; sim.still = { sea: [0, 0] }; for (const s of sim.settlers) s.m.thirst = 85; }
+  // (a save from before buckets keeps createSim's: none made, none wanted)
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all
   // (assumed, not decided: no second trip for them)
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };
@@ -7311,7 +7510,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7573,7 +7772,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -7904,7 +8103,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8109,7 +8308,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8463,7 +8662,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8967,7 +9166,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9086,7 +9285,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9780,7 +9979,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9826,7 +10025,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 11;   // 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 12;   // 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -10429,6 +10628,22 @@ SH_U = 0.427; SH_R = 0.18; ARM_U = 0.28; ARM_F = 0.3;
 // Where the passes' one shoulder log lies: its centre f forward and r right of the right shoulder joint,
 // its top this high above it (metres at scale 1).
 SHOULDER_LOAD = Object.freeze({ f: 0.12, r: 0, top: 0.13 + 0.06 });
+// Buckets carried by their bails, one in each hand ('buckets') or one in the right ('bucket'): the arms
+// hang out from the sides, the wrists `drop` under the pelvis and `out` from its middle, so a
+// bucket hanging from the hand clears the leg all through the walk (by 2 cm with a 7 cm leg: 0.30 out
+// put it 3 cm into the thigh, tests/carry.test.mjs). The bucket they are made for is
+// zmh-materials' (VESSELS.bucket, ~10 L; its test checks these agree): r its widest radius (the rim),
+// bail the height of its bail's top over its base. The bail sits in the palm, `palm` on from the wrist
+// along the hand (bucketHang). Metres at scale 1; assumed, not measured on people.
+BUCKET_HANG = Object.freeze({ r: 0.152, bail: 0.515, out: 0.35, drop: 0.1, fw: 0.02, palm: 0.06 });
+// Where a bucket hangs from a posed hand (J from buildPose; side 'L' or 'R'): grip, the bail's top in
+// the palm, and base, the middle of its base straight under it (a full bucket hangs plumb). A host puts
+// its bucket mesh's grip there.
+bucketHang = function bucketHang(J, side, s = 1) {
+  const w = J[side === 'L' ? 7 : 11], h = J[side === 'L' ? 8 : 12], d = sub(h, w), l = vlen(d) || 1;
+  const grip = madd(w, d, BUCKET_HANG.palm * s / l);
+  return { grip, base: madd(grip, UP, -BUCKET_HANG.bail * s), up: UP };
+}
 // The hands of a carry, in any frame: pel the pelvis, fw forward and rt right (unit vectors), s the
 // scale, and for 'shoulder' where the load lies (SHOULDER_LOAD's fields; a host passes its own pile).
 // Returns per side the grip (gL / gR, or null for a free arm), how firmly it is held (wL / wR, 0 or 1),
@@ -10449,6 +10664,13 @@ carryGrips = function carryGrips(kind, pel, fw, rt, s = 1, load = SHOULDER_LOAD)
   } else if (kind === 'drag') {
     // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
     G.wR = 1; G.gR = madd(madd(madd(pel, fw, -0.32 * s), UP, -0.22 * s), rt, 0.24 * s); G.cR = 0.9; G.lean = 0.22; G.headPitch = 0.1;
+  } else if (kind === 'buckets' || kind === 'bucket') {
+    // a bucket hanging from each hand (or the right): the wrists down at the sides and out past the
+    // thighs, the hands closed on the bails, the elbows out and a little back
+    for (const [side, sg] of kind === 'buckets' ? [['L', -1], ['R', 1]] : [['R', 1]]) {
+      G['w' + side] = 1; G['g' + side] = madd(madd(madd(pel, UP, -BUCKET_HANG.drop * s), fw, BUCKET_HANG.fw * s), rt, sg * BUCKET_HANG.out * s); G['c' + side] = 0.9;
+      G['pole' + side] = madd(mul(fw, -0.3), rt, sg);
+    }
   } else throw new TypeError('carryGrips: no carry called ' + kind);
   return G;
 }
@@ -10493,6 +10715,8 @@ function carryPass(name, t, s) {
     const end = madd(J[12], fw, -0.03 * s), butt = V(end.x - 2.3 * s, 0.1 * s, end.z + 0.15 * s);
     items = [{ kind: 'log', a: butt, b: end, r: 0.1 * s }];
   }
+  // each bucket hangs from the hand that holds it (bucketHang)
+  if (kind === 'buckets' || kind === 'bucket') items = (kind === 'buckets' ? ['L', 'R'] : ['R']).map((side) => ({ kind: 'bucket', side, ...bucketHang(J, side, s) }));
   return { J, items, contacts };
 }
 function scaleItem(it, s) {
@@ -11332,6 +11556,8 @@ MOVES = {
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
   'carry-stone': { loop: false, carry: 'stone', script: () => carryScript('stone'), fn: (t, s) => carryPass('carry-stone', t, s) },
   'carry-drag': { loop: false, carry: 'drag', script: () => carryScript('drag'), fn: (t, s) => carryPass('carry-drag', t, s) },
+  'carry-buckets': { loop: false, carry: 'buckets', script: () => carryScript('buckets'), fn: (t, s) => carryPass('carry-buckets', t, s) },
+  'carry-bucket': { loop: false, carry: 'bucket', script: () => carryScript('bucket'), fn: (t, s) => carryPass('carry-bucket', t, s) },
   'duck-head': { loop: false, obstacle: HEAD_POLE, script: duckHeadScript, fn: (t, s) => pass('duck-head', t, s) },
   'duck-chest': { loop: false, obstacle: CHEST_POLE, script: duckChestScript, fn: (t, s) => pass('duck-chest', t, s),
     items: (J, t, s) => { const g = J[12]; return [{ kind: 'sack', c: V(g.x - 0.32 * s, 0.13 * s, g.z + 0.02 * s), to: g, r: 0.13 * s }]; } },
@@ -11490,7 +11716,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -13370,6 +13596,8 @@ SHOULDER_LEN = 1.0;
 // Where the hands go for each carry is zmh-anim's (anim-moves.js carryArms); the items are laid out
 // from the joints the pose put there (render.js).
 carryStyle = function carryStyle(c) {
+  // buckets by their bails, one in each hand (or one in the right): zmh-anim's bucket carry, moves v12
+  if (c && c.buckets) return c.buckets.length > 1 ? 'buckets' : 'bucket';
   if (!c || !c.load) return 'none';
   if (c.drag) return 'drag';
   // rope alone is a coil over the shoulder (not drawn): the arms swing free
@@ -19669,6 +19897,7 @@ limbPieces = function limbPieces(isl, t, j) {
 
 
 
+
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
 const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
@@ -20805,6 +21034,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
   // the point it is held by (`at`: a cup's base, a vessel's rim) and its axis (`up`), which turns the
   // mesh's +y: yaw toward the axis's lean, tilt down from upright.
   const vesselIds = { cask: () => matId('cask', () => caskMesh({ seed: 1 })), pot: () => matId('pot', () => potMesh({ seed: 1 })), cup: () => matId('cup', () => cupMesh({ seed: 1 })),
+    bucket: () => matId('bucket', () => bucketMesh({ seed: 1 })),
     still: () => matId('still:cask', () => stillMesh({ rim: STILL_RIM, reach: VESSELS.still.reach, into: 'cask', seed: 1 })), hearth: () => matId('hearth', () => hewnMesh([0.26, STILL_RIM - VESSELS.pot.h, 0.1], 41, 0.12)) };
   const POT_GRIP = potMesh({ seed: 1 }).info.grip[1] - 0.02;   // the bail's top, less the hand's grip on it
   // whether a still task has pot k away from its hearth: until the step that sets it on is done
@@ -20833,11 +21063,56 @@ makeRenderer = function makeRenderer(canvas, isl) {
         const h = r.J[j ? 12 : 8]; put('pot', { x: h.x, y: h.y - POT_GRIP, z: h.z, yaw: s.yaw || 0 });
       });
     });
-    for (const r of rigs) for (const it of (r.work && r.work.items) || []) {
-      if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
-      const u = it.up, base = it.kind === 'cup' ? it.at : { x: it.at.x - u.x * VESSELS.pot.h, y: it.at.y - u.y * VESSELS.pot.h, z: it.at.z - u.z * VESSELS.pot.h };
-      put(it.kind === 'cup' ? 'cup' : 'pot', { x: base.x, y: base.y, z: base.z, ...axis(u) });
-    }
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], st = s && s.task && s.task.steps[s.task.i];
+      for (const it of (r.work && r.work.items) || []) {
+        if (it.kind !== 'cup' && it.kind !== 'vessel') continue;
+        // the vessel a move holds by its rim (zmh-anim's fill and pour): the step's, a pot or a bucket
+        const k = it.kind === 'cup' ? 'cup' : st && st.vessel === 'bucket' ? 'bucket' : 'pot', h = k === 'bucket' ? VESSELS.bucket.h : VESSELS.pot.h;
+        const u = it.up, base = k === 'cup' ? it.at : { x: it.at.x - u.x * h, y: it.at.y - u.y * h, z: it.at.z - u.z * h };
+        put(k, { x: base.x, y: base.y, z: base.z, ...axis(u) });
+      }
+    });
+    buckets(sim, rigs, put);
+  }
+  // The buckets (brain.js § buckets): at home by the cask, put down where they were left, hanging by
+  // their bails from a carrier's hands (zmh-anim's bucketHang), or, while the carrier works one at the
+  // water or the cask, sits or lies, set on the ground at their side; and one being coopered, raised
+  // stave by stave on the tool bench (zmh-materials' bucketMesh made, in twentieths).
+  const MADE_STEPS = 20;
+  const madeId = (q) => matId('bucket:made:' + q, () => bucketMesh({ seed: 1, made: q / MADE_STEPS }));
+  function buckets(sim, rigs, put) {
+    const L = sim.lay, carried = new Set();
+    rigs.forEach((r, i) => {
+      const s = sim.settlers[i], ids = s && s.carry && s.carry.buckets; if (!ids || !r.J) return;
+      const st = s.task && s.task.steps[s.task.i], held = st && r.work && r.work.items && r.work.items.some((it) => it.kind === 'vessel') ? st.bucket : null;
+      const hanging = ['walk', 'run', 'idle', 'pick', 'squat'].includes(s.act);
+      ids.forEach((id, j) => {
+        carried.add(id);
+        if (id === held) return;   // the move holds it
+        if (hanging) {
+          const side = carryStyle(s.carry) === 'bucket' ? 'R' : j ? 'R' : 'L', h = bucketHang(r.J, side, r.s || 1);
+          put('bucket', { x: h.base.x, y: h.base.y, z: h.base.z, yaw: s.yaw || 0 }); return;
+        }
+        const y = s.yaw || 0, sd = j ? 1 : -1, x = s.x - Math.sin(y) * 0.45 * sd, z = s.z + Math.cos(y) * 0.45 * sd;
+        put('bucket', { x, y: heightAt(isl, x, z), z, yaw: y });
+      });
+    });
+    sim.buckets.forEach((b, k) => {
+      if (carried.has(b.id)) return;
+      const p = b.x == null ? L.at(...WATER_AT.bucket(k)) : { x: b.x, z: b.z };
+      put('bucket', { x: p.x, y: heightAt(isl, p.x, p.z), z: p.z, yaw: L.yaw + k * 0.7 });
+    });
+    // the one being coopered stands on the work top in front of its maker (zmh-anim tool use's bench
+    // height), where the hammer and the brace come down
+    sim.settlers.forEach((s, i) => {
+      const T = s.task, st = T && T.kind === 'cooper' && T.steps[T.i], r = rigs[i];
+      if (!st || st.do !== 'work' || !st.cooper || !T.makings || !r) return;
+      const f = Math.min(1, (st.done || 0) / (st.mins * 60)), made = st.cooper[0] + (st.cooper[1] - st.cooper[0]) * f, q = Math.floor(made * MADE_STEPS);
+      if (q / MADE_STEPS < BUCKET_MAKING.staves / VESSELS.bucket.staves) return;   // not a stave up yet
+      const x = s.x + Math.cos(r.yaw) * 0.5, z = s.z + Math.sin(r.yaw) * 0.5;
+      push(MI.dyn, madeId(q), { x, y: heightAt(isl, s.x, s.z) + BENCH_TOP, z, yaw: r.yaw, tilt: 0, scale: 1 }); matCount.water++;
+    });
   }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
@@ -20891,7 +21166,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // what each settler carries (rig.js carryLayout): long logs on the right shoulder, short ones, sticks
     // and stone across the forearms, a log too heavy to lift dragged from the hands
     sim.settlers.forEach((s, i) => {
-      if (!s.carry) return; const r = rigs[i]; if (!r) return;
+      if (!s.carry || s.carry.buckets) return; const r = rigs[i]; if (!r) return;   // buckets: water() draws them
       const a = r.J[8], b = r.J[12], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
       const fx = Math.cos(r.yaw), fz = Math.sin(r.yaw), rx = -fz, rz = fx, sc = r.s || 1;
       if (s.carry.load) {
@@ -21232,6 +21507,7 @@ makeUI = function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
+        else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
           const x = sim.sites.find((q) => q.goal === g && q.path);

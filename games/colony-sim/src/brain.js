@@ -1,12 +1,12 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
-import { nearestPassable } from './nav.js';
+import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
-import { BATHE_FIT, EDGE_FIT, LASH, SWIM, passPlace } from './anim-moves.js';
+import { BATHE_FIT, EDGE_FIT, LASH, POUR, SWIM, passPlace } from './anim-moves.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -149,7 +149,7 @@ function refuse(sim, s, key) {
 function ensureSites(sim) {
   let opened = 0;
   for (const g of sim.goals) {
-    const G = GOALS[g]; if (!G || G.food || G.explore || goalDone(sim, g)) continue;
+    const G = GOALS[g]; if (!G || !G.builds || goalDone(sim, g)) continue;
     if (!goalOpen(sim, g)) continue;
     const have = sim.sites.filter((x) => x.goal === g);
     const want = {}; for (const b of G.builds) want[b] = (want[b] || 0) + 1;
@@ -217,6 +217,8 @@ function shortOf(sim, paths) {
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
   if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
+  // the buckets still to make: a plank and a length of rope each (one being made has taken its own)
+  if (!paths) { const n = bucketsToMake(sim); if (n) { addTo(need, 'plank', n); addTo(need, 'rope', n); } }
   const avail = { ...sim.stock };
   for (const p of sim.piles) addAll(avail, p.load);
   for (const s of sim.settlers) if (s.carry && s.carry.load) addAll(avail, s.carry.load);
@@ -252,6 +254,7 @@ export function leaderTick(sim) {
   offerSteps(sim);
   offerPier(sim);
   offerExplore(sim);
+  offerBuckets(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -309,6 +312,28 @@ function offerPier(sim) {
   say(sim, lead, 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.', 'say');
   event(sim, lead, 'goal', lead.name + ' put a pier with a ladder on the goals board.');
 }
+// Once the pond is known and the tool bench and the crate's saws and planer are there, the leader puts a
+// pair of buckets on the goals board (the CD's phase 2 brief: "Once they find freshwater source, they will
+// build buckets using planks and rope"; the CD, 2026-12-08: "One pair of buckets initially"). Another
+// pair, to TUNE.bucketsMax, once settlers have gone to the pond for water with none to carry it in
+// TUNE.bucketShortN times in TUNE.bucketShortDays days ("if they learn of any reasons they might need
+// more buckets, then the leader might identify this high-level need and add the task").
+function offerBuckets(sim) {
+  const lead = () => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  if (!sim.bucketsOffered && known(sim, 'pond') && built(sim, 'toolbench') && sim.tools.planer) {
+    sim.bucketsOffered = sim.t; sim.bucketsWanted = Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
+    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+    say(sim, lead(), 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.', 'say');
+    event(sim, lead(), 'goal', lead().name + ' put a pair of buckets on the goals board.');
+  }
+  sim.bucketShort = (sim.bucketShort || []).filter((t) => sim.t - t < TUNE.bucketShortDays * DAYS);
+  if (sim.bucketShort.length >= TUNE.bucketShortN && sim.bucketsWanted < TUNE.bucketsMax && sim.buckets.length >= sim.bucketsWanted) {
+    sim.bucketsWanted = Math.min(TUNE.bucketsMax, sim.bucketsWanted + 2); sim.bucketShort = [];
+    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+    say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
+    event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
+  }
+}
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
 const archOn = (sim, s) => !!s && s.role === 'architect' && mealUnits(sim) >= foodTarget(sim) * 0.7;
@@ -345,7 +370,7 @@ export function nextWork(sim, s, o = {}) {
     return 'forage';
   };
   const W = woodWanted(sim, sh), wood = anyWanted(W);
-  const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !goalDone(sim, g));
+  const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !GOALS[g].buckets && !goalDone(sim, g));
   if (allBuilt && s.role !== 'leader' && s.role !== 'hunter' && food < target + 10 && !skip('forage')) {
     if (s.role === 'gatherer' && toolFree(sim, 'spear', s) && h < 17.5 && !skip('fish')) return { kind: 'fish' };
     return { kind: 'forage' };
@@ -354,6 +379,8 @@ export function nextWork(sim, s, o = {}) {
   // water for the cask before anything else on the list (assumed, not decided): the still's pot filled
   // by whoever is free first but the hunter, who is out after food
   if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
+  // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
+  if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
     return pick(
@@ -417,6 +444,7 @@ export function nextWork(sim, s, o = {}) {
     [D && D.type !== 'path', 'deliver'],
     [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
+    [canCooper(sim, s), 'cooper'],
     // and the stone and wood they lack (the pier's large logs are felled by the architects as much as the
     // gatherers: with the architects on a path the pier waited weeks for them)
     [!sh.paths && sh.stone > 0, 'gather'],
@@ -440,7 +468,7 @@ export const LABEL = {
   bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', drink: 'Drink', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 // A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
@@ -534,13 +562,64 @@ export function pondEdge(sim, from) {
   return null;
 }
 // Where a settler would drink now: the pond's bank once it is known, for a settler nearer it than the
-// camp (out that way already: the pond is a long walk from camp until a path is built), and the cask
-// while it holds a cupful; null when there is no water to be had.
+// camp (out that way already: the pond is a long walk from camp until a path is built) or for anyone
+// once the cask is dry (the CD, 2026-12-08: "if they ... desperately need freshwater, then they might
+// choose to go to the pond"), and the cask while it holds a cupful; null when there is no water to be had.
 export function waterFor(sim, s) {
   const cask = caskAt(sim), wet = (sim.water || 0) >= 0.2;
   const pond = known(sim, 'pond') ? sim.isl.pond : null;
-  if (pond && dist(s, pond) < dist(s, cask) && (dist(s, pond) < 150 || !wet)) return 'pond';
+  if (pond && (!wet || (dist(s, pond) < dist(s, cask) && dist(s, pond) < 150))) return 'pond';
   return wet ? 'cask' : null;
+}
+/* ------------------------------ buckets ------------------------------ */
+// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (offerBuckets); pond
+// water is fetched in them only when the camp's state calls for it, "it should be easy enough in general
+// to distill their own water from the beach, so they won't really be fetching fresh water and hauling it
+// back to the beach camp": a thirsty settler at camp whose cask is dry takes them along to the pond (the
+// drink task), and anyone takes them when the stills cannot keep the cask, with no fire to boil on and
+// not enough in it for the camp to drink while someone walks there and back (fetchWanted). The stills
+// stay: the leader takes them down only once he sees buckets doing better, which this camp, a three hour
+// walk from the pond, cannot show (phase 3's camp by the pond, TODO.md).
+export const bucketsToMake = (sim) => (sim.goals.includes('buckets') ? Math.max(0, bucketsWant(sim) - sim.buckets.length - sim.settlers.filter((o) => o.task && o.task.kind === 'cooper' && o.task.makings).length) : 0);
+const canCooper = (sim, s) => bucketsToMake(sim) > 0 && built(sim, 'toolbench') && !!sim.tools.saw && (sim.stock.plank || 0) >= 1 && (sim.stock.rope || 0) >= 1
+  && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'cooper' && bucketsToMake(sim) <= 1);
+// The buckets s may take: not carried, not another's to take, nearest first, two (a hand each)
+export function bucketsFor(sim, s) {
+  const taken = new Set(sim.settlers.filter((o) => o !== s).flatMap((o) => [o.task, ...o.plan].filter((T) => T && T.buckets).flatMap((T) => T.buckets)));
+  const where = (b, k) => (b.x == null ? sim.lay.at(...WATER_AT.bucket(k)) : { x: b.x, z: b.z });
+  return sim.buckets.map((b, k) => ({ b, at: where(b, k) })).filter(({ b }) => !carriedBy(sim, b.id) && !taken.has(b.id))
+    .sort((p, q) => dist(s, p.at) - dist(s, q.at)).slice(0, 2).map(({ b }) => b.id);
+}
+// Whether to fetch pond water now (as work): the pond known, a bucket free, by day, and the stills unable
+// to keep the cask: dry, or no fire to boil on (the campfire not built; when fuel comes in, a fire out)
+// and less in the cask than the camp drinks while a trip there and back is walked, half again.
+export const stillsUp = (sim) => built(sim, 'campfire');
+export function fetchWanted(sim, s) {
+  if (!known(sim, 'pond') || !bucketsFor(sim, s).length) return false;
+  const h = hourOf(sim); if (h < 6 || h >= 18) return false;
+  const w = sim.water || 0;
+  if (w < 0.2) return true;
+  if (stillsUp(sim)) return false;
+  const trip = (2 * 1.3 * dist(caskAt(sim), sim.isl.pond)) / (WALK * HOUR), drink = sim.settlers.length * TUNE.thirstAwake * TUNE.litrePerThirst;
+  return w < drink * trip * 1.5;
+}
+// The steps of a water run: the buckets taken up where they stand (at home by the cask, or where they
+// were put down), carried to the pond's bank, a drink there if wanted, each filled (zmh-anim's fill,
+// made for the water's level), carried home and poured into the cask (pour, made for its mouth: the
+// cask's head, POUR.h), and set down at home.
+function fetchSteps(sim, s, T, S, ids, E, drink) {
+  const lay = sim.lay, home = [], out = [];
+  for (const id of ids) { const b = sim.buckets.find((q) => q.id === id); (b.x == null ? home : out).push(b); }
+  T.label = 'Fetch water from the pond'; T.buckets = ids.slice(); T.keepCarry = true;
+  if (home.length) S.push(go(lay.at(...WATER_AT.pour), home.length > 1 ? 'pick up the buckets' : 'pick up a bucket'), work('pick', 1, 'take them by the bails', { start: 'takeBuckets', ids: home.map((b) => b.id), outdoor: false, meters: [] }));
+  for (const b of out) S.push(go(nearestPassable(sim.nav, b), 'go for the bucket left out'), work('pick', 1, 'take it by the bail', { start: 'takeBuckets', ids: [b.id], outdoor: true, meters: [] }));
+  if (dist(caskAt(sim), E.edge) > 30) S.push(go(E.toward, 'carry the buckets to the pond'));
+  S.push(go(E.edge, 'kneel at the water', { straight: true }));
+  if (drink) S.push(work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
+  for (const id of ids) S.push(work('fill', 2, 'fill a bucket', { bucket: id, vessel: 'bucket', fx: 'fillBucket', face: E.face, water: E.water, outdoor: true, meters: [] }));
+  S.push(go(lay.at(...WATER_AT.pour), 'carry the water home'));
+  for (const id of ids) S.push(work('pour', 1, 'pour a bucket into the cask', { bucket: id, vessel: 'bucket', fx: 'pourBucket', face: caskAt(sim), h: POUR.h, outdoor: false, meters: [] }));
+  S.push(work('squat', 1, 'set the buckets down', { fx: 'setBuckets', outdoor: false, meters: [] }));
 }
 const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
 // The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
@@ -618,10 +697,40 @@ export function makeTask(sim, s, kind, opts = {}) {
       } else if (where === 'pond') {
         const E = pondEdge(sim, s);
         if (!E) return null;
+        // the cask dry and the pond the only water: from camp, take the buckets and bring some home (or,
+        // with none free, note it for the leader: bucketShort)
+        if ((sim.water || 0) < 0.2 && dist(s, caskAt(sim)) < 40) {
+          const ids = bucketsFor(sim, s);
+          if (ids.length) { fetchSteps(sim, s, T, S, ids, E, true); break; }
+          if (sim.buckets.length) sim.bucketShort.push(sim.t);
+        }
         T.label = 'Drink at the pond';
         if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
         S.push(go(E.edge, 'kneel at the water', { straight: true }), work('drinkw', 4, 'drink from the hands', { fx: 'drinkPond', face: E.face, water: E.water, outdoor: true, meters: [] }));
       } else return null;
+      break;
+    }
+    case 'fetch': {
+      // pond water home in the buckets (fetchWanted), a drink at the pond on the way if wanted
+      const E = pondEdge(sim, s), ids = bucketsFor(sim, s);
+      if (!E || !ids.length) return null;
+      fetchSteps(sim, s, T, S, ids, E, s.m.thirst < 80);
+      break;
+    }
+    case 'cooper': {
+      // a bucket coopered at the tool bench (the CD, 2026-12-08: of planks and rope, by the architect):
+      // the plank ripped into staves on the sawhorses (the crate's saw), the staves shaved and hollowed
+      // on the bench (the planer), raised round the base and the rope hoops driven down (the hammer), the
+      // ears bored for the bail (the brace and bit). About an hour and a half a bucket (assumed, not
+      // decided); a half-made bucket is drawn on the bench (render.js, zmh-materials' bucketMesh made)
+      const b = sim.sites.find((q) => q.type === 'toolbench' && q.done); if (!b) return null;
+      const R = lay.right, F = lay.fwd, at = (r, f) => ({ x: b.x + R.x * r + F.x * f, z: b.z + R.z * r + F.z * f });
+      const rip = at(2.0, 0.6), plane = at(-0.35, 0.455), top = at(0.65, 0.455);
+      S.push(go(lay.pile, 'fetch a plank and a length of rope'), work('pick', 1, 'take a plank and some rope', { start: 'takeMakings', outdoor: false, meters: [] }),
+        go(rip, 'carry them to the tool bench'), work('rip', 15, 'rip the plank into staves', { tool: 'saw', attr: 'STR', face: at(3.0, 0.6), outdoor: true }),
+        go(plane, 'step up to the bench'), work('plane', 25, 'shave and hollow the staves', { tool: 'planer', attr: 'DEX', face: top, outdoor: true }),
+        work('build', 40, 'raise the staves and drive the hoops down', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', face: top, outdoor: true, cooper: [0.02, 0.9] }),
+        work('drill', 10, 'bore the ears for the bail', { tool: toolFree(sim, 'brace', s) ? 'brace' : null, optTool: true, attr: 'DEX', face: top, fx: 'makeBucket', outdoor: true, cooper: [0.9, 0.99] }));
       break;
     }
     case 'still': {

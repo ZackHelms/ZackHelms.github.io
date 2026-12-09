@@ -85,7 +85,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   pot, the cup and the still went into zmh-materials' `vessels.mjs`, and `drink`, `drink-water`,
   `fill` and `pour` into zmh-anim's moves v11, first; when the still's cup proved a chore no camp could
   keep up with, the change (a still that drips into a cask) was made upstream too (zmhstudio 07ce829),
-  not in the game. `data.js WATER_AT` only says where the cask, the pot and the drinker stand.
+  not in the game. `data.js WATER_AT` only says where the cask, the pot and the drinker stand. The
+  buckets (2026-12-08) likewise: their carry in each hand (zmh-anim moves v12, made to clear the leg
+  through the walk) and the bucket raised stave by stave (zmh-materials' `bucketMesh({ made })`) went
+  upstream first (zmhstudio 8ba7736); Colony Sim says only when they are made and fetched.
 
 ## Future considerations
 

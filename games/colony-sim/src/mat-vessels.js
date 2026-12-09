@@ -1,13 +1,14 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 07ce829 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
 // vessels.mjs - things that hold water: a coopered bucket and cask, an iron pot, a wooden cup, and a
 // still of a leaf over a pot that turns sea water into drinking water.
 //
-//   bucketMesh({ seed, bail: 'up' | 'down' })   a coopered bucket of planks and rope, ~10 L: staves
-//       round a plank base, two rope hoops, a rope bail through two taller staves (the ears)
+//   bucketMesh({ seed, bail: 'up' | 'down', made })   a coopered bucket of planks and rope, ~10 L:
+//       staves round a plank base, two rope hoops, a rope bail through two taller staves (the ears);
+//       `made` (0-1, default 1) draws it as a cooper raises it (BUCKET_MAKING)
 //   caskMesh({ seed })                          a coopered water cask, ~50 L, iron-hooped, its head on
 //   potMesh({ seed })                           a cast-iron cooking pot on three legs, ~5 L, iron bail
 //   cupMesh({ seed })                           a turned wooden cup, ~0.3 L
@@ -15,6 +16,8 @@
 //       angled over a pot whose rim is `rim` above the ground (the pot is the host's: potMesh), its
 //       tip dripping into a cup `reach` from the pot's centre (the cup too: cupMesh)
 //   litres(kind)                                what a vessel holds, from its own inside profile
+//   waterLevel(kind, litres)                    where water that much stands in it: { y, r }, its
+//       surface's height over the vessel's base and its radius there (a host draws its own surface)
 //   stillFaults(info)                           what is wrong with a still (an empty list: nothing)
 //
 // Every mesh stands on y = 0, centred on the y axis (the still: the pot's centre at the origin and the
@@ -87,8 +90,9 @@ function ring(B, mat, y, r0, r1, a0, a1, cols, up, uOff = 0) {
 // stave its own strip of board (its grain offset, so the joints read), its top end grain; `ears`: the
 // staves at angles 0 and pi run `ear` higher (a bucket's bail goes through them).
 function staves(B, o) {
-  const { n, h, R, wall, seed, ears = 0, rows = 6 } = o, R1 = rng(hash32(seed, 'staves'));
+  const { n, h, R, wall, seed, ears = 0, rows = 6, upTo = n } = o, R1 = rng(hash32(seed, 'staves'));
   for (let i = 0; i < n; i++) {
+    if (i >= upTo) break;   // not yet raised (the staves go up in order, so each keeps its own grain)
     const a0 = (TAU * i) / n, a1 = (TAU * (i + 1)) / n, am = (a0 + a1) / 2;
     const ear = ears && (Math.abs(Math.sin(am)) < Math.sin(Math.PI / n) * 1.01) ? ears : 0;
     const top = h + ear;
@@ -115,16 +119,30 @@ const bucketR = (y) => lerp(VESSELS.bucket.rBase, VESSELS.bucket.rTop, y / VESSE
 const caskR = (y) => { const C = VESSELS.cask, k = (2 * y) / C.h - 1; return C.rBilge - (C.rBilge - C.rHead) * k * k; };
 const ring3 = (r, y, n = 28) => Array.from({ length: n }, (_, i) => [r * Math.cos((TAU * i) / n), y, r * Math.sin((TAU * i) / n)]);
 
+// How a cooper raises a bucket (bucketMesh's `made`, 0-1): the staves stood up one by one round the
+// base to `staves` (each one once made reaches its share), the base set in the croze at `base`, the
+// lower and upper hoops bound on at `hoops`, the bail knotted through the ears at `bail` (assumed: the
+// order of the work, not its times).
+export const BUCKET_MAKING = Object.freeze({ staves: 0.6, base: 0.7, hoops: Object.freeze([0.8, 0.9]), bail: 1 });
 export function bucketMesh(o = {}) {
-  const V = VESSELS.bucket, seed = o.seed ?? 1, bail = o.bail ?? 'up';
+  const V = VESSELS.bucket, seed = o.seed ?? 1, bail = o.bail ?? 'up', made = Math.min(1, Math.max(0, o.made ?? 1)), K = BUCKET_MAKING;
+  const up = Math.min(V.staves, Math.floor((made / K.staves) * V.staves + 1e-9));
   const B = new MeshBuilder();
-  staves(B, { n: V.staves, h: V.h, R: bucketR, wall: V.wall, seed, ears: V.ear });
+  staves(B, { n: V.staves, h: V.h, R: bucketR, wall: V.wall, seed, ears: V.ear, upTo: up });
   // the base: a disc of plank set in the croze, its top V.base up
-  ring(B, 'sawn', V.base, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, 1, 0.3);
-  ring(B, 'sawn', V.base - 0.018, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, -1, 0.6);
-  const body = B.build(['sawn', 'endgrain']);
+  if (made >= K.base) {
+    ring(B, 'sawn', V.base, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, 1, 0.3);
+    ring(B, 'sawn', V.base - 0.018, 0, bucketR(V.base) - V.wall + 0.002, 0, TAU, V.staves, -1, 0.6);
+  }
+  const parts = up ? [B.build(['sawn', 'endgrain'])] : [];
   // the hoops: rope bound round the staves, lying on them
-  const parts = [body, ...V.hoops.map((y) => ropeMesh(ring3(bucketR(y) + ROPE.radius, y), { closed: true }))];
+  V.hoops.forEach((y, i) => { if (made >= K.hoops[i]) parts.push(ropeMesh(ring3(bucketR(y) + ROPE.radius, y), { closed: true })); });
+  const done = made >= K.bail;
+  if (!done) {
+    const M = parts.length ? mergeMeshes(parts) : null;
+    if (M) M.info = { kind: 'bucket', made, staves: up, base: made >= K.base, hoops: K.hoops.filter((k) => made >= k).length, bail: null, litres: 0, h: V.h, rim: { y: V.h, r: V.rTop }, mouth: null, grip: null };
+    return M;
+  }
   // the bail: through the ears (+x and -x, just under their tops), up over the middle (or down on the rim)
   const ey = V.h + V.ear - 0.02, ex = bucketR(V.h) + 0.004, path = [];
   for (let i = 0; i <= 16; i++) {
@@ -133,7 +151,7 @@ export function bucketMesh(o = {}) {
   }
   parts.push(ropeMesh([[-ex - 0.012, ey, 0], ...path, [ex + 0.012, ey, 0]], { radius: ROPE.radius * 0.9 }));
   const M = mergeMeshes(parts);
-  M.info = { kind: 'bucket', litres: litres('bucket'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], grip: bail === 'up' ? [0, ey + V.bail, 0] : null, bail };
+  M.info = { kind: 'bucket', made: 1, staves: V.staves, base: true, hoops: V.hoops.length, litres: litres('bucket'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], grip: bail === 'up' ? [0, ey + V.bail, 0] : null, bail };
   return M;
 }
 
@@ -201,13 +219,26 @@ export function cupMesh(o = {}) {
   return M;
 }
 
-// What each vessel holds, from its own inside profile (to its rim; a host fills it a little short).
-export function litres(kind) {
-  if (kind === 'bucket') { const V = VESSELS.bucket; return volume([0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; })); }
-  if (kind === 'cask') { const V = VESSELS.cask; return volume(Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; })); }
-  if (kind === 'pot') return volume(potInner());
-  if (kind === 'cup') return volume(cupInner());
+// A vessel's inside, [r, y] from its floor up to its rim (the inner radius).
+function inside(kind) {
+  if (kind === 'bucket') { const V = VESSELS.bucket; return [0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; }); }
+  if (kind === 'cask') { const V = VESSELS.cask; return Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; }); }
+  if (kind === 'pot') return potInner();
+  if (kind === 'cup') return cupInner();
   throw new Error(`zmh-materials: no vessel '${kind}'`);
+}
+// What each vessel holds, from its own inside profile (to its rim; a host fills it a little short).
+export function litres(kind) { return volume(inside(kind)); }
+// Where `L` litres stand in a vessel upright on the ground: { y, r }, the surface's height over the
+// vessel's base (y = 0 of its mesh) and its radius there; L at most what it holds (litres), 0 its floor.
+export function waterLevel(kind, L) {
+  const P = inside(kind), full = volume(P), want = Math.min(full, Math.max(0, L));
+  const rAt = (y) => { for (let i = 0; i + 1 < P.length; i++) if (y <= P[i + 1][1] || i + 2 === P.length) return lerp(P[i][0], P[i + 1][0], (y - P[i][1]) / (P[i + 1][1] - P[i][1] || 1)); return P[0][0]; };
+  const upTo = (y) => volume(P.filter((q) => q[1] < y).concat([[rAt(y), y]]));
+  let lo = P[0][1], hi = P[P.length - 1][1];
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (upTo(m) < want) lo = m; else hi = m; }
+  const y = want <= 0 ? P[0][1] : (lo + hi) / 2;
+  return { y, r: rAt(y) };
 }
 
 /* ------------------------------ the still ------------------------------ */

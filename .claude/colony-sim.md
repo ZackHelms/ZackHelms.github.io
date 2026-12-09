@@ -484,10 +484,10 @@ listed under § Calls made while building.
 | `src/anim-prims.js`, `src/anim-figure.js`, `src/anim-shapes.js`, `src/anim-skinned.js`, `src/anim-skin-gpu.js` | **vendored, do not edit**: the zmh-anim kit's appearance modules (`prims.mjs`, `figure.mjs`, `body-shapes.mjs`, `body-skinned.mjs`, `skin-gpu.mjs`), each with a header naming the zmhstudio commit (ace70e4). Same update rule as `anim-rig.js`; they must stay after it in `build.mjs`'s ORDER, because they destructure its `vec` when they load |
 | `src/anim-tooluse.js` | **vendored, do not edit**: zmh-anim's `tooluse.mjs` (v2: drill, till, rake and tamp added), a figure using hand tools (`toolUse(act, t, s, { bare })`, `ACTS`, `TOOL_GRIPS`). Same update rule; after `anim-rig.js` in ORDER |
 | `src/anim-gait.js` | **vendored, do not edit**: zmh-anim's `gait.mjs` (59c5b96), the locomotion (`createGait`, `advanceGait`, `gaitPose`, `teleportGait`, `plantFoot`): the drawn root, facing, gait clock, feet, pelvis and lean, in motion time with the sliding cycle above 4x. Transcribed from this game's own `rig.js` at f99d1b6 and put back 2026-12-06. Same update rule; after `anim-moves.js` in ORDER |
-| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 11, 470c536), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
+| `src/anim-moves.js` | **vendored, do not edit**: zmh-anim's `moves.mjs` (version 12, 8ba7736), whole-body moves (`move(name, t, s)`, `MOVES`): the stationary acts' poses, and the arms a gait can wear (`carryArms`, `setDownArms`). After `anim-tooluse.js` in ORDER (it imports `track` from it) |
 | `src/handtools.js`, `src/handtools-mesh.js` | **vendored, do not edit**: zmh-3d's hand-tool kit (`handtools/lib/handtools.mjs`, `mesh.mjs`; v2): the axe, pick, hammer, knife, spear and puck, and the brace, tiller, rake and tamper, as meshes at real size (`toolMesh`, `TOOL_MATERIALS`, `toolInfo`). Copied by `tools/vendor-handtools.mjs` (the header names the commit); `handtools-mesh.js` before `handtools.js` in ORDER |
 | `src/flora-*.js` (16 files) | **vendored, do not edit**: zmh-flora's `lib/*.mjs` (9eaa9e1), the foliage kit: trees, the currant and grass grown at real size, their maps, wind, the LOD ladder and impostor bakes, and `createFloraGL`. Copied by `node games/colony-sim/tools/vendor-flora.mjs <zmhstudio checkout>`, which writes the header (commit and the `./x.mjs` -> `./flora-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. `build.mjs` keeps them together in `FLORA_KIT` (see § The plants) in the order of its `FLORA` list |
-| `src/mat-*.js` (14 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (07ce829), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, rope (`mat-rope.js`: `ropeMesh`, `lashPath`/`lashMesh`, `coilMesh`), vessels and the still (`mat-vessels.js`, 2026-12-08: `caskMesh`, `potMesh`, `cupMesh`, `bucketMesh`, `stillMesh`, `stillFaults`), the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
+| `src/mat-*.js` (14 files) | **vendored, do not edit**: zmh-materials' `lib/*.mjs` (8ba7736), the materials kit: texture maps drawn in code at real size, logs, stumps, rocks by size class, rough-hewn building stone (`hewnMesh`), camp buildings as ordered parts, rope (`mat-rope.js`: `ropeMesh`, `lashPath`/`lashMesh`, `coilMesh`), vessels and the still (`mat-vessels.js`, 2026-12-08: `caskMesh`, `potMesh`, `cupMesh`, `bucketMesh`, `stillMesh`, `stillFaults`; 2026-12-08 for 7b: `bucketMesh({ made })`, `BUCKET_MAKING`, `waterLevel`), the ground's six-layer splat (`groundMaps`, `GROUND_GLSL`) and `createMaterialsGL`. Copied by `node games/colony-sim/tools/vendor-materials.mjs <zmhstudio checkout>` (same header and refusal as the flora tool). `build.mjs` scopes them in `MAT_KIT` (their names collide with the flora kit's) in the order of its `MAT` list and hoists only what render.js imports |
 | `src/flora-host.js` | Colony Sim's own: `FLORA_JOBS` (which plants the island grows), `floraBuild(job)` (one plant down its ladder, as plain data), `startFlora` (grow them in a Web Worker made from the bundle, or on the main thread where none can be made) |
 | `src/bodies.js` | a founder's look -> the kit's look (`look.body` names a library preset; colours and height from Colony Sim's look), built skins cached per look, `buildNextSkin` (one per call) and `skinOf` |
 | `src/render.js` | WebGL2: terrain mesh splatted with zmh-materials' ground (`FS_TERRAIN` over `GROUND_GLSL`), sea/pond/river/falls, zmh-materials meshes (rocks, stumps, loose stones, buildings by progress, logs and stones waiting, stacked, dropped or carried; `matsFor`, `buildParts`), instanced boxes (what is left: food baskets, traps, the bench's tools, workBoxes, carried food, the boxes before the plants are grown), skinned bodies (`VS_SKIN` over the kit's `SKIN_GLSL`, one VAO per skin), instanced capsules (until a skin is built), the hand tools (`VS_TOOL`: zmh-3d's mesh placed by its frame, one VAO per tool), zmh-sky's sky pass (`createSky`) lighting the scene from its sun, moon and ambient, the plants (zmh-flora's `createFloraGL` under `FLORA_LIGHT`; `floraFor`, `grassCells`), firelight, blob shadows and the selection ring; orbit/pan/zoom/flyTo, `project`, `pickGround` |
@@ -1746,6 +1746,79 @@ for fresh water"; at 0, a collapse (the default); "full to empty in 2 days".
   pot before the call's crate and two after, both in one trip and nobody else going; a fill only when
   it fits, counting a pot on the fire and one on its way up; both pots on the fire after two fills; an
   old save, a bad one refused, a save mid-boil that plays on identically), each row negative-tested.
+
+### Buckets (2026-12-08)
+Step 7b. The CD's answers (2026-12-08), verbatim where they set a rule:
+- Fetching: "something that I would prefer to be emergent or based on lessons learned or based on
+  whatever the current state is ... if they have discovered the pond and for some reason don't have
+  any firewood, but they desperately need freshwater, then they might choose to go to the pond to get
+  freshwater directly for drinking, and they might each carry buckets to bring freshwater back to the
+  beach camp ... My expectation is that it should be easy enough in general to distill their own water
+  from the beach, so they won't really be fetching fresh water and hauling it back to the beach camp,
+  unless they discover some more efficient way of making this happen later".
+- How many: "One pair of buckets initially, but if they learn of any reasons they might need more
+  buckets, then the leader might identify this high-level need and add the task".
+- The stills: "Based on how things are going, and how the leader observes things going in terms of
+  efficiency, then the leader might create a task to deconstruct the distilling stations. Until that
+  observation has been made by the leader, then it makes sense that the leader would just leave them".
+- Earlier: coopered, "A bucket in each hand", the architect makes them and anyone fetches.
+
+What was built:
+- **Upstream first** (ADR 0001, zmhstudio 8ba7736): zmh-anim moves v12's `carry-buckets` and
+  `carry-bucket` (`BUCKET_HANG`, `bucketHang`; the bucket hangs from the bail in the palm, 0.35 m out
+  so it clears the leg through the walk), and zmh-materials' `bucketMesh({ made })` (`BUCKET_MAKING`:
+  staves, base, hoops, bail) and `waterLevel(kind, litres)`.
+- **The goal** (`GOALS.buckets`, `brain.js offerBuckets`): not on the board at first. The leader puts
+  a pair there once the pond is known, the tool bench is built and the crate's planer has landed
+  (`sim.bucketsOffered`, `sim.bucketsWanted`; `sim.js bucketsWant` gives a first pair to a goal put on
+  the board by hand). Done when the camp has as many as are wanted. It does not hold back the
+  late-game foraging the other goals do (`allBuilt` skips it).
+- **Coopering** (task `cooper`, the architect's pick after rope): one bucket a sitting, about an hour
+  and a half: a plank and a length of rope from the stack (`takeMakings`; `T.makings`), ripped into
+  staves on the sawhorses (saw), shaved and hollowed on the bench (planer), raised and hooped (hammer),
+  the ears bored (brace), `makeBucket`. Broken off, its plank and rope go back on the stack
+  (`releaseTask`). The shortfall counts the buckets still to make, a plank and a rope each.
+- **Fetching** (`brain.js § buckets`, task `fetch`; `fetchSteps`): the buckets taken where they stand
+  (`bucketsFor`: not carried, not claimed by another's run, nearest two), carried by the bails
+  (`s.carry.buckets`, `T.buckets`, `T.keepCarry`), a drink at the pond if wanted, each filled with
+  `fill` (10 L, `TUNE.bucketL`; 12.7 to the rim), carried home, each poured into the cask with `pour`
+  (only what fits; the rest stays in the bucket), and set down by the cask (`WATER_AT.bucket(k)`). When:
+  - a thirsty settler at camp whose cask is dry (`waterFor` now sends anyone to the pond then) takes
+    the buckets along (`drink` task);
+  - as work (`fetchWanted`), by day, when the stills cannot keep the cask: dry, or no fire to boil on
+    (the campfire not built; a fire that goes out, once fuel comes) and less in the cask than the camp
+    drinks during a round trip, half again.
+  A run put off by a need keeps the buckets in hand and goes on afterwards; a run given up puts them
+  down where the carrier stands, and the next run goes out for them.
+- **The leader's observation** (`sim.bucketShort`): each time someone at camp goes to the pond for a
+  dry-cask drink with no bucket free, it is noted; two within `TUNE.bucketShortDays` (3) and the leader
+  asks for another pair (to `TUNE.bucketsMax`, 8) and says so.
+- **The stills stay.** Taking them down waits for the leader to see buckets doing better, which this
+  camp, a three-hour walk from the pond, cannot show; it belongs with phase 3's camp by the pond
+  (TODO.md § Colony Sim).
+- **Drawn** (`render.js buckets`): two by the cask's pour spot, one either side; hanging from the hands
+  of a carrier walking, standing, picking up or setting down (`bucketHang` on the rig's joints, the
+  `buckets`/`bucket` carry in `rig.js carryStyle`); on the ground beside one who sits, lies or works;
+  the one being filled or poured held by the move (`st.vessel === 'bucket'`); one being coopered raised
+  on the work top in front of its maker in twentieths of `made` (first placed by the camp's frame at
+  the bench, where the screenshot showed it hidden: the bench's own frame is not the camp's). A
+  carry of buckets draws no food box (the screenshot caught that too: `buildDynamic`'s carried-thing
+  pass drew a box for any carry it did not know). No water surface yet: the materials kit has no water material
+  (zmhstudio TODO).
+- **Measured** (soak, seeds 1-6 to day 70, against 0783277): every seed makes its pair; phase 1 ends
+  on the same day; failed tasks 164-223 against 163-217 (chaos, as the harden log says), none of them
+  coopering or fetching; the cask never dry and never under 23 L, so **no water run happens in an
+  ordinary game**, which is what the CD expected. `run.mjs` 30/30.
+- **Assumed, not decided**: a bucket of one plank and one rope; about an hour and a half a bucket;
+  filled to 10 L; a pair more at a time, to 8; two short trips in 3 days as the observation; fetching
+  only by day; the run's trigger (dry, or no fire and less than a round trip's drinking, half again);
+  the buckets kept by the cask; the bucket's 0.35 m hang out from the hip.
+- **Tests**: `test-sim.mjs` section `buckets` (19 rows: the offer and when not; coopering, its stock,
+  a bucket broken off half made, none with no plank, none past the pair; when to fetch and when not;
+  a whole run with both hands, one bucket with one hand, a near-full cask, a run put off and one
+  given up, claimed buckets; a dry-cask drink that brings water home; the leader's another pair, and
+  not a week apart or past 8; an old save, bad saves, a save mid-run), each rule negative-tested
+  (`negtest.sh`); a dead restore default the break could not fail was removed.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

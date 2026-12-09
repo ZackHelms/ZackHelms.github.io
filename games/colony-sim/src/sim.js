@@ -92,6 +92,10 @@ export function createSim(seed, opts = {}) {
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
     water: TUNE.startWater,   // litres in the cask by the fire (brain.js caskAt), landed with the founders
     still: { sea: [0, 0] },    // the stills at the fire: sea water in each pot (stillTick; the second's pot comes in the call's crate)
+    // the buckets the architect has made (brain.js § buckets): each { id, water (litres), x, z } (x and z
+    // null: at home by the cask; a bucket carried is in its carrier's carry.buckets); how many the camp
+    // wants (the leader's goal); and when someone went to the pond for water with none to carry it in
+    buckets: [], bucketsWanted: 0, bucketShort: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -139,6 +143,7 @@ export function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
+  if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -650,12 +655,22 @@ function maybeInjure(sim, s, st, dt) {
 
 export function dropCarry(sim, s) {
   if (!s.carry) return;
-  if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
+  if (s.carry.buckets) setBucketsDown(sim, s, s.x, s.z);   // buckets put down where they are, water and all
+  else if (s.carry.food) addFood(sim, s.carry.item, s.carry.n);
   else if (countOf(s.carry.load)) sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: s.carry.load });
   s.carry = null;
 }
 
+// how many buckets the camp wants: the leader's count, or a first pair for a goal put on the board by hand
+export const bucketsWant = (sim) => Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
+// who carries bucket id, or null
+export const carriedBy = (sim, id) => sim.settlers.find((q) => q.carry && q.carry.buckets && q.carry.buckets.includes(id)) || null;
+function setBucketsDown(sim, s, x, z) {
+  for (const id of s.carry.buckets) { const b = sim.buckets.find((q) => q.id === id); if (b) { b.x = x; b.z = z; } }
+  s.carry = null;
+}
 function releaseTask(sim, s, T) {
+  if (T && T.makings) { addTo(sim.stock, 'plank', 1); addTo(sim.stock, 'rope', 1); T.makings = false; }   // a bucket left half made: its plank and rope back on the stack
   if (!T) return;
   if (T.horses) { sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: T.horses }); T.horses = null; }   // a log left on the sawhorses
   for (const k in sim.tools) if (sim.tools[k].by === s.id) sim.tools[k].by = null;
@@ -771,6 +786,32 @@ export const FX = {
   drinkCask(sim, s) { drinkFrom(sim, s); },
   drinkPond(sim, s) { s.m.thirst = 100; s.drankAt = sim.t; },
   potOn(sim, s, st) { sim.still.sea[st.pot ?? 0] = TUNE.potL; say(sim, s, 'Sea water on to boil. The leaf catches the steam.', 'say'); },
+  // buckets (brain.js § buckets): a plank and a length of rope taken from the stack to cooper one at the
+  // tool bench; the bucket made; taken up by the bail, filled at the pond, poured into the cask and set
+  // down at home
+  takeMakings(sim, s, st, T) {
+    if (!((sim.stock.plank || 0) >= 1 && (sim.stock.rope || 0) >= 1)) return false;
+    addTo(sim.stock, 'plank', -1); addTo(sim.stock, 'rope', -1); if (T) T.makings = true;
+  },
+  makeBucket(sim, s, st, T) {
+    if (T && !T.makings) return false;   // broken off and resumed: its plank and rope went back on the stack
+    if (T) T.makings = false;
+    sim.buckets.push({ id: sim.nextId++, water: 0, x: null, z: null }); s.stats.buckets = (s.stats.buckets || 0) + 1;
+    event(sim, s, 'bucket', s.name + ' finished a bucket (' + sim.buckets.length + ' now).');
+  },
+  takeBuckets(sim, s, st) {
+    const ids = (st.ids || []).filter((id) => { const b = sim.buckets.find((q) => q.id === id); return b && !carriedBy(sim, id); });
+    if (!ids.length) return false;
+    for (const id of ids) { const b = sim.buckets.find((q) => q.id === id); b.x = null; b.z = null; }
+    s.carry = { buckets: [...((s.carry && s.carry.buckets) || []), ...ids] };
+  },
+  fillBucket(sim, s, st) { const b = sim.buckets.find((q) => q.id === st.bucket); if (b) b.water = TUNE.bucketL; },
+  pourBucket(sim, s, st) {
+    const b = sim.buckets.find((q) => q.id === st.bucket); if (!b) return;
+    const k = Math.min(b.water, TUNE.caskL - (sim.water || 0));
+    sim.water = (sim.water || 0) + k; b.water -= k; sim.fetched = (sim.fetched || 0) + k;
+  },
+  setBuckets(sim, s) { setBucketsDown(sim, s, null, null); },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
   bathe(sim, s, st) {
@@ -1449,11 +1490,15 @@ export function validateSnap(o) {
     for (const id of B.aboard) { const s = o.settlers.find((x) => x && x.id === id); if (!s || !s.aboard || !Number.isInteger(s.aboard.seat) || !SEATS[s.aboard.seat] || (s.aboard.m != null && !Number.isFinite(s.aboard.m))) bad('boat passenger'); }
   }
   if (o.water != null && !(Number.isFinite(o.water) && o.water >= 0)) bad('water');
+  if (o.buckets != null && !(Array.isArray(o.buckets) && o.buckets.every((b) => b && Number.isInteger(b.id) && Number.isFinite(b.water) && b.water >= 0 && b.water <= TUNE.bucketL && (b.x === null ? b.z === null : Number.isFinite(b.x) && Number.isFinite(b.z))))) bad('buckets');
+  if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
+  if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
   for (const s of o.settlers) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
+    if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
@@ -1490,6 +1535,7 @@ export function restore(snap) {
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed
   if (!('water' in snap)) { sim.water = TUNE.startWater; sim.still = { sea: [0, 0] }; for (const s of sim.settlers) s.m.thirst = 85; }
+  // (a save from before buckets keeps createSim's: none made, none wanted)
   // a save whose crate came ashore before it held the pier and path tools: they were in it after all
   // (assumed, not decided: no second trip for them)
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };

@@ -52,6 +52,12 @@ export const TUNE = {
   thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
   litrePerThirst: 0.05, caskL: 50, startWater: 30,
   stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
+  // Buckets (phase 2 step 7b; the CD, 2026-12-08: coopered of planks and rope by the architect, one in
+  // each hand, anyone fetches; "one pair of buckets initially", more when the leader sees a need; pond
+  // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
+  // not decided: a bucket of one plank and one length of rope, filled to 10 L (12.7 to the rim), more
+  // buckets a pair at a time to 8 when two trips to the pond in 3 days had none to carry.
+  bucketL: 10, bucketsFirst: 2, bucketsMax: 8, bucketShortN: 2, bucketShortDays: 3,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -60,10 +66,12 @@ export const TUNE = {
 // the line to the fire, so both leaves drip into the one cask (the second pot comes in the call's
 // crate: brain.js potsOf); where the one filling a pot squats to set it on, beside it on the side away
 // from the other; and where a settler stands to drink, on the cask's far side from the stills
-// (standing by the cask's near side put them through the leaf).
+// (standing by the cask's near side put them through the leaf); where one pours a bucket into it, the
+// cask's mouth zmh-anim's POUR.ahead in front; and where the buckets stand, a pair either side of that.
 const CASK_AT = [0, -1.57], POT_ARC = 0.4, STILL_REACH = 0.72;
 const potAt = (k) => [k * STILL_REACH * Math.sin(POT_ARC), CASK_AT[1] + STILL_REACH * Math.cos(POT_ARC)];
-export const WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2] };
+export const WATER_AT = { cask: CASK_AT, pots: [potAt(1), potAt(-1)], tends: [[1, potAt(1)[1]], [-1, potAt(-1)[1]]], drink: [0, -2.2], pour: [0, CASK_AT[1] - 0.45],
+  bucket: (k) => [(k & 1 ? 1 : -1) * (0.42 + 0.34 * (k >> 1)), CASK_AT[1] - 0.42] };
 export const STILL_RIM = 0.45;
 
 // look.body names the zmh-anim library preset each founder's skinned body is built from
@@ -215,6 +223,11 @@ export const GOALS = {
   // phase 2 brief: explore for the points of interest, fresh water and three patches of fruit);
   // done when all four are known (patches.js POIS)
   explore: { label: 'Explore the island', explore: true, prereq: [] },
+  // not on the board at first: the leader puts it there once the pond is known and the tool bench and the
+  // crate's saw and planer are there (the CD's phase 2 brief: "Once they find freshwater source, they
+  // will build buckets using planks and rope"), a pair; and again, a pair more, when a need is seen;
+  // done when the camp has the buckets wanted (sim.bucketsWanted)
+  buckets: { label: 'Buckets', buckets: true, prereq: ['toolbench'] },
   // not on the board at first: the leader puts each there once its point of interest is known and the
   // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
   // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)

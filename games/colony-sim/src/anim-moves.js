@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 470c536 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 11;   // 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 12;   // 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -649,6 +649,22 @@ export const SH_U = 0.427, SH_R = 0.18, ARM_U = 0.28, ARM_F = 0.3;
 // Where the passes' one shoulder log lies: its centre f forward and r right of the right shoulder joint,
 // its top this high above it (metres at scale 1).
 export const SHOULDER_LOAD = Object.freeze({ f: 0.12, r: 0, top: 0.13 + 0.06 });
+// Buckets carried by their bails, one in each hand ('buckets') or one in the right ('bucket'): the arms
+// hang out from the sides, the wrists `drop` under the pelvis and `out` from its middle, so a
+// bucket hanging from the hand clears the leg all through the walk (by 2 cm with a 7 cm leg: 0.30 out
+// put it 3 cm into the thigh, tests/carry.test.mjs). The bucket they are made for is
+// zmh-materials' (VESSELS.bucket, ~10 L; its test checks these agree): r its widest radius (the rim),
+// bail the height of its bail's top over its base. The bail sits in the palm, `palm` on from the wrist
+// along the hand (bucketHang). Metres at scale 1; assumed, not measured on people.
+export const BUCKET_HANG = Object.freeze({ r: 0.152, bail: 0.515, out: 0.35, drop: 0.1, fw: 0.02, palm: 0.06 });
+// Where a bucket hangs from a posed hand (J from buildPose; side 'L' or 'R'): grip, the bail's top in
+// the palm, and base, the middle of its base straight under it (a full bucket hangs plumb). A host puts
+// its bucket mesh's grip there.
+export function bucketHang(J, side, s = 1) {
+  const w = J[side === 'L' ? 7 : 11], h = J[side === 'L' ? 8 : 12], d = sub(h, w), l = vlen(d) || 1;
+  const grip = madd(w, d, BUCKET_HANG.palm * s / l);
+  return { grip, base: madd(grip, UP, -BUCKET_HANG.bail * s), up: UP };
+}
 // The hands of a carry, in any frame: pel the pelvis, fw forward and rt right (unit vectors), s the
 // scale, and for 'shoulder' where the load lies (SHOULDER_LOAD's fields; a host passes its own pile).
 // Returns per side the grip (gL / gR, or null for a free arm), how firmly it is held (wL / wR, 0 or 1),
@@ -669,6 +685,13 @@ export function carryGrips(kind, pel, fw, rt, s = 1, load = SHOULDER_LOAD) {
   } else if (kind === 'drag') {
     // the right hand low behind the hip on the log's end, the arm straight; the body leans into it
     G.wR = 1; G.gR = madd(madd(madd(pel, fw, -0.32 * s), UP, -0.22 * s), rt, 0.24 * s); G.cR = 0.9; G.lean = 0.22; G.headPitch = 0.1;
+  } else if (kind === 'buckets' || kind === 'bucket') {
+    // a bucket hanging from each hand (or the right): the wrists down at the sides and out past the
+    // thighs, the hands closed on the bails, the elbows out and a little back
+    for (const [side, sg] of kind === 'buckets' ? [['L', -1], ['R', 1]] : [['R', 1]]) {
+      G['w' + side] = 1; G['g' + side] = madd(madd(madd(pel, UP, -BUCKET_HANG.drop * s), fw, BUCKET_HANG.fw * s), rt, sg * BUCKET_HANG.out * s); G['c' + side] = 0.9;
+      G['pole' + side] = madd(mul(fw, -0.3), rt, sg);
+    }
   } else throw new TypeError('carryGrips: no carry called ' + kind);
   return G;
 }
@@ -713,6 +736,8 @@ function carryPass(name, t, s) {
     const end = madd(J[12], fw, -0.03 * s), butt = V(end.x - 2.3 * s, 0.1 * s, end.z + 0.15 * s);
     items = [{ kind: 'log', a: butt, b: end, r: 0.1 * s }];
   }
+  // each bucket hangs from the hand that holds it (bucketHang)
+  if (kind === 'buckets' || kind === 'bucket') items = (kind === 'buckets' ? ['L', 'R'] : ['R']).map((side) => ({ kind: 'bucket', side, ...bucketHang(J, side, s) }));
   return { J, items, contacts };
 }
 function scaleItem(it, s) {
@@ -1552,6 +1577,8 @@ export const MOVES = {
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
   'carry-stone': { loop: false, carry: 'stone', script: () => carryScript('stone'), fn: (t, s) => carryPass('carry-stone', t, s) },
   'carry-drag': { loop: false, carry: 'drag', script: () => carryScript('drag'), fn: (t, s) => carryPass('carry-drag', t, s) },
+  'carry-buckets': { loop: false, carry: 'buckets', script: () => carryScript('buckets'), fn: (t, s) => carryPass('carry-buckets', t, s) },
+  'carry-bucket': { loop: false, carry: 'bucket', script: () => carryScript('bucket'), fn: (t, s) => carryPass('carry-bucket', t, s) },
   'duck-head': { loop: false, obstacle: HEAD_POLE, script: duckHeadScript, fn: (t, s) => pass('duck-head', t, s) },
   'duck-chest': { loop: false, obstacle: CHEST_POLE, script: duckChestScript, fn: (t, s) => pass('duck-chest', t, s),
     items: (J, t, s) => { const g = J[12]; return [{ kind: 'sack', c: V(g.x - 0.32 * s, 0.13 * s, g.z + 0.02 * s), to: g, r: 0.13 * s }]; } },

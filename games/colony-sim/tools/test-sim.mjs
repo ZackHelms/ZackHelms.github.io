@@ -2082,6 +2082,152 @@ section('water', async () => {
   }
   function I0(o, s) { return o.isl ? (o.isl.heightAt ? o.isl.heightAt(s.x, s.z) : HT(o.isl, s.x, s.z)) : 0; }
 });
+section('buckets', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), R = await import('../src/rig.js'), T = D.TUNE;
+  // a camp with its fire and tool bench built, the crate's tools ashore, food in store, everyone content
+  const camp = (seed, o2 = {}) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    o.t = Math.floor(o.t / 86400) * 86400 + 7 * 3600;
+    o.goals = []; o.water = T.caskL;   // no building under way to take the rope, the stills with nothing to do
+    if (o2.pond !== false) o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    return o;
+  };
+  const home = (o, n) => { for (let i = 0; i < n; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null }); };
+  // the leader's offer: a pair once the pond is known and the bench and the crate's tools are there
+  {
+    const o = camp(1), n = camp(1, { pond: false });
+    BR.leaderTick(o); BR.leaderTick(n);
+    const said = o.bubbles.concat(o.events).some((e) => /pair of buckets/.test(e.text));
+    check('the leader puts a pair of buckets on the goals board once the pond is known and the tool bench and the crate are there (and not before the pond is found)',
+      o.goals.includes('buckets') && o.bucketsWanted === T.bucketsFirst && said && !n.goals.includes('buckets') && n.bucketsWanted === 0, JSON.stringify({ g: o.goals, w: o.bucketsWanted, ng: n.goals }));
+    const w = camp(1); delete w.tools.planer; BR.leaderTick(w);
+    check('…and not before the crate has brought the planer', !w.goals.includes('buckets'));
+  }
+  // the architect coopers one at the bench, from one plank and one length of rope off the stack
+  {
+    const o = camp(2); o.goals.push('buckets'); o.bucketsWanted = 2; o.stock.plank = 3; o.stock.rope = 3;
+    const a = o.settlers.find((q) => q.role === 'architect');
+    const w = BR.nextWork(o, a);
+    S.assignTask(o, a, 'cooper', { pinned: true });
+    let n = 0, made = 0, took = null;   // the stock read as the plank and rope are taken (others' builds draw on it too)
+    while (a.task && a.task.kind === 'cooper' && n++ < 20000) { S.step(o); if (a.task && a.task.makings) { made++; took = took || { p: o.stock.plank || 0, r: o.stock.rope || 0 }; } }
+    check('the architect picks coopering when a bucket is wanted and there is a plank and rope, and makes one at the tool bench from one plank and one length of rope (' + (n * S.TICK / 60).toFixed(0) + ' min)',
+      w && w.kind === 'cooper' && o.buckets.length === 1 && took && took.p === 2 && took.r === 2 && made > 0 && n < 20000, JSON.stringify({ w, b: o.buckets.length, took, n }));
+    // broken off half made: the plank and rope go back on the stack, and the bucket is not made
+    const b = camp(2); b.goals.push('buckets'); b.bucketsWanted = 2; b.stock.plank = 1; b.stock.rope = 1;
+    const a2 = b.settlers.find((q) => q.role === 'architect');
+    S.assignTask(b, a2, 'cooper', { pinned: true });
+    let m = 0; while (!(a2.task && a2.task.makings && a2.act === 'plane') && m++ < 20000) S.step(b);
+    const mid = { p: b.stock.plank || 0, r: b.stock.rope || 0 };
+    S.assignTask(b, a2, 'idle', { pinned: true });
+    check('…and a bucket broken off half made puts its plank and rope back on the stack', mid.p === 0 && mid.r === 0 && b.stock.plank === 1 && b.stock.rope === 1 && b.buckets.length === 0, JSON.stringify({ mid, st: b.stock }));
+    const c = camp(2); c.goals.push('buckets'); c.bucketsWanted = 2; c.stock.plank = 0; c.stock.rope = 4;
+    const a3 = c.settlers.find((q) => q.role === 'architect'), w3 = BR.nextWork(c, a3);
+    check('…and with no plank on the stack the architect does not start one (the shortfall asks for planks instead)', !(w3 && w3.kind === 'cooper') && (BR.shortfall ? (BR.shortfall(c).plank || 0) >= 2 : true), JSON.stringify(w3));
+    const full = camp(2); full.goals.push('buckets'); full.bucketsWanted = 2; home(full, 2); full.stock.plank = 4; full.stock.rope = 4;
+    const w4 = BR.nextWork(full, full.settlers.find((q) => q.role === 'architect'));
+    check('…and once the pair is made the goal is done and no more are coopered', S.goalDone(full, 'buckets') && !(w4 && w4.kind === 'cooper'), JSON.stringify(w4));
+  }
+  // when to fetch: the stills are the usual way (the CD: "they won't really be fetching fresh water")
+  {
+    const o = camp(3); home(o, 2); const s = o.settlers.find((q) => q.role === 'gatherer');
+    const Wt = (w, fire) => { o.water = w; o.sites.find((x) => x.type === 'campfire').done = fire; return BR.fetchWanted(o, s); };
+    const F = [Wt(20, true), Wt(0.5, true), Wt(0, true), Wt(0.5, false), Wt(40, false)];
+    o.sites.find((x) => x.type === 'campfire').done = true; o.water = 0;
+    const night = (() => { const t = o.t; o.t = Math.floor(t / 86400) * 86400 + 22 * 3600; const r = BR.fetchWanted(o, s); o.t = t; return r; })();
+    const nob = (() => { const r = camp(3); r.water = 0; return BR.fetchWanted(r, s); })();
+    check('pond water is fetched only when the stills cannot keep the cask: not while they run and it holds water, yes when it is dry, yes with no fire and too little for a round trip, not with no fire and plenty, not by night, not with no bucket',
+      JSON.stringify(F) === '[false,false,true,true,false]' && !night && !nob, JSON.stringify({ F, night, nob }));
+  }
+  // the run: both buckets taken from home, filled at the pond, poured into the cask, set down at home
+  {
+    const o = camp(4); home(o, 2); o.water = 0; o.sites.find((x) => x.type === 'campfire').done = false;
+    const s = o.settlers.find((q) => q.role === 'gatherer'); s.m.thirst = 60; const t0 = o.t;
+    S.assignTask(o, s, 'fetch', { pinned: true });
+    let n = 0, styles = new Set(), pond = Infinity, full = 0;
+    while (s.task && s.task.kind === 'fetch' && n++ < 200000) {
+      S.step(o); if (s.carry && s.carry.buckets && s.act === 'walk') styles.add(R.carryStyle(s.carry));
+      pond = Math.min(pond, Math.hypot(s.x - o.isl.pond.x, s.z - o.isl.pond.z)); if (o.buckets.every((b) => b.water >= T.bucketL)) full++;
+    }
+    const cask = o.lay.at(...D.WATER_AT.cask);
+    check('a water run takes both buckets (one in each hand, zmh-anim\'s carry-buckets) to the pond, drinks there, fills both, pours ' + (2 * T.bucketL) + ' L into the cask and sets them down at home (' + (n * S.TICK / 3600).toFixed(1) + ' h)',
+      n < 200000 && [...styles].join() === 'buckets' && full > 0 && Math.abs(o.water - 2 * T.bucketL) < 0.5 && o.buckets.every((b) => b.x === null && b.water === 0) && !s.carry && s.drankAt > t0 && Math.hypot(s.x - cask.x, s.z - cask.z) < 3,
+      JSON.stringify({ n, styles: [...styles], water: o.water, b: o.buckets, carry: s.carry, th: s.m.thirst }));
+    // one bucket: one hand
+    const b = camp(4); home(b, 1); b.water = 0; b.sites.find((x) => x.type === 'campfire').done = false; const s2 = b.settlers.find((q) => q.role === 'gatherer');
+    S.assignTask(b, s2, 'fetch', { pinned: true }); let k = 0, st2 = new Set();
+    while (s2.task && s2.task.kind === 'fetch' && k++ < 200000) { S.step(b); if (s2.carry && s2.act === 'walk') st2.add(R.carryStyle(s2.carry)); }
+    check('…and with one bucket, one hand (carry-bucket), ' + T.bucketL + ' L home', [...st2].join() === 'bucket' && Math.abs(b.water - T.bucketL) < 0.5, JSON.stringify({ st: [...st2], w: b.water }));
+    // a full cask takes only what fits; the rest stays in the bucket
+    const c = camp(4); home(c, 2); c.water = 0; c.sites.find((x) => x.type === 'campfire').done = false; const s3 = c.settlers.find((q) => q.role === 'gatherer');
+    S.assignTask(c, s3, 'fetch', { pinned: true });
+    let j = 0; while (!(s3.task && s3.task.steps[s3.task.i] && s3.task.steps[s3.task.i].fx === 'pourBucket') && j++ < 200000) S.step(c);
+    c.water = T.caskL - 4; while (s3.task && s3.task.kind === 'fetch' && j++ < 200000) S.step(c);
+    check('…and a cask near full takes only what fits, the rest left in the buckets', c.water <= T.caskL + 1e-9 && c.water > T.caskL - 0.5 && Math.abs(c.buckets.reduce((a, q) => a + q.water, 0) - (2 * T.bucketL - 4)) < 0.6, JSON.stringify({ w: c.water, b: c.buckets }));
+    // put off on the way (a need, an order): the buckets stay in hand and the run goes on afterwards
+    const d = camp(4); home(d, 2); d.water = 0; d.sites.find((x) => x.type === 'campfire').done = false; const s4 = d.settlers.find((q) => q.role === 'gatherer');
+    S.assignTask(d, s4, 'fetch', { pinned: true }); let i = 0;
+    while (!(s4.carry && s4.carry.buckets && s4.act === 'walk') && i++ < 200000) S.step(d);
+    S.runFor(d, 600); S.assignTask(d, s4, 'idle', { pinned: true });
+    const kept = s4.carry && s4.carry.buckets && s4.carry.buckets.length === 2 && s4.plan[0] && s4.plan[0].kind === 'fetch';
+    s4.task = null; let k2 = 0; while (!(s4.task && s4.task.kind === 'fetch') && k2++ < 2000) S.step(d);
+    while (s4.task && s4.task.kind === 'fetch' && k2++ < 200000) S.step(d);
+    check('…and a run put off on the way keeps the buckets in hand and goes on afterwards', kept && Math.abs(d.water - 2 * T.bucketL) < 0.5 && !s4.carry, JSON.stringify({ kept, w: d.water }));
+    // dropped on the way: the buckets are put down where the carrier is, and the next run goes for them
+    S.assignTask(d, s4, 'fetch', { pinned: true }); i = 0; d.water = 0;
+    while (!(s4.carry && s4.carry.buckets && s4.act === 'walk') && i++ < 200000) S.step(d);
+    S.runFor(d, 600); s4.task = null; s4.plan = []; S.dropCarry(d, s4);
+    const out = d.buckets.every((q) => q.x != null && Math.hypot(q.x - s4.x, q.z - s4.z) < 0.01) && !s4.carry;
+    const o2 = d.settlers.find((q) => q.role === 'leader'), ids = BR.bucketsFor(d, o2);
+    S.assignTask(d, o2, 'fetch', { pinned: true });
+    const goesOut = o2.task && o2.task.steps.some((q) => q.start === 'takeBuckets' && q.outdoor);
+    check('…and a run given up sets the buckets down where the carrier stands, and the next run goes out for them', out && ids.length === 2 && goesOut, JSON.stringify({ b: d.buckets, ids, goesOut }));
+    // nobody takes a bucket another run has claimed
+    const e = camp(4); home(e, 2); e.water = 0; const [p1, p2] = e.settlers.filter((q) => q.role !== 'hunter');
+    S.assignTask(e, p1, 'fetch', { pinned: true });
+    check('…and the buckets a run has claimed are nobody else\'s to take', BR.bucketsFor(e, p2).length === 0 && !BR.fetchWanted(e, p2), JSON.stringify(BR.bucketsFor(e, p2)));
+  }
+  // a thirsty settler at a dry cask takes the buckets along; with none, the leader hears of it
+  {
+    const o = camp(5); home(o, 2); o.water = 0; const s = o.settlers.find((q) => q.role === 'gatherer'); s.m.thirst = 30;
+    const cask = o.lay.at(...D.WATER_AT.cask); s.x = cask.x + 2; s.z = cask.z;
+    S.assignTask(o, s, 'drink', { pinned: true });
+    check('a thirsty settler at camp whose cask is dry goes to the pond with the buckets and brings water home (the CD: "they might each carry buckets to bring freshwater back")',
+      s.task && s.task.buckets && s.task.buckets.length === 2 && s.task.steps.some((q) => q.fx === 'pourBucket'), JSON.stringify(s.task && s.task.steps.map((q) => q.fx || q.do)));
+    const n = camp(5); n.water = 0; home(n, 2); n.bucketsWanted = 2; n.goals.push('buckets'); n.bucketsOffered = n.t;
+    const [a, b, c] = n.settlers.filter((q) => q.role !== 'hunter');
+    for (const q of [a, b, c]) { q.m.thirst = 30; q.x = cask.x + 2; q.z = cask.z; }
+    S.assignTask(n, a, 'drink', { pinned: true });
+    S.assignTask(n, b, 'drink', { pinned: true });
+    const before = n.bucketShort.length;
+    S.assignTask(n, c, 'drink', { pinned: true });
+    BR.leaderTick(n);
+    check('…and two who go to the pond for water with no bucket to carry it in, within ' + T.bucketShortDays + ' days, make the leader ask for another pair',
+      before === 1 && n.bucketsWanted === 4 && n.bucketShort.length === 0 && n.goals.includes('buckets') && n.bubbles.concat(n.events).some((e) => /another pair/i.test(e.text)), JSON.stringify({ before, w: n.bucketsWanted, short: n.bucketShort }));
+    const m = camp(5); m.water = 0; home(m, 2); m.bucketsWanted = 2; m.bucketsOffered = m.t; m.bucketShort = [m.t - (T.bucketShortDays + 1) * 86400, m.t];
+    BR.leaderTick(m);
+    check('…but not two a week apart, nor past ' + T.bucketsMax, m.bucketsWanted === 2 && (() => { const x = camp(5); home(x, T.bucketsMax); x.bucketsWanted = T.bucketsMax; x.bucketsOffered = x.t; x.bucketShort = [x.t, x.t]; BR.leaderTick(x); return x.bucketsWanted === T.bucketsMax; })(), m.bucketsWanted);
+  }
+  // saves
+  {
+    const o = camp(6); home(o, 2); o.water = 0; o.goals.push('buckets'); o.bucketsWanted = 2;
+    const s = o.settlers.find((q) => q.role === 'gatherer'); S.assignTask(o, s, 'fetch', { pinned: true });
+    let i = 0; while (!(s.carry && s.carry.buckets) && i++ < 200000) S.step(o); S.runFor(o, 300);
+    const old = JSON.parse(JSON.stringify(S.snapshot(camp(6)))); delete old.buckets; delete old.bucketsWanted; delete old.bucketShort;
+    const r = S.restore(old);
+    check('a save from before buckets restores with none made and none wanted', Array.isArray(r.buckets) && r.buckets.length === 0 && r.bucketsWanted === 0);
+    const bad = (patch) => { const x = JSON.parse(JSON.stringify(S.snapshot(o))); patch(x); try { S.validateSnap(x); return false; } catch (e) { return true; } };
+    check('…and a save with a bucket of too much or negative water, half a position, a carried bucket that does not exist, or too many wanted is refused',
+      bad((x) => { x.buckets[0].water = T.bucketL + 1; }) && bad((x) => { x.buckets[0].water = -1; }) && bad((x) => { x.buckets[0].x = 3; x.buckets[0].z = null; }) && bad((x) => { x.settlers.find((q) => q.carry && q.carry.buckets).carry.buckets = [9999]; }) && bad((x) => { x.bucketsWanted = T.bucketsMax + 2; }) && !bad(() => {}));
+    const a = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 4 * 3600); S.runFor(a, 4 * 3600);
+    check('…and a save mid-run, buckets in hand, plays on identically', S.simHash(a) === S.simHash(o) && a.water === o.water && JSON.stringify(a.buckets) === JSON.stringify(o.buckets));
+  }
+});
 let HT = null;
 { const I = await import('../src/island-terrain.js'); HT = I.heightAt; }
 

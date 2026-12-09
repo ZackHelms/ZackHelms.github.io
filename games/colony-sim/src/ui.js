@@ -3,10 +3,10 @@
 // Panels are rebuilt from signatures, in parts, never while a pointer is down in them.
 import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LIST, hhmm } from './data.js';
 import { countOf, describe, isLog, LOGS } from './materials.js';
-import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known } from './sim.js';
+import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known, bucketsWant } from './sim.js';
 import { POIS, PATCH } from './patches.js';
 import { DONE } from './paths.js';
-import { lessonParam, forecastNeeds } from './brain.js';
+import { lessonParam, forecastNeeds, bucketsToMake } from './brain.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -71,6 +71,7 @@ export function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
+        else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
           const x = sim.sites.find((q) => q.goal === g && q.path);
