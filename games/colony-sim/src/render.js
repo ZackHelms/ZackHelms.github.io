@@ -900,7 +900,9 @@ export function makeRenderer(canvas, isl) {
     const light = sky.update(jdUT);   // this frame's sun lights the opaque pass below
     const env = sceneLight(light);
     const night = 1 - Math.max(0, Math.min(1, (Math.sin(light.sun.altDeg * Math.PI / 180) + 0.08) / 0.35));
-    const fireSite = sim.sites.find((x) => x.type === 'campfire' && x.done);
+    // the fire it lights: the built one nearest where the camera looks (zmh-vfx's firelight is one fire;
+    // the camp by the pond's is some 370 m from the beach's, where its light has fallen to nothing)
+    const fireSite = sim.sites.filter((x) => (x.type === 'campfire' || x.type === 'pondfire') && x.done).sort((a, b) => Math.hypot(a.x - cam.tx, a.z - cam.tz) - Math.hypot(b.x - cam.tx, b.z - cam.tz))[0];
     // zmh-vfx's firelight: its height over the fire and its night-scaled intensity (the flicker is in the shader)
     const fl = campfireBoxesLight(t, { night, lit: !!fireSite });
     const fire = { p: fireSite ? [fireSite.x + fl.position[0], heightAt(isl, fireSite.x, fireSite.z) + fl.position[1], fireSite.z + fl.position[2]] : [0, -999, 0], i: fl.intensity };
@@ -1017,7 +1019,7 @@ export function makeRenderer(canvas, isl) {
     // with the module's own reference shaders; one fire per built campfire, at its ground point
     fireBuf.length = 0;
     for (const x of sim.sites) {
-      if (x.type !== 'campfire' || !x.done) continue;
+      if ((x.type !== 'campfire' && x.type !== 'pondfire') || !x.done) continue;
       const n0 = fireBuf.length, gy = heightAt(isl, x.x, x.z);
       campfireParticlesInstances(campfireParticles(t, { embers: true }), fireBuf);
       for (let i = n0; i < fireBuf.length; i += 8) { fireBuf[i] += x.x; fireBuf[i + 1] += gy; fireBuf[i + 2] += x.z; }

@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-09 00:46 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-09 03:53 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nextWork, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, potsOf, eff, clockOf, layoutOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, structureParts, partMesh, partKey, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, leaderTick, nearCamp, nightCamp, nextWork, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, activeSites, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, potsOf, eff, clockOf, layoutOf, pondCampOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -3798,6 +3798,8 @@ function dryrack() {
 
 STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
+  // the camp by the pond's fire (phase 3, item 8a): the same ring of stones and cone of firewood
+  pondfire: campfire(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
@@ -4193,6 +4195,9 @@ TUNE = {
   thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
   litrePerThirst: 0.05, caskL: 50, startWater: 30,
   stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
+  // The camp by the pond (phase 3, 8a): a settler who slept rough there last night goes home to bed under
+  // roughE energy, unless under roughWalkE, too tired for the walk (brain.js nightCamp; assumed, not decided)
+  roughE: 55, roughWalkE: 25,
   // Buckets (phase 2 step 7b; the CD, 2026-12-08: coopered of planks and rope by the architect, one in
   // each hand, anyone fetches; "one pair of buckets initially", more when the leader sees a need; pond
   // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
@@ -4334,6 +4339,8 @@ BUILDINGS = {
   // from camp to a point of interest, where paths.js finds the way: no slot; its hours go by its
   // stretches and their stages (paths.js STAGE)
   path: B({ label: 'Path', hours: 0, size: [1, 1, 0.2] }, 'path'),
+  // the camp by the pond's fire (phase 3, item 8a): no slot; where it goes is the island's (sim.js pondCampOf)
+  pondfire: B({ label: 'Campfire by the pond', hours: 1.5, size: [1.8, 1.8, 0.5] }, 'pondfire'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -4372,6 +4379,10 @@ GOALS = {
   // not on the board at first: the leader puts each there once its point of interest is known and the
   // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
   // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)
+  // not on the board at first: the leader puts it there once the pond is known and the first pair of
+  // buckets is made (phase 3, the CD's answers of 2026-12-08: "Pond known + buckets"); a fire by the pond,
+  // and whoever works out there sleeps on the ground by it rather than walking back (brain.js nearCamp)
+  pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
@@ -4755,7 +4766,7 @@ checkInterrupts = function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
   // out late, far from camp
-  if (dist(s, sim.lay.fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
+  if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
   }
   let n = needOf(sim, s, false);
@@ -4821,6 +4832,10 @@ function ensureSites(sim) {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
+        } else if (b === 'pondfire') {
+          // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
+          const P = sim.lay.pondCamp; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.fire.x, z: P.fire.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else {
           const pos = sim.lay.slots[b];
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
@@ -4904,6 +4919,7 @@ leaderTick = function leaderTick(sim) {
   offerPier(sim);
   offerExplore(sim);
   offerBuckets(sim);
+  offerPondCamp(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -4982,6 +4998,38 @@ function offerBuckets(sim) {
     say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
     event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
   }
+}
+// Once the pond is known and the first pair of buckets is made, the leader puts a camp by the pond on the
+// goals board, once (phase 3; the CD's answers, 2026-12-08: "Pond known + buckets", "Whoever works there",
+// cabins at both camps, the fire and sleeping rough first). Taken off, it stays off; the CD can put it back.
+function offerPondCamp(sim) {
+  if (sim.pondCampOffered || !known(sim, 'pond') || (sim.buckets || []).length < TUNE.bucketsFirst || sim.goals.includes('pondcamp') || goalDone(sim, 'pondcamp')) return;
+  sim.pondCampOffered = sim.t;
+  if (!sim.lay.pondCamp) return;
+  // ahead of the paths, which come after every other build (§ paths): the leader opens two builds at a
+  // time in board order, and behind four paths it was never begun (seeds 1-6, 2026-12-08)
+  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
+  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcamp');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put a camp by the pond on the goals board.');
+}
+// The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
+// out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
+// the pond fire until it has cabins). Null for the camp on the beach.
+nearCamp = function nearCamp(sim, s) {
+  const pc = sim.lay.pondCamp;
+  return pc && built(sim, 'pondfire') && dist(s, pc.fire) < dist(s, sim.lay.fire) ? pc : null;
+}
+// Where s spends the night: the nearer camp, unless that is the pond's and they slept rough last night
+// and are under TUNE.roughE energy, when the bed at the beach wins ("to save travel time at the expense
+// of discomfort": the CD's brief); but under TUNE.roughWalkE, too tired for the walk, they sleep rough
+// again. With no such rule two rough nights running wore settlers down to collapse (seeds 1 and 3,
+// 2026-12-08); with no floor one set off home at 22:00 at 10% and walked until 2 in the morning at 1%
+// (seed 1). Assumed, not decided.
+nightCamp = function nightCamp(sim, s) {
+  const P = nearCamp(sim, s), e = s.m.energy;
+  return P && s.sleep && s.sleep.slot === 'pond' && e < TUNE.roughE && e >= TUNE.roughWalkE ? null : P;
 }
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
@@ -5130,6 +5178,8 @@ const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr
 // to each small one), by the fire until it is built
 function sleepSpot(sim, s) {
   const lay = sim.lay, i = sim.settlers.indexOf(s);
+  const P = nightCamp(sim, s);
+  if (P) return { at: P.ground[i % P.ground.length], place: 'ground', slot: 'pond' };
   let k = 0, n = i;
   while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
   const home = SLEEP_ORDER[k];
@@ -5296,9 +5346,14 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
   const S = T.steps;
   switch (kind) {
     case 'sleep': {
-      const sp = sleepSpot(sim, s);
-      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
-      S.push(go(sp.at, 'walk to bed'), work('sleep', 480, 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: 'rested', fx: 'wake', outdoor: false, meters: [] }));
+      const sp = sleepSpot(sim, s), h = hourOf(sim);
+      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
+      // worn out in the daytime: a nap (napped: two hours, or 70% energy). `rested` wakes anyone from 09:00
+      // to 18:00 at once, so a sleep there ended the tick it began, and the next began: found 2026-12-08
+      // when nights sleeping rough by the pond left a settler exhausted by mid-afternoon (354 sleeps in a day)
+      const nap = opts.need && opts.need.why === 'energy' && h >= TUNE.latestWake && h < 18;
+      if (nap) T.label = 'Nap' + (sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
+      S.push(go(sp.at, 'walk to bed'), work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [] }));
       break;
     }
     case 'collapse':
@@ -5309,9 +5364,11 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
       if (s.m.thirst < 30 && (sim.water || 0) >= 0.2) { const c = caskAt(sim); S.push(go(sim.lay.at(...WATER_AT.drink), 'drag themselves to the cask'), work('drink', 3, 'drink from the cask', { fx: 'drinkCask', face: c, outdoor: false, meters: [] })); }
       break;
-    case 'home':
-      S.push(go(fire, 'walk back to camp'));
+    case 'home': {
+      const P = nightCamp(sim, s);
+      S.push(go(P ? P.fire : fire, P ? 'walk back to the camp by the pond' : 'walk back to camp'));
       break;
+    }
     case 'eat': {
       if (s.carry && s.carry.food && s.carry.item !== 'meat' && dist(s, fire) >= 60 && !(s.packed > 0)) {
         T.label = 'Eat some of what they gathered';
@@ -5425,14 +5482,17 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'rest': {
-      // on the bare ground, only as long as the lesson says they will put up with it
-      const mins = seat.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
-      S.push(go(seat, 'walk to the fire'), work('sit', mins, seat.ground ? 'sit on the ground and rest' : 'sit and rest', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+      // on the bare ground, only as long as the lesson says they will put up with it; at the nearer camp's fire
+      const P = nearCamp(sim, s), st = P ? P.seats[sim.settlers.indexOf(s) % P.seats.length] : seat, on = P ? { seat: false, ground: true, face: P.fire } : sat;
+      const mins = on.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
+      S.push(go(st, 'walk to the fire'), work('sit', mins, on.ground ? 'sit on the ground and rest' : 'sit and rest', { ...on, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       break;
     }
-    case 'idle':
-      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...sat, fx: 'idle', outdoor: false, meters: [] }));
+    case 'idle': {
+      const P = nearCamp(sim, s), st = P ? P.seats[sim.settlers.indexOf(s) % P.seats.length] : seat, on = P ? { seat: false, ground: true, face: P.fire } : sat;
+      S.push(go(st, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...on, fx: 'idle', outdoor: false, meters: [] }));
       break;
+    }
     case 'chop': {
       // CD, 2026-12-05: walk to a real tree, fell it, then cut it up where it lies over many trips
       if (!toolFree(sim, 'axe', s)) return null;
@@ -6029,7 +6089,53 @@ layoutOf = function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp: pondCampOf(isl) };
+}
+// The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
+// people sit and sleep round it, derived from the island (never saved, like the rest of the layout).
+// On the camp's side of the pond, within 0.8 rad of the way back to camp, PONDCAMP.from to .to metres
+// past the water's edge: dry land (no sand, pond, river or cliff) as level as can be found over a
+// PONDCAMP.R m circle, with the fewest trees in it and none on the fire, the nearest to the water and
+// the straightest line home breaking ties. Assumed, not decided: all of it. Null if nothing will do.
+PONDCAMP = { from: 7, to: 18, R: 5, sleepR: 4.2, seatR: 1.9, clearFire: 2.5, clearBed: 1.0 };
+pondCampOf = function pondCampOf(isl) {
+  const p = isl.pond, c = isl.camp; if (!p || !c) return null;
+  const a0 = Math.atan2(c.z - p.z, c.x - p.x);
+  const dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
+  const near = (arr, x, z, r) => arr.filter((o) => Math.hypot(o.x - x, o.z - z) < r + (o.s || 0)).length;
+  let best = null;
+  for (let i = -8; i <= 8; i++) {
+    const a = a0 + i * 0.1;
+    for (let d = p.r + PONDCAMP.from; d <= p.r + PONDCAMP.to; d += 1) {
+      const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, h0 = heightAt(isl, x, z);
+      // (the ring below finds water or sand round the fire; a check of the fire's own spot could never fail)
+      if (near(isl.trees, x, z, PONDCAMP.clearFire) || near(isl.rocks, x, z, PONDCAMP.clearFire)) continue;
+      let ok = true, slope = 0;
+      for (let k = 0; k < 8 && ok; k++) for (const r of [PONDCAMP.R / 2, PONDCAMP.R]) {
+        const qx = x + Math.cos(k * Math.PI / 4) * r, qz = z + Math.sin(k * Math.PI / 4) * r;
+        if (!dry(qx, qz)) { ok = false; break; }
+        slope = Math.max(slope, Math.abs(heightAt(isl, qx, qz) - h0) / r);
+      }
+      if (!ok || slope > 0.35) continue;
+      const score = slope * 4 + near(isl.trees, x, z, PONDCAMP.R + 1) * 0.15 + near(isl.rocks, x, z, PONDCAMP.R) * 0.1 + Math.abs(i) * 0.02 + (d - p.r) * 0.01;
+      if (!best || score < best.score) best = { x, z, score };
+    }
+  }
+  if (!best) return null;
+  const fire = { x: best.x, z: best.z }, face = (q) => ({ ...q, yaw: Math.atan2(fire.z - q.z, fire.x - q.x) });
+  // sleeping places round it, each moved in or out a little where a trunk, a rock or water is in the way
+  const ground = [];
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2 + a0;
+    let at = null;
+    for (const r of [PONDCAMP.sleepR, 3.4, 5.0, 2.8, 5.8]) {
+      const q = { x: fire.x + Math.cos(a) * r, z: fire.z + Math.sin(a) * r };
+      if (dry(q.x, q.z) && !near(isl.trees, q.x, q.z, PONDCAMP.clearBed) && !near(isl.rocks, q.x, q.z, PONDCAMP.clearBed)) { at = q; break; }
+    }
+    ground.push(face(at || { x: fire.x + Math.cos(a) * PONDCAMP.sleepR, z: fire.z + Math.sin(a) * PONDCAMP.sleepR }));
+  }
+  const seats = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8 + a0; seats.push(face({ x: fire.x + Math.cos(a) * PONDCAMP.seatR, z: fire.z + Math.sin(a) * PONDCAMP.seatR })); }
+  return { fire, ground, seats, slope: best.score };
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -20755,7 +20861,9 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const light = sky.update(jdUT);   // this frame's sun lights the opaque pass below
     const env = sceneLight(light);
     const night = 1 - Math.max(0, Math.min(1, (Math.sin(light.sun.altDeg * Math.PI / 180) + 0.08) / 0.35));
-    const fireSite = sim.sites.find((x) => x.type === 'campfire' && x.done);
+    // the fire it lights: the built one nearest where the camera looks (zmh-vfx's firelight is one fire;
+    // the camp by the pond's is some 370 m from the beach's, where its light has fallen to nothing)
+    const fireSite = sim.sites.filter((x) => (x.type === 'campfire' || x.type === 'pondfire') && x.done).sort((a, b) => Math.hypot(a.x - cam.tx, a.z - cam.tz) - Math.hypot(b.x - cam.tx, b.z - cam.tz))[0];
     // zmh-vfx's firelight: its height over the fire and its night-scaled intensity (the flicker is in the shader)
     const fl = campfireBoxesLight(t, { night, lit: !!fireSite });
     const fire = { p: fireSite ? [fireSite.x + fl.position[0], heightAt(isl, fireSite.x, fireSite.z) + fl.position[1], fireSite.z + fl.position[2]] : [0, -999, 0], i: fl.intensity };
@@ -20872,7 +20980,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     // with the module's own reference shaders; one fire per built campfire, at its ground point
     fireBuf.length = 0;
     for (const x of sim.sites) {
-      if (x.type !== 'campfire' || !x.done) continue;
+      if ((x.type !== 'campfire' && x.type !== 'pondfire') || !x.done) continue;
       const n0 = fireBuf.length, gy = heightAt(isl, x.x, x.z);
       campfireParticlesInstances(campfireParticles(t, { embers: true }), fireBuf);
       for (let i = n0; i < fireBuf.length; i += 8) { fireBuf[i] += x.x; fireBuf[i + 1] += gy; fireBuf[i + 2] += x.z; }

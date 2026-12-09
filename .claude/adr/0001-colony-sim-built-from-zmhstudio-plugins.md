@@ -88,7 +88,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   not in the game. `data.js WATER_AT` only says where the cask, the pot and the drinker stand. The
   buckets (2026-12-08) likewise: their carry in each hand (zmh-anim moves v12, made to clear the leg
   through the walk) and the bucket raised stave by stave (zmh-materials' `bucketMesh({ made })`) went
-  upstream first (zmhstudio 8ba7736); Colony Sim says only when they are made and fetched.
+  upstream first (zmhstudio 8ba7736); Colony Sim says only when they are made and fetched. The camp by
+  the pond (phase 3, 8a, 2026-12-08) needed no new block: its fire is the campfire build and zmh-vfx's
+  flame, its sleepers the moves' sleep on the ground, and Colony Sim says only where it goes and who
+  sleeps there. The one thing learned about a block, that zmh-vfx's single firelight goes to the fire
+  nearest the camera, went into that plugin's skill rather than staying a Colony Sim note (rule 4).
 
 ## Future considerations
 

@@ -52,6 +52,9 @@ export const TUNE = {
   thirstAwake: 2.4, thirstSleep: 1.2, thirstHeavy: 1.3,
   litrePerThirst: 0.05, caskL: 50, startWater: 30,
   stillRate: 1.5, stillSea: 1.25, potL: 5.75, stillUntil: 20,
+  // The camp by the pond (phase 3, 8a): a settler who slept rough there last night goes home to bed under
+  // roughE energy, unless under roughWalkE, too tired for the walk (brain.js nightCamp; assumed, not decided)
+  roughE: 55, roughWalkE: 25,
   // Buckets (phase 2 step 7b; the CD, 2026-12-08: coopered of planks and rope by the architect, one in
   // each hand, anyone fetches; "one pair of buckets initially", more when the leader sees a need; pond
   // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
@@ -193,6 +196,8 @@ export const BUILDINGS = {
   // from camp to a point of interest, where paths.js finds the way: no slot; its hours go by its
   // stretches and their stages (paths.js STAGE)
   path: B({ label: 'Path', hours: 0, size: [1, 1, 0.2] }, 'path'),
+  // the camp by the pond's fire (phase 3, item 8a): no slot; where it goes is the island's (sim.js pondCampOf)
+  pondfire: B({ label: 'Campfire by the pond', hours: 1.5, size: [1.8, 1.8, 0.5] }, 'pondfire'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -231,6 +236,10 @@ export const GOALS = {
   // not on the board at first: the leader puts each there once its point of interest is known and the
   // crate has brought the tiller, the rake and the tamper (the CD's phase 2 brief: a path from camp
   // to each point of interest, cleared, tilled, raked, gravelled, tamped and edged with logs)
+  // not on the board at first: the leader puts it there once the pond is known and the first pair of
+  // buckets is made (phase 3, the CD's answers of 2026-12-08: "Pond known + buckets"); a fire by the pond,
+  // and whoever works out there sleeps on the ground by it rather than walking back (brain.js nearCamp)
+  pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },

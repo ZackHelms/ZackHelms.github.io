@@ -1820,6 +1820,70 @@ What was built:
   not a week apart or past 8; an old save, bad saves, a save mid-run), each rule negative-tested
   (`negtest.sh`); a dead restore default the break could not fail was removed.
 
+### The camp by the pond (2026-12-08)
+Phase 3, item 8, step 8a. The CD's answers (2026-12-08), all four the recommended option: begun "once the
+pond is known and the first pair of buckets is made", the leader putting it on the board; "Whoever works
+there": each evening a settler sleeps at the camp nearer their day's work, on the ground by the pond fire
+until it has cabins, the beach camp staying home for fishing, the sea and the stills; cabins at both camps
+(the pond camp's in 8c, the shore's two in item 9); the fire and sleeping rough first, then the showers
+(8b), then the cabins (8c). From the brief: "They can choose to sleep on the ground near this freshwater
+source, instead of having to travel back-and-forth to the original base camp in order to save travel time
+at the expense of discomfort."
+
+What was built (no plugin change: see the last bullet):
+- **Where** (`sim.js pondCampOf`, kept in `sim.lay.pondCamp`, derived and never saved): on the camp's side
+  of the pond, within 0.8 rad of the way back to camp, 7 to 18 m past the water (`PONDCAMP`), dry land
+  (grass, forest or rocky ground; no sand, pond, river or cliff) over a 5 m circle at 2.5 and 5 m, no
+  trunk or rock within 2.5 m of the fire; the most level such place, fewest trees round it, nearest the
+  water and the straight way home breaking ties. Eight sleeping places 4.2 m round the fire, each moved
+  in or out where a trunk, a rock or water is in the way; eight places to sit 1.9 m round it. Found on
+  every island tried (seeds 1-30), 361 to 394 m from the beach fire.
+- **The goal** (`GOALS.pondcamp`, `brain.js offerPondCamp`): offered once, when the pond is known and the
+  first pair of buckets is made, and put on the board **ahead of the paths**: the leader opens two builds
+  at a time in board order, and behind four paths that never finish it was never begun (0% on seeds 1-6,
+  the first soak). Its one build is `pondfire`, the campfire's own parts (`STRUCTURES.pondfire`: ten hewn
+  stones and a cone of firewood), carried out from the beach stack by the usual deliveries and built by
+  the architect in about an hour and a half; built 1 to 3 days after the offer on seeds 1-6.
+- **Sleeping rough** (`brain.js nearCamp`, `nightCamp`, `sleepSpot`): at bedtime a settler nearer the
+  pond fire than the beach fire sleeps on the ground by it (`slot: 'pond'`, `place: 'ground'`, the
+  ground's rest: 8 an hour to 72), and the dusk check that sends far-out settlers home measures from the
+  nearer camp, so out there they stay. After a night sleeping rough, under `TUNE.roughE` (55%) energy they
+  go home to bed at the beach instead, unless under `TUNE.roughWalkE` (25%), too tired for the walk. Both
+  numbers came from the soak: with neither, two rough nights running wore Fenn and Ines down to collapse
+  (seeds 1 and 3); with no floor, Fenn set off home at 22:00 at 10% and walked until 2 in the morning at 1%.
+  A rest or a breather out there is taken sitting on the ground by the pond fire (`rest`, `idle`); a
+  collapse still drags them back to the beach, where the food is.
+- **Naps** (a fix the camp exposed): a sleep for exhaustion between 09:00 and 18:00 is a nap
+  (`until: 'napped'`, two hours or 70% energy). `rested` wakes anyone in those hours at once, so such a
+  sleep ended the tick it began and the next began: 354 sleeps in one afternoon (seed 3). `napped` had been
+  written and never used. Nobody at the beach is ever that tired by day, which is why no soak saw it.
+- **Drawn** (`render.js`): the pond fire's parts as any site's, its flame as the beach's (zmh-vfx's
+  particles, one per built fire). The firelight is zmh-vfx's single point light, given to the built fire
+  nearest where the camera looks; the other is 370 m off, where its light is nothing. That is recorded
+  in the zmh-vfx skill's several-fires note (it used to say Colony Sim lit the first fire built).
+- **What it does not do yet**: no food out there (a meal falls to berries off a bush or a packed lunch,
+  as anywhere far from camp); no cask (they drink at the pond); no showers (8b) or cabins (8c); the
+  leader's taking down the stills (7b) still waits, as the pond camp brings no water to the beach.
+- **Measured** (soak, seeds 1-6 to day 70, against 1017d5b): no FAIL; the pond camp built on all six, 1
+  to 3 days after the offer (days 19.5 to 32.4); phase 1 ends on the same day; failed tasks 181-191
+  against 164-223, none of them the pond fire; 20 to 40 nights slept rough a game, spread over five to
+  eight settlers; the lowest energy after day 18 is 5-22 against 18-40 (the brief's "expense of
+  discomfort"); no collapse the old build does not also have (seed 4's on day 19.9, before the camp);
+  food under 10 meals for 0-105 hours a game against 0-81 (chaos both ways: seed 4 up from 0 to 105,
+  seeds 1 and 6 down from 81 and 59 to 0 and 19). `run.mjs` 30/30.
+- **Assumed, not decided**: where the camp goes (every rule in the first bullet); offered once and
+  ahead of the paths; its fire's stones and wood carried from the beach rather than gathered at the
+  pond; the nearer camp by straight distance; 55% and 25% for going home after a rough night; the nap's
+  two hours; no food or cask at the pond camp yet.
+- **Tests**: `test-sim.mjs` section `pondcamp` (15 rows: the place on twelve islands and, with a stream
+  laid across it, a dry one found instead; the offer, its two conditions, ahead of the paths, staying off
+  once taken off, its site and cost; built by the architect, the beach's fire still the camp's; sleeping
+  rough by the pond and not before its fire, the beach for one nearer it; the three energy cases after a
+  rough night and the one after a bed; home, rest and a breather at the pond camp; dusk near the pond with
+  and without its fire; the afternoon nap and the night's sleep; a save mid-sleep that plays on
+  identically and an old save that gets the offer), each rule negative-tested (`negtest.sh`). A check of
+  the fire's own spot for dry land, which the ring round it makes redundant, could not fail and was removed.
+
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|

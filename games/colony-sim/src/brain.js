@@ -106,7 +106,7 @@ export function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
   // out late, far from camp
-  if (dist(s, sim.lay.fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
+  if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
   }
   let n = needOf(sim, s, false);
@@ -172,6 +172,10 @@ function ensureSites(sim) {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
+        } else if (b === 'pondfire') {
+          // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
+          const P = sim.lay.pondCamp; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.fire.x, z: P.fire.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else {
           const pos = sim.lay.slots[b];
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: pos.x, z: pos.z, yaw: pos.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
@@ -255,6 +259,7 @@ export function leaderTick(sim) {
   offerPier(sim);
   offerExplore(sim);
   offerBuckets(sim);
+  offerPondCamp(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -333,6 +338,38 @@ function offerBuckets(sim) {
     say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
     event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
   }
+}
+// Once the pond is known and the first pair of buckets is made, the leader puts a camp by the pond on the
+// goals board, once (phase 3; the CD's answers, 2026-12-08: "Pond known + buckets", "Whoever works there",
+// cabins at both camps, the fire and sleeping rough first). Taken off, it stays off; the CD can put it back.
+function offerPondCamp(sim) {
+  if (sim.pondCampOffered || !known(sim, 'pond') || (sim.buckets || []).length < TUNE.bucketsFirst || sim.goals.includes('pondcamp') || goalDone(sim, 'pondcamp')) return;
+  sim.pondCampOffered = sim.t;
+  if (!sim.lay.pondCamp) return;
+  // ahead of the paths, which come after every other build (§ paths): the leader opens two builds at a
+  // time in board order, and behind four paths it was never begun (seeds 1-6, 2026-12-08)
+  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
+  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcamp');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put a camp by the pond on the goals board.');
+}
+// The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
+// out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
+// the pond fire until it has cabins). Null for the camp on the beach.
+export function nearCamp(sim, s) {
+  const pc = sim.lay.pondCamp;
+  return pc && built(sim, 'pondfire') && dist(s, pc.fire) < dist(s, sim.lay.fire) ? pc : null;
+}
+// Where s spends the night: the nearer camp, unless that is the pond's and they slept rough last night
+// and are under TUNE.roughE energy, when the bed at the beach wins ("to save travel time at the expense
+// of discomfort": the CD's brief); but under TUNE.roughWalkE, too tired for the walk, they sleep rough
+// again. With no such rule two rough nights running wore settlers down to collapse (seeds 1 and 3,
+// 2026-12-08); with no floor one set off home at 22:00 at 10% and walked until 2 in the morning at 1%
+// (seed 1). Assumed, not decided.
+export function nightCamp(sim, s) {
+  const P = nearCamp(sim, s), e = s.m.energy;
+  return P && s.sleep && s.sleep.slot === 'pond' && e < TUNE.roughE && e >= TUNE.roughWalkE ? null : P;
 }
 // (a site with all its parts there is always buildable: one stopped under 0.05 h short of done was
 // otherwise never offered again, and seed 44 sat at 99% of a lean-to for 20 days)
@@ -481,6 +518,8 @@ const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr
 // to each small one), by the fire until it is built
 function sleepSpot(sim, s) {
   const lay = sim.lay, i = sim.settlers.indexOf(s);
+  const P = nightCamp(sim, s);
+  if (P) return { at: P.ground[i % P.ground.length], place: 'ground', slot: 'pond' };
   let k = 0, n = i;
   while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
   const home = SLEEP_ORDER[k];
@@ -647,9 +686,14 @@ export function makeTask(sim, s, kind, opts = {}) {
   const S = T.steps;
   switch (kind) {
     case 'sleep': {
-      const sp = sleepSpot(sim, s);
-      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : 'Sleep by the fire';
-      S.push(go(sp.at, 'walk to bed'), work('sleep', 480, 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: 'rested', fx: 'wake', outdoor: false, meters: [] }));
+      const sp = sleepSpot(sim, s), h = hourOf(sim);
+      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
+      // worn out in the daytime: a nap (napped: two hours, or 70% energy). `rested` wakes anyone from 09:00
+      // to 18:00 at once, so a sleep there ended the tick it began, and the next began: found 2026-12-08
+      // when nights sleeping rough by the pond left a settler exhausted by mid-afternoon (354 sleeps in a day)
+      const nap = opts.need && opts.need.why === 'energy' && h >= TUNE.latestWake && h < 18;
+      if (nap) T.label = 'Nap' + (sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
+      S.push(go(sp.at, 'walk to bed'), work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [] }));
       break;
     }
     case 'collapse':
@@ -660,9 +704,11 @@ export function makeTask(sim, s, kind, opts = {}) {
       if (s.m.hunger < 30) S.push(work('eat', 25, 'eat', { fx: 'eat', outdoor: false, meters: [] }));
       if (s.m.thirst < 30 && (sim.water || 0) >= 0.2) { const c = caskAt(sim); S.push(go(sim.lay.at(...WATER_AT.drink), 'drag themselves to the cask'), work('drink', 3, 'drink from the cask', { fx: 'drinkCask', face: c, outdoor: false, meters: [] })); }
       break;
-    case 'home':
-      S.push(go(fire, 'walk back to camp'));
+    case 'home': {
+      const P = nightCamp(sim, s);
+      S.push(go(P ? P.fire : fire, P ? 'walk back to the camp by the pond' : 'walk back to camp'));
       break;
+    }
     case 'eat': {
       if (s.carry && s.carry.food && s.carry.item !== 'meat' && dist(s, fire) >= 60 && !(s.packed > 0)) {
         T.label = 'Eat some of what they gathered';
@@ -776,14 +822,17 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'rest': {
-      // on the bare ground, only as long as the lesson says they will put up with it
-      const mins = seat.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
-      S.push(go(seat, 'walk to the fire'), work('sit', mins, seat.ground ? 'sit on the ground and rest' : 'sit and rest', { ...sat, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+      // on the bare ground, only as long as the lesson says they will put up with it; at the nearer camp's fire
+      const P = nearCamp(sim, s), st = P ? P.seats[sim.settlers.indexOf(s) % P.seats.length] : seat, on = P ? { seat: false, ground: true, face: P.fire } : sat;
+      const mins = on.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
+      S.push(go(st, 'walk to the fire'), work('sit', mins, on.ground ? 'sit on the ground and rest' : 'sit and rest', { ...on, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
       break;
     }
-    case 'idle':
-      S.push(go(seat, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...sat, fx: 'idle', outdoor: false, meters: [] }));
+    case 'idle': {
+      const P = nearCamp(sim, s), st = P ? P.seats[sim.settlers.indexOf(s) % P.seats.length] : seat, on = P ? { seat: false, ground: true, face: P.fire } : sat;
+      S.push(go(st, 'wander to the fire'), work('sit', 10, 'catch their breath', { ...on, fx: 'idle', outdoor: false, meters: [] }));
       break;
+    }
     case 'chop': {
       // CD, 2026-12-05: walk to a real tree, fell it, then cut it up where it lies over many trips
       if (!toolFree(sim, 'axe', s)) return null;

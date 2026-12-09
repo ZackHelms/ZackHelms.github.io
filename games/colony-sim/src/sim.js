@@ -72,7 +72,53 @@ export function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r) };
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp: pondCampOf(isl) };
+}
+// The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
+// people sit and sleep round it, derived from the island (never saved, like the rest of the layout).
+// On the camp's side of the pond, within 0.8 rad of the way back to camp, PONDCAMP.from to .to metres
+// past the water's edge: dry land (no sand, pond, river or cliff) as level as can be found over a
+// PONDCAMP.R m circle, with the fewest trees in it and none on the fire, the nearest to the water and
+// the straightest line home breaking ties. Assumed, not decided: all of it. Null if nothing will do.
+export const PONDCAMP = { from: 7, to: 18, R: 5, sleepR: 4.2, seatR: 1.9, clearFire: 2.5, clearBed: 1.0 };
+export function pondCampOf(isl) {
+  const p = isl.pond, c = isl.camp; if (!p || !c) return null;
+  const a0 = Math.atan2(c.z - p.z, c.x - p.x);
+  const dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
+  const near = (arr, x, z, r) => arr.filter((o) => Math.hypot(o.x - x, o.z - z) < r + (o.s || 0)).length;
+  let best = null;
+  for (let i = -8; i <= 8; i++) {
+    const a = a0 + i * 0.1;
+    for (let d = p.r + PONDCAMP.from; d <= p.r + PONDCAMP.to; d += 1) {
+      const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, h0 = heightAt(isl, x, z);
+      // (the ring below finds water or sand round the fire; a check of the fire's own spot could never fail)
+      if (near(isl.trees, x, z, PONDCAMP.clearFire) || near(isl.rocks, x, z, PONDCAMP.clearFire)) continue;
+      let ok = true, slope = 0;
+      for (let k = 0; k < 8 && ok; k++) for (const r of [PONDCAMP.R / 2, PONDCAMP.R]) {
+        const qx = x + Math.cos(k * Math.PI / 4) * r, qz = z + Math.sin(k * Math.PI / 4) * r;
+        if (!dry(qx, qz)) { ok = false; break; }
+        slope = Math.max(slope, Math.abs(heightAt(isl, qx, qz) - h0) / r);
+      }
+      if (!ok || slope > 0.35) continue;
+      const score = slope * 4 + near(isl.trees, x, z, PONDCAMP.R + 1) * 0.15 + near(isl.rocks, x, z, PONDCAMP.R) * 0.1 + Math.abs(i) * 0.02 + (d - p.r) * 0.01;
+      if (!best || score < best.score) best = { x, z, score };
+    }
+  }
+  if (!best) return null;
+  const fire = { x: best.x, z: best.z }, face = (q) => ({ ...q, yaw: Math.atan2(fire.z - q.z, fire.x - q.x) });
+  // sleeping places round it, each moved in or out a little where a trunk, a rock or water is in the way
+  const ground = [];
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2 + a0;
+    let at = null;
+    for (const r of [PONDCAMP.sleepR, 3.4, 5.0, 2.8, 5.8]) {
+      const q = { x: fire.x + Math.cos(a) * r, z: fire.z + Math.sin(a) * r };
+      if (dry(q.x, q.z) && !near(isl.trees, q.x, q.z, PONDCAMP.clearBed) && !near(isl.rocks, q.x, q.z, PONDCAMP.clearBed)) { at = q; break; }
+    }
+    ground.push(face(at || { x: fire.x + Math.cos(a) * PONDCAMP.sleepR, z: fire.z + Math.sin(a) * PONDCAMP.sleepR }));
+  }
+  const seats = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8 + a0; seats.push(face({ x: fire.x + Math.cos(a) * PONDCAMP.seatR, z: fire.z + Math.sin(a) * PONDCAMP.seatR })); }
+  return { fire, ground, seats, slope: best.score };
 }
 
 /* ------------------------------ creation ------------------------------ */

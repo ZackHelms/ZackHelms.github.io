@@ -2228,6 +2228,126 @@ section('buckets', async () => {
     check('…and a save mid-run, buckets in hand, plays on identically', S.simHash(a) === S.simHash(o) && a.water === o.water && JSON.stringify(a.buckets) === JSON.stringify(o.buckets));
   }
 });
+/* ---------------- the camp by the pond (phase 3, 8a) ---------------- */
+section('pondcamp', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), T = D.TUNE;
+  const P = S.PONDCAMP;
+  // where it goes: every island has a place, on dry land on the camp's side, clear of trunks and rocks
+  {
+    const bad = [];
+    for (let seed = 1; seed <= 12; seed++) {
+      const o = S.createSim(seed), pc = o.lay.pondCamp, p = o.isl.pond, c = o.isl.camp;
+      if (!pc) { bad.push(seed + ' none'); continue; }
+      const f = pc.fire, d = Math.hypot(f.x - p.x, f.z - p.z) - p.r;
+      const da = Math.abs(((Math.atan2(f.z - p.z, f.x - p.x) - Math.atan2(c.z - p.z, c.x - p.x) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      const dry = (q) => [I.COVER.GRASS, I.COVER.FOREST, I.COVER.ROCKY].includes(I.coverAt(o.isl, q.x, q.z));
+      const clear = (q, r) => !o.isl.trees.some((t) => Math.hypot(t.x - q.x, t.z - q.z) < r) && !o.isl.rocks.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < r + k.s);
+      if (!dry(f) || !clear(f, P.clearFire) || d < P.from - 0.01 || d > P.to + 0.01 || da > 0.81) bad.push(seed + ' fire ' + JSON.stringify({ d, da }));
+      const beds = pc.ground.filter((q) => dry(q) && clear(q, P.clearBed)).length;
+      if (pc.ground.length !== 8 || beds < 6 || pc.seats.length !== 8) bad.push(seed + ' beds ' + beds);
+    }
+    check('every island (seeds 1-12) has a place for the camp by the pond: on dry land on the camp\'s side, ' + P.from + '-' + P.to + ' m past the water, no trunk or rock on the fire, eight places to sleep round it (most clear)', bad.length === 0, bad.join('; '));    // a stream laid across the spot it chose (a ring point in water, the fire itself dry): it goes elsewhere,
+    // its whole circle dry (real islands never put water there, so this is what makes the ring check bite)
+    const o = S.createSim(1), was = o.lay.pondCamp.fire, isl = o.isl, R = P.R;
+    for (let cz = 0; cz < isl.H; cz++) for (let cx = 0; cx < isl.W; cx++) {
+      const x = (cx + 0.5) * isl.CELL, z = (cz + 0.5) * isl.CELL, d = Math.hypot(x - was.x, z - was.z);
+      if (d > R * 0.4 && d < R + 3) isl.cover[cz * isl.W + cx] = I.COVER.RIVER;
+    }
+    const moved = S.pondCampOf(isl);
+    const wet = moved && [0, 1, 2, 3, 4, 5, 6, 7].some((k) => [R / 2, R].some((r) => I.coverAt(isl, moved.fire.x + Math.cos(k * Math.PI / 4) * r, moved.fire.z + Math.sin(k * Math.PI / 4) * r) !== I.coverAt(isl, moved.fire.x, moved.fire.z) && I.coverAt(isl, moved.fire.x + Math.cos(k * Math.PI / 4) * r, moved.fire.z + Math.sin(k * Math.PI / 4) * r) === I.COVER.RIVER));
+    check('…and with water round the spot it chose it picks another whose whole circle is dry', !!moved && Math.hypot(moved.fire.x - was.x, moved.fire.z - was.z) > 1 && !wet, JSON.stringify({ was, now: moved && moved.fire }));
+  }
+  // a camp with its first pair of buckets made, the pond known, the paths on the board
+  const camp = (seed, o2 = {}) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    o.t = Math.floor(o.t / 86400) * 86400 + 7 * 3600; o.water = T.caskL;
+    o.goals = ['path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.t;
+    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    if (o2.pond !== false) o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
+    for (let i = 0; i < (o2.buckets ?? 2); i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null });
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    return o;
+  };
+  const fireAt = (o) => { const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+  const at = (o, s, q, h) => { s.x = q.x; s.z = q.z; o.t = Math.floor(o.t / 86400) * 86400 + h * 3600; };
+  // the leader's offer: once the pond is known and the first pair of buckets is made, ahead of the paths
+  {
+    const o = camp(1), one = camp(1, { buckets: 1 }), nop = camp(1, { pond: false });
+    BR.leaderTick(o); BR.leaderTick(one); BR.leaderTick(nop);
+    const said = o.bubbles.concat(o.events).some((e) => /sleep by it/.test(e.text));
+    check('the leader puts a camp by the pond on the goals board once the pond is known and the first pair of buckets is made, ahead of the paths, and says why',
+      o.goals.indexOf('pondcamp') === 0 && o.goals.includes('path-pond') && said && !!o.pondCampOffered, JSON.stringify(o.goals));
+    check('…and not with one bucket made, nor before the pond is found', !one.goals.includes('pondcamp') && !nop.goals.includes('pondcamp'), JSON.stringify([one.goals, nop.goals]));
+    const off = camp(1); BR.leaderTick(off); off.goals = off.goals.filter((g) => g !== 'pondcamp'); BR.leaderTick(off);
+    check('…and taken off the board, it stays off', !off.goals.includes('pondcamp'));
+    const x = o.sites.find((q) => q.type === 'pondfire'), f = o.lay.pondCamp.fire;
+    check('…and its site is opened where the island has room for it, costing what the campfire does',
+      !!x && Math.hypot(x.x - f.x, x.z - f.z) < 1e-9 && JSON.stringify(x.need) === JSON.stringify(D.BUILDINGS.campfire.cost), JSON.stringify(x && x.need));
+  }
+  // built: the stones and firewood there, the architect builds it, and it is the pond's fire, not the camp's
+  {
+    const o = camp(2); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'pondfire'); x.have = { ...x.need };
+    const a = o.settlers.find((q) => q.role === 'architect'); at(o, a, { x: x.x + 2, z: x.z + 2 }, 8);
+    S.assignTask(o, a, 'build', { pinned: true, site: x.id });
+    let n = 0; while (!x.done && n++ < 20000) S.step(o);
+    check('the architect builds the fire by the pond from its stones and firewood (' + (n * S.TICK / 60).toFixed(0) + ' min), and the beach campfire is still the camp\'s one', x.done && S.goalDone(o, 'pondcamp') && S.built(o, 'campfire') && o.sites.filter((q) => q.type === 'campfire').length === 1, JSON.stringify({ done: x.done, n }));
+  }
+  // where they sleep: the nearer camp, rough on the ground by the pond fire once it is built
+  {
+    const o = camp(3), pc = o.lay.pondCamp, s = o.settlers[1], b = o.settlers[2];
+    at(o, s, { x: pc.fire.x + 6, z: pc.fire.z }, 22); b.x = o.lay.fire.x + 3; b.z = o.lay.fire.z;
+    const before = BR.makeTask(o, s, 'sleep');
+    fireAt(o);
+    const T1 = BR.makeTask(o, s, 'sleep'), T2 = BR.makeTask(o, b, 'sleep'), bed = T1.steps[0].to, w = T1.steps[1];
+    check('at bedtime a settler nearer the pond fire sleeps rough on the ground by it once it is built, and not before; one nearer the beach sleeps there',
+      before.steps[1].slot !== 'pond' && w.slot === 'pond' && w.place === 'ground' && Math.hypot(bed.x - pc.fire.x, bed.z - pc.fire.z) < 6.5 && T2.steps[1].slot !== 'pond' && /rough/.test(T1.label), JSON.stringify({ b: before.steps[1].slot, w: w.slot, t2: T2.steps[1].slot }));
+    // after a night out there: under roughE they go home to bed, unless too tired for the walk
+    const n = (e) => { s.sleep = { place: 'ground', slot: 'pond', start: 0, end: 1 }; s.m.energy = e; return BR.nightCamp(o, s) ? 'pond' : 'beach'; };
+    const r = [n(T.roughE + 5), n(T.roughE - 5), n(T.roughWalkE - 5)];
+    s.sleep = { place: 'leanto', slot: 'leanto', start: 0, end: 1 }; s.m.energy = T.roughE - 5; r.push(BR.nightCamp(o, s) ? 'pond' : 'beach');
+    check('…and after a night sleeping rough: with ' + T.roughE + '% energy or more again by the pond, under it home to bed at the beach, under ' + T.roughWalkE + '% too tired for the walk and rough again; after a night in bed, the pond',
+      JSON.stringify(r) === '["pond","beach","pond","pond"]', JSON.stringify(r));
+    // out late: the camp by the pond is home enough
+    s.sleep = null; s.m.energy = 80;
+    const H = BR.makeTask(o, s, 'home'), g = H.steps[0].to;
+    check('…and out late near the pond, "home" is the camp by the pond', Math.hypot(g.x - pc.fire.x, g.z - pc.fire.z) < 1e-6 && /pond/.test(H.steps[0].label), JSON.stringify(H.steps[0]));
+    const R1 = BR.makeTask(o, s, 'rest'), seat = R1.steps[0].to;
+    const I1 = BR.makeTask(o, s, 'idle'), iseat = I1.steps[0].to;
+    check('…and a rest or a breather out there is taken sitting on the ground by the pond fire, not three hours\' walk away', Math.hypot(seat.x - pc.fire.x, seat.z - pc.fire.z) < 2.5 && R1.steps[1].ground === true && Math.hypot(iseat.x - pc.fire.x, iseat.z - pc.fire.z) < 2.5, JSON.stringify([seat, iseat]));
+    // at dusk, at work near the pond: not sent the three hours home once its fire is built
+    const dusk = (built) => { const q = camp(3); if (built) fireAt(q); const w = q.settlers[1], f = q.lay.pondCamp.fire; at(q, w, { x: f.x + 20, z: f.z }, 20.5); S.assignTask(q, w, 'gather'); w.task.pinned = false; BR.checkInterrupts(q, w); return w.task && w.task.kind; };
+    const dk = [dusk(false), dusk(true)];
+    check('…and at dusk near the pond: sent home without its fire, kept at work with it', dk[0] === 'home' && dk[1] !== 'home', JSON.stringify(dk));
+  }
+  // worn out in the daytime: a nap that lasts, not a sleep that ends the tick it begins
+  {
+    const o = camp(4); fireAt(o); const pc = o.lay.pondCamp, s = o.settlers[1];
+    at(o, s, pc.ground[1], 14); s.m.energy = 3;
+    const need = BR.needOf(o, s, false);
+    S.assignTask(o, s, 'sleep', { need, pinned: true });
+    const T0 = s.task; let starts = new Set(), n = 0;
+    while (s.task === T0 && n++ < 2000) { S.step(o); if (s.sleep && s.act === 'sleep') starts.add(s.sleep.start); }
+    const night = (() => { const q = camp(4); at(q, q.settlers[1], q.lay.fire, 22); q.settlers[1].m.energy = 3; return BR.makeTask(q, q.settlers[1], 'sleep', { need: { kind: 'sleep', urgent: true, why: 'energy' } }); })();
+    check('a settler worn out in the afternoon naps, once, about two hours (' + (n * S.TICK / 60).toFixed(0) + ' min) and wakes rested a little; at night the same need is a whole night\'s sleep',
+      need && need.why === 'energy' && T0.steps[1].until === 'napped' && starts.size === 1 && n * S.TICK >= 100 * 60 && n * S.TICK <= 130 * 60 && s.m.energy > 10 && night.steps[1].until === 'rested', JSON.stringify({ need, starts: starts.size, n, e: s.m.energy, u: night.steps[1].until }));
+  }
+  // saves
+  {
+    const o = camp(5); fireAt(o); o.pondCampOffered = o.t; o.goals.unshift('pondcamp');
+    const pc = o.lay.pondCamp, s = o.settlers[1]; at(o, s, { x: pc.fire.x + 5, z: pc.fire.z }, 22);
+    S.assignTask(o, s, 'sleep', { pinned: true }); S.runFor(o, 1800);
+    const a = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 10 * 3600); S.runFor(a, 10 * 3600);
+    check('a save with a settler asleep by the pond fire plays on identically', S.simHash(a) === S.simHash(o) && a.pondCampOffered === o.pondCampOffered && a.sites.some((q) => q.type === 'pondfire' && q.done));
+    const old = JSON.parse(JSON.stringify(S.snapshot(camp(5)))); delete old.pondCampOffered;
+    const r = S.restore(old); BR.leaderTick(r);
+    check('…and a save from before the camp by the pond has it offered when its time has come', r.goals.includes('pondcamp'));
+  }
+});
 let HT = null;
 { const I = await import('../src/island-terrain.js'); HT = I.heightAt; }
 

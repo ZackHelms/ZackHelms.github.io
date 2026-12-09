@@ -561,18 +561,35 @@ and every call made for them: `.claude/colony-sim.md`.
        camp's state calls for it, a dry cask or no fire, so in an ordinary game it never is (the CD's
        expectation); another pair when two go to the pond with none to carry; `.claude/colony-sim.md`
        § Buckets). **Still to do, by the CD's call:** the leader takes the stills down once he sees
-       buckets doing better, which belongs with phase 3's camp by the pond (item 8).
+       buckets doing better (carried to item 8).
   8. **Phase 3, the main camp by the fresh water**: a campfire, three shower stalls (a bucket-filled
      reservoir, a wooden lever on the valve, a drilled rose), cabins, and sleeping rough there to save
-     the walk.
+     the walk. **The CD's answers (2026-12-08):** begun once the pond is known and the first pair of
+     buckets is made, the leader putting it on the board; whoever works out there sleeps at the camp
+     nearer their day's work, on the ground by the pond fire until it has cabins; cabins at both camps
+     (the pond camp's here, the shore's two in item 9); the fire and sleeping rough first. In three steps:
+     - 8a. **The fire and sleeping rough** (*done 2026-12-08*, no plugin change: the campfire build, the
+       zmh-vfx flame, the moves' sleep on the ground): a place for it found on every island, the leader's
+       goal "A camp by the pond" ahead of the paths, a settler nearer the pond fire at night sleeps rough
+       by it (going home to bed after a rough night under 55%, unless too tired for the walk), rests and
+       heads back there, and a daytime exhaustion sleep is a nap; `.claude/colony-sim.md` § The camp by
+       the pond.
+     - 8b. **The three shower stalls** (zmh-materials' stall, reservoir, lever and drilled rose; zmh-anim
+       moves to shower and to fill the reservoir from a bucket, first). Questions for the CD before it is
+       built: where the water comes from (filled by bucket from the pond, as the brief says, by whom and
+       when), what a shower gives over a swim (cleaner, quicker, warmer?), and who uses them.
+     - 8c. **The cabins at the pond camp**. Questions first: how many, and who sleeps in them.
+     **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
+     doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by
+     bucket in quantity.
   9. **Phase 3, the beach camp grows** (the CD's addition): two cabins at the shore first, then the
      lean-tos taken down and their logs and stone reclaimed; the beach camp stays a main camp for
      fishing and the sea, where salt water is gathered and salt is made from it (first use: better
      food and preserved meat; more later); and a small village by the shore that welcomes newcomers and
      teaches them the island's ways (their lessons).
   **Open questions for phase 3, to ask before it is built** (not blocking phases 1-2):
-  - Are there cabins at both camps (the shore's two replacing the lean-tos, and the fresh-water camp's
-    own), or are the shore's cabins the phase 3 cabins and the fresh-water camp only for rough sleeping?
+  - ~~Are there cabins at both camps?~~ Answered 2026-12-08: both (the pond camp's in 8c, the shore's two
+    in item 9).
   - "Welcome and train new settlers": do newcomers arrive knowing no lessons and learn them faster at
     the village (from a teacher, from the lessons the camp already knows), or something else?
   - Salt: boiling sea water over a fire, or evaporation pans in the sun (or both, by phase)?

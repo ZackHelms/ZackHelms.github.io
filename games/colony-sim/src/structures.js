@@ -174,6 +174,8 @@ function dryrack() {
 
 export const STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
+  // the camp by the pond's fire (phase 3, item 8a): the same ring of stones and cone of firewood
+  pondfire: campfire(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
