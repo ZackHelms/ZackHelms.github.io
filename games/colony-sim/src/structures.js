@@ -19,6 +19,7 @@
 // lean-to's beam on its posts, and the heads of the drying rack's A-frames.
 import { FT, logLen, logR, STONES } from './materials.js';
 import { lashPath } from './mat-rope.js';
+import { showerInfo } from './mat-structures.js';
 
 const PI = Math.PI;
 
@@ -172,10 +173,62 @@ function dryrack() {
   return B.parts;
 }
 
+// The three shower stalls at the camp by the pond (phase 3, item 8b-i; the CD, 2026-12-08: "three shower
+// stalls that have a water reservoir above that is filled via bucket and a wooden hand lever can be used
+// to turn off or on the water valve at the top, which when open, let water flow through a piece of wood
+// with holes drilled in it"). Each stall is zmh-materials' shower (showerInfo: the deck's height, where
+// the tub, its rose and lever and the ladder's rungs are) built of this camp's logs: four small 8 ft
+// posts sunk in the ground, a floor of four medium slabs where the bather stands, wattle walls of 6 ft
+// stakes and 4 ft sticks round three sides and half the front, two 4 ft beams notched into the posts, a deck
+// of four 4 ft poles with a slot down the middle for the pipe, a ladder of two 8 ft rails and 2 ft rungs
+// up the back, and the tub, coopered from two planks and a rope (zmh-materials' tubMesh, drawn by
+// render.js). Three stalls side by side, SHOWER_GAP apart; the open front faces the sea like every
+// building's (structures' frame), the ladders inland. Assumed, not decided: the wattle, the slab floor,
+// the gap, the tub's two planks.
+export const SHOWER = showerInfo();
+export const SHOWER_GAP = 1.4;
+export const SHOWER_STALLS = [-SHOWER_GAP, 0, SHOWER_GAP];
+// the ladders' rails stand just behind the back beams (inland)
+export const SHOWER_LADDER_Z = SHOWER.d / 2 + logR('S4') + logR('S8') + 0.005;
+function showers() {
+  const B = builder(), I = SHOWER, h = I.w / 2, d = I.d / 2;
+  const deckY = I.deck - r('S4'), beamY = deckY - r('S4') - r('S4'), postTop = beamY - r('S4');
+  const LZ = SHOWER_LADDER_Z;
+  // the posts, sunk so their tops meet the beams; then the floor slabs
+  for (const cx of SHOWER_STALLS) for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B.post('S8', cx + sx * h, 0, sz * d, logLen('S8') - postTop);
+  for (const cx of SHOWER_STALLS) for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B.stone('sM', cx + ox * 0.115, 0, I.tub.z + oz * 0.115);
+  // the wattle: two stakes in each wall (one in the half front), three courses of sticks woven through
+  for (const cx of SHOWER_STALLS) {
+    for (const s of [-1, 1]) for (const z of [-0.17, 0.17]) B.post('K6', cx + s * h, 0, z, 0.1);
+    for (const x of [-0.17, 0.17]) B.post('K6', cx + x, 0, d, 0.1);
+    B.post('K6', cx + 0.05, 0, -d, 0.1);
+  }
+  for (const cx of SHOWER_STALLS) [0.45, 0.95, 1.45].forEach((y, j) => {
+    const off = (j % 2 ? 1 : -1) * 0.045;
+    for (const s of [-1, 1]) B.lie('K4', cx + s * h + off * s, y, 0, PI / 2);
+    B.lie('K4', cx, y, d - off);
+    B.lie('K2', cx + 0.27, y, -d + off);
+  });
+  // the beams front and back, sat in notches cut in the posts' tops (not lashed: a joint 2 m up is out of a
+  // builder's reach from the ground, zmh-anim's lash being 1.0-1.7 m); the deck poles across them
+  for (const cx of SHOWER_STALLS) for (const z of [-d, d]) B.lie('S4', cx, beamY, z);
+  for (const cx of SHOWER_STALLS) for (const x of [-0.37, -0.13, 0.13, 0.37]) B.lie('S4', cx + x, deckY, 0, PI / 2);
+  // the ladders: rails sunk a little, rungs at zmh-anim's spacing (showerInfo's rungs)
+  for (const cx of SHOWER_STALLS) {
+    for (const s of [-1, 1]) B.post('S8', cx + s * I.ladder.w / 2, 0, LZ, 0.1);
+    for (const y of I.ladder.rungs) B.lie('K2', cx, y, LZ);
+  }
+  // the tubs, coopered on the spot and set on the decks, last
+  for (const cx of SHOWER_STALLS) B.parts.push({ vessel: 'tub', x: cx, y: I.deck, z: I.tub.z, yaw: 0, cost: { plank: 2, rope: 1 } });
+  return B.parts;
+}
+
 export const STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
   // the camp by the pond's fire (phase 3, item 8a): the same ring of stones and cone of firewood
   pondfire: campfire(),
+  // the camp by the pond's three shower stalls (phase 3, item 8b-i)
+  showers: showers(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
@@ -187,6 +240,9 @@ export const STRUCTURES = {
 // What a building costs: its parts counted by key
 export function costOf(type) {
   const m = {};
-  for (const p of STRUCTURES[type]) if (p.k) m[p.k] = (m[p.k] || 0) + 1;
+  for (const p of STRUCTURES[type]) {
+    if (p.k) m[p.k] = (m[p.k] || 0) + 1;
+    if (p.cost) for (const k in p.cost) m[k] = (m[k] || 0) + p.cost[k];   // a part made on the spot (a tub)
+  }
   return m;
 }

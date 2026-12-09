@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 2ae0570 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -15,6 +15,11 @@
 //   stillMesh({ rim, reach, seed })             the still's frame: two sticks and a large leaf
 //       angled over a pot whose rim is `rim` above the ground (the pot is the host's: potMesh), its
 //       tip dripping into a cup `reach` from the pot's centre (the cup too: cupMesh)
+//   tubMesh({ seed, open })                     a shower's reservoir: an open coopered tub (two buckets'
+//       worth) on a deck, and under the deck its valve (a gate turned by a wooden lever, `open` 0-1)
+//       and the rose drilled with holes; base on y = 0, the plumbing below it
+//   tubValve(open)                              where the lever, its grip and the rose are, and how much
+//       of the bung the gate uncovers (`flow`, 0-1)
 //   litres(kind)                                what a vessel holds, from its own inside profile
 //   waterLevel(kind, litres)                    where water that much stands in it: { y, r }, its
 //       surface's height over the vessel's base and its radius there (a host draws its own surface)
@@ -52,6 +57,15 @@ export const VESSELS = Object.freeze({
   cup: Object.freeze({ h: 0.1, rBase: 0.034, rTop: 0.04, wall: 0.006, base: 0.012, source: 'a turned wooden cup of about a third of a litre (assumed)' }),
   still: Object.freeze({ rim: 0.32, reach: 0.72, over: 0.3, leafW: 0.34, trough: 0.025, drip: 0.07,
     source: 'assumed: the leaf 30 cm over the pot\'s rim, clear of the flame and in the steam; its tip 7 cm over the cup; a banana-sized leaf about a third of a metre wide' }),
+  // A shower's reservoir (for Colony Sim, 2026-12-08): an open coopered tub that takes two full buckets,
+  // standing on a deck `deck` thick over the bather. Under the deck, its valve: a wooden gate, a disc on a
+  // pin beside the bung hole, which its lever turns through `turn` to bring the disc's own hole under the
+  // bung (open) or away from it (shut); under the gate, a short bored pipe and the rose, a block drilled
+  // through with `holes` holes by a brace and bit.
+  tub: Object.freeze({ h: 0.32, rBase: 0.185, rTop: 0.2, wall: 0.016, base: 0.03, staves: 18, hoops: Object.freeze([0.06, 0.27]), bung: 0.022,
+    deck: 0.04, gate: Object.freeze({ r: 0.1, th: 0.03, pivot: 0.07 }), lever: Object.freeze({ len: 0.32, r: 0.014, grip: 0.09, turn: Math.PI / 3 }),
+    pipe: Object.freeze({ r: 0.022, drop: 0.055 }), rose: Object.freeze({ r: 0.07, th: 0.035, holes: 19, hole: 0.003, pitch: 0.022 }),
+    source: 'assumed: a camp shower of 20-25 litres (a bucket shower bag holds about 20 L; a 4-5 minute shower at 5 L a minute), so two 12.7 L buckets fill it; a quarter-inch (6 mm) auger bit for the rose\'s holes; a gate valve because a lever turning a disc is all a wooden valve needs' }),
 });
 
 /* ------------------------------ helpers ------------------------------ */
@@ -206,6 +220,96 @@ function placeLegs(B, leg, cx, cz) {
   for (const k of src.idx) G.idx.push(k + base);
 }
 
+/* ------------------------------ the shower's tub ------------------------------ */
+
+const tubR = (y) => lerp(VESSELS.tub.rBase, VESSELS.tub.rTop, y / VESSELS.tub.h);
+// A small dark disc facing `up` (+1 / -1) at height y: a hole seen end on (the rose's, the bung's).
+function hole(B, mat, x, y, z, r, up) {
+  const n = 6, dark = [0.08, 0.06, 0.05];
+  for (let j = 0; j < n; j++) {
+    const a0 = (TAU * j) / n, a1 = (TAU * (j + 1)) / n;
+    const am = (a0 + a1) / 2, rm = r;   // a kite: a twelve-sided hole in six pieces
+    const P = [[x, y, z], [x + r * Math.cos(a0), y, z + r * Math.sin(a0)], [x + rm * Math.cos(am), y, z + rm * Math.sin(am)], [x + r * Math.cos(a1), y, z + r * Math.sin(a1)]];
+    B.quad(mat, P, P.map((q) => [q[0] / 0.1, q[2] / 0.1]), undefined, dark, [0, up, 0]);
+  }
+}
+// A short round block from y0 down to y1 (y0 > y1), radius r, at (x, z): sawn round its side, end grain
+// top and bottom (the gate, the rose). Returns nothing; adds to B.
+function block(B, x, z, r, y0, y1, cols, u0) {
+  const side = new MeshBuilder();
+  lathe(side, 'sawn', [[r, y1], [r, y0]], 0, TAU, cols, 1, u0);
+  ring(side, 'endgrain', y0, 0, r, 0, TAU, cols, 1, u0);
+  ring(side, 'endgrain', y1, 0, r, 0, TAU, cols, -1, u0 + 0.5);
+  for (const k of ['sawn', 'endgrain']) {
+    const src = side.g.get(k), G = B.group(k), base = G.pos.length / 3;
+    for (let i = 0; i < src.pos.length; i += 3) G.pos.push(src.pos[i] + x, src.pos[i + 1], src.pos[i + 2] + z);
+    G.nrm.push(...src.nrm); G.tan.push(...src.tan); G.uv.push(...src.uv); G.ao.push(...src.ao); G.col.push(...src.col);
+    for (const q of src.idx) G.idx.push(q + base);
+  }
+}
+// Where the tub's valve and rose are, with the lever turned `open` of the way (0 shut, 1 open), in the
+// tub's frame: its base on y = 0 (the deck's top), the rose under it. The lever points along +x when
+// shut and swings toward -z (the front, where a bather faces it from) as it opens.
+export function tubValve(open = 0) {
+  const V = VESSELS.tub, o = Math.min(1, Math.max(0, open)), a = V.lever.turn * o;
+  const yg = -V.deck - V.gate.th / 2, pivot = [V.gate.pivot, yg, 0], dir = [Math.cos(a), 0, -Math.sin(a)];
+  const end = [pivot[0] + dir[0] * V.lever.len, yg, pivot[2] + dir[2] * V.lever.len];
+  // the gate's own hole: on its pin's circle, under the bung (0, 0) when the lever is right over
+  const ha = Math.PI - V.lever.turn + a, hc = [pivot[0] + V.gate.pivot * Math.cos(ha), pivot[2] - V.gate.pivot * Math.sin(ha)];
+  const d = Math.hypot(hc[0], hc[1]), r = V.bung;
+  // the share of the bung uncovered: two circles of radius r, d apart
+  const flow = d >= 2 * r ? 0 : (2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d)) / (Math.PI * r * r);
+  const yr = -V.deck - V.gate.th - V.pipe.drop - V.rose.th;
+  return { open: o, angle: a, pivot, dir, end, grip: [end[0], yg - V.lever.grip, end[2]], gateHole: hc, flow, rose: { x: 0, y: yr, z: 0, r: V.rose.r, holes: V.rose.holes } };
+}
+// The rose's holes: a hexagonal pattern `pitch` apart inside its face, as many as V.rose.holes
+export function roseHoles() {
+  const R = VESSELS.tub.rose, out = [[0, 0]];
+  for (let ringN = 1; out.length < R.holes; ringN++) {
+    for (let s = 0; s < 6 && out.length < R.holes; s++) for (let j = 0; j < ringN && out.length < R.holes; j++) {
+      const a0 = (s * Math.PI) / 3, a1 = ((s + 1) * Math.PI) / 3, t = j / ringN;
+      const p0 = [Math.cos(a0) * ringN, Math.sin(a0) * ringN], p1 = [Math.cos(a1) * ringN, Math.sin(a1) * ringN];
+      out.push([lerp(p0[0], p1[0], t) * R.pitch, lerp(p0[1], p1[1], t) * R.pitch]);
+    }
+  }
+  return out;
+}
+// The tub with its valve and rose (see VESSELS.tub): base on y = 0, the plumbing hanging below it, the
+// lever `open` of the way (0-1).
+export function tubMesh(o = {}) {
+  const V = VESSELS.tub, seed = o.seed ?? 1, R1 = rng(hash32(seed, 'tub')), T = tubValve(o.open ?? 0);
+  const B = new MeshBuilder();
+  staves(B, { n: V.staves, h: V.h, R: tubR, wall: V.wall, seed });
+  // the base, set in the croze, its bung hole through the middle
+  const rb = tubR(V.base) - V.wall + 0.002;
+  ring(B, 'sawn', V.base, V.bung, rb, 0, TAU, V.staves, 1, 0.3);
+  ring(B, 'sawn', V.base - 0.018, V.bung, rb, 0, TAU, V.staves, -1, 0.6);
+  lathe(B, 'endgrain', [[V.bung, V.base - 0.018], [V.bung, V.base]], 0, TAU, 8, -1);
+  hole(B, 'endgrain', 0, V.base - 0.017, 0, V.bung, 1);
+  // the gate on its pin under the deck, the pipe under the bung, the rose under that
+  const yg0 = -V.deck, yg1 = yg0 - V.gate.th, u0 = R1.next();
+  block(B, V.gate.pivot, 0, V.gate.r, yg0, yg1, 14, u0);
+  block(B, 0, 0, V.pipe.r, yg1, yg1 - V.pipe.drop, 8, u0 + 0.3);
+  const yr0 = yg1 - V.pipe.drop, yr1 = yr0 - V.rose.th;
+  block(B, 0, 0, V.rose.r, yr0, yr1, 16, u0 + 0.6);
+  for (const [hx, hz] of roseHoles()) hole(B, 'endgrain', hx, yr1 - 0.0006, hz, V.rose.hole, -1);
+  const body = B.build(['sawn', 'endgrain']);
+  const parts = [body];
+  V.hoops.forEach((y) => parts.push(ropeMesh(ring3(tubR(y) + ROPE.radius, y, 32), { closed: true })));
+  // the pin through the gate, and the lever: a stick from the pin out along T.dir, a short peg hanging
+  // from its end for a hand
+  const L = V.lever, pin = logMesh({ length: V.gate.th + 0.03, radius: 0.009, taper: 0, crook: 0, ends: 'sawn', seed: seed * 5 + 1 });
+  parts.push(placeMesh(pin, { x: V.gate.pivot, y: T.pivot[1], z: 0, tilt: Math.PI / 2 }));
+  const stick = logMesh({ length: L.len, radius: L.r, taper: 0.1, crook: 0.003, ends: 'sawn', seed: seed * 5 + 2 });
+  parts.push(placeMesh(stick, { x: T.pivot[0] + (T.dir[0] * L.len) / 2, y: T.pivot[1], z: T.pivot[2] + (T.dir[2] * L.len) / 2, yaw: -T.angle }));
+  const peg = logMesh({ length: L.grip + L.r, radius: L.r, taper: 0, crook: 0, ends: 'chopped', seed: seed * 5 + 3 });
+  parts.push(placeMesh(peg, { x: T.end[0], y: T.pivot[1] - (L.grip - L.r) / 2, z: T.end[2], tilt: Math.PI / 2 }));
+  const M = mergeMeshes(parts);
+  M.info = { kind: 'tub', litres: litres('tub'), h: V.h, rim: { y: V.h, r: V.rTop }, mouth: [0, V.h, 0], deck: V.deck,
+    valve: { open: T.open, flow: T.flow, pivot: T.pivot, end: T.end, grip: T.grip }, rose: T.rose };
+  return M;
+}
+
 const cupOuter = () => { const V = VESSELS.cup; return [[0.001, 0], [V.rBase, 0], [V.rBase + 0.001, 0.02], [V.rTop, V.h]]; };
 const cupInner = () => { const V = VESSELS.cup; return [[0.001, V.base], [V.rBase - V.wall, V.base], [V.rBase - V.wall + 0.001, V.base + 0.01], [V.rTop - V.wall, V.h]]; };
 export function cupMesh(o = {}) {
@@ -223,6 +327,7 @@ export function cupMesh(o = {}) {
 function inside(kind) {
   if (kind === 'bucket') { const V = VESSELS.bucket; return [0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [bucketR(y) - V.wall, y]; }); }
   if (kind === 'cask') { const V = VESSELS.cask; return Array.from({ length: 13 }, (_, k) => { const y = lerp(V.chime, V.h - V.chime, k / 12); return [caskR(y) - V.wall, y]; }); }
+  if (kind === 'tub') { const V = VESSELS.tub; return [0, 1, 2, 3, 4].map((k) => { const y = lerp(V.base, V.h, k / 4); return [tubR(y) - V.wall, y]; }); }
   if (kind === 'pot') return potInner();
   if (kind === 'cup') return cupInner();
   throw new Error(`zmh-materials: no vessel '${kind}'`);

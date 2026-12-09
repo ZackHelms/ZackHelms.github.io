@@ -198,6 +198,10 @@ export const BUILDINGS = {
   path: B({ label: 'Path', hours: 0, size: [1, 1, 0.2] }, 'path'),
   // the camp by the pond's fire (phase 3, item 8a): no slot; where it goes is the island's (sim.js pondCampOf)
   pondfire: B({ label: 'Campfire by the pond', hours: 1.5, size: [1.8, 1.8, 0.5] }, 'pondfire'),
+  // the camp by the pond's three shower stalls (phase 3, item 8b-i): where sim.js showersOf finds room, no slot;
+  // `fed`: work for a fed camp, held with the paths while the food store is low (brain.js pathsOn): 150
+  // things carried 370 m out took the camp's food to nothing on every seed until it was (soak, 2026-12-09)
+  showers: B({ label: 'Three shower stalls', hours: 12, size: [4.2, 1.9, 2.6], fed: true }, 'showers'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -240,6 +244,8 @@ export const GOALS = {
   // buckets is made (phase 3, the CD's answers of 2026-12-08: "Pond known + buckets"); a fire by the pond,
   // and whoever works out there sleeps on the ground by it rather than walking back (brain.js nearCamp)
   pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
+  // offered by the leader once the pond fire is lit (brain.js offerShowers), ahead of the paths like the camp
+  showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },

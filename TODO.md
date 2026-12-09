@@ -574,10 +574,22 @@ and every call made for them: `.claude/colony-sim.md`.
        by it (going home to bed after a rough night under 55%, unless too tired for the walk), rests and
        heads back there, and a daytime exhaustion sleep is a nap; `.claude/colony-sim.md` § The camp by
        the pond.
-     - 8b. **The three shower stalls** (zmh-materials' stall, reservoir, lever and drilled rose; zmh-anim
-       moves to shower and to fill the reservoir from a bucket, first). Questions for the CD before it is
-       built: where the water comes from (filled by bucket from the pond, as the brief says, by whom and
-       when), what a shower gives over a swim (cleaner, quicker, warmer?), and who uses them.
+     - 8b. **The three shower stalls**. **The CD's answers (2026-12-08):** the bather fills it (whoever
+       wants a shower carries a pair of buckets from the pond, climbs and tips them into the tub; one fill
+       is one shower); a shower cleans to 100% in about 15 minutes, +5 mood, the swim staying the fun one;
+       everyone uses them by choice (once built, a settler due a wash walks there from anywhere if they
+       think it worth the walk, a lesson they can learn); two runs:
+       - 8b-i. **The stalls designed, put on the board and built part by part** (*done 2026-12-09*,
+         zmhstudio 2ae0570: zmh-materials' `tubMesh`, `tubValve`, `showerInfo`, the `shower` structure):
+         three stalls 7-14 m from the pond fire on every island, the leader's goal "Three shower stalls"
+         once the pond fire is built, ahead of the paths, built by the architect from this camp's logs and
+         slabs with the tubs coopered of two planks and a rope each; `.claude/colony-sim.md` § The shower
+         stalls.
+       - 8b-ii. **Filling them and showering** (zmh-anim moves first: climb the ladder with a bucket in
+         each hand and tip them into the tub from the fill rung, `showerInfo().ladder.fill`; reach up and
+         pull the lever; stand under the rose and wash). Then the glue: who fills and when, the lesson
+         "worth the walk" (the distance a settler will go for a shower, learned), clean to 100% and +5
+         mood in about 15 minutes, a tub's water kept in the save, the valve drawn open while it runs.
      - 8c. **The cabins at the pond camp**. Questions first: how many, and who sleeps in them.
      **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
      doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by

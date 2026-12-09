@@ -41,7 +41,7 @@ import { ST, DONE, PATH, segFrame, segDist, edgeLogs, blockAt, pathWaiting } fro
 import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
 import { hewnMesh } from './mat-hewn.js';
 import { lashMesh, coilMesh } from './mat-rope.js';
-import { caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, VESSELS, BUCKET_MAKING } from './mat-vessels.js';
+import { caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING } from './mat-vessels.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
 const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
@@ -1076,7 +1076,12 @@ export function makeRenderer(canvas, isl) {
           const seg = (g) => ({ p0: W(g.p0), p1: W(g.p1), r: g.r });
           push(MI.parts, lashId(lt, i, F, seg(p.a), seg(p.b)), { x: wx, y: F.gy + p.y, z: wz, yaw: 0, tilt: 0, scale: 1 }); matCount.lashings++;
         } else if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
-        else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
+        else if (p.vessel === 'tub') {
+          // a shower's tub on its deck, its valve and rose under it (zmh-materials' tubMesh, the lever shut);
+          // turned so its front (-z, where the lever opens to) faces the site's front: the site frame is a
+          // mirror of the world's, so its yaw comes from fwd rather than from wyaw
+          push(MI.parts, matId('tub:0', () => tubMesh({ seed: 1, open: 0 })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+        } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
         matCount.parts++;

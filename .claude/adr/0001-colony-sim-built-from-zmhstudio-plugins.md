@@ -93,6 +93,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   flame, its sleepers the moves' sleep on the ground, and Colony Sim says only where it goes and who
   sleeps there. The one thing learned about a block, that zmh-vfx's single firelight goes to the fire
   nearest the camera, went into that plugin's skill rather than staying a Colony Sim note (rule 4).
+  The shower stalls (8b-i, 2026-12-09) went upstream first (zmhstudio 2ae0570): zmh-materials' tub with
+  its valve, lever and drilled rose (`tubMesh`, `tubValve`), and the stall itself as a structure with
+  `showerInfo()` saying where the deck, the rose, the lever and the ladder's rungs are. Colony Sim builds
+  the stall from its own logs and slabs, reading every height from `showerInfo()`, and says only where
+  the three stand and when they are offered.
 
 ## Future considerations
 

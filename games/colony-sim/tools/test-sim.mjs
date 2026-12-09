@@ -2348,6 +2348,173 @@ section('pondcamp', async () => {
     check('…and a save from before the camp by the pond has it offered when its time has come', r.goals.includes('pondcamp'));
   }
 });
+section('showers', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), MV = await import('../src/mat-vessels.js'), MS = await import('../src/mat-structures.js'), M = await import('../src/materials.js'), T = D.TUNE;
+  const SH = ST.SHOWER, P = S.SHOWERS, PC = S.PONDCAMP;
+  // where they stand: every island has room by the pond fire, every stall and the ground behind its
+  // ladder dry, clear of trunks and rocks, outside the sleeping ring, near level
+  {
+    const bad = []; let front = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const o = S.createSim(seed), L = o.lay, sh = L.showers, f = L.pondCamp && L.pondCamp.fire;
+      if (!sh) { bad.push(seed + ' none'); continue; }
+      const dry = (q) => [I.COVER.GRASS, I.COVER.FOREST, I.COVER.ROCKY].includes(I.coverAt(o.isl, q.x, q.z));
+      // no trunk or rock within its clearance of any part of the three stalls: posts, ladders, the ground in
+      // front (an independent walk round the footprint's edge every 10 cm)
+      const W = ST.SHOWER_STALLS[2] + SH.w / 2, F0 = -SH.d / 2, B0 = ST.SHOWER_LADDER_Z, edge = [];
+      for (let u = -W; u <= W + 1e-9; u += 0.1) edge.push([u, F0], [u, B0]);
+      for (let v = F0; v <= B0 + 1e-9; v += 0.1) edge.push([-W, v], [W, v]);
+      const pts = edge.map(([u, v]) => ({ x: sh.x + L.right.x * u + L.fwd.x * v, z: sh.z + L.right.z * u + L.fwd.z * v }));
+      const tooNear = (o, r) => pts.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < r);
+      const trunk = o.isl.trees.find((t) => Math.hypot(t.x - sh.x, t.z - sh.z) < 10 && tooNear(t, P.clear + P.trunk * t.h)), rock = o.isl.rocks.find((k) => Math.hypot(k.x - sh.x, k.z - sh.z) < 10 && tooNear(k, P.clear + k.s));
+      if (trunk || rock) bad.push(seed + ' ' + (trunk ? 'trunk ' + trunk.id : 'rock'));
+      const hs = [];
+      for (const st of sh.stalls) for (const q of [st.stand, st.ladder]) {
+        if (!dry(q) || Math.hypot(q.x - f.x, q.z - f.z) < PC.sleepR + 1.2) bad.push(seed + ' ' + JSON.stringify(q));
+        hs.push(I.heightAt(o.isl, q.x, q.z));
+      }
+      const d = Math.hypot(sh.x - f.x, sh.z - f.z);
+      if (Math.max(...hs) - Math.min(...hs) > P.level + 1e-9 || d < P.from - 1e-9 || d > P.to + 1e-9) bad.push(seed + ' level/distance ' + JSON.stringify({ d, lv: Math.max(...hs) - Math.min(...hs) }));
+      // the stalls' fronts face -fwd: the fire in front (or beside) rather than behind
+      if ((f.x - sh.x) * L.fwd.x + (f.z - sh.z) * L.fwd.z <= 1) front++;
+    }
+    check('every island (seeds 1-30) has room for the three shower stalls by the pond fire: ' + P.from + '-' + P.to + ' m from it, each stall and its ladder\'s foot on dry ground, every trunk and rock clear of its footprint (a trunk by ' + P.clear + ' m and ' + P.trunk + ' m a metre of tree), outside the sleeping ring, within ' + P.level + ' m of level', bad.length === 0, bad.join('; '));
+    check('…with the fire in front of the stalls or beside them, not behind, on most islands (' + front + ' of 30)', front >= 27, String(front));
+  }
+  // the two limits the islands never reach, made to bite: water laid across the spot it chose (it goes
+  // elsewhere, dry), and a tighter cap on how far off level (it keeps to it, or finds nothing)
+  {
+    const o = S.createSim(1), was = o.lay.showers, isl = o.isl, L = o.lay;
+    const ref = isl.cover.slice();
+    for (const st of was.stalls) for (const q of [st.stand, st.ladder]) { const cx = Math.floor(q.x / isl.CELL), cz = Math.floor(q.z / isl.CELL); for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) isl.cover[(cz + dz) * isl.W + cx + dx] = I.COVER.RIVER; }
+    const moved = S.showersOf(isl, L.pondCamp, L.fwd, L.right);
+    const wet = !moved || moved.stalls.some((st) => [st.stand, st.ladder].some((q) => I.coverAt(isl, q.x, q.z) === I.COVER.RIVER));
+    check('…and with a stream laid across the spot it chose it picks another, every stall on dry ground', !!moved && !wet && Math.hypot(moved.x - was.x, moved.z - was.z) > 0.4, JSON.stringify({ was: [was.x, was.z], now: moved && [moved.x, moved.z] }));
+    isl.cover = ref;
+    // and a boulder rolled into the middle of it: elsewhere, the boulder clear
+    const rocks = isl.rocks, boulder = { x: was.x, z: was.z, s: 0.8 }; isl.rocks = rocks.concat([boulder]);
+    const away = S.showersOf(isl, L.pondCamp, L.fwd, L.right); isl.rocks = rocks;
+    check('…and with a boulder rolled into the middle of it, it goes where the boulder is clear of every stall', !!away && Math.hypot(away.x - boulder.x, away.z - boulder.z) > 2.6 + boulder.s, JSON.stringify(away && [away.x - boulder.x, away.z - boulder.z]));
+    const keep = P.level; P.level = 0.03;
+    const flat = S.showersOf(isl, L.pondCamp, L.fwd, L.right); P.level = keep;
+    check('…and held to ' + 0.03 + ' m of level it keeps to it or finds nothing (seed 1\'s spot is ' + was.level.toFixed(2) + ' m off)', was.level > 0.03 && (!flat || flat.level <= 0.03 + 1e-9), JSON.stringify(flat && flat.level));
+  }
+  // the stalls as built: zmh-materials' shower (showerInfo) in this camp's logs
+  {
+    const parts = ST.STRUCTURES.showers, r = M.logR, bad = [], V = MV.VESSELS.tub;
+    const tubs = parts.filter((p) => p.vessel === 'tub');
+    if (tubs.length !== 3 || tubs.some((p, i) => Math.abs(p.x - ST.SHOWER_STALLS[i]) > 1e-9 || Math.abs(p.y - SH.deck) > 1e-9 || Math.abs(p.z - SH.tub.z) > 1e-9)) bad.push('tubs ' + JSON.stringify(tubs));
+    if (parts.slice(-3).some((p) => p.vessel !== 'tub')) bad.push('tubs not last');
+    for (const cx of ST.SHOWER_STALLS) {
+      const deck = parts.filter((p) => p.k === 'S4' && Math.abs(p.yaw - Math.PI / 2) < 1e-9 && Math.abs(p.x - cx) < 0.6);
+      if (deck.some((p) => Math.abs(p.y + r('S4') - SH.deck) > 1e-6)) bad.push(cx + ' deck height');
+      if (deck.some((p) => Math.abs(p.x - cx) - r('S4') < V.pipe.r + 0.01)) bad.push(cx + ' no slot for the pipe');
+      for (const sd of [-1, 1]) if (!deck.some((p) => Math.sign(p.x - cx) === sd && Math.abs(p.x - cx) - r('S4') < V.rBase - 0.05)) bad.push(cx + ' tub unsupported ' + sd);
+      const beams = parts.filter((p) => p.k === 'S4' && p.yaw === 0 && Math.abs(p.x - cx) < 1e-9);
+      if (beams.length !== 2 || beams.some((b) => Math.abs(b.y + r('S4') - (SH.deck - 2 * r('S4'))) > 1e-6)) bad.push(cx + ' beams ' + beams.length);
+      const posts = parts.filter((p) => p.k === 'S8' && Math.abs(Math.abs(p.x - cx) - SH.w / 2) < 1e-9);
+      if (posts.length !== 4 || posts.some((q) => Math.abs(q.y + M.logLen('S8') / 2 - (beams[0].y - r('S4'))) > 1e-6 || q.y - M.logLen('S8') / 2 > -0.05)) bad.push(cx + ' posts');
+      const rungs = parts.filter((p) => p.k === 'K2' && Math.abs(p.x - cx) < 1e-9 && Math.abs(p.z - ST.SHOWER_LADDER_Z) < 1e-9).map((p) => p.y);
+      if (JSON.stringify(rungs) !== JSON.stringify(SH.ladder.rungs)) bad.push(cx + ' rungs ' + JSON.stringify(rungs));
+    }
+    if (ST.SHOWER_LADDER_Z - r('S8') <= SH.d / 2 + r('S4')) bad.push('ladder in the back beam');
+    const floor = M.STONES.sM.size[1];
+    if (SH.rose.y - floor < MS.SHOWER_FIT.head) bad.push('the rose at ' + (SH.rose.y - floor).toFixed(2) + ' m over the slabs');
+    if (Math.max(SH.lever.shut[1], SH.lever.open[1]) - floor > MS.SHOWER_FIT.reach) bad.push('lever out of reach');
+    check('each stall is zmh-materials\' shower in this camp\'s logs: the tub on a deck at ' + SH.deck + ' m over a slot for its pipe, a pole under each side of it, the deck on two beams on four sunk posts, the ladder\'s rungs where showerInfo puts them behind the back beam, the rose clear of a ' + MS.SHOWER_FIT.head + ' m head over the slabs and the lever in reach, the tubs last', bad.length === 0, bad.join('; '));
+  }
+  const camp = (seed) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    o.t = Math.floor(o.t / 86400) * 86400 + 7 * 3600; o.water = T.caskL;
+    o.goals = ['path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.t;
+    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
+    for (let i = 0; i < 2; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null });
+    o.pondCampOffered = o.t;
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    return o;
+  };
+  const fireAt = (o) => { const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+  // the leader's offer: once the pond fire is built, ahead of the paths
+  {
+    const o = camp(1), before = camp(1);
+    fireAt(o); BR.leaderTick(o); BR.leaderTick(before);
+    const said = o.bubbles.concat(o.events).some((e) => /pull the lever/.test(e.text));
+    check('the leader puts three shower stalls on the goals board once the pond fire is built, ahead of the paths, and says why', o.goals.indexOf('showers') === 0 && o.goals.includes('path-pond') && said && !!o.showersOffered, JSON.stringify(o.goals));
+    check('…and not before the pond fire is built', !before.goals.includes('showers'), JSON.stringify(before.goals));
+    const off = camp(1); fireAt(off); BR.leaderTick(off); off.goals = off.goals.filter((g) => g !== 'showers'); BR.leaderTick(off);
+    check('…and taken off the board, it stays off', !off.goals.includes('showers'));
+    const x = o.sites.find((q) => q.type === 'showers'), L = o.lay.showers, c = D.BUILDINGS.showers.cost;
+    check('…and its site is opened where the island has room, costing its logs and slabs, and two planks and a rope for each tub', !!x && Math.hypot(x.x - L.x, x.z - L.z) < 1e-9 && JSON.stringify(x.need) === JSON.stringify(c) && c.plank === 6 && c.rope === 3, JSON.stringify(x && x.need));
+    // the tubs wait for their planks and rope: everything else there, the build stops short of them
+    x.have = { ...x.need }; delete x.have.plank; delete x.have.rope;
+    const n = ST.STRUCTURES.showers.length, w = S.wanted(x);
+    const short = S.readyParts(x), wantsTub = JSON.stringify(w) === JSON.stringify(['plank', 'plank', 'rope', 'plank', 'plank', 'rope', 'plank', 'plank', 'rope']);
+    x.have.plank = 6; x.have.rope = 3;
+    check('…and its tubs wait for their planks and rope: with everything else there it can put up all but the three tubs and wants two planks and a rope for each', short === n - 3 && wantsTub && S.readyParts(x) === n && S.wanted(x).length === 0, JSON.stringify({ short, n, w }));
+  }
+  // work for a fed camp: held with the paths while the food store is low (a soak took food to nothing on
+  // every seed without it), its logs out of the gatherers' shortfall and its carrying off the board
+  {
+    const o = camp(3); fireAt(o); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'showers'), meals = (n) => { o.food = [{ kind: 'meal', n, exp: 60 * 86400 }]; };
+    meals(1000); const fed = BR.activeSites(o).includes(x);
+    meals(0); const hungry = BR.activeSites(o).includes(x);
+    const g = o.settlers.find((q) => q.role === 'gatherer'), job = BR.nextWork ? BR.nextWork(o, g) : null;
+    check('the stalls are work for a fed camp: on the board with the store full, held with the paths while it is low', fed && !hungry && BR.waitsFed(x) && o.pathsHeld === true, JSON.stringify({ fed, hungry, held: o.pathsHeld, job }));
+  }
+  // the stalls' wants come ahead of the paths': with the other builds lacking nothing, the woodcutters are
+  // asked for the tubs' large log alone, not for it among the paths' hundreds of small ones
+  {
+    const o = camp(3); fireAt(o); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need }; delete x.have.plank;
+    o.food = [{ kind: 'meal', n: 1000, exp: 60 * 86400 }];
+    const sh = BR.shortfall(o);
+    check('the stalls\' wants come ahead of the paths\': with the other builds lacking nothing the shortfall is the tubs\' planks and the large log they are ripped from, not the paths\'', !!sh && !sh.paths && sh.plank === 6 && sh.logs.L === 2, JSON.stringify(sh));
+  }
+  // the leader stays at camp to cook: not out to the stalls to carry or build (out there the mealtimes went
+  // by and the catch spoiled); the others carry to them
+  {
+    const o = camp(4); fireAt(o); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'showers');
+    o.food = [{ kind: 'meal', n: 1000, exp: 60 * 86400 }]; o.t = Math.floor(o.t / 86400) * 86400 + 10 * 3600;
+    for (const k of ['S8', 'K6', 'K4', 'K2', 'S4']) o.stock[k] = 40; o.stock.sM = 20;
+    x.have = { S8: 12 };   // the first posts there: the leader could put them up as well as carry
+    const lead = o.settlers.find((q) => q.role === 'leader'), hunter = o.settlers.find((q) => q.role === 'hunter');
+    const L = BR.nextWork(o, lead), H = BR.nextWork(o, hunter), G = BR.nextWork(o, o.settlers.find((q) => q.role === 'gatherer'));
+    check('the leader stays at camp to cook while the stalls go up, neither carrying to them nor building them; the others carry', L && L.kind !== 'deliver' && L.kind !== 'build' && [H, G].some((q) => q && q.kind === 'deliver'), JSON.stringify({ L, H, G }));
+  }
+  // a large log is wanted (the tubs' planks): with a half-worked tree whose trunk has none, a tree that has
+  // one is felled, rather than going on from limb to limb
+  {
+    const o = camp(5), TR = await import('../src/trees.js'), near = (t) => Math.hypot(t.x - o.lay.pile.x, t.z - o.lay.pile.z);
+    const hasL = (t) => BR.treeLeft(o, t).some((p) => p.key[0] === 'L');
+    const plain = o.isl.trees.filter((t) => near(t) < 200 && !hasL(t)).sort((a, b) => near(a) - near(b))[0];
+    o.world.limbs[plain.id] = { n: TR.treeLimbs(o.isl, plain).length, down: [] };
+    const J = BR.treeJob(o, { L: 1, M: 0, S: 0, K: 0 }, false);
+    check('a large log wanted, and the tree in hand has none in its trunk: one that has is felled instead', !!J && J.tree !== plain && hasL(J.tree), JSON.stringify({ plain: plain.id, J: J && { id: J.tree.id, limb: J.limb, fell: J.fell } }));
+  }
+  // built by the architect, and a save mid-build plays on identically
+  {
+    const o = camp(2); fireAt(o); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need };
+    const a = o.settlers.find((q) => q.role === 'architect'); a.x = x.x + 2; a.z = x.z + 2;
+    S.assignTask(o, a, 'build', { pinned: true, site: x.id });
+    S.runFor(o, 3 * 3600);
+    const mid = S.restore(JSON.parse(JSON.stringify(S.snapshot(o)))), p0 = x.prog;
+    let n = 0; while (!x.done && n++ < 400000) { S.step(o); if (!a.task || a.task.site !== x.id) { a.m.energy = a.m.hunger = a.m.thirst = 100; S.assignTask(o, a, 'build', { pinned: true, site: x.id }); } }
+    check('the architect builds the three stalls (' + (x.prog || x.hours) + ' of ' + x.hours + ' h), and the goal is done', x.done && S.goalDone(o, 'showers'), JSON.stringify({ done: x.done, prog: x.prog, n }));
+    const m2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(mid))));
+    S.runFor(mid, 3600); S.runFor(m2, 3600);
+    check('…and a save made while they go up plays on identically', p0 > 0 && S.simHash(mid) === S.simHash(m2) && mid.showersOffered === m2.showersOffered, JSON.stringify({ p0 }));
+    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(5); fireAt(q); return q; })()))); delete old.showersOffered;
+    const r = S.restore(old); BR.leaderTick(r);
+    check('…and a save from before the stalls has them offered once its pond fire is built', r.goals.includes('showers'));
+  }
+});
 let HT = null;
 { const I = await import('../src/island-terrain.js'); HT = I.heightAt; }
 

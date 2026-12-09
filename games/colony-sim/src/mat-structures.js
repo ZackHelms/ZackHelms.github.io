@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 8ba7736 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 2ae0570 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -24,6 +24,7 @@ import { logMesh, plankMesh, SIZES } from './mat-lumber.js';
 import { rockMesh } from './mat-rocks.js';
 import { roofMesh, THATCH } from './mat-roof.js';
 import { hash32, rng } from './mat-rng.js';
+import { tubMesh, tubValve, litres, VESSELS } from './mat-vessels.js';
 
 export const STRUCTURES = Object.freeze({
   cabin: { w: 5.5, d: 4.5, wallH: 1.6, what: 'A log cabin: footing stones, sill logs, a board floor, saddle-notched log walls with a door, log gables, a ridge pole and rafters, palm thatch.' },
@@ -35,6 +36,7 @@ export const STRUCTURES = Object.freeze({
   bench: { w: 2.4, d: 1.0, top: 0.82, what: 'A work bench: log legs and stretchers, a top of heavy boards (top at 0.82 m, zmh-anim tool use\'s bench height).' },
   rack: { w: 2.4, d: 1.0, h: 1.6, what: 'A drying rack: an A-frame of poles at each end, a ridge pole and two rails to hang fish and meat from.' },
   bed: { w: 0.9, d: 2.0, h: 0.42, what: 'A bed: four short legs, log rails, board slats and a woven mat.' },
+  shower: { w: 1.0, d: 1.0, deck: 2.25, wallH: 1.75, tubZ: 0.15, what: 'A shower stall: four posts sunk in the ground, a floor of slats, a palisade of poles round three sides and half the front, two beams and a board deck over head with a coopered tub on it, its valve lever and drilled rose under the deck, and a ladder up the back to fill the tub by bucket.' },
 });
 export const STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
 
@@ -52,6 +54,7 @@ export function partMesh(m) {
   else if (m.type === 'plank') mesh = plankMesh(m);
   else if (m.type === 'rock') mesh = rockMesh(m);
   else if (m.type === 'roof') mesh = roofMesh(m);
+  else if (m.type === 'vessel' && m.kind === 'tub') mesh = tubMesh(m);
   else throw new Error(`zmh-materials: no part type '${m.type}'`);
   CACHE.set(key, mesh);
   return mesh;
@@ -73,6 +76,7 @@ function builder(seed) {
     plank: (len, wid, th, x, y, z, yaw = 0, extra = {}) => add({ type: 'plank', length: round5(len), width: wid, thickness: th, seed: variant(), ...extra }, x, y, z, yaw, 0, 0.5),
     stone: (size, x, z, stone = 'basalt', kind = 'boulder') => add({ type: 'rock', kind, stone, size, seed: variant() + 40, detail: 2 }, x, 0, z, R.range(0, 2 * PI), 0, 0.5),
     roof: (spec, x, y, z, yaw, w = 3) => add({ type: 'roof', ...spec }, x, y, z, yaw, 0, w),
+    vessel: (spec, x, y, z, yaw, w = 2) => add(spec, x, y, z, yaw, 0, w),
     done() {
       const total = parts.reduce((a, p) => a + p.w, 0);
       let acc = 0;
@@ -247,7 +251,62 @@ function bed(o, seed) {
   return B.done();
 }
 
-const BUILDERS = { cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed };
+// A shower stall (for Colony Sim, 2026-12-08: "three shower stalls that have a water reservoir above
+// that is filled via bucket and a wooden hand lever can be used to turn off or on the water valve at the
+// top, which when open, let water flow through a piece of wood with holes drilled in it"). Where its
+// parts are is showerInfo(): a host and a figure's moves read them from there.
+export const SHOWER_FIT = Object.freeze({ head: 1.9, reach: 2.2, chest: Object.freeze([1.1, 1.45]), source: 'assumed: the rose clears a person 1.9 m tall standing on the floor; the lever\'s grip within an overhead reach of 2.2 m from the floor (a person of 1.75 m reaches about 2.3); the tub\'s rim 1.1-1.45 m over the rung a filler stands on, chest to shoulder height, to tip a bucket in' });
+export function showerInfo(opts = {}) {
+  const S = { ...STRUCTURES.shower, ...opts }, { w, d, deck, tubZ } = S, V = VESSELS.tub;
+  const floor = 0.08 + 0.025;                                           // sleepers 0.08 across, slats 2.5 cm on them
+  const railZ = d / 2 + 0.06 + 0.05, rung = 0.3, n = Math.max(2, Math.round(deck / rung));
+  const rungs = Array.from({ length: n - 1 }, (_, i) => Math.round((((i + 1) * deck) / n) * 1e4) / 1e4);
+  // the rung a filler stands on: the one that puts the rim nearest the middle of chest height, if any does
+  const rim = deck + V.h, mid = (SHOWER_FIT.chest[0] + SHOWER_FIT.chest[1]) / 2;
+  let fill = -1;
+  rungs.forEach((y, i) => { const u = rim - y; if (u >= SHOWER_FIT.chest[0] && u <= SHOWER_FIT.chest[1] && (fill < 0 || Math.abs(u - mid) < Math.abs(rim - rungs[fill] - mid))) fill = i; });
+  const at = (p) => [p[0], deck + p[1], tubZ + p[2]];
+  const shut = tubValve(0), open = tubValve(1);
+  return {
+    w, d, deck, floor, wallH: S.wallH,
+    tub: { x: 0, y: deck, z: tubZ, rim, r: V.rTop, litres: litres('tub') },
+    rose: { x: 0, y: deck + shut.rose.y, z: tubZ, r: shut.rose.r },
+    stand: [0, floor, tubZ],
+    lever: { shut: at(shut.grip), open: at(open.grip) },
+    ladder: { x: 0, z: railZ, w: 0.5, h: deck, rung, rungs, fill, fillY: rungs[fill] },
+  };
+}
+
+function shower(o, seed) {
+  const B = builder(seed), { w, d, deck, wallH, tubZ } = o, I = showerInfo(o), r = 0.06, beamY = deck - 0.04 - r;
+  // the posts, sunk 0.35 m, their tops under the beams
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B.post(beamY - r + 0.35, r, sx * w / 2, -0.35, sz * d / 2);
+  // the floor: two sleepers and slats across them
+  for (const s of [-1, 1]) B.logZ(d - 0.1, 0.04, s * (w / 2 - 0.2), 0.04, 0);
+  for (let i = 0; i < 6; i++) B.plank(w - 0.1, 0.12, 0.025, 0, I.floor - 0.0125, -d / 2 + 0.12 + i * ((d - 0.24) / 5));
+  // the palisade: poles close together round the sides and back, and half the front (the doorway on the left)
+  const pr = 0.03, line = (x0, z0, x1, z1) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / (2 * pr + 0.004));
+    for (let i = 0; i <= n; i++) B.post(wallH + 0.1 + B.R.range(-0.04, 0.04), pr, x0 + ((x1 - x0) * i) / n, -0.1, z0 + ((z1 - z0) * i) / n);
+  };
+  const ins = r + pr + 0.005;
+  line(-w / 2, -d / 2 + ins, -w / 2, d / 2 - ins);
+  line(w / 2, -d / 2 + ins, w / 2, d / 2 - ins);
+  line(-w / 2 + ins, d / 2, w / 2 - ins, d / 2);
+  line(0.05, -d / 2, w / 2 - ins, -d / 2);
+  // the beams front and back across the posts' tops, and the deck: boards front to back, leaving a slot
+  // down the middle for the tub's pipe
+  for (const s of [-1, 1]) B.logX(w + 0.25, r, 0, beamY, s * d / 2);
+  for (const x of [-0.39, -0.16, 0.16, 0.39]) B.plank(d + 0.2, 0.21, 0.04, x, deck - 0.02, 0, PI / 2);
+  // the ladder up the back: two rails and rungs rung apart (zmh-anim's ladder spacing)
+  for (const s of [-1, 1]) B.post(deck + 0.2, 0.04, s * I.ladder.w / 2, -0.1, I.ladder.z);
+  for (const y of I.ladder.rungs) B.logX(I.ladder.w + 0.12, 0.02, 0, y, I.ladder.z);
+  // the tub on the deck, its valve and rose under it, last
+  B.vessel({ type: 'vessel', kind: 'tub', seed: 1 }, 0, deck, tubZ, 0, 4);
+  return B.done();
+}
+
+const BUILDERS = { cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed, shower };
 
 export function structureParts(kind, opts = {}) {
   const S = STRUCTURES[kind];

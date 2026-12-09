@@ -1884,6 +1884,81 @@ What was built (no plugin change: see the last bullet):
   identically and an old save that gets the offer), each rule negative-tested (`negtest.sh`). A check of
   the fire's own spot for dry land, which the ring round it makes redundant, could not fail and was removed.
 
+### The shower stalls (2026-12-09)
+Phase 3, item 8, step 8b-i. The CD's answers (2026-12-08): the bather fills it (whoever wants a shower
+carries a pair of buckets from the pond, climbs and tips them into the tub; one fill is one shower); a
+shower cleans to 100% in about 15 minutes, +5 mood, the swim staying the fun one; everyone uses them by
+choice (a settler due a wash walks there from anywhere if they think it worth the walk, a lesson); and two
+runs: this one the stalls designed, put on the board and built part by part, 8b-ii the filling and the
+showering with their moves. From the brief: "three shower stalls that have a water reservoir above that
+is filled via bucket and a wooden hand lever can be used to turn off or on the water valve at the top,
+which when open, let water flow through a piece of wood with holes drilled in it".
+
+What was built:
+- **Upstream first** (zmhstudio 2ae0570, vendored unchanged): zmh-materials' tub (`tubMesh`, 28.6 L,
+  two buckets' worth), its gate valve worked by a wooden lever under the deck (`tubValve`: shut, open,
+  how much flows), the drilled rose (`roseHoles`, 19 holes), and the stall as a structure whose
+  `showerInfo()` says where the deck (2.25 m), the tub, the rose (2.09 m), the lever and the ladder's
+  rungs are (the fill rung is the one nearest the middle of a filler's chest range, so a bucket tips
+  in over the rim). The plugin's tests prove a 1.9 m bather stands under the rose, the lever is in a
+  2.2 m reach, and the tub sits on a pole each side of the pipe's slot.
+- **Colony Sim builds it from its own logs** (`structures.js showers()`, `SHOWER = showerInfo()`): three
+  stalls 1.4 m apart, each four small 8 ft posts sunk so their tops meet the beams, four medium slabs to
+  stand on, wattle of 6 ft stakes and 4 ft and 2 ft sticks round three sides and half the front, two
+  4 ft beams **notched into the posts, not lashed** (a lashing 2 m up is out of zmh-anim's 1.0-1.7 m
+  lash, which the rope suite caught), four 4 ft poles for a deck with a slot for the pipe, a ladder of
+  two 8 ft rails and 2 ft rungs behind the back beam at `showerInfo`'s rungs, and the tub last, a part
+  of its own (`{ vessel: 'tub', cost: { plank: 2, rope: 1 } }`). Every height is read from
+  `showerInfo()`, never copied. A part made on the spot costs what its `cost` says: `costOf` adds it,
+  and `sim.js partNeeds` makes `readyParts` and `wanted` wait for it (a tub's two planks and rope).
+  The whole: 18 S8, 12 sM, 21 K6, 27 K4, 30 K2, 18 S4, 6 planks and 3 rope, 12 hours.
+- **Where** (`sim.js showersOf`, `sim.lay.showers`, derived, never saved): in the camp's frame like
+  every building (fronts toward the sea, ladders inland), 7 to 14 m from the pond fire (`SHOWERS`),
+  which keeps them off its sleeping ring; every point of the three stalls and the ground behind their
+  ladders dry (grass, forest or rocky), within 0.45 m of level, and the whole footprint 0.6 m clear of
+  every rock's edge and of every trunk by 0.6 m plus 0.1 m a metre of tree (`SHOWERS.trunk`: measured
+  against sample points, a 10 m oak's trunk stood 0.5 m in front of a stall on seed 1 and showed in the
+  first screenshot); the most level first, then the fire in front rather than behind, then the nearest.
+  Found on seeds 1-30; each stall's standing spot and ladder foot are kept for 8b-ii
+  (`stalls[i].stand`, `.ladder`).
+- **The goal** (`GOALS.showers`, `brain.js offerShowers`): offered once the pond fire is built, ahead of
+  the paths as the pond camp was; taken off, it stays off.
+- **Work for a fed camp** (`BUILDINGS.showers.fed`, `brain.js waitsFed`): the first soak sent all six
+  seeds' food to nothing (150 things carried 370 m out, 148-727 hours under 10 meals against 0-105),
+  so the stalls are held with the paths while the store is low (`pathsOn`). Three more things the soak
+  found, each now a rule with a row:
+  - **The shortfall in three tiers** (`shortfall`): the builds that do not wait, then the fed builds that
+    are not paths, then the paths. Counted with the paths, the tubs' one large log was lost among the
+    paths' hundreds of small ones and never felled; the stalls sat at 99% for weeks.
+  - **A large log fells a trunk** (`treeJob`): with a half-limbed tree always at hand the woodcutters
+    went from limb to limb and never felled a tree whose trunk had a large log. Now, wanted and not in
+    the tree in hand, a tree that has one is felled. (This touches every build that wants large logs.)
+  - **The leader stays at camp** (`awayFed`): the leader cooks at fixed mealtimes, and out at the pond
+    carrying or building the stalls missed them; the catch spoiled (seed 3: 54 meals to nothing in a
+    day). The others carry and the architect builds.
+- **Drawn** (`render.js`): the logs and slabs as any site's parts; the tub is `tubMesh` with the lever
+  shut, turned with yaw `atan2(-fwd.x, fwd.z)` so its front (where the lever opens to) faces the stall's
+  open front (the site frame is a mirror of the world's, so it is not `wyaw`).
+- **What it does not do yet** (8b-ii): nobody fills or uses them; no water in the tubs; the valve is
+  always drawn shut.
+- **Measured** (soak, seeds 1-6 to day 70, against c007e78): no FAIL; the stalls offered on days 23.8
+  to 34.6 and built on all six, 9 to 29 days later (days 39.3 to 52.7), 7 to 10 m from the pond fire;
+  phase 1 ends on the same day; failed tasks 136-195 against 181-191; food under 10 meals 0-105 hours
+  against 0-105 (seed 4 identical; seeds 3 and 6 27 and 29 against 8 and 19; the rest 0); the lowest
+  hunger meter the same or higher but on seed 3 (0 on day 66, against 28: a chaotic late dip, not the
+  build, which was done on day 45); the first path 37-56% against 48-84% (the stalls' labour).
+  `run.mjs` 30/30, median day 13.5 (collapses 4 against 3).
+- **Assumed, not decided**: where they go (every rule above); the wattle, slab floor and 1.4 m spacing;
+  the beams notched, not lashed; two planks and a rope a tub; 12 hours; offered once the pond fire is
+  built; held with the paths; the leader not working on them.
+- **Tests**: `test-sim.mjs` section `showers` (18 rows: the place on thirty islands, its footprint walked
+  every 10 cm for trunks and rocks, and the fire in front on most; a stream, a boulder and a tighter level
+  cap laid on seed 1's spot, the three limits no island reaches; the stall's parts against `showerInfo`; the offer, its condition, its order, staying off,
+  its site and cost; the tubs waiting for their planks and rope; held while food is low; the shortfall's
+  tiers; the leader at camp; a large log felling a trunk; built by the architect; a save mid-build and
+  an old save), each rule negative-tested (`negtest.sh`, 25 breaks; a check of the sleeping ring that
+  the distance from the fire made redundant could not fail and was removed).
+
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|

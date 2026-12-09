@@ -8,7 +8,7 @@ import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabe
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS } from './structures.js';
+import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
@@ -72,7 +72,8 @@ export function layoutOf(isl) {
       if ((k === COVER.SAND || k === COVER.ROCKY) && coverAt(isl, x + Math.cos(ang) * 4, z + Math.sin(ang) * 4) === COVER.SEA) { fishing.push({ x, z }); break; }
     }
   }
-  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp: pondCampOf(isl) };
+  const pondCamp = pondCampOf(isl);
+  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp, showers: showersOf(isl, pondCamp, fwd, right) };
 }
 // The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
 // people sit and sleep round it, derived from the island (never saved, like the rest of the layout).
@@ -119,6 +120,45 @@ export function pondCampOf(isl) {
   }
   const seats = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8 + a0; seats.push(face({ x: fire.x + Math.cos(a) * PONDCAMP.seatR, z: fire.z + Math.sin(a) * PONDCAMP.seatR })); }
   return { fire, ground, seats, slope: best.score };
+}
+
+// The three shower stalls by the pond fire (phase 3, item 8b-i; the CD's answers, 2026-12-08): where
+// they stand, derived from the island like the camp itself (never saved). In the camp's frame like every
+// building (structures.js: fronts toward the sea, ladders inland), SHOWERS.from to .to metres from the
+// pond fire (which keeps them outside its sleeping ring; test-sim checks it): dry land as level as can be found under the three stalls and the
+// ground behind their ladders, clear of trunks and rocks, the fire in front of them rather than behind,
+// the nearest to the fire breaking ties. Assumed, not decided: all of it. Null if nothing will do.
+// clear: from the stalls' footprint (their fronts, sides and the ground behind the ladders) to a rock's edge,
+// or to a trunk's centre plus trunk per metre of the tree's height (a 10 m oak 1.6 m off: a trunk 0.5 m
+// in front of a stall passed a 0.6 m test against sample points, seed 1)
+export const SHOWERS = { from: 7, to: 14, level: 0.45, clear: 0.6, trunk: 0.1 };
+export function showersOf(isl, pc, fwd, right) {
+  if (!pc) return null;
+  const f = pc.fire, dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
+  const halfW = SHOWER_STALLS[SHOWER_STALLS.length - 1] + SHOWER.w / 2 + 0.1, back = SHOWER_LADDER_Z + 0.7, front = -SHOWER.d / 2 - 0.3;
+  let best = null;
+  for (let a = 0; a < 48; a++) for (let d = SHOWERS.from; d <= SHOWERS.to; d += 0.5) {
+    const x = f.x + Math.cos(a / 48 * 2 * Math.PI) * d, z = f.z + Math.sin(a / 48 * 2 * Math.PI) * d;
+    // the footprint in the stalls' frame, and how far a thing is from it
+    const off = (o) => { const dx = o.x - x, dz = o.z - z, px = dx * right.x + dz * right.z, pz = dx * fwd.x + dz * fwd.z; return Math.hypot(Math.max(0, Math.abs(px) - halfW), Math.max(0, front - pz, pz - back)); };
+    let ok = !isl.trees.some((t) => Math.abs(t.x - x) < 8 && Math.abs(t.z - z) < 8 && off(t) < SHOWERS.clear + SHOWERS.trunk * t.h)
+      && !isl.rocks.some((k) => Math.abs(k.x - x) < 8 && Math.abs(k.z - z) < 8 && off(k) < SHOWERS.clear + k.s), lo = Infinity, hi = -Infinity;
+    for (let i = 0; i <= 6 && ok; i++) for (let j = 0; j <= 3; j++) {
+      const px = -halfW + (2 * halfW * i) / 6, pz = front + ((back - front) * j) / 3;
+      const wx = x + right.x * px + fwd.x * pz, wz = z + right.z * px + fwd.z * pz;
+      if (!dry(wx, wz)) { ok = false; break; }
+      const h = heightAt(isl, wx, wz); lo = Math.min(lo, h); hi = Math.max(hi, h);
+    }
+    if (!ok || hi - lo > SHOWERS.level) continue;
+    const behind = Math.max(0, (f.x - x) * fwd.x + (f.z - z) * fwd.z);   // the fire inland of the stalls: their backs to it
+    const score = (hi - lo) * 10 + behind * 0.4 + d * 0.1;
+    if (!best || score < best.score) best = { x, z, score, level: hi - lo };
+  }
+  if (!best) return null;
+  // each stall: where its bather stands and its ladder's foot (for a filler), in the world
+  const W = (px, pz) => ({ x: best.x + right.x * px + fwd.x * pz, z: best.z + right.z * px + fwd.z * pz });
+  const stalls = SHOWER_STALLS.map((cx) => ({ stand: W(cx, SHOWER.tub.z), ladder: W(cx, SHOWER_LADDER_Z + 0.35) }));
+  return { x: best.x, z: best.z, level: best.level, stalls };
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -1134,11 +1174,15 @@ export function nextPart(x) {
   return partsOf(x)[shownOf(x)] || null;
 }
 export const partCount = (x) => (x.type === 'steps' ? x.stair.rises.length : partsOf(x).length);
+// What one part takes from the site's pile: its own key, or what a part made on the spot costs (a tub)
+export const partNeeds = (p) => (p.k ? [[p.k, 1]] : p.cost ? Object.entries(p.cost) : []);
 export function readyParts(x) {
   if (x.type === 'steps') return partCount(x);
   const used = {}; let n = 0;
   for (const p of partsOf(x)) {
-    if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) break; }
+    let short = false;
+    for (const [k, m] of partNeeds(p)) { used[k] = (used[k] || 0) + m; if (used[k] > (x.have[k] || 0)) short = true; }
+    if (short) break;
     n++;
   }
   return n;
@@ -1148,7 +1192,7 @@ export function wanted(x) {
   if (x.type === 'steps') return [];
   if (x.type === 'path') return x.path ? pathWanted(x) : [];
   const used = {}, out = [];
-  for (const p of partsOf(x)) if (p.k) { used[p.k] = (used[p.k] || 0) + 1; if (used[p.k] > (x.have[p.k] || 0)) out.push(p.k); }
+  for (const p of partsOf(x)) for (const [k, m] of partNeeds(p)) for (let j = 0; j < m; j++) { used[k] = (used[k] || 0) + 1; if (used[k] > (x.have[k] || 0)) out.push(k); }
   return out;
 }
 // The stock a log of key k can be cut from: k itself, or the shortest longer log of its size

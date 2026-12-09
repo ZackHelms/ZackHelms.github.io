@@ -172,6 +172,10 @@ function ensureSites(sim) {
           // the flight up the scarp (steps.js), its geometry kept in the site: hours by its treads
           const F = scarpStairs(sim.isl, sim.nav); if (!F) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: F.x, z: F.z, yaw: F.yaw, stair: F, need: {}, have: {}, prog: 0, hours: Math.round(F.rises.length * TUNE.stepHours * 10) / 10, done: false });
+        } else if (b === 'showers') {
+          // the three shower stalls by the pond fire, where the island has room (sim.js showersOf)
+          const P = sim.lay.showers; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -186,7 +190,11 @@ function ensureSites(sim) {
     if (++opened >= 2) break;
   }
 }
-export const activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (x.type !== 'path' || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
+// Work for a fed camp: the paths, and the builds marked `fed` (the shower stalls), held together (pathsOn)
+export const waitsFed = (x) => x.type === 'path' || !!(BUILDINGS[x.type] && BUILDINGS[x.type].fed);
+// a fed build that is not a path: out by the pond (the shower stalls), where the leader does not go to work
+const awayFed = (x) => waitsFed(x) && x.type !== 'path';
+export const activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (!waitsFed(x) || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
 // Paths are work for a fed camp (assumed, not decided). Four of them would take every spare hour, so
 // while the food store is under 80% of its target (until it is back at 95%) the paths are held:
 //  - the gatherers stop cutting wood and quarrying for them and carrying out to them, and once the
@@ -211,16 +219,23 @@ export function pathsOn(sim) {
 // two slabs, a slab into four cubes) and lengths of rope. Returns { logs: { L, M, S, K }, wood, stone, rope }.
 // The paths come last: their wood and stone count only once the other builds lack nothing (a path's
 // small logs otherwise kept the gatherer from the large ones the pier's planks wanted).
-function shortfall(sim) {
-  const first = shortOf(sim, false);
-  return first.wood || first.stone || first.rope || first.plank || !activeSites(sim).some((x) => x.type === 'path') ? first : { ...shortOf(sim, true), paths: true };
+// In three tiers: the builds that do not wait for a fed camp, then those that do and are not paths (the
+// shower stalls: counted with the paths, their one large log for the tubs' planks was lost among the
+// paths' hundreds of small ones and never felled, soak 2026-12-09), then the paths.
+export function shortfall(sim) {
+  const lacks = (q) => q.wood || q.stone || q.rope || q.plank;
+  const first = shortOf(sim, 0), fed = activeSites(sim).filter(waitsFed);
+  if (lacks(first) || !fed.length) return first;
+  if (fed.some((x) => x.type !== 'path')) { const second = shortOf(sim, 1); if (lacks(second)) return second; }
+  return { ...shortOf(sim, 2), paths: true };
 }
-function shortOf(sim, paths) {
-  const need = {};
-  for (const x of activeSites(sim)) if (paths || x.type !== 'path') for (const k of wanted(x)) addTo(need, k, 1);
+// tier: 0 the builds that do not wait for a fed camp, 1 those and the fed builds that are not paths, 2 all
+function shortOf(sim, tier) {
+  const need = {}, takes = (x) => !waitsFed(x) || (tier >= 1 && x.type !== 'path') || tier >= 2, paths = tier >= 2;
+  for (const x of activeSites(sim)) if (takes(x)) for (const k of wanted(x)) addTo(need, k, 1);
   // look one goal ahead so the gatherer is never idle at a hand-over
   const next = sim.goals.find((g) => GOALS[g] && GOALS[g].builds && !goalDone(sim, g) && !sim.sites.some((x) => x.goal === g));
-  if (next) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
+  if (next && (tier >= 1 || !GOALS[next].builds.some((b) => BUILDINGS[b].fed))) for (const b of GOALS[next].builds) addAll(need, BUILDINGS[b].cost);
   // the buckets still to make: a plank and a length of rope each (one being made has taken its own)
   if (!paths) { const n = bucketsToMake(sim); if (n) { addTo(need, 'plank', n); addTo(need, 'rope', n); } }
   const avail = { ...sim.stock };
@@ -260,6 +275,7 @@ export function leaderTick(sim) {
   offerExplore(sim);
   offerBuckets(sim);
   offerPondCamp(sim);
+  offerShowers(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -354,6 +370,19 @@ function offerPondCamp(sim) {
   say(sim, lead, 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.', 'say');
   event(sim, lead, 'goal', lead.name + ' put a camp by the pond on the goals board.');
 }
+// Once the pond fire is built, the leader puts three shower stalls on the board, once, ahead of the paths
+// as the camp was (phase 3, item 8b; the CD's answers, 2026-12-08: the bather fills the tub, a shower
+// cleans to 100% and is quick, everyone uses them by choice). Taken off, it stays off.
+function offerShowers(sim) {
+  if (sim.showersOffered || !built(sim, 'pondfire') || sim.goals.includes('showers') || goalDone(sim, 'showers')) return;
+  sim.showersOffered = sim.t;
+  if (!sim.lay.showers) return;
+  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
+  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'showers');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  say(sim, lead, 'Three stalls by the pond fire, each with a tub over it. Fill it from the pond, pull the lever, and wash in fresh water.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put three shower stalls on the goals board.');
+}
 // The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
 // out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
 // the pond fire until it has cabins). Null for the camp on the beach.
@@ -427,8 +456,10 @@ export function nextWork(sim, s, o = {}) {
       [s.m.mood < 70 && h > 14, 'rest'],
       [built(sim, 'toolbench') && lowTool, 'maintain'],
       [anyPile(sim), 'tidy'],
-      [D, 'deliver'],
-      [B.length && !sim.settlers.some((o2) => o2.role === 'architect' && o2.task && o2.task.kind === 'build' && o2.task.site === B[0].id) , 'build'],
+      // not out to the shower stalls, to carry or to build: the leader cooks, and out at the pond the
+      // mealtimes went by and the catch spoiled (seed 3: 54 meals to nothing in a day, soak 2026-12-09)
+      [D && !awayFed(D), 'deliver'],
+      [B.length && !awayFed(B[0]) && !sim.settlers.some((o2) => o2.role === 'architect' && o2.task && o2.task.kind === 'build' && o2.task.site === B[0].id) , 'build'],
       [food < target * (allBuilt ? 1.2 : 0.6), 'forage'],
       [sh.rope > 0, 'rope'],
       [sh.stone > 0, 'gather'],
@@ -477,8 +508,8 @@ export function nextWork(sim, s, o = {}) {
   return pick(
     // the other builds, and the planks and rope they want, before a path (a path can take every spare
     // hour: the pier's planks waited on one for a week)
-    [B.some((x) => x.type !== 'path'), 'build'],
-    [D && D.type !== 'path', 'deliver'],
+    [B.some((x) => !waitsFed(x)), 'build'],
+    [D && !waitsFed(D), 'deliver'],
     [canPlank(sim, s, sh), 'planks'],
     [sh.rope > 0, 'rope'],
     [canCooper(sim, s), 'cooper'],
@@ -1192,6 +1223,10 @@ export function treeJob(sim, W, all) {
     const n = nextLimb(started);
     if (n != null) return { tree: started, limb: n };
     if (wants(treeLeft(sim, started))) return { tree: started, fell: true };
+    // a large log comes only from a trunk: wanted, and not in this one, a tree that has one is felled
+    // (with a half-limbed tree always at hand the woodcutters went from limb to limb for weeks and the
+    // shower stalls waited on their last planks, soak 2026-12-09)
+    if (!all && W.L > 0) { const tr = treeToFell(sim, { L: W.L, M: 0, S: 0, K: 0 }, false); if (tr) { const n = nextLimb(tr); return n != null ? { tree: tr, limb: n } : { tree: tr, fell: true }; } }
     let other = null, od = 60;
     for (const t of sim.isl.trees) {
       const d = dist(t, started); if (d >= od || !free(t)) continue;
