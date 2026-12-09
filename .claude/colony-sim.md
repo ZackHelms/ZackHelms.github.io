@@ -2010,6 +2010,89 @@ valve's lever and a push round open; played backwards to shut) and `shower` (was
   height fitting), each negative-tested (10 breaks; the walk row first passed for want of buckets, and was
   given a pair).
 
+### The cabin by the pond (2026-12-09)
+Phase 3, item 8c, run 8c-i. The CD's answers (2026-12-09): how many is **by need** ("Demand based, like
+how many settlers are working near enough to there regularly, leader observes and identifies the need for
+new lodgings and adds it to the task board. Also other settlers might wish they had a cabin there and
+mention it to the leader which either gets it on the leaders radar (if not already there) or increases the
+perceived priority for it. Ultimately i want this sim to be driven in this kind of way so things unfold
+naturally based on the situation."); a bed to whoever is nearer the pond at bedtime, first come; the kit's
+beds with a bed's rest; built of **posts and log infill** (piece-sur-piece), four beds, since the camp's
+logs are 8 ft at most. This run: the need, the offer and the cabin built. 8c-ii: sleeping in it.
+
+What was built:
+- **Upstream first** (zmhstudio 475e35c, vendored unchanged): zmh-materials' `postcabin`, a 10 x 16 ft
+  piece-sur-piece cabin whose `postCabinPlan()` lists its members in build order (16 stones, 9 posts, 64
+  courses of 8, 5 and 3 ft between grooved posts, 4 plates, the lintel, 2 king posts, 20 gable halves, 14
+  rafters in couples with no ridge pole, 18 purlins, 6 runs of palm thatch, 4 beds), every log 8 ft at
+  most (`CABIN_FIT`), the door in the front gable, 1.9 m clear. The kit's tests hold each log to 8 ft and
+  ending in a groove, the doorway clear and nothing above the roof's underside.
+- **Colony Sim builds it from its own logs** (`structures.js pondcabin()`, `CABIN = postCabinPlan()`): each
+  log member the log of its class (posts and walls medium, rafters small, purlins sticks) and the whole foot
+  over it, centred (the extra, at most 12 cm, inside the posts' grooves); a post sunk by its extra; a king
+  post down into the log it stands on no further than through it (sunk by its whole extra it showed 3 cm
+  under the lintel in the doorway) with the rest up into the apex; a gable half the whole foot **under** its
+  length, from the king post out (5-29 cm short of the eaves, so none goes through the roof). Stones are
+  medium slabs, the thatch palm fronds (not counted). A bed is `{ bed: true, cost: CABIN_BED }`, drawn
+  whole (`render.js`, `structureMesh('bed')`), costing what zmh-materials' bed is made of (`CABIN_BED`,
+  derived from `structureParts('bed')`): its eight slats a plank each (a slat is longer and wider than half
+  a plank), two 7 ft rails, two 3 ft end bars and four 1 ft legs of small logs; the woven mat not counted.
+  The whole: 132 medium, 14 small and 18 stick logs for the shell, 16 slabs, 32 planks and 32 small logs
+  for the beds, 20 hours (`BUILDINGS.pondcabin`, fed: held with the paths while food is low).
+- **Where** (`sim.js cabinOf`, `sim.lay.pondCabin`, derived, never saved): in the camp's frame like every
+  building (its door toward the sea), 8 to 30 m from the pond fire (`CABINS`); its footprint, eaves and
+  1.5 m before the door dry and within 0.6 m of level, clear of trunks and rocks as the stalls are, 1.5 m
+  clear of the stalls, and 1 m clear of the fire and every sleeping place round it; scored on level, then
+  the fire in front of its door rather than behind it, then nearness. Found on 37 of 40 islands (none on
+  seeds 24, 26, 31: trees and slope fill the reach), the door toward the fire on 27 of them. Each bed's
+  place is kept for 8c-ii (`beds`), and the door's (`door`).
+- **The need** (`sim.js FX.wake`, `brain.js offerCabin`, `cabinNeed`): a whole night slept rough by the pond
+  fire (not a nap) is counted when the sleeper wakes (`sim.roughNights`), the leader's own included; the
+  leader puts a cabin on the board, ahead of the paths, once the count over the last `TUNE.cabinDays` (7)
+  days, plus `TUNE.cabinWish` (1) for each wish said to him, reaches `TUNE.cabinNeed` (8), and says why.
+  Once (8c-ii: another when the beds are full); taken off, it stays off.
+- **The wish** (`FX.wake`, `sim.js social`, `brain.js tellLeader`): a settler other than the leader waking
+  from a rough night out there wishes for a cabin (`s.wish`), at most once a week (`s.wished`); within
+  `TUNE.wishR` (6 m) of the leader, both awake, they say so (a bubble). It counts toward the need
+  (`sim.cabinWishes`), and once the cabin is on the board it moves up a place, past the next goal not done,
+  **but never past a food goal or a goal already going up** (moved past the shower stalls while they went
+  up, it took every delivery and no stalls were built by day 70 on any of six seeds). A wish not said
+  within 7 days is forgotten; once the cabin is built nobody wishes. Only a wish that moves the board is
+  an event (said every rough night, the first trial logged about 50 a game).
+- **The save**: `roughNights`, `cabinWishes`, `cabinOffered`, each settler's `wish` and `wished`, checked by
+  `validateSnap`; an old save has none.
+- **Measured** (cabin-trial, seeds 1-6): offered on days 27-38 (4-5 rough nights and 3-4 wishes); the
+  shower stalls still built first on five seeds (days 37-44); the cabin built on days 88-105 on four seeds
+  and 99% by day 120 on the other two, waiting for weeks on its last few medium logs (seed 1, day 80: 5 M8,
+  3 M5, 2 M4 short, none in stock: the woodcutters' supply, not a fault). On seed 4 a wish moved the cabin
+  past the stalls before they were begun, and neither was finished by day 70. Soak seeds 1-6 to day 70 all
+  GREEN against e60fa87: failed tasks 117-150 a game (were 135-192), food under 10 meals the same, the
+  lowest hunger meter 0-22 (was 0-22), the first path further behind (its labour is the cabin's), and the
+  lowest thirst meter 12-34 (was 33-49): someone under 30 on five seeds, none before. **Traced, and left to
+  its own item by the CD's call (2026-12-09)**: a haul interrupted by a need keeps its load in hand
+  (`sim.js preempt`, `keepCarry`) through whatever comes next, a shower, a meal, a night's sleep, and a
+  dragged medium log goes at `DRAG_PACE` (0.55) of a walk, about 55 m a game hour, so each of the cabin's
+  medium logs is about 7 hours' drag from the stack. Hours dragging a log on a task that is not its haul went
+  from 48-137 a game to 124-510 (all loads, 757-960 to 744-1139, most of it asleep, in both builds). On
+  seed 2 the architect, interrupted on a delivery, dragged an M6 230 m to the stalls for a shower and drank
+  at 20; on seed 5 the leader collapsed walking home at night (the old tidy-up-far-out pattern) and reached
+  the cask at 11. The fix (set the load down when a need takes over, pick it up when the haul resumes) is
+  TODO.md § Colony Sim's next item, since it changes every haul in the game.
+- **Assumed, not decided**: all four numbers (8 nights, 7 days, a wish worth a night, 6 m); the leader's
+  nights counted with no wish of his own; a wish once a week; never moved past a food goal or one going up;
+  where it goes (every rule above); the 10 ft width (a 12 ft cabin needs rafters over 8 ft); the log
+  classes; a bed's slat a plank; 20 hours.
+- **Tests**: `test-sim.mjs` section `cabin` (21 rows: the place on forty islands walked every 25 cm for
+  water and slope and round its edge every 10 cm for trunks and rocks, the stalls, fire and sleeping places
+  clear, the door toward the fire on most; a boulder, a tighter level cap, a wood all round and no pond
+  camp, the limits no island reaches; every part against its member and the doorway clear; the bed's cost
+  counted independently from the kit's bed; the nights counted and not the naps; the offer at and below
+  the threshold, with a wish, before the fire, with old nights, taken off, its site; the wish near and far,
+  asleep, moving the board, not past a goal begun or a food goal, once a week, forgotten, none once built;
+  built by the architect; the save mid-build, a bad save, an old save), each rule negative-tested
+  (`negtest.sh`, 38 breaks; the food-goal row first passed with the guard removed, because the test camp's
+  full store had already met the food goal, and was given an empty one).
+
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|

@@ -67,6 +67,15 @@ export const TUNE = {
   // buckets is kept at the stalls (within stallNear metres of them) once they are built. Assumed, not
   // decided: the minutes, the litres, the pair kept there.
   tubL: 20, showerMins: 15, showerMood: 5, stallNear: 30,
+  // the cabin by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09: "Demand based ... leader
+  // observes and identifies the need for new lodgings and adds it to the task board. Also other settlers
+  // might wish they had a cabin there and mention it to the leader which either gets it on the leaders radar
+  // (if not already there) or increases the perceived priority for it"): the leader counts the nights slept
+  // rough by the pond fire in the last cabinDays days, each wish said to the leader counting cabinWish
+  // nights more, and puts a cabin on the board at cabinNeed; a settler waking from a night out there makes
+  // the wish, and says it to the leader within wishR metres while it is fresh (cabinDays). Assumed, not
+  // decided: all four numbers.
+  cabinDays: 7, cabinNeed: 8, cabinWish: 1, wishR: 6,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -208,6 +217,9 @@ export const BUILDINGS = {
   // `fed`: work for a fed camp, held with the paths while the food store is low (brain.js pathsOn): 150
   // things carried 370 m out took the camp's food to nothing on every seed until it was (soak, 2026-12-09)
   showers: B({ label: 'Three shower stalls', hours: 12, size: [4.2, 1.9, 2.6], fed: true }, 'showers'),
+  // the camp by the pond's cabin (phase 3, item 8c-i): where sim.js cabinOf finds room, no slot; fed, as
+  // the stalls are (work far out, held while the food store is low). Assumed, not decided: its hours
+  pondcabin: B({ label: 'Cabin by the pond', hours: 20, size: [3.05, 4.88, 3.3], fed: true }, 'pondcabin'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -252,6 +264,9 @@ export const GOALS = {
   pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
   // offered by the leader once the pond fire is lit (brain.js offerShowers), ahead of the paths like the camp
   showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
+  // offered by the leader once the nights slept rough out there say a cabin is wanted (brain.js offerCabin),
+  // ahead of the paths like the camp; moved up the board when a settler wishes for it aloud
+  pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },

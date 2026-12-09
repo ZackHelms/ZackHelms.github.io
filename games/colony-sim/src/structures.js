@@ -17,9 +17,9 @@
 // h its height, where a builder lashes it (zmh-anim's lash, 1.0-1.7 m). Where rope goes is assumed,
 // not decided: where a log rests on another with nothing to hold it but its weight and a lean - a
 // lean-to's beam on its posts, and the heads of the drying rack's A-frames.
-import { FT, logLen, logR, STONES } from './materials.js';
+import { FT, MAX_FT, LOGS, PLANK, logLen, logR, STONES } from './materials.js';
 import { lashPath } from './mat-rope.js';
-import { showerInfo } from './mat-structures.js';
+import { showerInfo, postCabinPlan, structureParts } from './mat-structures.js';
 
 const PI = Math.PI;
 
@@ -226,12 +226,58 @@ function showers() {
   return B.parts;
 }
 
+// The cabin at the camp by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09: "Posts + log infill,
+// 4 beds", since the camp's logs are 8 ft at most). zmh-materials' postcabin (postCabinPlan: a 10 x 16 ft
+// piece-sur-piece cabin, its members in build order) built of this camp's logs: each log member is the log of
+// its class (a medium log for the posts and walls, small for the rafters, sticks for the purlins) and the
+// next whole foot up, centred on the member (its extra length goes into the posts' grooves: CABIN_FIT holds
+// the members to 8 ft); a post is sunk by its extra, a king post goes down into what it stands on, and a
+// gable half is the whole foot under its length, from the king post out (it must stay under the rafters).
+// The bottom course rests on medium slabs; the thatch is palm fronds (not counted); a bed is zmh-materials'
+// bed drawn whole (render.js) and costing what it is made of (CABIN_BED). Assumed, not decided: the classes.
+export const CABIN = postCabinPlan();
+const classOfR = (R) => (R >= 0.08 ? 'M' : R >= 0.04 ? 'S' : 'K');
+// A bed's cost, from zmh-materials' bed itself: each board slat a plank of its own (a slat is longer than
+// half a plank and wider than half of one, so one comes from each), each log of it the log of its class and
+// the whole foot over it; its woven mat is palm fronds and not counted, as the thatch is not.
+export const CABIN_BED = (() => {
+  const c = {};
+  for (const p of structureParts('bed', { seed: 1 })) {
+    const m = p.mesh;
+    if (m.type === 'plank') { if (m.material) continue; if (m.length > PLANK.length || m.width > PLANK.width) throw new Error('a bed slat wider or longer than a plank'); c.plank = (c.plank || 0) + 1; continue; }
+    if (m.type !== 'log') throw new Error('a bed part of ' + m.type);
+    const k = classOfR(m.radius) + Math.max(1, Math.min(MAX_FT, Math.ceil(m.length / FT - 1e-6)));
+    c[k] = (c[k] || 0) + 1;
+  }
+  return Object.freeze(c);
+})();
+function pondcabin() {
+  const B = builder(), ft = (L, down) => Math.max(1, Math.min(MAX_FT, down ? Math.floor(L / FT + 1e-6) : Math.ceil(L / FT - 1e-6)));
+  for (const m of CABIN.members) {
+    if (m.role === 'stone') { B.stone('sM', m.at[0], 0, m.at[2]); continue; }
+    if (m.role === 'thatch') { B.roof(m.spec, m.at[0], m.at[1], m.at[2], m.yaw === -Math.PI / 2 ? 0 : Math.PI); continue; }
+    if (m.role === 'bed') { B.parts.push({ bed: true, x: m.at[0], y: 0, z: m.at[2], yaw: 0, cost: { ...CABIN_BED } }); continue; }
+    const c = classOfR(m.r), down = m.role === 'gable', k = c + ft(m.len, down), L = logLen(k);
+    if (m.role === 'post') { B.post(k, m.a[0], 0, m.a[2], L - m.len); continue; }
+    // a king post goes down into the log it stands on (the lintel, the top course) no further than through
+    // it less 5 mm, so none shows under the lintel in the doorway; the rest of its extra runs up into the apex
+    if (m.role === 'king') { B.post(k, m.a[0], m.a[1] - Math.min(L - m.len, 2 * m.r - 0.005), m.a[2]); continue; }
+    // the log along the member, from its start (a gable half from the king post out) or centred on it
+    const u = [(m.b[0] - m.a[0]) / m.len, (m.b[1] - m.a[1]) / m.len, (m.b[2] - m.a[2]) / m.len];
+    const o = down ? 0 : (m.len - L) / 2, a = [m.a[0] + u[0] * o, m.a[1] + u[1] * o, m.a[2] + u[2] * o];
+    B.span(k, a, [a[0] + u[0] * L, a[1] + u[1] * L, a[2] + u[2] * L]);
+  }
+  return B.parts;
+}
+
 export const STRUCTURES = {
   campfire: campfire(), seats: seats(), leanto: leanto(2), leanto2: leanto(1), leanto3: leanto(1),
   // the camp by the pond's fire (phase 3, item 8a): the same ring of stones and cone of firewood
   pondfire: campfire(),
   // the camp by the pond's three shower stalls (phase 3, item 8b-i)
   showers: showers(),
+  // the camp by the pond's cabin (phase 3, item 8c-i)
+  pondcabin: pondcabin(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],

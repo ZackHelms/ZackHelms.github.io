@@ -13,7 +13,8 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- (none)
+- [colony-sim] **8c-i½, set a load down when a need takes over** (the CD's call, 2026-12-09, after 8c-i's
+  soak; see § Colony Sim item 8c-i½). Then 8c-ii (`/colony-testbed`).
 
 ## Needs Zack
 
@@ -594,7 +595,32 @@ and every call made for them: `.claude/colony-sim.md`.
          valve, showers 15 minutes (clean to 100%, +5 mood), shuts it and leaves the buckets by the stalls;
          the tubs' water and valves are in the save and the valve is drawn open while the water runs;
          `.claude/colony-sim.md` § The shower stalls.
-     - 8c. **The cabins at the pond camp**. Questions first: how many, and who sleeps in them.
+     - 8c. **The cabins at the pond camp**. **The CD's answers (2026-12-09):** how many is **by need**
+       ("Demand based, like how many settlers are working near enough to there regularly, leader observes
+       and identifies the need for new lodgings and adds it to the task board. Also other settlers might
+       wish they had a cabin there and mention it to the leader which either gets it on the leaders radar
+       (if not already there) or increases the perceived priority for it. Ultimately i want this sim to be
+       driven in this kind of way so things unfold naturally based on the situation."); a bed goes to
+       whoever is nearer the pond at bedtime, first come, the rest sleeping rough; the kit's beds with a
+       bed's rest; built of **posts and log infill** (piece-sur-piece: grooved posts every 8 ft, 8 ft logs
+       slid down between them; 16 x 12 ft asked, 16 x 10 built, four beds), since the camp's logs are 8 ft at most. Two runs:
+       - 8c-i. **The need, the offer and the cabin built** (*done 2026-12-09*, zmhstudio 475e35c:
+         zmh-materials' `postcabin`, 10 x 16 ft, the 12 ft width assumed down so no rafter is over 8 ft):
+         the leader counts the nights slept rough at the pond and offers a cabin at 8 in 7 days, a
+         settler after a rough night wishes aloud to the leader (a night more toward it, or the cabin up
+         the board past a goal not begun), and the cabin is built part by part of the camp's logs, its
+         four beds costing what the kit's bed is made of; `.claude/colony-sim.md` § The cabin by the pond.
+       - **8c-i½. Set a load down when a need takes over** (the CD's call, 2026-12-09: "fix next"). A haul
+         interrupted by a need keeps its load in hand (`sim.js preempt`, `keepCarry`) through the shower,
+         the meal or the night's sleep that comes next, and a dragged medium log goes at half a walk: with
+         the cabin's hundred-odd medium logs, hours dragging a log on another task went from 48-137 a game
+         to 124-510 and thirst dips to 20-25 (none under 30 before). The settler should set the load down
+         where they stand when a need takes over and pick it up when the haul resumes (or finish a short
+         haul first). Colony Sim only (no kit); every haul changes, so its own soak against the commit
+         before it. Traced in `.claude/colony-sim.md` § The cabin by the pond, Measured.
+       - 8c-ii. **Sleeping in it**: zmh-anim moves into and out of a bed, the cabin's floor walked on, the
+         beds first come with a bed's rest, and another cabin once its beds are full and settlers still
+         sleep rough out there.
      **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
      doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by
      bucket in quantity.

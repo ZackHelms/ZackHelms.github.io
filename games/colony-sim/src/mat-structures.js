@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 0e8c777 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -25,6 +25,7 @@ import { rockMesh } from './mat-rocks.js';
 import { roofMesh, THATCH } from './mat-roof.js';
 import { hash32, rng } from './mat-rng.js';
 import { tubMesh, tubValve, litres, VESSELS } from './mat-vessels.js';
+import { placeMesh, mergeMeshes } from './mat-mesh.js';
 
 export const STRUCTURES = Object.freeze({
   cabin: { w: 5.5, d: 4.5, wallH: 1.6, what: 'A log cabin: footing stones, sill logs, a board floor, saddle-notched log walls with a door, log gables, a ridge pole and rafters, palm thatch.' },
@@ -36,6 +37,7 @@ export const STRUCTURES = Object.freeze({
   bench: { w: 2.4, d: 1.0, top: 0.82, what: 'A work bench: log legs and stretchers, a top of heavy boards (top at 0.82 m, zmh-anim tool use\'s bench height).' },
   rack: { w: 2.4, d: 1.0, h: 1.6, what: 'A drying rack: an A-frame of poles at each end, a ridge pole and two rails to hang fish and meat from.' },
   bed: { w: 0.9, d: 2.0, h: 0.42, what: 'A bed: four short legs, log rails, board slats and a woven mat.' },
+  postcabin: { w: 10 * 0.3048, d: 16 * 0.3048, wallH: 1.6, logR: 0.1, bay: 8 * 0.3048, door: Object.freeze({ w: 0.8, h: 1.9 }), pitch: 40 * Math.PI / 180, eave: 0.3, beds: 4, what: 'A cabin of short logs (piece-sur-piece): grooved posts no more than 8 ft apart with logs slid down between them, on flat stones; plates on the side walls, log gables front and back with the door in the front one, couples of rafters, purlins and palm thatch; four beds along the side walls.' },
   shower: { w: 1.0, d: 1.0, deck: 2.25, wallH: 1.75, tubZ: 0.15, what: 'A shower stall: four posts sunk in the ground, a floor of slats, a palisade of poles round three sides and half the front, two beams and a board deck over head with a coopered tub on it, its valve lever and drilled rose under the deck, and a ladder up the back to fill the tub by bucket.' },
 });
 export const STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
@@ -311,7 +313,139 @@ function shower(o, seed) {
   return B.done();
 }
 
-const BUILDERS = { cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed, shower };
+// A cabin of short logs (for Colony Sim's camp by the pond, 2026-12-09; the CD: "Posts + log infill, 4
+// beds", since the camp cuts its logs to 8 ft at most and a notched cabin of 8 ft logs is too small for a
+// bed). Piece-sur-piece, the way short logs make a long wall: posts stand no more than `bay` apart round
+// the walls, each with a groove down its sides, and logs cut to the gap are slid down between them course
+// on course, the bottom course on flat stones. The ridge runs front to back (z): the side walls carry
+// plates on their posts, a couple of rafters every 0.8 m or so stands on the plates and meets at the apex,
+// purlins run along the slopes and the palm thatch goes on them. The end walls go on up as log gables,
+// each course in two halves meeting at a king post in the middle and shorter course by course under the
+// rafters; the front's door is its middle bay, between two door posts under a lintel the front king post
+// stands on. The floor is the ground. Four beds (the `bed` structure) stand two end to end along each side
+// wall, heads to the back, an aisle down the middle from the door.
+//
+// postCabinPlan(opts) lays it out as members, in the order they are built: { role, a, b, r, len } for a
+// log from a to b (centreline, radius r; role post, course, plate, lintel, king, gable, rafter, purlin),
+// { role: 'stone', at, top } a flat stone with its top at `top`, { role: 'thatch', spec, at, yaw } a band
+// of roofMesh, { role: 'bed', at, yaw } a bed. A host builds the cabin from the members with its own logs
+// (a log of the next whole foot up hides its extra length in the posts' grooves; see CABIN_FIT) and reads
+// the door, the beds and the aisle from the plan. Sizes are assumed, not decided: 10 x 16 ft (8 ft rafters
+// reach the apex at palm thatch's 40 deg over 10 ft, not over 12), walls 1.6 m to the eaves, the door 0.8 x
+// 1.9 m, grooves 40% of a log's radius deep.
+export const CABIN_FIT = Object.freeze({ maxLog: 8 * 0.3048, head: 1.9, aisle: 0.6, gap: 0.03, source: 'the CD (2026-12-09): logs of 8 ft at most; assumed: a doorway a person 1.9 m tall walks through upright, an aisle of 0.6 m or more beside every bed to sit on it from, beds 3 cm off the walls and each other' });
+export function postCabinPlan(opts = {}) {
+  const S = { ...STRUCTURES.postcabin, ...opts }, { w, d, wallH, logR: r, bay, door, pitch, eave } = S;
+  const hw = w / 2, hd = d / 2, D = 2 * r, groove = 0.4 * r, tp = Math.tan(pitch), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const foot = 0.11, n = Math.max(3, Math.round(wallH / D)), wallTop = foot + n * D, plateTop = wallTop + D;
+  const rr = 0.06, kr = 0.025, over = 0.3;   // rafters (small logs), purlins (sticks), the thatch past the gables
+  const M = [];
+  const log = (role, a, b, R = r) => M.push({ role, a, b, r: R, len: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) });
+  const span = (L, k) => Array.from({ length: k + 1 }, (_, i) => -L / 2 + (L * i) / k);
+  // the posts round each wall, in order along it; the front's two door posts stand either side of the door
+  const dx = door.w / 2 + r, doorTop = door.h + D;
+  const xs = span(w, Math.ceil(w / bay - 1e-9)), zs = span(d, Math.ceil(d / bay - 1e-9));
+  const walls = [
+    { posts: zs.map((z) => [-hw, z]) }, { posts: zs.map((z) => [hw, z]) },
+    { posts: xs.map((x) => [x, hd]) },
+    { posts: [[-hw, -hd], [-dx, -hd], [dx, -hd], [hw, -hd]], door: 1 },
+  ];
+  const isDoorPost = (x, z) => z === -hd && Math.abs(Math.abs(x) - dx) < 1e-9;
+  const seen = new Set(), posts = [];
+  for (const W of walls) for (const p of W.posts) if (!seen.has(p.join())) { seen.add(p.join()); posts.push(p); }
+  // flat stones under the ends of each bay's bottom course (beside the posts)
+  for (const W of walls) for (let j = 0; j + 1 < W.posts.length; j++) {
+    if (W.door === j) continue;
+    const [x0, z0] = W.posts[j], [x1, z1] = W.posts[j + 1], L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
+    for (const f of [r + 0.14, L - r - 0.14]) M.push({ role: 'stone', at: [x0 + ux * f, 0, z0 + uz * f], top: foot });
+  }
+  for (const [x, z] of posts) log('post', [x, 0, z], [x, isDoorPost(x, z) ? doorTop : wallTop, z]);
+  // the walls, a course at a time all round; a log runs from groove to groove
+  const between = (p0, p1, y) => {
+    const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / L, uz = (p1[1] - p0[1]) / L, e = r - groove;
+    return [[p0[0] + ux * e, y, p0[1] + uz * e], [p1[0] - ux * e, y, p1[1] - uz * e]];
+  };
+  for (let i = 0; i < n; i++) {
+    const y = foot + r + i * D;
+    for (const W of walls) for (let j = 0; j + 1 < W.posts.length; j++) if (W.door !== j) log('course', ...between(W.posts[j], W.posts[j + 1], y));
+  }
+  // the plates on the side walls' posts, a bay at a time (the rafters stand on them), the lintel over the door
+  for (const W of walls.slice(0, 2)) for (let j = 0; j + 1 < W.posts.length; j++) {
+    const [x0, z0] = W.posts[j], [x1, z1] = W.posts[j + 1];
+    log('plate', [x0, wallTop + r, z0], [x1, wallTop + r, z1]);
+  }
+  log('lintel', ...between([-dx, -hd], [dx, -hd], door.h + r));
+  // the rafters' centreline, x out from the middle: through the plate's top at x = hw, falling outward at
+  // the pitch; its underside (what a gable log must stay under) rr / cos(pitch) lower
+  const yC = (x) => plateTop + rr + (hw - x) * tp, yU = (x) => yC(x) - rr / cp, apex = yC(0);
+  // king posts in the middle of each gable: on the lintel at the front, on the back wall's middle post
+  log('king', [0, doorTop, -hd], [0, yU(r), -hd]);
+  log('king', [0, wallTop, hd], [0, yU(r), hd]);
+  // the gables: courses on up in halves, from the king post (or a door post, beside the door) out to where
+  // the rafters come down to them; a half shorter than a foot is left out
+  for (let i = n; ; i++) {
+    // its top (y + r) under the rafters' underside where it ends: yU(out) >= y + r
+    const y = foot + r + i * D, out = Math.min(hw - (r - groove), hw - (y + r - yU(hw)) / tp);
+    if (out < r) break;
+    let made = 0;
+    for (const z of [-hd, hd]) {
+      const xi = z < 0 && y - r < doorTop ? dx + (r - groove) : r - groove;
+      if (out - xi < 0.3048) continue;
+      for (const s of [-1, 1]) { log('gable', [s * xi, y, z], [s * out, y, z]); made++; }
+    }
+    if (!made && y - r >= doorTop) break;
+  }
+  // the couples: a pair of rafters every 0.8 m or so, from past the eaves up to the apex
+  const nr = Math.max(2, Math.round(d / 0.8));
+  for (const z of span(d, nr)) for (const s of [-1, 1]) log('rafter', [s * (hw + eave), yC(hw + eave), z], [0, apex, z], rr);
+  // purlins along each slope, on the rafters, each run in pieces no longer than a bay
+  const runL = d + 2 * over, pieces = Math.ceil(runL / bay - 1e-9);
+  for (const f of [0.15, 0.45, 0.75]) for (const s of [-1, 1]) {
+    const x = (hw + eave) * (1 - f), y = yC(x) + rr / cp + kr;
+    for (let k = 0; k < pieces; k++) log('purlin', [s * x, y, -runL / 2 + (runL * k) / pieces], [s * x, y, -runL / 2 + (runL * (k + 1)) / pieces], kr);
+  }
+  // the thatch from the eaves up: its coat starts on the purlins, the ridge at the apex
+  const T = THATCH.palmthatch, top = apex + rr / cp + 2 * kr / cp;
+  for (const [from, to] of [[0.62, 1], [0.3, 0.66], [0, 0.34]]) for (const s of [1, -1]) {
+    M.push({ role: 'thatch', spec: { material: 'palmthatch', length: round5(runL), run: round5(hw + eave), pitch, thick: T.thick, from, to }, at: [s * T.thick * sp, top + T.thick * cp, 0], yaw: s > 0 ? -PI / 2 : PI / 2 });
+  }
+  // the beds, two end to end along each side wall, heads to the back
+  const Bd = STRUCTURES.bed, g = CABIN_FIT.gap, bx = hw - r - g - Bd.w / 2, zBack = hd - r - g - Bd.d / 2;
+  const beds = [[-bx, zBack], [bx, zBack], [-bx, zBack - Bd.d - g], [bx, zBack - Bd.d - g]].slice(0, S.beds)
+    .map(([x, z]) => ({ x, z, yaw: 0, w: Bd.w, d: Bd.d, h: Bd.h, side: x < 0 ? -1 : 1 }));
+  for (const b of beds) M.push({ role: 'bed', at: [b.x, 0, b.z], yaw: 0 });
+  return {
+    w, d, wallTop, plateTop, apex, foot, pitch,
+    door: { x: 0, z: -hd, w: 2 * (dx - r), h: door.h, sill: 0 },
+    aisle: { x0: -(bx - Bd.w / 2), x1: bx - Bd.w / 2 },
+    inside: { x0: -hw + r, x1: hw - r, z0: -hd + r, z1: hd - r },
+    posts, beds, members: M,
+    // the rafters' underside x out from the middle: nothing under the roof reaches above it
+    under: (x) => yU(Math.abs(x)),
+  };
+}
+
+function postcabin(o, seed) {
+  const B = builder(seed), P = postCabinPlan(o), weight = { stone: 0.5, thatch: 3, bed: 0.2 };
+  for (const m of P.members) {
+    if (m.role === 'stone') B.stone(0.24, m.at[0], m.at[2], 'basalt', 'cobble');
+    else if (m.role === 'thatch') B.roof(m.spec, m.at[0], m.at[1], m.at[2], m.yaw, weight.thatch);
+    else if (m.role === 'bed') for (const p of structureParts('bed', { seed })) B.parts.push({ ...p, x: p.x + m.at[0], z: p.z + m.at[2], w: weight.bed });
+    else {
+      const [a, b] = [m.a, m.b], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      B.log(m.len, m.r, c[0], c[1], c[2], Math.atan2(b[2] - a[2], b[0] - a[0]), Math.asin((b[1] - a[1]) / m.len), m.role === 'post' || m.role === 'king' ? ['sawn', 'chopped'] : 'sawn');
+    }
+  }
+  return B.done();
+}
+
+// A structure as one mesh: its parts placed and merged, a group per material (for furniture a host draws
+// whole, a bed in a cabin).
+export function structureMesh(kind, opts = {}) {
+  return mergeMeshes(structureParts(kind, opts).map((p) => placeMesh(partMesh(p.mesh), p)));
+}
+
+const BUILDERS = { postcabin, cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed, shower };
 
 export function structureParts(kind, opts = {}) {
   const S = STRUCTURES[kind];

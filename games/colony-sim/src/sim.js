@@ -7,8 +7,8 @@ import { makeNav, findPath, nearestPassable, setObstacles, setLinks, setPathCell
 import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabel } from './paths.js';
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
-import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z } from './structures.js';
+import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput, tellLeader } from './brain.js';
+import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z, CABIN } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
@@ -73,7 +73,9 @@ export function layoutOf(isl) {
     }
   }
   const pondCamp = pondCampOf(isl);
-  return { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp, showers: showersOf(isl, pondCamp, fwd, right) };
+  const lay = { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp, showers: showersOf(isl, pondCamp, fwd, right) };
+  lay.pondCabin = cabinOf(isl, pondCamp, lay.showers, fwd, right);
+  return lay;
 }
 // The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
 // people sit and sleep round it, derived from the island (never saved, like the rest of the layout).
@@ -163,6 +165,48 @@ export function showersOf(isl, pc, fwd, right) {
   return { x: best.x, z: best.z, level: best.level, stalls, yaw: Math.atan2(-fwd.z, -fwd.x) };
 }
 
+// The cabin at the camp by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09): where it stands,
+// derived from the island like the stalls (never saved). In the camp's frame like every building (its door
+// toward the sea), CABINS.from to .to metres from the pond fire: dry land as level as can be found under
+// its footprint and the ground before its door, clear of trunks and rocks (as the stalls are), clear of the
+// stalls by CABINS.gap, and with the sleeping places round the fire and the fire itself outside it; the
+// fire before the door rather than behind the cabin, then the nearest, breaking ties. Assumed, not decided:
+// all of it. Null if nothing will do (no cabin is offered then).
+export const CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5 };
+export function cabinOf(isl, pc, sh, fwd, right) {
+  if (!pc) return null;
+  const f = pc.fire, dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
+  const hw = CABIN.w / 2 + CABINS.eave, front = -CABIN.d / 2 - CABINS.porch, back = CABIN.d / 2 + CABINS.eave;
+  const frameOf = (o, x, z) => { const dx = o.x - x, dz = o.z - z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
+  // the stalls' footprint in the camp's frame (the same frame: both are axis-aligned in it)
+  const stHalf = SHOWER_STALLS[SHOWER_STALLS.length - 1] + SHOWER.w / 2 + 0.1, stFront = -SHOWER.d / 2 - 0.3, stBack = SHOWER_LADDER_Z + 0.7;
+  let best = null;
+  for (let a = 0; a < 48; a++) for (let d = CABINS.from; d <= CABINS.to; d += 0.5) {
+    const x = f.x + Math.cos(a / 48 * 2 * Math.PI) * d, z = f.z + Math.sin(a / 48 * 2 * Math.PI) * d;
+    const off = (o) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
+    if ([f, ...pc.ground].some((p) => off(p) < 1.0)) continue;
+    if (sh) {
+      const [sx, sz] = frameOf(sh, x, z);   // the stalls' middle, from the cabin's
+      if (Math.abs(sx) < hw + stHalf + CABINS.gap && sz + stBack > front - CABINS.gap && sz + stFront < back + CABINS.gap) continue;
+    }
+    let ok = !isl.trees.some((t) => Math.abs(t.x - x) < 10 && Math.abs(t.z - z) < 10 && off(t) < CABINS.clear + CABINS.trunk * t.h)
+      && !isl.rocks.some((k) => Math.abs(k.x - x) < 10 && Math.abs(k.z - z) < 10 && off(k) < CABINS.clear + k.s), lo = Infinity, hi = -Infinity;
+    for (let i = 0; i <= 6 && ok; i++) for (let j = 0; j <= 6; j++) {
+      const px = -hw + (2 * hw * i) / 6, pz = front + ((back - front) * j) / 6;
+      const wx = x + right.x * px + fwd.x * pz, wz = z + right.z * px + fwd.z * pz;
+      if (!dry(wx, wz)) { ok = false; break; }
+      const h = heightAt(isl, wx, wz); lo = Math.min(lo, h); hi = Math.max(hi, h);
+    }
+    if (!ok || hi - lo > CABINS.level) continue;
+    const behind = Math.max(0, (f.x - x) * fwd.x + (f.z - z) * fwd.z);   // the fire inland of the cabin: its back to it
+    const score = (hi - lo) * 10 + behind * 1.5 + d * 0.3;
+    if (!best || score < best.score) best = { x, z, score, level: hi - lo };
+  }
+  if (!best) return null;
+  const W = (px, pz) => ({ x: best.x + right.x * px + fwd.x * pz, z: best.z + right.z * px + fwd.z * pz });
+  return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds: CABIN.beds.map((b) => ({ ...W(b.x, b.z), side: b.side })) };
+}
+
 /* ------------------------------ creation ------------------------------ */
 // opts.ashore: everyone starts on the landing with no boat in (the founders' trip already over), for
 // tests that set a scene on the first tick.
@@ -187,6 +231,9 @@ export function createSim(seed, opts = {}) {
     // the shower stalls' tubs (brain.js § showers): the litres in each and how far open its valve is
     // (0 shut, 1 open: drawn so while the water runs)
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
+    // the cabin by the pond (brain.js offerCabin): when each night slept rough by the pond fire ended, and
+    // when each wish for a cabin was said to the leader (both kept TUNE.cabinDays)
+    roughNights: [], cabinWishes: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -842,8 +889,14 @@ export const FX = {
     s.sleep = { place: st.place, slot: st.slot, start: sim.t, lateStart: h >= 23.25 || h < 4, startEnergy: s.m.energy };
     if (s.sleep.lateStart) s.exp.lateStarts = (s.exp.lateStarts || 0) + 1;
   },
-  wake(sim, s) {
+  wake(sim, s, st) {
     const sl = s.sleep;
+    // a night slept rough by the pond fire (not a nap): the leader counts them, and the sleeper wishes for a
+    // cabin out there until they have said so to the leader (social) or the wish is old (brain.js offerCabin)
+    if (sl && sl.slot === 'pond' && sl.place === 'ground' && st && st.until === 'rested') {
+      sim.roughNights.push(sim.t);
+      if (s.role !== 'leader' && !built(sim, 'pondcabin') && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
+    }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
   collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
@@ -1388,14 +1441,18 @@ function markSeen(sim, s) {
   for (let oz = -r; oz <= r; oz++) for (let ox = -r; ox <= r; ox++) { const k = (cx + ox) + ',' + (cz + oz); if (!sim.seen[k]) sim.seen[k] = 1; }
 }
 
-function social(sim) {
+export function social(sim) {
   const S = sim.settlers;
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
     const a = S[i], b = S[j];
     if (a.act === 'sleep' || b.act === 'sleep') continue;
     if (dist(a, b) < 15) { a.rel[b.id] = Math.min(100, a.rel[b.id] + 0.5 / 60); b.rel[a.id] = Math.min(100, b.rel[a.id] + 0.5 / 60); }
   }
+  // a wish said to the leader in passing (brain.js tellLeader): awake, both of them, and near
+  const lead = S.find((o) => o.role === 'leader');
+  if (lead && !ASLEEP.has(lead.act)) for (const s of S) if (s.wish && s !== lead && !ASLEEP.has(s.act) && dist(s, lead) < TUNE.wishR) tellLeader(sim, s, lead);
 }
+const ASLEEP = new Set(['sleep', 'collapsed']);
 
 function phase1Check(sim) {
   if (sim.phase1) return;
@@ -1605,6 +1662,7 @@ export function validateSnap(o) {
   if (o.tubs != null && !(Array.isArray(o.tubs) && o.tubs.length === SHOWER_STALLS.length && o.tubs.every((u) => u && Number.isFinite(u.water) && u.water >= 0 && u.water <= TUNE.tubL && Number.isFinite(u.open) && u.open >= 0 && u.open <= 1))) bad('tubs');
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
+  for (const k of ['roughNights', 'cabinWishes']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
@@ -1614,6 +1672,8 @@ export function validateSnap(o) {
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k]))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
+    if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
+    if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }
   if (!o.tools || TOOLS.some((k) => !o.tools[k] || !Number.isFinite(o.tools[k].cond))) bad('tools');

@@ -32,7 +32,7 @@ import { FLORA_JOBS, startFlora } from './flora-host.js';
 import { createMaterialsGL } from './mat-gl.js';
 import { rockMesh } from './mat-rocks.js';
 import { logMesh, plankMesh, stumpMesh } from './mat-lumber.js';
-import { structureParts, partMesh, partKey } from './mat-structures.js';
+import { structureParts, partMesh, partKey, structureMesh } from './mat-structures.js';
 import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks, PLANK } from './materials.js';
 import { STRUCTURES, DECK_TOP, BENCH_TOP } from './structures.js';
@@ -1085,6 +1085,10 @@ export function makeRenderer(canvas, isl) {
           // mirror of the world's, so its yaw comes from fwd rather than from wyaw
           const open = sim.tubs && sim.tubs[tubK++] && sim.tubs[tubK - 1].open > 0.5 ? 1 : 0;
           push(MI.parts, matId('tub:' + open, () => tubMesh({ seed: 1, open })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+        } else if (p.bed) {
+          // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
+          // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's)
+          push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });

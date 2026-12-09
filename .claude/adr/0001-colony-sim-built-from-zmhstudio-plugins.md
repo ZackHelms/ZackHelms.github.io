@@ -104,6 +104,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   fixed a kit gap (`passPose` now carries a pass's vessel and lever points into the world); both went
   into the plugins, not Colony Sim. Colony Sim says only who showers, when, with which buckets, and holds
   the stall inside the move's range for each settler's height (`tubFor`).
+  The cabin by the pond (8c-i, 2026-12-09) went upstream first (zmhstudio 475e35c): zmh-materials'
+  `postcabin`, a piece-sur-piece cabin whose `postCabinPlan()` lists every member in build order, each
+  log 8 ft at most, with its beds (`structureMesh('bed')`). Colony Sim maps each member to a log of its own
+  stock and reads a bed's cost off the kit's bed; it says only when the cabin is wanted (the nights slept
+  rough and the wishes said to the leader), where it stands, and who builds it.
 
 ## Future considerations
 

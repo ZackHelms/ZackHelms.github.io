@@ -177,6 +177,10 @@ function ensureSites(sim) {
           // the three shower stalls by the pond fire, where the island has room (sim.js showersOf)
           const P = sim.lay.showers; if (!P) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        } else if (b === 'pondcabin') {
+          // the cabin by the pond fire, where the island has room (sim.js cabinOf)
+          const P = sim.lay.pondCabin; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -278,6 +282,7 @@ export function leaderTick(sim) {
   offerPondCamp(sim);
   offerShowers(sim);
   offerStallBuckets(sim);
+  offerCabin(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -395,6 +400,51 @@ function offerShowers(sim) {
   const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
   say(sim, lead, 'Three stalls by the pond fire, each with a tub over it. Fill it from the pond, pull the lever, and wash in fresh water.', 'say');
   event(sim, lead, 'goal', lead.name + ' put three shower stalls on the goals board.');
+}
+// The cabin by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09: "Demand based, like how many
+// settlers are working near enough to there regularly, leader observes and identifies the need for new
+// lodgings and adds it to the task board. Also other settlers might wish they had a cabin there and mention
+// it to the leader which either gets it on the leaders radar (if not already there) or increases the
+// perceived priority for it"). The leader keeps count of the nights slept rough by the pond fire (sim.js
+// FX.wake: the ones he sleeps out there himself, and the beds he sees empty at home) over the last
+// TUNE.cabinDays days; each wish a settler says to him (tellLeader) counts TUNE.cabinWish nights more. At
+// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were. Once,
+// for now (8c-ii: another when its beds are full); taken off, it stays off. Assumed, not decided: the
+// numbers (data.js), the window.
+const kept = (sim, t) => sim.t - t < TUNE.cabinDays * DAYS;
+export const cabinNeed = (sim) => sim.roughNights.filter((t) => kept(sim, t)).length + TUNE.cabinWish * sim.cabinWishes.filter((t) => kept(sim, t)).length;
+function offerCabin(sim) {
+  sim.roughNights = sim.roughNights.filter((t) => kept(sim, t)); sim.cabinWishes = sim.cabinWishes.filter((t) => kept(sim, t));
+  for (const s of sim.settlers) if (s.wish && !kept(sim, s.wish.t)) delete s.wish;
+  if (sim.cabinOffered || !sim.lay.pondCabin || !built(sim, 'pondfire') || sim.goals.includes('pondcabin') || goalDone(sim, 'pondcabin')) return;
+  if (cabinNeed(sim) < TUNE.cabinNeed) return;
+  sim.cabinOffered = sim.t;
+  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
+  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcabin');
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0], n = sim.roughNights.length, w = sim.cabinWishes.length;
+  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (w ? ', and I keep hearing about it' : '') + '. We build a cabin out there, with beds.', 'say');
+  event(sim, lead, 'goal', lead.name + ' put a cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
+}
+// A settler's wish for a cabin by the pond, said to the leader when they are near each other and both awake
+// (sim.js social): it counts toward the need he sees (offerCabin), and once the cabin is on the board it
+// moves it up a place, past the next goal ahead of it that is not done yet (the CD's "increases the
+// perceived priority for it"), but never past a food goal or one already begun: moved past the shower
+// stalls while they were going up, the cabin took every delivery and no stalls were built by day 70 on six
+// seeds (2026-12-09). Assumed, not decided.
+const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
+export function tellLeader(sim, s, lead) {
+  const w = s.wish; delete s.wish;
+  if (!w || w.k !== 'cabin' || built(sim, 'pondcabin')) return;
+  s.wished = sim.t;   // said once a week at most (sim.js FX.wake)
+  sim.cabinWishes.push(sim.t);
+  say(sim, s, 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
+  const i = sim.goals.indexOf('pondcabin');
+  let j = i - 1; while (j >= 0 && goalDone(sim, sim.goals[j])) j--;
+  if (i > 0 && j >= 0 && !(GOALS[sim.goals[j]] && GOALS[sim.goals[j]].food) && !begun(sim, sim.goals[j])) {
+    sim.goals.splice(i, 1); sim.goals.splice(j, 0, 'pondcabin');
+    say(sim, lead, 'You are not the first to say so. The cabin goes up the board.', 'say');
+    event(sim, lead, 'goal', s.name + ' asked ' + lead.name + ' for a cabin by the pond; ' + lead.name + ' moved it up the goals board.');
+  }
 }
 // The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
 // out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
