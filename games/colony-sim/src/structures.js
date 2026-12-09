@@ -188,8 +188,11 @@ function dryrack() {
 export const SHOWER = showerInfo();
 export const SHOWER_GAP = 1.4;
 export const SHOWER_STALLS = [-SHOWER_GAP, 0, SHOWER_GAP];
-// the ladders' rails stand just behind the back beams (inland)
-export const SHOWER_LADDER_Z = SHOWER.d / 2 + logR('S4') + logR('S8') + 0.005;
+// the ladders stand showerInfo's ladder.off (zmh-anim's LADDER.off: toe room for a foot on a rung)
+// behind the back posts' and beam's faces (inland): SHOWER_FACE_Z is that face, where zmh-anim's
+// fill-tub puts its ladder's wall (TUB_LADDER's x0)
+export const SHOWER_FACE_Z = SHOWER.d / 2 + Math.max(logR('S4'), logR('S8'));
+export const SHOWER_LADDER_Z = SHOWER_FACE_Z + SHOWER.ladder.off;
 function showers() {
   const B = builder(), I = SHOWER, h = I.w / 2, d = I.d / 2;
   const deckY = I.deck - r('S4'), beamY = deckY - r('S4') - r('S4'), postTop = beamY - r('S4');

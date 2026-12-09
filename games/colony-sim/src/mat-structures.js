@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 2ae0570 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 0e8c777 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -255,11 +255,15 @@ function bed(o, seed) {
 // that is filled via bucket and a wooden hand lever can be used to turn off or on the water valve at the
 // top, which when open, let water flow through a piece of wood with holes drilled in it"). Where its
 // parts are is showerInfo(): a host and a figure's moves read them from there.
-export const SHOWER_FIT = Object.freeze({ head: 1.9, reach: 2.2, chest: Object.freeze([1.1, 1.45]), source: 'assumed: the rose clears a person 1.9 m tall standing on the floor; the lever\'s grip within an overhead reach of 2.2 m from the floor (a person of 1.75 m reaches about 2.3); the tub\'s rim 1.1-1.45 m over the rung a filler stands on, chest to shoulder height, to tip a bucket in' });
+const LADDER_OFF = 0.18;
+export const SHOWER_FIT = Object.freeze({ head: 1.9, reach: 2.2, chest: Object.freeze([1.1, 1.2]), source: 'assumed: the rose clears a person 1.9 m tall standing on the floor; the lever\'s grip within an overhead reach of 2.2 m from the floor (a person of 1.75 m reaches about 2.3); measured: the tub\'s rim 1.1-1.2 m over the rung a filler stands on, where zmh-anim\'s fill-tub tips a bucket in clean (its TUB_FIT.chest; first assumed 1.1-1.45)' });
 export function showerInfo(opts = {}) {
   const S = { ...STRUCTURES.shower, ...opts }, { w, d, deck, tubZ } = S, V = VESSELS.tub;
   const floor = 0.08 + 0.025;                                           // sleepers 0.08 across, slats 2.5 cm on them
-  const railZ = d / 2 + 0.06 + 0.05, rung = 0.3, n = Math.max(2, Math.round(deck / rung));
+  // the ladder stands LADDER_OFF out from the back posts and beam (0.06 round), so a foot finds room on
+  // a rung (zmh-anim's ladder moves are made for its LADDER.off, 0.18 m, which the test checks; at 0.05,
+  // the first stall's, a toe on a rung was in the post behind it)
+  const railZ = d / 2 + 0.06 + LADDER_OFF, rung = 0.3, n = Math.max(2, Math.round(deck / rung));
   const rungs = Array.from({ length: n - 1 }, (_, i) => Math.round((((i + 1) * deck) / n) * 1e4) / 1e4);
   // the rung a filler stands on: the one that puts the rim nearest the middle of chest height, if any does
   const rim = deck + V.h, mid = (SHOWER_FIT.chest[0] + SHOWER_FIT.chest[1]) / 2;
@@ -273,7 +277,7 @@ export function showerInfo(opts = {}) {
     rose: { x: 0, y: deck + shut.rose.y, z: tubZ, r: shut.rose.r },
     stand: [0, floor, tubZ],
     lever: { shut: at(shut.grip), open: at(open.grip) },
-    ladder: { x: 0, z: railZ, w: 0.5, h: deck, rung, rungs, fill, fillY: rungs[fill] },
+    ladder: { x: 0, z: railZ, w: 0.5, h: deck, rung, rungs, fill, fillY: rungs[fill], off: LADDER_OFF, ahead: railZ - tubZ },
   };
 }
 
@@ -295,9 +299,10 @@ function shower(o, seed) {
   line(-w / 2 + ins, d / 2, w / 2 - ins, d / 2);
   line(0.05, -d / 2, w / 2 - ins, -d / 2);
   // the beams front and back across the posts' tops, and the deck: boards front to back, leaving a slot
-  // down the middle for the tub's pipe
+  // down the middle for the tub's pipe, out over the back beam to the ladder's head, which holds it off
   for (const s of [-1, 1]) B.logX(w + 0.25, r, 0, beamY, s * d / 2);
-  for (const x of [-0.39, -0.16, 0.16, 0.39]) B.plank(d + 0.2, 0.21, 0.04, x, deck - 0.02, 0, PI / 2);
+  const z0 = -d / 2 - 0.1, z1 = I.ladder.z + 0.02;
+  for (const x of [-0.39, -0.16, 0.16, 0.39]) B.plank(z1 - z0, 0.21, 0.04, x, deck - 0.02, (z0 + z1) / 2, PI / 2);
   // the ladder up the back: two rails and rungs rung apart (zmh-anim's ladder spacing)
   for (const s of [-1, 1]) B.post(deck + 0.2, 0.04, s * I.ladder.w / 2, -0.1, I.ladder.z);
   for (const y of I.ladder.rungs) B.logX(I.ladder.w + 0.12, 0.02, 0, y, I.ladder.z);

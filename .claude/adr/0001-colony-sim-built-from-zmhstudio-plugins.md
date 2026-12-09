@@ -98,6 +98,12 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   `showerInfo()` saying where the deck, the rose, the lever and the ladder's rungs are. Colony Sim builds
   the stall from its own logs and slabs, reading every height from `showerInfo()`, and says only where
   the three stand and when they are offered.
+  Filling and showering (8b-ii, 2026-12-09) went upstream first too (zmhstudio 0e8c777): zmh-anim's
+  `fill-tub`, `lever` and `shower` (moves v13), made for zmh-materials' stall and held to it by that
+  plugin's test. Measuring the moves moved the stall (its ladder 0.18 m off the posts for toe room) and
+  fixed a kit gap (`passPose` now carries a pass's vessel and lever points into the world); both went
+  into the plugins, not Colony Sim. Colony Sim says only who showers, when, with which buckets, and holds
+  the stall inside the move's range for each settler's height (`tubFor`).
 
 ## Future considerations
 

@@ -1959,6 +1959,57 @@ What was built:
   an old save), each rule negative-tested (`negtest.sh`, 25 breaks; a check of the sleeping ring that
   the distance from the fire made redundant could not fail and was removed).
 
+### Showering (2026-12-09)
+Phase 3, item 8, step 8b-ii, on the CD's 8b answers above. Plugin first (zmhstudio 0e8c777): zmh-anim's
+moves v13, `fill-tub` (up a stall's ladder with a bucket hanging from the right hand, tipped into the tub
+from the fill rung, down again backwards; made for the stall over `TUB_FIT`), `lever` (a step toward the
+valve's lever and a push round open; played backwards to shut) and `shower` (washing under the rose).
+- **The stall moved** (`structures.js`): its ladder stands `SHOWER.ladder.off` (0.18 m, zmh-anim's
+  `LADDER.off`) behind the back posts' face (`SHOWER_FACE_Z`), not 5 cm: a toe on a rung went into a post.
+  The footprint `showersOf` checks grew with it.
+- **Buckets kept at the stalls** (`brain.js offerStallBuckets`, `stallBucketsWanted`, task `stallBuckets`):
+  once the stalls are built the leader asks for one more pair (`bucketsWanted` + 2); once every bucket
+  wanted is made, anyone but the leader and the hunter takes a pair out and sets them down by the middle
+  stall's ladder (`leaveBuckets`: where they stand, not home). A bucket within `TUNE.stallNear` (30 m) of
+  the stalls is the stalls' (`atStalls`); the camp's runs (`bucketsFor`) never take them, and a bather's
+  are still counted while carried (`keptAtStalls`), so nobody brings a third pair.
+- **Who showers** (`showerPlan`): a settler due a wash (the hygiene need, as ever) within the walk they
+  think a shower worth (`LESSONS.showerWalk`, 120 m to begin with, 60% of the way to 450 m each time it
+  sticks, learned from showers taken: `FX.showered` calls `learnEvent`), at a stall nobody else has
+  (`T.tub`; the fullest tub first), with the pair there and the pond's bank found. Otherwise the wash as
+  before (the pier, the sea).
+- **The steps** (`showerSteps`): the pair taken up, filled at the bank (`fill`), carried to the ladder's
+  foot and set down; for each bucket, taken up, the `fill-tub` pass (`FX.pourTub` at its end: the
+  bucket's 10 litres into the tub, `TUNE.tubL` 20) and set down; round to the open front, in under the
+  rose on the slabs (the step's `floor`: the rig stands the figure on it, not on the ground under the
+  slabs), `lever` (3 min, `FX.valve` opens it), `shower` (`TUNE.showerMins`, 15; `FX.showered`: clean
+  100, mood + `TUNE.showerMood`, the tub emptied), `lever` backwards (`back`; shuts it), out. A full tub
+  skips the filling. A shower left part way shuts its valve (`releaseTask`).
+- **Each settler's height** (`tubFor`): the move scales with the figure, so the stall is given to it in the
+  figure's units, the fill the nearest of the move's own rungs and the rim and tub held inside `TUB_FIT`
+  (a settler 0.96 tall is just outside it; under 1.5 cm out).
+- **The save**: `sim.tubs` (`{ water, open }` a stall), checked by `validateSnap`; a fill-tub pass's `h`
+  is the tub object. An old save has them empty and shut.
+- **Drawn**: the pass's bucket from zmh-anim's item (`passRig` sets `rig.work.items`, as `movePose` does),
+  the lever's from its `pivot` and `grip`; each tub's mesh with its valve open while `sim.tubs[i].open`
+  (a variant `tub:1`, in `buildParts`' signature). The lever plays once from the act's start (`once`,
+  `rig.actWt`), backwards for `back`. `viewOf` keeps reading the step just done for the tick its act
+  outlives it: the figure had dropped 11 cm off the slabs for that tick, and test-sim's lever row
+  caught it as a 20 cm miss.
+- **Measured** (2026-12-09): soak seeds 1-6 to day 70 all GREEN against 9b61eec (failed tasks
+  135-192 a game, was 136-195; lowest hunger meter unchanged on every seed; the store's low after phase
+  1 4-24 meals, was 0-22). The stalls go up on days 37-53 and 4-9 showers are taken by day 70, the first
+  1-18 days after; the walk is learned to 318-442 m by those who shower. `run.mjs` 30/30, median day
+  13.5, as before (phase 1 never reaches the showers).
+- **Assumed, not decided**: a pair kept at the stalls; 20 litres a tub; the walk's 120-450 m; the lesson
+  learned from showers taken; 3 minutes a lever; the valve shut on a shower left part way.
+- **Tests**: `test-sim.mjs` section `showers`, 9 more rows (the pair asked for and carried out; a shower's
+  steps; the tub filling, running with its valve open and emptied and shut; clean, happier, the pair left
+  there and the lesson tried; each bucket tipped over the tub as drawn; the palm on the lever as drawn,
+  5.1 cm; a settler too far washing as before where one close by would shower; the save; every settler's
+  height fitting), each negative-tested (10 breaks; the walk row first passed for want of buckets, and was
+  given a pair).
+
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|

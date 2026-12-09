@@ -8,7 +8,7 @@ import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabe
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z } from './structures.js';
+import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
@@ -155,10 +155,12 @@ export function showersOf(isl, pc, fwd, right) {
     if (!best || score < best.score) best = { x, z, score, level: hi - lo };
   }
   if (!best) return null;
-  // each stall: where its bather stands and its ladder's foot (for a filler), in the world
+  // each stall: where its bather stands, its ladder's foot (for a filler) and the face its ladder stands
+  // off (zmh-anim's fill-tub is placed there), in the world; `yaw` the way the bather and a filler on the
+  // ladder face (the stalls' open fronts, toward the sea)
   const W = (px, pz) => ({ x: best.x + right.x * px + fwd.x * pz, z: best.z + right.z * px + fwd.z * pz });
-  const stalls = SHOWER_STALLS.map((cx) => ({ stand: W(cx, SHOWER.tub.z), ladder: W(cx, SHOWER_LADDER_Z + 0.35) }));
-  return { x: best.x, z: best.z, level: best.level, stalls };
+  const stalls = SHOWER_STALLS.map((cx) => ({ stand: W(cx, SHOWER.tub.z), ladder: W(cx, SHOWER_LADDER_Z + 0.35), face: W(cx, SHOWER_FACE_Z), front: W(cx, -SHOWER.d / 2 - 0.7) }));
+  return { x: best.x, z: best.z, level: best.level, stalls, yaw: Math.atan2(-fwd.z, -fwd.x) };
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -182,6 +184,9 @@ export function createSim(seed, opts = {}) {
     // null: at home by the cask; a bucket carried is in its carrier's carry.buckets); how many the camp
     // wants (the leader's goal); and when someone went to the pond for water with none to carry it in
     buckets: [], bucketsWanted: 0, bucketShort: [],
+    // the shower stalls' tubs (brain.js § showers): the litres in each and how far open its valve is
+    // (0 shut, 1 open: drawn so while the water runs)
+    tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -258,7 +263,7 @@ export function toolEff(sim, name) { return name ? sim.tools[name].cond / 100 : 
 
 /* ------------------------------ needs ------------------------------ */
 const HEAVY = new Set(['chop', 'buck', 'mine', 'build', 'carry']);
-const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread', 'drink', 'drinkw', 'fill', 'pour']);
+const LIGHT = new Set(['forage', 'cook', 'trap', 'fish', 'tidy', 'bathe', 'shower', 'lever', 'talk', 'maintain', 'pick', 'walk', 'run', 'look', 'lash', 'swim', 'tread', 'drink', 'drinkw', 'fill', 'pour']);
 const DIRTY = new Set(['chop', 'buck', 'mine', 'build', 'trap', 'forage', 'carry']);
 
 export function moodTarget(sim, s) {
@@ -680,7 +685,7 @@ function execStep(sim, s, dt) {
   if (st.do === 'pass') {
     // a pass the brain placed itself (zmh-anim's swim-off and swim-stand: brain.js pondSwim), its floor
     // at.y and made for h, played from where the settler is: done once it has ended
-    if (st.began) return 'next';
+    if (st.began) { if (st.fx) FX[st.fx](sim, s, st, T); return 'next'; }
     const sc = (s.look && s.look.height) || 1, P = passPlace(st.name, st.at, st.yaw, sc, st.h);
     s.x = P.start.x; s.z = P.start.z;
     s.pass = { name: st.name, at: { ...st.at }, yaw: st.yaw, sc, h: st.h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
@@ -758,6 +763,8 @@ function setBucketsDown(sim, s, x, z) {
 function releaseTask(sim, s, T) {
   if (T && T.makings) { addTo(sim.stock, 'plank', 1); addTo(sim.stock, 'rope', 1); T.makings = false; }   // a bucket left half made: its plank and rope back on the stack
   if (!T) return;
+  // a shower left part way: its valve shut again (assumed: nobody leaves the water running)
+  if (T.tub != null && sim.tubs && sim.tubs[T.tub]) sim.tubs[T.tub].open = 0;
   if (T.horses) { sim.piles.push({ id: sim.nextId++, x: s.x, z: s.z, load: T.horses }); T.horses = null; }   // a log left on the sawhorses
   for (const k in sim.tools) if (sim.tools[k].by === s.id) sim.tools[k].by = null;
   for (const k in sim.world.reserved) if (sim.world.reserved[k] === s.id) delete sim.world.reserved[k];
@@ -898,6 +905,20 @@ export const FX = {
     sim.water = (sim.water || 0) + k; b.water -= k; sim.fetched = (sim.fetched || 0) + k;
   },
   setBuckets(sim, s) { setBucketsDown(sim, s, null, null); },
+  leaveBuckets(sim, s) { setBucketsDown(sim, s, s.x, s.z); },   // put down where they stand (at the shower stalls)
+  // the shower stalls (brain.js § showers): a bucket tipped into a stall's tub at the end of zmh-anim's
+  // fill-tub; the valve turned at the end of the lever's move (open, or shut again); and a shower, the
+  // tub's water run out through the rose: clean to 100%, a little happier, and a lesson in the walk
+  pourTub(sim, s, st) {
+    const b = sim.buckets.find((q) => q.id === st.bucket), tub = sim.tubs[st.tub]; if (!b || !tub) return;
+    const k = Math.min(b.water, TUNE.tubL - tub.water); tub.water += k; b.water -= k;
+  },
+  valve(sim, s, st) { const tub = sim.tubs[st.tub]; if (tub) tub.open = st.open; },
+  showered(sim, s, st) {
+    const tub = sim.tubs[st.tub]; if (tub) tub.water = 0;
+    s.m.clean = 100; s.m.mood = Math.min(100, s.m.mood + TUNE.showerMood); s.stats.baths++; s.stats.showers = (s.stats.showers || 0) + 1; s.bathT = sim.t;
+    learnEvent(sim, s, 'showerWalk');
+  },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
   bathe(sim, s, st) {
@@ -1581,6 +1602,7 @@ export function validateSnap(o) {
   }
   if (o.water != null && !(Number.isFinite(o.water) && o.water >= 0)) bad('water');
   if (o.buckets != null && !(Array.isArray(o.buckets) && o.buckets.every((b) => b && Number.isInteger(b.id) && Number.isFinite(b.water) && b.water >= 0 && b.water <= TUNE.bucketL && (b.x === null ? b.z === null : Number.isFinite(b.x) && Number.isFinite(b.z))))) bad('buckets');
+  if (o.tubs != null && !(Array.isArray(o.tubs) && o.tubs.length === SHOWER_STALLS.length && o.tubs.every((u) => u && Number.isFinite(u.water) && u.water >= 0 && u.water <= TUNE.tubL && Number.isFinite(u.open) && u.open >= 0 && u.open <= 1))) bad('tubs');
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
@@ -1590,7 +1612,7 @@ export function validateSnap(o) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread))))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k]))))) bad('settler pass');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
   }

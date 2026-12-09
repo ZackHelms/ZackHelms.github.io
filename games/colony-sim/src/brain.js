@@ -6,7 +6,8 @@ import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
-import { BATHE_FIT, EDGE_FIT, LASH, POUR, SWIM, passPlace } from './anim-moves.js';
+import { BATHE_FIT, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
+import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -276,6 +277,7 @@ export function leaderTick(sim) {
   offerBuckets(sim);
   offerPondCamp(sim);
   offerShowers(sim);
+  offerStallBuckets(sim);
   offerPaths(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
@@ -339,6 +341,17 @@ function offerPier(sim) {
 // pair, to TUNE.bucketsMax, once settlers have gone to the pond for water with none to carry it in
 // TUNE.bucketShortN times in TUNE.bucketShortDays days ("if they learn of any reasons they might need
 // more buckets, then the leader might identify this high-level need and add the task").
+// Once the shower stalls are built, the leader asks for one more pair of buckets, to be kept at the
+// stalls (the CD's answers, 2026-12-08: the bather fills the tub with a pair from the pond; assumed, not
+// decided: a pair kept there, so a bather by the pond need not fetch the camp's from the beach)
+function offerStallBuckets(sim) {
+  if (sim.stallBucketsOffered || !built(sim, 'showers')) return;
+  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  sim.stallBucketsOffered = sim.t; sim.bucketsWanted = Math.min(TUNE.bucketsMax, bucketsWant(sim) + 2);
+  if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+  say(sim, lead, 'The showers want a pair of buckets of their own, kept out there by the pond.', 'say');
+  event(sim, lead, 'goal', lead.name + ' asked for a pair of buckets for the showers (' + sim.bucketsWanted + ' in all).');
+}
 function offerBuckets(sim) {
   const lead = () => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
   if (!sim.bucketsOffered && known(sim, 'pond') && built(sim, 'toolbench') && sim.tools.planer) {
@@ -447,6 +460,8 @@ export function nextWork(sim, s, o = {}) {
   if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
   // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
   if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
+  // and a pair of buckets out to the shower stalls, once the camp has made them (offerStallBuckets)
+  if (s.role !== 'leader' && s.role !== 'hunter' && !skip('stallBuckets') && stallBucketsWanted(sim, s)) return { kind: 'stallBuckets' };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
     return pick(
@@ -533,7 +548,7 @@ export function nextWork(sim, s, o = {}) {
 /* ------------------------------ tasks ------------------------------ */
 export const LABEL = {
   sleep: 'Sleep', collapse: 'Collapsed', persevere: 'Get back to camp', eat: 'Eat', pee: 'Pee', poo: 'Bathroom',
-  bathe: 'Wash', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
+  bathe: 'Wash', stallBuckets: 'Take buckets to the showers', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
   maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
@@ -653,11 +668,12 @@ export function waterFor(sim, s) {
 export const bucketsToMake = (sim) => (sim.goals.includes('buckets') ? Math.max(0, bucketsWant(sim) - sim.buckets.length - sim.settlers.filter((o) => o.task && o.task.kind === 'cooper' && o.task.makings).length) : 0);
 const canCooper = (sim, s) => bucketsToMake(sim) > 0 && built(sim, 'toolbench') && !!sim.tools.saw && (sim.stock.plank || 0) >= 1 && (sim.stock.rope || 0) >= 1
   && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'cooper' && bucketsToMake(sim) <= 1);
-// The buckets s may take: not carried, not another's to take, nearest first, two (a hand each)
-export function bucketsFor(sim, s) {
+// The buckets s may take: not carried, not another's to take, nearest first, two (a hand each); the
+// camp's, or (stall) the pair kept at the shower stalls (atStalls)
+export function bucketsFor(sim, s, stall = false) {
   const taken = new Set(sim.settlers.filter((o) => o !== s).flatMap((o) => [o.task, ...o.plan].filter((T) => T && T.buckets).flatMap((T) => T.buckets)));
   const where = (b, k) => (b.x == null ? sim.lay.at(...WATER_AT.bucket(k)) : { x: b.x, z: b.z });
-  return sim.buckets.map((b, k) => ({ b, at: where(b, k) })).filter(({ b }) => !carriedBy(sim, b.id) && !taken.has(b.id))
+  return sim.buckets.map((b, k) => ({ b, at: where(b, k) })).filter(({ b }) => !carriedBy(sim, b.id) && !taken.has(b.id) && atStalls(sim, b) === stall)
     .sort((p, q) => dist(s, p.at) - dist(s, q.at)).slice(0, 2).map(({ b }) => b.id);
 }
 // Whether to fetch pond water now (as work): the pond known, a bucket free, by day, and the stills unable
@@ -690,6 +706,75 @@ function fetchSteps(sim, s, T, S, ids, E, drink) {
   S.push(go(lay.at(...WATER_AT.pour), 'carry the water home'));
   for (const id of ids) S.push(work('pour', 1, 'pour a bucket into the cask', { bucket: id, vessel: 'bucket', fx: 'pourBucket', face: caskAt(sim), h: POUR.h, outdoor: false, meters: [] }));
   S.push(work('squat', 1, 'set the buckets down', { fx: 'setBuckets', outdoor: false, meters: [] }));
+}
+/* ------------------------------ showers ------------------------------ */
+// The shower stalls by the pond (phase 3, item 8b-ii; the CD's answers, 2026-12-08): "the bather fills the
+// tub", a pair of buckets carried from the pond, climbed up the stall's ladder and tipped in (zmh-anim's
+// fill-tub, a bucket at a time); one fill is one shower; a shower is quick, 100% clean and +5 mood (the
+// swim stays the fun one); everyone uses them by choice: a settler due a wash walks there from anywhere
+// they think it worth the walk (the lesson showerWalk, learned from the showers taken). A pair of buckets
+// is kept at the stalls (offerStallBuckets, stallBucketsWanted).
+export const atStalls = (sim, b) => b.x != null && !!sim.lay.showers && built(sim, 'showers') && Math.hypot(b.x - sim.lay.showers.x, b.z - sim.lay.showers.z) <= TUNE.stallNear;
+// whether s should take a pair of the camp's buckets out to the stalls: the stalls built, every bucket
+// the leader wants made, fewer than two kept there, and nobody else on the way with some
+export function stallBucketsWanted(sim, s) {
+  if (!built(sim, 'showers') || sim.buckets.length < bucketsWant(sim)) return false;
+  if (sim.settlers.some((o) => o !== s && [o.task, ...o.plan].some((T) => T && T.kind === 'stallBuckets'))) return false;
+  return keptAtStalls(sim) < 2 && bucketsFor(sim, s).length > 0;
+}
+// the buckets kept at the stalls: there, or in a bather's hands (a bucket taken up is nowhere until put down)
+const keptAtStalls = (sim) => sim.buckets.filter((b) => atStalls(sim, b) || (carriedBy(sim, b.id)?.task?.tub != null)).length;
+// The stall's tub as zmh-anim's fill-tub is made for it at a settler's scale sc (in the figure's units):
+// the ladder, the rung nearest the stall's fill rung on the move's own rungs, the rim and the tub's middle
+// held inside TUB_FIT (a settler 0.96 tall finds the rim 1.21 of their units over the rung and the tub
+// 0.61 in, just past what the move is made for: played at the nearest it is made for, under 1.5 cm out)
+export function tubFor(sc) {
+  const L = SHOWER.ladder, h = L.h / sc, fy = L.fillY / sc, cl = (v, [a, b]) => clamp(v, a, b);
+  const fill = rungsOf({ h, rung: TUB_LADDER.rung }).reduce((a, y) => (Math.abs(y - fy) < Math.abs(a - fy) ? y : a));
+  return { h, fill, rim: fill + cl(SHOWER.tub.rim / sc - fill, TUB_FIT.chest), ahead: cl((SHOWER_LADDER_Z - SHOWER.tub.z) / sc, TUB_FIT.ahead), off: L.off / sc };
+}
+// Whether s takes a shower for this wash, and where: the stalls built and within the walk s thinks a
+// shower worth, a stall nobody else is using (the fullest tub first), and, unless its tub is full, the
+// pair kept there and the pond's bank to fill them at. Null for the wash as before.
+export function showerPlan(sim, s) {
+  const P = sim.lay.showers; if (!P || !built(sim, 'showers')) return null;
+  if (dist(s, P) > lessonParam(s, 'showerWalk')) return null;
+  const busy = new Set(sim.settlers.filter((o) => o !== s).flatMap((o) => [o.task, ...o.plan]).filter((T) => T && T.tub != null).map((T) => T.tub));
+  const free = P.stalls.map((_, i) => i).filter((i) => !busy.has(i)).sort((a, b) => sim.tubs[b].water - sim.tubs[a].water);
+  if (!free.length) return null;
+  const i = free[0], full = sim.tubs[i].water >= TUNE.tubL - 1e-6;
+  if (full) return { i, ids: [], E: null };
+  const ids = bucketsFor(sim, s, true), E = pondEdge(sim, P);
+  return ids.length >= 2 && E ? { i, ids, E } : null;
+}
+// The steps of a shower: the pair kept at the stalls taken up, filled at the pond's bank, carried to the
+// stall's ladder and set down; a bucket at a time taken up the ladder and tipped into the tub (zmh-anim's
+// fill-tub, made for the stall: tubFor) and set down again at the ladder's foot; round to the open front
+// and in under the rose, the valve's lever pushed open (zmh-anim's lever, made for the grip's height),
+// a shower while the tub runs out (showerMins), the lever pulled shut, and out.
+function showerSteps(sim, s, T, S, sh) {
+  const P = sim.lay.showers, q = P.stalls[sh.i], gy = heightAt(sim.isl, P.x, P.z), sc = (s.look && s.look.height) || 1;
+  T.label = 'Take a shower'; T.tub = sh.i;
+  if (sh.ids.length) {
+    const F = tubFor(sc), at = { x: q.face.x, y: gy, z: q.face.z }, foot = passPlace('fill-tub', at, P.yaw, sc, F).start;
+    T.buckets = sh.ids.slice(); T.keepCarry = true;
+    for (const id of sh.ids) { const b = sim.buckets.find((x) => x.id === id); S.push(go(nearestPassable(sim.nav, b), 'go for a bucket kept at the showers'), work('pick', 1, 'take it by the bail', { start: 'takeBuckets', ids: [id], outdoor: true, meters: [] })); }
+    S.push(go(sh.E.toward, 'carry the buckets to the pond'), go(sh.E.edge, 'kneel at the water', { straight: true }));
+    for (const id of sh.ids) S.push(work('fill', 2, 'fill a bucket', { bucket: id, vessel: 'bucket', fx: 'fillBucket', face: sh.E.face, water: sh.E.water, outdoor: true, meters: [] }));
+    S.push(go(nearestPassable(sim.nav, foot), 'carry the water to the shower'), go(foot, 'to the foot of the ladder', { straight: true }),
+      work('squat', 1, 'set the buckets down', { fx: 'leaveBuckets', outdoor: true, meters: [] }));
+    for (const id of sh.ids) S.push(work('pick', 1, 'take a bucket by the bail', { start: 'takeBuckets', ids: [id], outdoor: true, meters: [] }),
+      { do: 'pass', name: 'fill-tub', at, yaw: P.yaw, h: F, label: 'climb the ladder and tip the bucket into the tub', bucket: id, vessel: 'bucket', tub: sh.i, fx: 'pourTub' },
+      work('squat', 1, 'set the bucket down', { fx: 'leaveBuckets', outdoor: true, meters: [] }));
+  }
+  const ahead = { x: q.stand.x + Math.cos(P.yaw) * 2, z: q.stand.z + Math.sin(P.yaw) * 2 };
+  // on the stall's slabs (structures.js), the lever's grip over them
+  const floor = gy + STONES.sM.size[1], grip = gy + SHOWER.lever.shut[1] - floor;
+  S.push(go(nearestPassable(sim.nav, q.front), 'round to the front of the shower'), go(q.stand, 'step in under the rose', { straight: true }),
+    work('lever', 3, 'reach up and open the valve', { fx: 'valve', tub: sh.i, open: 1, h: grip, floor, face: ahead, outdoor: false, meters: [] }),
+    work('shower', TUNE.showerMins, 'shower', { fx: 'showered', tub: sh.i, floor, face: ahead, outdoor: false, meters: [] }),
+    work('lever', 3, 'shut the valve', { fx: 'valve', tub: sh.i, open: 0, back: true, h: grip, floor, face: ahead, outdoor: false, meters: [] }),
+    go(q.front, 'step out', { straight: true }));
 }
 const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
 // The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
@@ -794,6 +879,18 @@ export function makeTask(sim, s, kind, opts = {}) {
       fetchSteps(sim, s, T, S, ids, E, s.m.thirst < 80);
       break;
     }
+    case 'stallBuckets': {
+      // a pair of the camp's buckets out to the shower stalls, set down by the middle stall's ladder
+      const P = sim.lay.showers, ids = bucketsFor(sim, s).slice(0, 2 - keptAtStalls(sim));
+      if (!P || !ids.length) return null;
+      T.label = 'Take a pair of buckets to the showers'; T.buckets = ids.slice(); T.keepCarry = true;
+      for (const id of ids) {
+        const b = sim.buckets.find((x) => x.id === id), k = sim.buckets.indexOf(b), p = b.x == null ? lay.at(...WATER_AT.bucket(k)) : b;
+        S.push(go(nearestPassable(sim.nav, p), 'go for a bucket'), work('pick', 1, 'take it by the bail', { start: 'takeBuckets', ids: [id], outdoor: true, meters: [] }));
+      }
+      S.push(go(nearestPassable(sim.nav, P.stalls[1].ladder), 'carry the buckets out to the showers'), work('squat', 1, 'set the buckets down', { fx: 'leaveBuckets', outdoor: true, meters: [] }));
+      break;
+    }
     case 'cooper': {
       // a bucket coopered at the tool bench (the CD, 2026-12-08: of planks and rope, by the architect):
       // the plank ripped into staves on the sawhorses (the crate's saw), the staves shaved and hollowed
@@ -829,6 +926,9 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'bathe': {
+      // a shower, where the stalls are built and the walk is worth it to this settler (showerPlan)
+      const sh = showerPlan(sim, s);
+      if (sh) { showerSteps(sim, s, T, S, sh); break; }
       // once the pier is built, down its ladder into the deep water and back up it (assumed, not
       // decided: everyone; zmh-anim's ladder-down and ladder-up made for its height), unless the sea at
       // its foot is deeper than zmh-anim's bathe is made for, for this body (BATHE_FIT; none of seeds

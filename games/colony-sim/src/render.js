@@ -1059,7 +1059,8 @@ export function makeRenderer(canvas, isl) {
   const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
   function buildParts(sim) {
-    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join();
+    // (and the shower stalls' valves: a tub is drawn with its valve open while its water runs)
+    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join() + '|' + (sim.tubs || []).map((u) => (u.open > 0.5 ? 1 : 0)).join('');
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
@@ -1068,6 +1069,7 @@ export function makeRenderer(canvas, isl) {
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
       // (a pier's lashings are its own: its parts are made for its beach)
       const lt = x.type === 'pier' ? 'pier' + x.x.toFixed(2) + ',' + x.z.toFixed(2) : x.type;
+      let tubK = 0;   // the shower stalls' tubs, in order (sim.tubs)
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
         if (p.lash) {
@@ -1077,10 +1079,12 @@ export function makeRenderer(canvas, isl) {
           push(MI.parts, lashId(lt, i, F, seg(p.a), seg(p.b)), { x: wx, y: F.gy + p.y, z: wz, yaw: 0, tilt: 0, scale: 1 }); matCount.lashings++;
         } else if (p.roof) push(MI.parts, partId({ type: 'roof', ...p.roof }), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.fall) - Math.PI / 2, tilt: 0, scale: 1 });   // the site frame is a mirror of the world's: turn after converting
         else if (p.vessel === 'tub') {
-          // a shower's tub on its deck, its valve and rose under it (zmh-materials' tubMesh, the lever shut);
+          // a shower's tub on its deck, its valve and rose under it (zmh-materials' tubMesh, the lever shut, or
+          // open while its water runs: sim.tubs);
           // turned so its front (-z, where the lever opens to) faces the site's front: the site frame is a
           // mirror of the world's, so its yaw comes from fwd rather than from wyaw
-          push(MI.parts, matId('tub:0', () => tubMesh({ seed: 1, open: 0 })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+          const open = sim.tubs && sim.tubs[tubK++] && sim.tubs[tubK - 1].open > 0.5 ? 1 : 0;
+          push(MI.parts, matId('tub:' + open, () => tubMesh({ seed: 1, open })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });

@@ -2514,6 +2514,66 @@ section('showers', async () => {
     const r = S.restore(old); BR.leaderTick(r);
     check('…and a save from before the stalls has them offered once its pond fire is built', r.goals.includes('showers'));
   }
+  // the shower itself (8b-ii; the CD's answers, 2026-12-08): a pair of buckets kept at the stalls, and a
+  // settler due a wash fills a stall's tub from the pond with them (zmh-anim's fill-tub, a bucket at a
+  // time), opens the valve (lever), showers and shuts it: clean to 100%, +5 mood, the tub empty again
+  const R = await import('../src/rig.js'), A = await import('../src/anim-moves.js');
+  const stallsDone = (o) => { fireAt(o); BR.leaderTick(o); const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need }; x.prog = x.hours; x.done = true; x.doneT = o.t; return x; };
+  const up = (o, keep) => { for (const q of o.settlers) if (q !== keep) for (const k in q.m) q.m[k] = 100; };
+  {
+    const o = camp(1), x = stallsDone(o); BR.leaderTick(o);
+    const asked = o.bucketsWanted === 4 && !!o.stallBucketsOffered;
+    for (let i = 0; i < 2; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null });
+    const g = o.settlers.find((q) => q.role === 'gatherer'), wanted = BR.stallBucketsWanted(o, g);
+    S.assignTask(o, g, 'stallBuckets', { pinned: true });
+    let n = 0; while (g.task && g.task.kind === 'stallBuckets' && n++ < 300000) { up(o); S.step(o); }
+    const kept = o.buckets.filter((b) => BR.atStalls(o, b)).length;
+    check('once the stalls are built the leader asks for a pair of buckets for them (' + o.bucketsWanted + ' in all), and once made a settler carries a pair out and leaves them by the stalls', asked && wanted && kept === 2 && !BR.stallBucketsWanted(o, g), JSON.stringify({ asked, wanted, kept, n }));
+    // a bather at the stalls, due a wash: a shower (the walk is short), with the pair kept there
+    const s = o.settlers.find((q) => q.role === 'architect'), L = o.lay.showers, sc = s.look.height || 1;
+    const f = o.lay.pondCamp.fire; Object.assign(s, { x: f.x + 1, z: f.z + 1 }); s.m.clean = 30; s.m.mood = 60;
+    o.t = Math.floor(o.t / 86400) * 86400 + 9 * 3600;
+    const T0 = S.assignTask(o, s, 'bathe', { pinned: true }), names = T0 ? T0.steps.map((q) => q.name || q.act || q.do) : [];
+    const plan = names.filter((q) => q === 'fill-tub').length === 2 && names.filter((q) => q === 'lever').length === 2 && names.includes('shower');
+    const k = T0 && T0.tub, gy = I.heightAt(o.isl, x.x, x.z), q = k != null && L.stalls[k];
+    const tub = q && { x: q.stand.x, y: gy + SH.deck, z: q.stand.z }, ty = Math.atan2(-o.lay.fwd.x, o.lay.fwd.z), cy = Math.cos(ty), sy = Math.sin(ty);
+    const W = (p) => ({ x: tub.x + cy * p[0] - sy * p[2], y: tub.y + p[1], z: tub.z + sy * p[0] + cy * p[2] });
+    let most = 0, openRun = true, ran = 0, tipped = 0, overTub = 0, gripMiss = 0, gripN = 0, rig = null, prev = null, mood0 = s.m.mood; n = 0;
+    while (s.task && s.task === T0 && n++ < 400000) {
+      up(o, s); S.step(o);
+      most = Math.max(most, o.tubs[k].water);
+      if (s.act === 'shower') { ran++; if (o.tubs[k].open !== 1) openRun = false; }
+      if (s.pass || s.act === 'lever') {
+        const v = R.viewOf(s, prev, 1, 1, o); if (!rig) rig = R.makeRig(v, o.isl);
+        R.updateRig(rig, v, S.TICK / 48, o.isl);
+        const it = rig.work && rig.work.items && rig.work.items[0];
+        // the bucket tipped over the tub: its rim's middle inside the tub's mouth, over its rim
+        if (s.pass && it && it.up && it.up.y < 0) { tipped++; if (Math.hypot(it.at.x - tub.x, it.at.z - tub.z) < MV.VESSELS.tub.rTop && it.at.y > gy + SH.tub.rim) overTub++; }
+        // the right palm on the lever's grip as the tub draws it (tubValve, turned as render.js turns the tub)
+        if (s.act === 'lever' && it && it.open > 0.2 && it.open < 0.8 && rig.blendT >= 1) { const g = W(MV.tubValve(it.open).grip), w = { x: (rig.J[11].x + rig.J[12].x) / 2, y: (rig.J[11].y + rig.J[12].y) / 2, z: (rig.J[11].z + rig.J[12].z) / 2 }; gripMiss = Math.max(gripMiss, Math.hypot(w.x - g.x, w.y - g.y, w.z - g.z)); gripN++; }
+      } else rig = null;
+      prev = { x: s.x, z: s.z, pass: s.pass && { ...s.pass } };
+    }
+    check('a settler due a wash by the stalls takes a shower: the pair kept there filled at the pond and tipped into a stall\'s tub up its ladder (zmh-anim\'s fill-tub, twice), the valve opened (lever), a shower, the valve shut', plan && !!T0 && T0.label === 'Take a shower', JSON.stringify(names));
+    check('…the tub fills to ' + T.tubL + ' litres, runs while they shower with its valve open, and is empty and shut after', most === T.tubL && ran > 0 && openRun && o.tubs[k].water === 0 && o.tubs[k].open === 0, JSON.stringify({ most, ran, openRun, tub: o.tubs[k] }));
+    check('…and they come out clean (' + s.m.clean.toFixed(0) + '%) and ' + T.showerMood + ' happier, the pair left at the stalls', s.m.clean >= 98 && s.stats.showers === 1 && s.m.mood > mood0 && o.buckets.filter((b) => BR.atStalls(o, b)).length === 2 && s.exp.showerWalk === 1, JSON.stringify({ clean: s.m.clean, mood: [mood0, s.m.mood], showers: s.stats.showers, exp: s.exp.showerWalk }));
+    check('…each bucket is tipped over the tub as the page draws it (its rim inside the mouth, over the rim)', tipped >= 4 && overTub === tipped, JSON.stringify({ tipped, overTub }));
+    check('…and the hand is on the lever as the page draws it, all the way round (the palm ' + (gripMiss * 100).toFixed(1) + ' cm from its grip)', gripN > 5 && gripMiss < 0.06, JSON.stringify({ gripN, gripMiss }));
+    // too far for this settler: a wash as before; and the tub and its valve in a save
+    // (with a pair kept at the stalls and the tubs empty, so only the walk can send them elsewhere)
+    const far = camp(1); stallsDone(far); const fs = far.settlers[0]; fs.m.clean = 30;
+    for (const b of far.buckets) Object.assign(b, { x: far.lay.showers.stalls[1].ladder.x, z: far.lay.showers.stalls[1].ladder.z });
+    const near = BR.showerPlan(far, { ...fs, x: far.lay.showers.x + 3, z: far.lay.showers.z + 3 });
+    const TF = S.assignTask(far, fs, 'bathe', { pinned: true });
+    check('a settler due a wash further from the stalls than they think a shower worth (' + D.LESSONS.showerWalk.start + ' m to begin with; ' + Math.round(Math.hypot(fs.x - far.lay.showers.x, fs.z - far.lay.showers.z)) + ' m) washes as before, where one close by would shower', !!near && !!TF && TF.label !== 'Take a shower' && !TF.steps.some((q) => q.name === 'fill-tub'), TF && TF.label);
+    const snap = JSON.parse(JSON.stringify(S.snapshot(o))); snap.tubs[0].water = T.tubL + 1;
+    let threw = false; try { S.restore(snap); } catch { threw = true; }
+    const old = JSON.parse(JSON.stringify(S.snapshot(far))); delete old.tubs;
+    check('the tubs\' water and valves are in the save; a tub over full is a bad save, and a save from before has them empty and shut', threw && JSON.stringify(S.restore(old).tubs) === JSON.stringify(ST.SHOWER_STALLS.map(() => ({ water: 0, open: 0 }))), String(threw));
+    // every settler's scale plays fill-tub on this stall (tubFor holds it inside what the move is made for)
+    const sizes = [...D.FOUNDERS, ...D.NEWCOMERS].map((d) => d.look.height || 1), nofit = sizes.filter((h) => { try { A.passPlace('fill-tub', { x: 0, y: 0, z: 0 }, 0, h, BR.tubFor(h)); return false; } catch { return true; } });
+    check('every settler, ' + Math.min(...sizes) + '-' + Math.max(...sizes) + ' tall, can fill the stall\'s tub (zmh-anim\'s fill-tub, the stall held inside TUB_FIT for them)', nofit.length === 0, JSON.stringify(nofit));
+  }
 });
 let HT = null;
 { const I = await import('../src/island-terrain.js'); HT = I.heightAt; }

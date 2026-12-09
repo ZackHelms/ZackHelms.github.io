@@ -585,11 +585,15 @@ and every call made for them: `.claude/colony-sim.md`.
          once the pond fire is built, ahead of the paths, built by the architect from this camp's logs and
          slabs with the tubs coopered of two planks and a rope each; `.claude/colony-sim.md` § The shower
          stalls.
-       - 8b-ii. **Filling them and showering** (zmh-anim moves first: climb the ladder with a bucket in
-         each hand and tip them into the tub from the fill rung, `showerInfo().ladder.fill`; reach up and
-         pull the lever; stand under the rose and wash). Then the glue: who fills and when, the lesson
-         "worth the walk" (the distance a settler will go for a shower, learned), clean to 100% and +5
-         mood in about 15 minutes, a tub's water kept in the save, the valve drawn open while it runs.
+       - 8b-ii. **Filling them and showering** (*done 2026-12-09*, zmhstudio 0e8c777: zmh-anim moves
+         v13, `fill-tub`, `lever`, `shower`; the stall's ladder moved 0.18 m off its posts for toe room).
+         The leader asks for a pair of buckets for the stalls once they are built and a settler carries a
+         pair out; a settler due a wash within the walk they think a shower worth (the lesson
+         "A shower is worth the walk", 120 m learning toward 450 m from the showers taken) takes the pair to
+         the pond, fills them, climbs the ladder a bucket at a time and tips each into a tub, opens the
+         valve, showers 15 minutes (clean to 100%, +5 mood), shuts it and leaves the buckets by the stalls;
+         the tubs' water and valves are in the save and the valve is drawn open while the water runs;
+         `.claude/colony-sim.md` § The shower stalls.
      - 8c. **The cabins at the pond camp**. Questions first: how many, and who sleeps in them.
      **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
      doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by

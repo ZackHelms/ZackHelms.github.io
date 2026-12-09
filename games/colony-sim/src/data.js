@@ -61,6 +61,12 @@ export const TUNE = {
   // not decided: a bucket of one plank and one length of rope, filled to 10 L (12.7 to the rim), more
   // buckets a pair at a time to 8 when two trips to the pond in 3 days had none to carry.
   bucketL: 10, bucketsFirst: 2, bucketsMax: 8, bucketShortN: 2, bucketShortDays: 3,
+  // the shower stalls (phase 3, item 8b-ii; the CD's answers, 2026-12-08: the bather fills the tub with a
+  // pair of buckets from the pond, one fill is one shower, quick, 100% clean and +5 mood): a tub holds
+  // two buckets (zmh-materials' tub is of two buckets), the water runs showerMins game minutes; a pair of
+  // buckets is kept at the stalls (within stallNear metres of them) once they are built. Assumed, not
+  // decided: the minutes, the litres, the pair kept there.
+  tubL: 20, showerMins: 15, showerMood: 5, stallNear: 30,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -267,6 +273,10 @@ export const LESSONS = {
   dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
   thirst: { label: 'Drink before going out', param: 'drinkAt', start: 12, target: 45, fmt: (v) => 'drinks below ' + v.toFixed(0) + '% water' },
   groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
+  // how far a settler due a wash will walk to the shower stalls (the CD, 2026-12-08: "walks there from
+  // anywhere if they think it worth the walk"), learned from the showers they take. Assumed, not decided:
+  // the metres (from about the camp by the pond to a good part of the island)
+  showerWalk: { label: 'A shower is worth the walk', param: 'showerWalk', start: 120, target: 450, fmt: (v) => 'walks ' + v.toFixed(0) + ' m for a shower' },
 };
 export function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
 
@@ -280,6 +290,7 @@ export const REFUSALS = {
   dullTools: "These tools are dull enough to be dangerous. They get sharpened first.",
   groundSit: "Not on that wet ground again. My back is still sore.",
   thirst: "Water first. I keeled over the last time I worked with nothing to drink.",
+  showerWalk: "I'm going for a shower first. It's worth the walk.",
 };
 export const LEARNED = {
   overwork: 'Lesson learned: stop before I drop.',
@@ -290,4 +301,5 @@ export const LEARNED = {
   dullTools: 'Lesson learned: sharp tools, safe hands.',
   groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
   thirst: 'Lesson learned: drink before I go out.',
+  showerWalk: 'Lesson learned: a shower is worth the walk.',
 };

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 8ba7736 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 12;   // 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 13;   // 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -1299,7 +1299,7 @@ function walkScript() {
 // (held at the end once it is over).
 const scripts = new Map();
 function scriptOf(name, h) {
-  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : `${name}@${flightKey(h)}`;
+  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : MOVES[name].tub ? `${name}@${tubKey(h)}` : `${name}@${flightKey(h)}`;
   if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
   return scripts.get(key);
 }
@@ -1308,6 +1308,7 @@ function scriptOf(name, h) {
 function fitted(name, h) {
   if (h == null) return null;
   if (MOVES[name].flight) return flightOf(h);
+  if (MOVES[name].tub) { tubOf(h); return h; }
   const F = MOVES[name].fit;
   if (!F) throw new Error(`move: "${name}" is not made for a height`);
   if (!(h >= F[0] - 1e-9 && h <= F[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it fits ${F[0]}-${F[1]} m)`);
@@ -1520,6 +1521,234 @@ function pourPose(t, s, h) {
   return { J, items: [{ kind: 'vessel', at: mul(rim, s), up }], contacts };
 }
 
+/* ============================== THE SHOWER ============================== */
+
+// A shower stall (Colony Sim's, zmh-materials' `shower` structure, version 13): a tub on a deck over the
+// stall, filled by bucket from a ladder up its back; a wooden lever under the deck that opens its valve;
+// and a drilled rose under the tub that the bather stands beneath.
+//
+// The tub's ladder (TUB_LADDER): a ladder `off` out from the stall's back (the face, x >= 0) and `h`
+// high (the deck's top; its rails `rail` higher), rungs at rungsOf; `fill` the height of the rung a
+// filler stands on, `rim` the height of the tub's rim, `ahead` its middle in from the rungs and `tubR`
+// its radius. zmh-materials' showerInfo() gives a host all of them (its test checks the two agree).
+export const TUB_LADDER = Object.freeze({ kind: 'ladder', x0: 0, x1: 1.1, h: 2.25, off: 0.18, rung: 0.3, width: 0.5, r: 0.02, rail: 0.1, fill: 1.40625, rim: 2.57, ahead: 0.59, tubR: 0.2 });
+// What fill-tub is made for: a ladder in LADDER_FIT standing at least `toes` off the stall, the fill one
+// of its rungs, the rim `chest` over it (chest to shoulder height, to tip a bucket in over it), the tub's
+// middle `ahead` in from the rungs and its rim `tall` over the deck. Measured clean across them
+// (tests/moves.test.mjs); first assumed wider (a rim 1.1-1.45 m over the rung, a tub 0.45-0.65 m in), a rim
+// 1.25 m or more over the rung put the tipped bucket's base in the face and a tub 0.62 m in or more took
+// the hands off its rim. zmh-materials' stall is at 1.16 and 0.59.
+export const TUB_FIT = Object.freeze({ chest: Object.freeze([1.1, 1.2]), ahead: Object.freeze([0.52, 0.6]), tall: Object.freeze([0.2, 0.45]), toes: 0.15 });
+const tubKey = (F) => { const S = { ...TUB_LADDER, ...F }; return `tub:${S.h.toFixed(4)}:${S.fill.toFixed(4)}:${S.rim.toFixed(4)}:${S.ahead.toFixed(4)}:${S.off.toFixed(4)}`; };
+// The whole tub ladder for { h, fill, rim, ahead } (TUB_LADDER's for any left out), or an error naming
+// what does not fit.
+export function tubOf(F) {
+  const S = { ...TUB_LADDER, ...F }, ys = rungsOf(S);
+  const no = (why) => { throw new Error(`move: no fill-tub is made for that tub (${why})`); };
+  if (!(S.h >= LADDER_FIT[0] - 1e-9 && S.h <= LADDER_FIT[1] + 1e-9)) no(`a ladder ${S.h} m high; it fits ${LADDER_FIT[0]}-${LADDER_FIT[1]} m`);
+  // a foot on a rung wants toe room behind it (the first stall's ladder stood 5 cm off its posts)
+  if (!(S.off >= TUB_FIT.toes - 1e-9)) no(`a ladder ${S.off} m off the stall; a foot on a rung wants ${TUB_FIT.toes} m`);
+  const k = ys.findIndex((y) => Math.abs(y - S.fill) < 1e-3);
+  if (k < 0) no(`no rung at ${S.fill} m`);
+  const u = S.rim - ys[k];
+  if (!(u >= TUB_FIT.chest[0] - 1e-9 && u <= TUB_FIT.chest[1] + 1e-9)) no(`the rim ${u.toFixed(3)} m over the fill rung; it fits ${TUB_FIT.chest[0]}-${TUB_FIT.chest[1]} m`);
+  if (!(S.ahead >= TUB_FIT.ahead[0] - 1e-9 && S.ahead <= TUB_FIT.ahead[1] + 1e-9)) no(`the tub ${S.ahead} m in from the rungs; it fits ${TUB_FIT.ahead[0]}-${TUB_FIT.ahead[1]} m`);
+  if (!(S.rim - S.h >= TUB_FIT.tall[0] - 1e-9 && S.rim - S.h <= TUB_FIT.tall[1] + 1e-9)) no(`a rim ${(S.rim - S.h).toFixed(3)} m over the deck`);
+  return Object.freeze({ ...S, fill: ys[k], k: k + 1 });
+}
+// The bucket in hand (zmh-materials' ~10 L bucket, BUCKET_HANG): hanging by its bail, its rim's middle
+// HANG_RIM under the wrist (the bail's top in the palm, 6 cm on from the wrist, and the rim 0.29 m over
+// the base, 0.515 under the bail's top). On the ladder it hangs BUCKET_OUT out from the pelvis, clear of
+// the right rail (0.25 out, 4 cm round) and the legs.
+const HANG_RIM = BUCKET_HANG.palm + BUCKET_HANG.bail - 0.29, BUCKET_OUT = 0.47;
+
+// fill-tub: standing at the foot of the tub's ladder with a full bucket hanging from the right hand,
+// climb one-handed (the left hand up the rungs, a rung at a time as ladder-up climbs, each foot two
+// rungs a move) until both feet are on the fill rung; step in against the ladder, lift the bucket by
+// its bail up outside the right rail and in over the deck's edge, take its rim in the left hand and then
+// the right, lift it over the tub and tip it until it pours, right it, bring it back out and down on
+// its bail, and climb down backwards with it empty (the climb played back: a ladder is climbed down
+// facing it), to stand where it began. Played twice for a tub (two buckets). Made for the stall's tub
+// ladder (tubOf: a host passes showerInfo's { h, fill, rim, ahead }; null for TUB_LADDER's).
+// It starts at the ladder's foot (x0), not START: a host walks its filler there first.
+function fillTubScript(F) {
+  const S = tubOf(F), h = S.h, ys = rungsOf(S), n = ys.length + 1, gap = h / n, rx = -S.off, rz = S.width / 2, railTop = h + S.rail;
+  const rungY = (i) => (i <= 0 ? 0 : i < n ? ys[i - 1] : h);
+  const stand = rx - 0.38, kTop = S.k;
+  const L = [{ at: V(stand, ANK, -0.1) }], R = [{ at: V(stand, ANK, 0.1) }];
+  const keys = [{ t: 0, pel: V(stand - 0.01, 0.94, 0), lean: 0.03, headPitch: 0.1 }];
+  const K = (t, o) => keys.push({ t, ...o });
+  const onRung = (i, z) => V(rx - 0.11, rungY(i) + ANK, z);
+  const footDir = norm(V(1, -0.25, 0));
+  // the left hand on a rung (the wrist behind it, the fingers hooked over) or, above the last, the left
+  // rail's top
+  const handAt = (j) => (j < n ? { at: V(rx - 0.075, rungY(j) + 0.035, -0.19), dir: norm(V(1, -0.25, 0)) }
+    : { at: V(rx - 0.075, railTop - 0.04, -rz), dir: norm(V(1, 0.05, 0.35)) });
+  const reachIx = (py) => Math.min(Math.floor((railTop - 0.05) / gap), Math.floor((py + 0.6) / gap));
+  const HL = [{ at: V(stand + 0.17, 0.85, -0.24) }];
+  let hL = reachIx(0.93);
+  K(0.3, { pel: V(stand - 0.04, 0.93, 0), lean: 0.05, headPitch: -0.1 });
+  HL.push({ ...handAt(hL), t0: 0.3, t1: 0.85 });
+  let t = 1.0, fL = 0, fR = 0, side = 'R';
+  // (the hips further back from the rungs than ladder-up's 0.5: the knees kept in off the rails come
+  // nearer the rung above)
+  const PX = 0.56, P = 0.9, SIT = 0.86;
+  K(t, { pel: V(stand - 0.04, 0.92, 0), lean: 0.04, headPitch: -0.2 });
+  while (fL < kTop || fR < kTop) {
+    const next = Math.min(kTop, Math.max(fL, fR) + 1), lower = Math.min(fL, fR);
+    const lowAfter = Math.min(side === 'L' ? next : fL, side === 'R' ? next : fR), py = rungY(lowAfter) + SIT;
+    // the one hand up first, as far as the body will reach, while both feet hold
+    const want = Math.max(hL, reachIx(rungY(lower) + SIT));
+    let d = 0;
+    if (want > hL) {
+      const from = HL[HL.length - 1].at, to = handAt(want);
+      HL.push({ ...to, t0: t, t1: t + 0.35, via: V(Math.min(from.x, to.at.x) - 0.08, (from.y + to.at.y) / 2 + 0.04, (from.z + to.at.z) / 2) });
+      hL = want; d = 0.35;
+    }
+    const pl = side === 'L' ? L : R, z = side === 'L' ? -0.1 : 0.1, from = pl[pl.length - 1].at, to = onRung(next, z);
+    pl.push({ at: to, dir: footDir, t0: t + d + 0.35, t1: t + d + 0.8, via: V(Math.min(from.x, to.x) - 0.1, Math.max(from.y, to.y) + 0.06, z), roll: 0 });
+    if (side === 'L') fL = next; else fR = next;
+    K(t + d + 0.35, { pel: V(rx - PX - 0.03, rungY(lower) + SIT, 0.015 * (side === 'L' ? 1 : -1)), lean: 0.06, headPitch: -0.15 });
+    // (the last step up, the hand on the rail's top: the hips come in to keep it in reach)
+    K(t + d + P, { pel: V(rx - PX + (fL === kTop && fR === kTop ? 0.12 : 0), py, 0), lean: 0.05, headPitch: -0.1 });
+    t += d + P; side = side === 'L' ? 'R' : 'L';
+  }
+  // stand up on the fill rung against the ladder (the legs near straight, the thighs clear of the rungs
+  // above), and the hand to the highest hold it then reaches: the left rail's top
+  const pyTop = rungY(kTop) + SIT, fy = rungY(kTop), stood = V(rx - 0.2, fy + 1.0, 0), standAt = t;
+  K(t + 0.8, { pel: stood, lean: 0.1, headPitch: 0.15 });
+  const top = reachIx(stood.y + 0.1);
+  if (top > hL) { const from = HL[HL.length - 1].at, to = handAt(top); HL.push({ ...to, t0: t + 0.75, t1: t + 1.15, via: V(from.x - 0.06, (from.y + to.at.y) / 2 + 0.03, (from.z + to.at.z) / 2) }); hL = top; }
+  t += 1.3;
+  K(t, { pel: stood, lean: 0.1, headPitch: 0.15 });
+  const c = curve(withBody(keys.sort((a, b) => a.t - b.t).map((q) => ({ lean: 0.03, chestLean: 0, headPitch: 0.1, ...q }))));
+  const climb = t;
+  // the pour, from the climb's end (u = 0) to the same pose (u = POUR_T): the body, the bucket's rim
+  // and tip, and which hold each hand has
+  // (over: the rim's middle as it pours, the lip in over the tub's near side and the bucket held off
+  // to the right of the face, whose base swings back toward the pourer as it tips)
+  const over = V(rx + S.ahead - 0.04, S.rim + 0.18, 0.12);
+  // the bucket's rim: lifted on its bail up outside the right rail, in over the deck's edge (its base
+  // just over the deck), slid in before the chest, then in both hands lifted over the tub
+  const lift = V(rx - 0.22, h + 0.33, BUCKET_OUT), edge = V(rx + 0.2, h + 0.31, BUCKET_OUT), front = V(rx + 0.2, h + 0.31, 0.12);
+  const bodyKeys = curve(withBody(carry([
+    { t: 0, pel: stood, lean: 0.1, chestLean: 0, headPitch: 0.15, headYaw: 0 },
+    { t: 0.6, lean: 0.12 },
+    { t: 2.4, lean: 0.22, headPitch: 0.35 },
+    { t: 3.8, lean: 0.32, chestLean: 0.06, headPitch: 0.05, headYaw: -0.2 },
+    { t: 5.8, hold: true, lean: 0.32, chestLean: 0.06, headPitch: 0.05, headYaw: -0.2 },
+    { t: 6.5, lean: 0.22, chestLean: 0, headPitch: 0.35, headYaw: 0 },
+    { t: 8.3, lean: 0.12, headPitch: 0.15 },
+    { t: 9.6, lean: 0.1, headPitch: 0.15 },
+  ])));
+  // a: hanging -> lifted; b: -> over the deck's edge; i: -> in before the chest; cc: -> over the tub
+  const rimKeys = curve(carry([
+    { t: 0, a: 0, b: 0, i: 0, cc: 0, th: 0, poured: 0 },
+    { t: 0.6, a: 0 }, { t: 1.3, a: 1 }, { t: 1.9, b: 1 }, { t: 2.4, i: 1 }, { t: 3.05, cc: 0 }, { t: 3.8, cc: 1, th: 0.2 },
+    { t: 4.5, th: 1.55, poured: 0.3 }, { t: 5.2, hold: true, th: 1.72, poured: 1 }, { t: 5.8, th: 0.3 }, { t: 6.4, cc: 0, th: 0 },
+    { t: 7.3, i: 1 }, { t: 7.8, i: 0 }, { t: 8.3, b: 0 }, { t: 9.0, a: 0 }, { t: 9.6, a: 0 },
+  ]));
+  // the hands: the right on the bail (bail 1) or the rim (0); the left on its hold (grab 1) or the rim (0)
+  const handKeys = curve(carry([
+    { t: 0, bail: 1, grab: 1 }, { t: 2.3, grab: 1 }, { t: 2.7, grab: 0 }, { t: 2.71, bail: 1 }, { t: 3.05, bail: 0 },
+    { t: 6.4, bail: 0 }, { t: 6.8, bail: 1 }, { t: 6.85, grab: 0 }, { t: 7.3, grab: 1 }, { t: 9.6, grab: 1 },
+  ]));
+  const POUR_T = 9.6, holdAt = contactAt(HL, climb, false);
+  return { feet: { L, R }, hands: { L: HL }, body: c, climb, standAt, POUR_T, end: 2 * climb + POUR_T, x0: stand, x: stand, y: 0,
+    pour: { bodyKeys, rimKeys, handKeys, over, lift, edge, front, holdAt }, S };
+}
+// The bucket's rim and axis for the pour's channels, at pelvis pel when it hangs.
+function tubRim(Pp, K, pel) {
+  const hang = V(pel.x + BUCKET_HANG.fw, pel.y - BUCKET_HANG.drop - HANG_RIM, BUCKET_OUT);
+  let r = lerpV(hang, Pp.lift, smooth(K.a));
+  r = lerpV(r, Pp.edge, smooth(K.b));
+  r = lerpV(r, Pp.front, smooth(K.i));
+  r = lerpV(r, Pp.over, smooth(K.cc));
+  return { rim: r, up: tipFwd(K.th) };
+}
+function fillTubPose(t, s, F) {
+  const W = scriptOf('fill-tub', F), Pp = W.pour, c = W.climb, P = W.POUR_T;
+  t = Math.min(Math.max(0, t), W.end);
+  const phase = t <= c ? 'up' : t <= c + P ? 'pour' : 'down', tc = phase === 'up' ? t : phase === 'pour' ? c : c - (t - c - P), u = phase === 'pour' ? t - c : 0;
+  const B = { ...BODY, ...(phase === 'pour' ? Pp.bodyKeys(u) : W.body(tc)) };
+  const K = Pp.rimKeys(u), Hk = Pp.handKeys(u);
+  const { rim, up } = tubRim(Pp, phase === 'pour' ? K : { a: 0, b: 0, i: 0, cc: 0, th: 0 }, B.pel);
+  // the right hand: on the bail over the rim (a bucket hangs plumb), or on the rim's right
+  const bail = V(rim.x, rim.y + HANG_RIM, rim.z), rimR = add(rim, V(-0.02, 0.035, VESSEL.half)), rimL = add(rim, V(-0.02, 0.035, -VESSEL.half));
+  B.wR = 1; B.gR = lerpV(rimR, bail, smooth(Hk.bail)); B.cR = 0.85; B.poleR = V(-0.6, -0.8, 0.4);
+  // the left: its plan up and down the ladder; in the pour from its hold to the rim's left and back
+  let H = { L: W.hands.L };
+  B.wL = 1; B.cL = 0.85; B.poleL = V(-0.3, -0.7, -1);
+  if (phase === 'pour') { H = null; B.dL = Pp.holdAt.dir; B.dwL = smooth(Hk.grab); B.gL = madd(lerpV(rimL, Pp.holdAt.p, smooth(Hk.grab)), UP, 0.12 * Math.sin(Math.PI * smooth(Hk.grab))); if (Hk.grab > 0.999) H = { L: [{ at: Pp.holdAt.p, dir: Pp.holdAt.dir }] }; }
+  // knees forward and out round the rungs on the ladder; straighter stood up on the fill rung
+  const on = smooth((tc - 0.9) / 0.3) * (1 - 0.8 * smooth((tc - W.standAt) / 0.8));
+  B.kR = norm(V(1, 0.3 * on, 0.12 - 0.07 * on)); B.kL = norm(V(1, 0.3 * on, -0.12 + 0.07 * on));
+  const { J, contacts } = poseOf(s, tc, B, W.feet, H);
+  const poured = phase === 'up' ? 0 : phase === 'down' ? 1 : K.poured;
+  return { J, items: [{ kind: 'vessel', at: mul(rim, s), up, poured }], contacts };
+}
+
+// The lever (zmh-materials' tub valve, under the deck): a wooden arm turning about a pivot `pivot` to
+// the bather's right of the rose, its grip `r` out from it and `h` over the floor; shut it points to
+// the bather's right, open it is turned `turn` toward the stall's open front (the bather faces it).
+// leverGrip(open, h) is where the grip is; zmh-materials' test checks showerInfo().lever agrees.
+// lever: standing under the rose, reach up with the right hand, take the grip, push it round to open
+// and let go, the arm back down: once through to open; a host plays it backwards to shut. Made for
+// the grip's height over the floor (MOVES.lever.at). Its item { kind: 'lever', open, pivot, grip } is how
+// far open the lever is (0 shut, 1 open), for a host to turn its valve (zmh-materials' tubValve(open)),
+// and where its pivot and grip are.
+export const LEVER = Object.freeze({ pivot: 0.07, r: 0.32, turn: Math.PI / 3, h: 2.0, fit: Object.freeze([1.8, 2.0]) });
+export const leverGrip = (open, h = LEVER.h) => { const a = LEVER.turn * open; return V(LEVER.r * Math.sin(a), h, LEVER.pivot + LEVER.r * Math.cos(a)); };
+const leverKeys = curve(carry([
+  { t: 0, reach: 0, open: 0, headPitch: 0.05, sideLean: 0, near: 0 },
+  { t: 0.15, near: 0 }, { t: 0.3, reach: 0 }, { t: 0.75, near: 1, reach: 0.5 }, { t: 1.2, reach: 1, headPitch: -0.35, sideLean: -0.05 }, { t: 1.3, hold: true, reach: 1, open: 0 },
+  { t: 2.3, hold: true, reach: 1, open: 1 }, { t: 2.4, reach: 1, open: 1 }, { t: 2.75, near: 1, reach: 0.5 }, { t: 3.2, reach: 0, headPitch: 0.05, sideLean: 0 }, { t: 3.35, near: 0 }, { t: 3.5, reach: 0, near: 0, open: 1 },
+]));
+// the stance under the rose and the one stepped toward the lever: the grip is out of a standing reach
+// from under the rose (the wrist 0.58 m from the shoulder; the arm is 0.55)
+const LEVER_FEET = { L0: V(0.0, ANK, -0.12), R0: V(-0.02, ANK, 0.12), L1: V(0.08, ANK, -0.02), R1: V(0.08, ANK, 0.22) };
+const LEVER_STEP = { L: [{ at: LEVER_FEET.L0 }, { at: LEVER_FEET.L1, t0: 0.15, t1: 0.5 }, { at: LEVER_FEET.L0, t0: 2.95, t1: 3.3 }],
+  R: [{ at: LEVER_FEET.R0 }, { at: LEVER_FEET.R1, t0: 0.4, t1: 0.75 }, { at: LEVER_FEET.R0, t0: 2.7, t1: 3.05 }] };
+function leverPose(t, s, h) {
+  h = h ?? LEVER.h;
+  const T = MOVES.lever.period, u = Math.min(Math.max(0, t), T), K = leverKeys(u), k = smooth(K.near);
+  const B = { ...BODY, pel: V(lerp(-0.01, 0.07, k), 0.94 + 0.025 * smooth(K.reach), lerp(0, 0.1, k)), lean: 0.02, headPitch: K.headPitch, sideLean: K.sideLean };
+  B.breath = breathOf(t, T, s);
+  // the wrist under the grip, the hand up to it; from the side, the arm hanging
+  const grip = leverGrip(K.open, h), wrist = add(grip, V(-0.02, -0.07, 0.01)), side = V(0.02 + 0.08 * k, 0.72, 0.24 + 0.1 * k);
+  B.wR = 1; B.gR = lerpV(side, wrist, K.reach); B.cR = lerp(0.3, 0.85, smooth((K.reach - 0.5) * 2)); B.poleR = V(0.5, -0.3, 1);
+  // the fingers up to the grip, a little forward and in (straight up leaves the hand no way to turn)
+  B.dR = norm(V(0.2, 1, -0.25)); B.dwR = smooth(K.reach);
+  const { J, contacts } = poseOf(s, u, B, LEVER_STEP, null);
+  return { J, items: [{ kind: 'lever', open: K.open, pivot: mul(V(0, h, LEVER.pivot), s), grip: mul(grip, s) }], contacts };
+}
+
+// shower: standing under the rose (the head under it, face up into the water at first), both hands
+// scrubbing the hair, wiping down the face, each hand rubbing the other arm, then the chest; a round
+// every 8 seconds.
+const showerKeys = track([
+  { t: 0, headPitch: -0.3, gL: V(0.2, 1.15, -0.14), gR: V(0.2, 1.15, 0.14), cL: 0.3, cR: 0.3 },
+  { t: 0.12, headPitch: -0.25, gL: V(0.0, 1.72, -0.17), gR: V(0.0, 1.72, 0.17), cL: 0.5, cR: 0.5 },
+  { t: 0.2, headPitch: 0.1, gL: V(0.06, 1.74, -0.15), gR: V(-0.05, 1.72, 0.17), cL: 0.55, cR: 0.55 },
+  { t: 0.28, headPitch: 0.1, gL: V(-0.05, 1.72, -0.17), gR: V(0.06, 1.74, 0.15), cL: 0.55, cR: 0.55 },
+  { t: 0.33, headPitch: 0.2, gL: V(0.12, 1.68, -0.16), gR: V(0.12, 1.68, 0.16), cL: 0.3, cR: 0.3 },
+  { t: 0.38, headPitch: 0.25, gL: V(0.16, 1.5, -0.07), gR: V(0.16, 1.5, 0.07), cL: 0.15, cR: 0.15 },
+  { t: 0.48, headPitch: 0.15, gL: V(0.2, 1.3, -0.06), gR: V(0.2, 1.3, 0.06), cL: 0.15, cR: 0.15 },
+  { t: 0.58, headPitch: 0.3, gL: V(0.1, 1.24, 0.21), gR: V(0.22, 1.1, 0.12), cL: 0.2, cR: 0.3 },
+  { t: 0.66, headPitch: 0.3, gL: V(0.12, 1.02, 0.25), gR: V(0.22, 1.1, 0.12), cL: 0.2, cR: 0.3 },
+  { t: 0.74, headPitch: 0.3, gL: V(0.22, 1.1, -0.12), gR: V(0.1, 1.24, -0.21), cL: 0.3, cR: 0.2 },
+  { t: 0.82, headPitch: 0.3, gL: V(0.22, 1.1, -0.12), gR: V(0.12, 1.02, -0.25), cL: 0.3, cR: 0.2 },
+  { t: 0.9, headPitch: 0.2, gL: V(0.17, 1.2, -0.05), gR: V(0.17, 1.12, 0.05), cL: 0.15, cR: 0.15 },
+]);
+function showerPose(t, s) {
+  const T = MOVES.shower.period, K = showerKeys(frac(t / T));
+  const B = { ...BODY, ...standFeet(V(0.02, ANK, -0.12), V(-0.02, ANK, 0.12), 0.18), pel: V(-0.01, 0.94, 0), lean: 0.02, headPitch: K.headPitch, headYaw: 0 };
+  B.breath = breathOf(t, T, s);
+  B.wL = 1; B.wR = 1; B.gL = K.gL; B.gR = K.gR; B.cL = K.cL; B.cR = K.cR; B.poleL = V(0, -0.6, -1); B.poleR = V(0, -0.6, 1);
+  const { J, contacts } = poseOf(s, t, B, {}, null);
+  return { J, items: [], contacts };
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -1572,6 +1801,11 @@ export const MOVES = {
   'drink-water': { period: 4, loop: true, water: EDGE_W, edge: true, at: EDGE_FIT, fn: (t, s, w) => drinkWaterPose(t, s, w) },
   fill: { period: 5, loop: true, edge: true, vessel: true, at: EDGE_FIT, fn: (t, s, w) => fillPose(t, s, w) },
   pour: { period: 5, loop: true, vessel: true, at: POUR.fit, fn: (t, s, h) => pourPose(t, s, h) },
+  // the shower (version 13): filling its tub from its ladder (a pass made for the tub ladder, tubOf),
+  // its lever (once through to open, backwards to shut; made for the grip's height) and washing under it
+  'fill-tub': { loop: false, obstacle: TUB_LADDER, tub: true, vessel: true, script: () => fillTubScript(null), made: (F) => fillTubScript(F), fn: (t, s, F) => fillTubPose(t, s, F) },
+  lever: { period: 3.5, loop: true, once: true, at: LEVER.fit, fn: (t, s, h) => leverPose(t, s, h) },
+  shower: { period: 8, loop: true, fn: (t, s) => showerPose(t, s) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -1609,7 +1843,7 @@ export const MOVES = {
 export function passSpan(name, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
-  const k = M.fit || M.flight ? fitted(name, h) : null;
+  const k = M.fit || M.flight || M.tub ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   // (a pass that starts somewhere other than START, the swimming ones, names its x0)
   if (!M.reverse) { const W = scriptOf(name, k), x0 = W.x0 ?? START; return { period: W.end, from: V(x0, 0, 0), travel: V(W.x - x0, W.y || 0, 0) }; }
@@ -1631,7 +1865,7 @@ void poleItems;
 export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight && !M.at) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight && !M.at && !M.tub) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) {
     // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)
     if (h != null && !(h >= M.at[0] - 1e-9 && h <= M.at[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it works ${M.at[0]}-${M.at[1]} m)`);
@@ -1669,8 +1903,10 @@ export function passPose(place, t, s = 1) {
   const r = move(place.name, t, s, place.h ?? null), W = place.point, D = place.dir;
   const J = r.J.map(W);
   if (r.J.hands) { const h = (x) => x && { ...x, dir: D(x.dir), thumb: D(x.thumb) }; J.hands = { L: h(r.J.hands.L), R: h(r.J.hands.R) }; }
-  const pt = (k) => (v) => (v && v.x != null ? W(v) : v);
-  const items = r.items.map((it) => { const o = { ...it }; for (const k of ['a', 'b', 'c', 'to']) if (o[k]) o[k] = pt(k)(o[k]); return o; });
+  // an item's points into the world (a rope's ends, a vessel's rim, a lever's pivot and grip) and its
+  // axis turned with the pass (a vessel's `up`)
+  const pt = (v) => (v && v.x != null ? W(v) : v);
+  const items = r.items.map((it) => { const o = { ...it }; for (const k of ['a', 'b', 'c', 'to', 'at', 'pivot', 'grip']) if (o[k]) o[k] = pt(o[k]); if (o.up) o.up = D(o.up); return o; });
   return { J, items, contacts: r.contacts };
 }
 // Which pass gets past an obstruction, from its heights over the ground at scale s (metres at scale 1,
