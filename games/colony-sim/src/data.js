@@ -76,6 +76,9 @@ export const TUNE = {
   // the wish, and says it to the leader within wishR metres while it is fresh (cabinDays). Assumed, not
   // decided: all four numbers.
   cabinDays: 7, cabinNeed: 8, cabinWish: 1, wishR: 6,
+  // a haul interrupted by a need sets its load down and comes back for it (item 8c-i½), unless it is on its
+  // last leg and that is this many game seconds or less at the carrying pace. Assumed, not decided.
+  haulFinish: 15 * 60,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the

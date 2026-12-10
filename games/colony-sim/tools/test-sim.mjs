@@ -2774,6 +2774,98 @@ section('cabin', async () => {
   }
 });
 
+/* ---------------- haul ---------------- */
+// Item 8c-i½ (the CD's call, 2026-12-09): a haul interrupted by a need sets its load down where the settler
+// stands and comes back for it (sim.js preempt, setLoadDown); a short last leg is finished first
+// (shortHaulLeft); a pile set down that way is nobody else's to tidy while its haul is still meant (heldPile).
+section('haul', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), N = await import('../src/nav.js'), T = D.TUNE;
+  const NEEDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'home']);
+  const camp = (seed) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    o.t = Math.floor(o.t / 86400) * 86400 + 9 * 3600; o.goals = []; o.water = T.caskL;
+    return o;
+  };
+  // a settler `d` metres (as the crow flies) from storage with an 8 ft medium log, dragged, on the haul's last leg
+  const haul = (o, d, load = { M8: 1 }) => {
+    const g = o.settlers.find((q) => q.role === 'gatherer'), P = o.lay.pile;
+    for (const q of o.settlers) if (q !== g) { q.x = P.x + 200; q.z = P.z + 200; }
+    let at = null;
+    for (let a = 0; a < 64 && !at; a++) { const c = N.nearestPassable(o.nav, { x: P.x + Math.cos(a / 64 * 6.283) * d, z: P.z + Math.sin(a / 64 * 6.283) * d }); if (Math.abs(Math.hypot(c.x - P.x, c.z - P.z) - d) < 1) at = c; }
+    g.x = at.x; g.z = at.z; g.plan = []; g.pass = null;
+    for (const k in g.m) g.m[k] = 90;
+    g.carry = { load, drag: true };
+    const Tk = { id: o.nextId++, kind: 'gather', label: 'Haul a log', i: 0, started: o.t, owner: 'self', keepCarry: true,
+      steps: [{ do: 'go', to: { x: P.x, z: P.z }, label: 'carry it to storage' }, { do: 'work', act: 'drop', mins: 1, label: 'stack it', fx: 'dropStock', outdoor: false, meters: [] }] };
+    g.task = Tk;
+    return { g, Tk };
+  };
+  // set down where they stand, held for the haul, the haul first in the plan with the walk back and the pick-up ahead of the rest
+  {
+    const o = camp(1), { g, Tk } = haul(o, 120); g.m.thirst = 8;
+    const x0 = g.x, z0 = g.z; BR.checkInterrupts(o, g);
+    const p = o.piles.find((q) => q.by === g.id);
+    const ok = !g.carry && !!p && p.task === Tk.id && Math.hypot(p.x - x0, p.z - z0) < 1e-9 && p.load.M8 === 1 && g.task.kind === 'drink' && g.plan[0] === Tk
+      && Tk.steps[Tk.i].do === 'go' && Math.hypot(Tk.steps[Tk.i].to.x - p.x, Tk.steps[Tk.i].to.z - p.z) < 1e-9 && Tk.steps[Tk.i + 1].fx === 'pickPile' && Tk.steps[Tk.i + 1].pile === p.id && Tk.steps[Tk.i + 2].label === 'carry it to storage';
+    check('a haul interrupted by a need (thirst) sets the log down where the settler stands, held for the haul, and the haul waits first in the plan: walk back, pick it up, carry on', ok, JSON.stringify({ carry: g.carry, p, task: g.task.kind, steps: Tk.steps.slice(Tk.i).map((q) => q.label) }));
+    if (!p) check('…the rows that follow the pile set down have no pile to follow', false);
+    else {
+    // nobody else tidies it while the haul is meant; once the haul is given up it is anyone's
+    const h = o.settlers.find((q) => q.role === 'hunter'), held = S.heldPile(o, p) && !BR.makeTask(o, h, 'tidy');
+    const o2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(o)))), g2 = o2.settlers[o.settlers.indexOf(g)], p2 = o2.piles.find((q) => q.id === p.id);
+    const kept = S.heldPile(o2, p2);
+    g2.plan = []; const h2 = o2.settlers[o.settlers.indexOf(h)], t2 = BR.makeTask(o2, h2, 'tidy');
+    check('…nobody else tidies it away while the haul is meant (kept across a save); given up, it is anyone\'s to tidy', held && kept && !!t2 && t2.steps.some((q) => q.pile === p.id), JSON.stringify({ held, kept, tidy: !!t2 }));
+    // the drink, then back for the log and on to storage; never carrying it on the need
+    const st0 = o.stock.M8 || 0; let onNeed = 0, n = 0;
+    while (n++ < 12 * 3600 / S.TICK && !(g.task !== Tk && !g.plan.includes(Tk))) { S.step(o); if (g.task && NEEDS.has(g.task.kind) && g.carry && g.carry.load) onNeed++; }
+    check('…the settler drinks with empty hands, walks back, picks the log up and stacks it at storage, and the pile is gone', onNeed === 0 && (o.stock.M8 || 0) === st0 + 1 && !o.piles.some((q) => q.id === p.id), JSON.stringify({ onNeed, stock: o.stock.M8, st0, piles: o.piles.length, n }));
+    // a save with a held pile that names no settler is refused
+    const q = JSON.parse(JSON.stringify(S.snapshot(o2))); q.piles.find((r) => r.id === p.id).by = 'x';
+    let refused = false; try { S.restore(q); } catch (e) { refused = true; }
+    check('…and a save whose held pile names no settler is refused', refused);
+    }
+  }
+  // a short last leg is finished first: TUNE.haulFinish at the carrying pace (dragged 0.55, carried 0.85 of a walk)
+  {
+    const reach = (pace) => T.haulFinish * N.WALK * pace, cases = [[0.55, 0.7, true], [0.55, 1.4, false], [0.85, 0.7, true], [0.85, 1.4, false]];
+    const got = cases.map(([pace, f, short]) => {
+      const o = camp(2), d = reach(pace) * f, { g, Tk } = haul(o, d, pace === 0.55 ? { M8: 1 } : { S4: 2 }); g.carry.drag = pace === 0.55; g.m.thirst = 8;
+      BR.checkInterrupts(o, g);
+      return short ? g.task === Tk && !!g.carry : g.task !== Tk && !g.carry;
+    });
+    const o = camp(2), { g, Tk } = haul(o, reach(0.55) * 0.7); g.m.thirst = 8;
+    let n = 0, done = false, next = null;
+    while (n++ < 3 * 3600 / S.TICK && !next) { S.step(o); if (g.task !== Tk) { done = done || !g.carry; if (g.task) next = g.task.kind; } }
+    check('a haul on its last leg with ' + T.haulFinish / 60 + ' game minutes or less to go at its pace is finished before the need, and one with more is set down (dragged and carried, 0.7x and 1.4x the reach)', got.every(Boolean) && done && next === 'drink', JSON.stringify({ got, done, next }));
+  }
+  // food stays in hand (it is eaten from the hand)
+  {
+    const o = camp(3), h = o.settlers.find((q) => q.role === 'hunter');
+    h.carry = { item: 'berries', n: 6, food: true }; h.task = { id: o.nextId++, kind: 'forage', label: 'x', i: 0, started: o.t, owner: 'self', keepCarry: true, steps: [{ do: 'go', to: { x: o.lay.food.x, z: o.lay.food.z }, label: 'carry' }, { do: 'work', act: 'drop', mins: 1, label: 'store', fx: 'dropFood', outdoor: false, meters: [] }] };
+    h.x = o.lay.food.x + 80; h.z = o.lay.food.z; for (const k in h.m) h.m[k] = 90; h.m.thirst = 8;
+    const piles = o.piles.length; BR.checkInterrupts(o, h);
+    check('…food carried home stays in hand (no pile)', h.carry && h.carry.item === 'berries' && o.piles.length === piles && h.task.kind === 'drink');
+  }
+  // whole games: nobody carries a haul's load through a need, and loads are set down and come back for
+  {
+    let onNeed = 0, setDown = 0, back = 0; const seen = new Set();
+    for (const seed of [1, 2]) {
+      const o = S.createSim(seed);
+      for (let i = 0; i < 30 * 86400 / S.TICK; i++) {
+        S.step(o);
+        if (i % 3) continue;
+        for (const q of o.settlers) if (q.task && NEEDS.has(q.task.kind) && q.carry && q.carry.load) onNeed++;
+        for (const p of o.piles) if (p.by != null && !seen.has(seed + ':' + p.id)) { seen.add(seed + ':' + p.id); setDown++; }
+      }
+      for (const k of seen) if (k.startsWith(seed + ':') && !o.piles.some((p) => seed + ':' + p.id === k)) back++;
+    }
+    check('thirty days on seeds 1 and 2: no settler carries a load through a need, and loads were set down (' + setDown + ') and picked up again (' + back + ')', onNeed === 0 && setDown > 0 && back >= setDown - 4, JSON.stringify({ onNeed, setDown, back }));
+  }
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');

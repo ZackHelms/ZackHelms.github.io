@@ -850,9 +850,35 @@ export function preempt(sim, s, T2) {
     // at the fire: 18% of all chopping, traced 2026-12-05)
     if (T.steps[T.i] && T.steps[T.i].do === 'work' && T.i > 0 && T.steps[T.i - 1].do === 'go') T.i--;
     const st = T.steps[T.i]; if (st && st.do === 'go') { st.path = null; st.cross = null; st.look = null; }
+    if (s.carry && s.carry.load && T.keepCarry) setLoadDown(sim, s, T);
     if (!s.carry || T.keepCarry) s.plan.unshift(T); else { dropCarry(sim, s); }
   }
   s.task = T2; T2.started = sim.t;
+}
+// A haul interrupted by a need (item 8c-i½, the CD's call 2026-12-09): the logs or stone are set down where
+// the settler stands, held for the haul, and the haul resumes by walking back and picking them up. Kept in
+// hand through a shower, a meal and a night's sleep, a dragged medium log cost hours at half a walk (8c-i's
+// soak). Food and buckets stay in hand: food is eaten from the hand, buckets are light (assumed).
+function setLoadDown(sim, s, T) {
+  const p = { id: sim.nextId++, x: s.x, z: s.z, load: s.carry.load, by: s.id, task: T.id };
+  sim.piles.push(p); s.carry = null;
+  T.steps.splice(T.i, 0, { do: 'go', to: { x: p.x, z: p.z }, label: 'walk back to the ' + describe(p.load) },
+    { do: 'work', act: 'pick', mins: 1, label: 'pick it up again', fx: 'pickPile', pile: p.id, outdoor: false, meters: [] });
+}
+// A pile set down for a haul its settler still means to finish (in hand or in their plan): nobody else's to tidy
+export function heldPile(sim, p) {
+  if (p.by == null) return false;
+  const s = sim.settlers.find((q) => q.id === p.by);
+  return !!s && ((s.task && s.task.id === p.task) || s.plan.some((it) => it.id === p.task));
+}
+// The last leg of a haul and short (TUNE.haulFinish game seconds at the carrying pace, as the crow flies):
+// finished before the need is seen to (brain.js checkInterrupts)
+export function shortHaulLeft(sim, s, T) {
+  if (!s.carry || !s.carry.load || !T || !T.keepCarry) return false;
+  const st = T.steps[T.i], nx = T.steps[T.i + 1], drop = (q) => q && q.do === 'work' && (q.fx === 'dropStock' || q.fx === 'toSite');
+  if (drop(st)) return true;
+  if (!st || st.do !== 'go' || !drop(nx)) return false;
+  return Math.hypot(st.to.x - s.x, st.to.z - s.z) / (WALK * (s.carry.drag ? DRAG_PACE : 0.85)) <= TUNE.haulFinish;
 }
 
 /* ------------------------------ effects ------------------------------ */
@@ -1683,7 +1709,7 @@ export function validateSnap(o) {
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
-  for (const p of o.piles) if (!p || !isMap(p.load)) bad('pile');
+  for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
   for (const k of ['patch']) if (o.world[k] != null && (typeof o.world[k] !== 'object' || Array.isArray(o.world[k]))) bad('world.' + k);
   for (const k of ['known', 'foundBy']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) bad(k);

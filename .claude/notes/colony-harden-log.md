@@ -28,6 +28,14 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   day. The largest kinds: `deliver/pick` 14-64, `fish/fish-deck` 23-40, `build/mine`, `gather/mine`,
   `build/till`, `chop/buck`. Trace each with a failure tracer (run 1's scratch `failwhy.mjs` prints
   the step, its tool and who held it). (interest: medium; cost: a session)
+- **Bugs: a paused task claims no tool** (found by `/colony-testbed` 8c-i½'s soak, 2026-12-09). `brain.js
+  claimed()` reads only the task in hand, so while a chop, path or fishing task waits in its settler's plan
+  (a meal, a night, a load set down) another settler takes its axe, tiller or spear, and the task fails
+  "tool held" on resuming. Most of the "tool held" failures in both builds are on resumed tasks (seed 7:
+  the tiller 23 of 45, the spear 26 of 26). 8c-i½ freed the hours settlers spent dragging logs, so they
+  meet it more (failure rate median 4.15% to 4.3%, 7.4% on seed 6). Claiming the tool from the plan too
+  might starve the others overnight; or the resumed task could swap its tool step for one still free, or
+  give way. Measure both. (interest: medium-high, the largest kind of failure left; cost: a session)
 - **Debt: kindling without bounds.** K4-K8 logs reach 1,800-2,700 a game by day 70 (seeds 1-10):
   limbs are cut up whatever the stack holds. Measure the frame time on a day-70 save before deciding
   on a cap. (interest: medium; cost: an hour)

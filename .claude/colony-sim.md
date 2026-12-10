@@ -1,9 +1,10 @@
 # Colony Sim — design and context
 
 `games/colony-sim/`. CD commission 2026-11-26, designed in a brainstorm the same
-day. **Status (2026-12-08): phase 1 built (first draft 2026-11-26, see § As built); phase 2 steps 1-6 of
-the CD's brief built (the rowboat, rope, the crate's tools, the pier, exploring, paths; TODO.md § Colony
-Sim); buckets next.**
+day. **Status (2026-12-09): phase 1 built (first draft 2026-11-26, see § As built); phase 2 built (the
+rowboat, rope, the crate's tools, the pier, exploring, paths, water and buckets); phase 3 under way (the
+pond camp's fire, shower stalls and cabin, and loads set down when a need takes over; TODO.md § Colony
+Sim); 8c-ii, sleeping in the cabin, next.**
 
 **Commands:** `/colony-testbed` moves a building block into a zmhstudio plugin or builds the next
 roadmap step plugin-first; `/colony-harden` is the now-and-then hardening and cleanup pass over
@@ -2076,8 +2077,7 @@ What was built:
   from 48-137 a game to 124-510 (all loads, 757-960 to 744-1139, most of it asleep, in both builds). On
   seed 2 the architect, interrupted on a delivery, dragged an M6 230 m to the stalls for a shower and drank
   at 20; on seed 5 the leader collapsed walking home at night (the old tidy-up-far-out pattern) and reached
-  the cask at 11. The fix (set the load down when a need takes over, pick it up when the haul resumes) is
-  TODO.md § Colony Sim's next item, since it changes every haul in the game.
+  the cask at 11. Fixed by item 8c-i½ (below, § Setting a load down).
 - **Assumed, not decided**: all four numbers (8 nights, 7 days, a wish worth a night, 6 m); the leader's
   nights counted with no wish of his own; a wish once a week; never moved past a food goal or one going up;
   where it goes (every rule above); the 10 ft width (a 12 ft cabin needs rafters over 8 ft); the log
@@ -2092,6 +2092,47 @@ What was built:
   built by the architect; the save mid-build, a bad save, an old save), each rule negative-tested
   (`negtest.sh`, 38 breaks; the food-goal row first passed with the guard removed, because the test camp's
   full store had already met the food goal, and was given an empty one).
+
+### Setting a load down (2026-12-09)
+Item 8c-i½, the CD's call after 8c-i's soak ("fix next"). Colony Sim only, no kit.
+- **The rule** (`sim.js preempt`, `setLoadDown`): when a need (or the walk home at dusk, or the player's
+  "Do now") takes over a haul (`T.keepCarry`) with logs or stone in hand, the load is set down where the
+  settler stands as a pile **held for that haul** (`pile.by`, `pile.task`), and the haul goes first in the
+  plan with two steps in front of the one it stopped at: walk back to the pile, pick it up (`pickPile`).
+  Then it carries on as before. Food and buckets stay in hand (food is eaten from the hand; buckets are
+  light).
+- **A short haul is finished first** (`shortHaulLeft`, called first in `brain.js checkInterrupts`): on the
+  last leg (a walk whose next step stacks the load or sets it down at a site, or that step itself) with
+  `TUNE.haulFinish` (15 game minutes) or less to go, as the crow flies at the carrying pace (a drag 0.55
+  of a walk, a load in the arms 0.85), the haul ends first and the need comes after. About 16 m dragging,
+  25 m carrying.
+- **A held pile is nobody else's** (`heldPile`, `brain.js freePile`): no one tidies it to storage while
+  its settler still has the haul in hand or in their plan; a haul given up (taken off the plan, failed)
+  leaves an ordinary loose pile anyone may tidy. The tidy task's filter had looked for `'f' + id` while
+  reserving `'p' + id`, so two settlers could set off for one pile; it now asks `freePile` like `anyPile`.
+- **The save**: a pile's `by` and `task`, both integers or both missing (`validateSnap`); the inserted
+  steps are ordinary steps in the saved plan; an old save has no held piles.
+- **Measured** (seeds 1-12, 70 days, against eff1803; `soak.mjs` and a scratch measure of hours by
+  task): hours carrying a load during a need went from **731-1,139 a game to 0**; hours dragging a log
+  from 318-937 to 101-368; the lowest thirst meter after phase 1 from 0-43 (eight seeds under 30, seed 7
+  at 0) to 18-48 (one, seed 1 at 18). All 12 soaks GREEN. Failed or abandoned tasks 72-161 a game before
+  and 91-241 after; per task started, 2.7-4.9% before and 3.1-7.4% after (median 4.15% and 4.3%), higher
+  on seeds 5-8, 10 and 11 and the same or lower on the rest. Traced on seeds 6 and 7: the extra failures are a tool taken while
+  its task was paused ("tool held" on a resumed chop, path or fishing task: seed 7's tiller 45 against
+  14, seed 6's axe 73 against 24), the same failure the old build has, met more often now that settlers
+  spend the hours they dragged logs on work (chopping after phase 1 up 9% over the twelve). A paused task
+  claims no tool (`brain.js claimed` reads only the task in hand), left for `/colony-harden`
+  (`.claude/notes/colony-harden-log.md`). The food store under 10 meals on three seeds (15-157 h) against
+  one (105 h); the cabin's progress by day 70 the same on average (46% before, 45% after).
+- **Assumed, not decided**: 15 minutes for a short haul; the crow-flies distance; food and buckets kept in
+  hand; the pile set down right where the settler stands.
+- **Tests**: `test-sim.mjs` section `haul` (7 rows: the set-down, held and its steps; nobody tidies it,
+  across a save, anyone may once it is given up; the drink with empty hands, then back for it and on to
+  storage; a bad save; short and long last legs, dragged and carried, at 0.7x and 1.4x the reach; food
+  kept; thirty days on seeds 1-2 with no load carried through a need and every load set down picked up
+  again), each rule negative-tested through `negtest.sh` (set-down off, held forever, held ignored by the
+  tidy, no short-haul finish, the reach tripled, the save check off; the whole-game row read 1,235 samples
+  carrying through a need with the set-down off).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

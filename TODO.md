@@ -13,8 +13,8 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **8c-i½, set a load down when a need takes over** (the CD's call, 2026-12-09, after 8c-i's
-  soak; see § Colony Sim item 8c-i½). Then 8c-ii (`/colony-testbed`).
+- [colony-sim] **8c-ii, sleeping in the cabin** (`/colony-testbed`; see § Colony Sim item 8c-ii). 8c-i½
+  done 2026-12-09.
 
 ## Needs Zack
 
@@ -610,14 +610,14 @@ and every call made for them: `.claude/colony-sim.md`.
          settler after a rough night wishes aloud to the leader (a night more toward it, or the cabin up
          the board past a goal not begun), and the cabin is built part by part of the camp's logs, its
          four beds costing what the kit's bed is made of; `.claude/colony-sim.md` § The cabin by the pond.
-       - **8c-i½. Set a load down when a need takes over** (the CD's call, 2026-12-09: "fix next"). A haul
-         interrupted by a need keeps its load in hand (`sim.js preempt`, `keepCarry`) through the shower,
-         the meal or the night's sleep that comes next, and a dragged medium log goes at half a walk: with
-         the cabin's hundred-odd medium logs, hours dragging a log on another task went from 48-137 a game
-         to 124-510 and thirst dips to 20-25 (none under 30 before). The settler should set the load down
-         where they stand when a need takes over and pick it up when the haul resumes (or finish a short
-         haul first). Colony Sim only (no kit); every haul changes, so its own soak against the commit
-         before it. Traced in `.claude/colony-sim.md` § The cabin by the pond, Measured.
+       - 8c-i½. **Set a load down when a need takes over** (*done 2026-12-09*, the CD's call: "fix next";
+         Colony Sim only): a haul interrupted by a need, the walk home at dusk or a "Do now" sets its logs or
+         stone down where the settler stands, held for the haul, and the haul resumes by walking back and
+         picking them up; a last leg of 15 game minutes or less is finished first; food and buckets stay in
+         hand. Hours carrying a load through a need went from 731-1,139 a game to 0 and the lowest thirst
+         meter from 0-43 to 18-48 (seeds 1-12); `.claude/colony-sim.md` § Setting a load down. Its soak
+         found more tool-held failures on paused tasks (a paused task claims no tool), left for
+         `/colony-harden`.
        - 8c-ii. **Sleeping in it**: zmh-anim moves into and out of a bed, the cabin's floor walked on, the
          beds first come with a bed's rest, and another cabin once its beds are full and settlers still
          sleep rough out there.

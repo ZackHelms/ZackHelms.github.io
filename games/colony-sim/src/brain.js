@@ -3,7 +3,7 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { BATHE_FIT, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
@@ -106,6 +106,7 @@ function forecast(sim, s) {
 export function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
+  if (shortHaulLeft(sim, s, T)) return;                       // nearly there with a load: set it down at the end (8c-i½)
   // out late, far from camp
   if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
@@ -481,7 +482,9 @@ const claimed = (sim, k, s) => sim.settlers.some((q) => q !== s && q.task && q.t
 const toolFree = (sim, k, s) => (sim.tools[k].by == null || sim.tools[k].by === s.id) && !claimed(sim, k, s);
 // Planks wanted, a bench to make them at, its saw and planer free and a large log to rip
 const canPlank = (sim, s, sh) => sh.plank > 0 && built(sim, 'toolbench') && !!sim.tools.saw && toolFree(sim, 'saw', s) && toolFree(sim, 'planer', s) && !!sourceOf(sim.stock, 'L4');
-const anyPile = (sim) => sim.piles.some((p) => !sim.world.reserved['p' + p.id]);
+// a loose pile anyone may tidy: not being tidied, and not set down for a haul its settler will come back to
+const freePile = (sim, p) => !sim.world.reserved['p' + p.id] && !heldPile(sim, p);
+const anyPile = (sim) => sim.piles.some((p) => freePile(sim, p));
 const trapsReady = (sim) => sim.traps.some((t) => t.catch || sim.t - (t.checked || t.set) > 20 * HOUR);
 const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 
@@ -1048,7 +1051,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'tidy': {
-      const p = nearest(sim.piles, s, (q) => !sim.world.reserved['f' + q.id]);
+      const p = nearest(sim.piles, s, (q) => freePile(sim, q));
       if (!p) return null;
       sim.world.reserved['p' + p.id] = s.id;
       S.push(go(p, 'walk to the loose ' + describe(p.load)), work('pick', 1, 'pick it up', { fx: 'pickPile', pile: p.id, outdoor: false, meters: [] }),
