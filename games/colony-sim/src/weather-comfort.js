@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -34,13 +34,22 @@
 // keeps each person's running mean (runningMean, once a day) and shifts their tolerance by it
 // (adaptedTolerance), from the climate their tolerance was set in.
 //
+// Rain blows in under a roof through its open sides (rainInside): a raindrop falls at its terminal speed and
+// is carried sideways by the wind, so through an opening that faces into the wind it slants in, reaching
+// h x (the wind across the opening) / (its fall speed) past the opening's top edge, h above the sleeper. The
+// rain that crosses the opening falls on that strip at the rate it falls outside (the flux through the
+// opening, spread over the strip), so the sleeping floor gets the rain times the share of it the strips
+// cover. The host describes the openings (which way each faces, how high, how deep the floor behind it is).
+// feltUnder takes that share in place of a shelter's fixed one.
+//
 // Assumed, not decided (named constants below): the three shelters' wind, rain, warmth and heat; the rain's
 // chill and the rain that wets; 10% a degree; in ROOM, the heat the walls give back at night, the leaks, the
-// breeze's pressure across a room, how much of it reaches a sleeper and a room's warmth; ADAPT's home climate.
+// breeze's pressure across a room, how much of it reaches a sleeper and a room's warmth; ADAPT's home climate;
+// the wind at a sleeper's height (NEAR_GROUND).
 
 import { feelsLike, dewPoint, humidityAt } from './weather.js';
 
-export const COMFORT_VERSION = 2;
+export const COMFORT_VERSION = 3;
 // wind: the share of the wind left under it; rain: the share of the rain that reaches you; warm: degrees it
 // adds when the cold is judged; hot: degrees it adds when the heat is judged
 export const SHELTERS = Object.freeze({
@@ -53,14 +62,48 @@ export const RAIN_WETS = 0.2;        // mm an hour that wets a person in the ope
 export const COMPLAIN_PER_DEG = 0.1; // the chance to say so, for each degree past the tolerance
 
 // What the hour `at` (weatherAt's) feels like under `shelter` (one of SHELTERS, or one of its names):
-// { cold, hot } in deg C, the felt temperature judged for the cold and for the heat.
-export function feltUnder(at, shelter) {
+// { cold, hot } in deg C, the felt temperature judged for the cold and for the heat. `rain`, if given, is the
+// share of the rain that reaches the sleeper (rainInside's share) in place of the shelter's own.
+export function feltUnder(at, shelter, { rain } = {}) {
   const S = typeof shelter === 'string' ? SHELTERS[shelter] : shelter;
   if (!S) throw new Error('feltUnder: no shelter ' + shelter);
   const base = feelsLike(at.tC, at.rh, at.windMs * S.wind);
-  const wet = at.rainMmH >= RAIN_WETS ? RAIN_CHILL * S.rain : 0;
+  const wet = at.rainMmH >= RAIN_WETS ? RAIN_CHILL * (rain ?? S.rain) : 0;
   return { cold: base + S.warm - wet, hot: base + S.hot };
 }
+// ---------------------------------------------------------------- rain blown in
+// Sources: the median raindrop's diameter, D50 = 1.3 R^0.232 mm for R mm an hour (Laws & Parsons 1943, as fitted
+// by Best 1950); its terminal speed, 9.65 - 10.3 exp(-0.6 D) m/s (Atlas, Srivastava & Sekhon 1973); the wind at
+// about a metre over open ground, 0.6 of the 10 m wind (the log profile with a 3 cm roughness length). The rain
+// through a vertical opening is the same flux the semi-empirical driving-rain formula gives (ISO 15927-3,
+// 0.222 U R^0.88: 1 / 0.222 is about a drop's fall speed).
+export const NEAR_GROUND = 0.6;
+// The fall speed of the median raindrop in rain of `mmH` mm an hour (m/s)
+export function dropSpeed(mmH) {
+  const D = 1.3 * Math.pow(Math.max(mmH, 0.01), 0.232);
+  return 9.65 - 10.3 * Math.exp(-0.6 * D);
+}
+// How far the rain at hour `at` slants in past an opening (m): the opening { facingDeg, h } faces facingDeg
+// (compass, the way out of it) with its top edge h above the sleeper; the wind blows from at.windFromDeg
+export function rainReach(at, { facingDeg, h }) {
+  if (!(at.rainMmH > 0)) return 0;
+  const across = at.windMs * NEAR_GROUND * Math.cos((at.windFromDeg - facingDeg) * Math.PI / 180);
+  return across > 0 ? h * across / dropSpeed(at.rainMmH) : 0;
+}
+// The rain that reaches a sleeping floor under a roof through `openings` ([{ facingDeg, h, d }], d the depth
+// of the floor behind the opening): { share, mmH, reach }, the share of the floor it falls on (the strips
+// behind each opening taken as independent), the rain on the floor (mm an hour, averaged over it) and the
+// longest reach. A shelter with no openings has none.
+export function rainInside(at, openings) {
+  let dry = 1, reach = 0;
+  for (const o of openings) {
+    const r = rainReach(at, o);
+    reach = Math.max(reach, r); dry *= 1 - Math.min(1, o.d > 0 ? r / o.d : 0);
+  }
+  const share = 1 - dry;
+  return { share, mmH: (at.rainMmH || 0) * share, reach };
+}
+
 // ---------------------------------------------------------------- a room
 // A room's physics. Sources: a sleeper's heat, ASHRAE 55 (sleeping 0.7 met x 58.2 W/m2 x 1.8 m2 = 73 W);
 // the openings' discharge coefficient and the stack and wind flow equations, CIBSE AM10 / ASHRAE Handbook,

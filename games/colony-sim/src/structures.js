@@ -54,6 +54,13 @@ const r = logR;
 const top = (k) => 2 * r(k);
 const sL = STONES.sL.size[1], sM = STONES.sM.size[1], sS = STONES.sS.size[1];
 
+// A lean-to's shape for the weather (comfort.js leantoOpenings), from the builder's own numbers below: its
+// width, the height under the beam at its open front, and how far behind the front the rafters meet the ground
+export function leantoShape(bays) {
+  const w = bays * 8 * FT - 0.1, by = 5 * FT - 0.12 + r('M8'), ry = by + r('M8') + r('S8');
+  return { w, under: by - r('M8'), run: Math.sqrt(logLen('S8') ** 2 - ry ** 2) };
+}
+
 // A lean-to `w` wide: front posts (M5, 1.4 m above ground), a beam on them, rafters falling to the
 // ground behind (S8), purlins of sticks across them, palm thatch. Sleeps two per 8 ft bay.
 function leanto(bays) {

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -17,6 +17,10 @@
 // exponential fall to the next sunrise (in the spirit of Parton & Logan 1981), the humidity from the
 // day's dew point (blended into the next day's), a wind with a sea breeze in the afternoon, and a felt temperature by
 // the Australian Bureau of Meteorology's apparent temperature (Steadman 1994, shade, no sun).
+// The wind's direction (added 2026-12-10; every other number as before): the prevailing wind of the
+// latitude's belt (the trades from the east-north-east in the north and the east-south-east in the south,
+// the westerlies beyond, the two blended across the subtropical ridge, where the wind is most variable),
+// turned each day by an AR(1) anomaly drawn from a stream of its own, so no other draw moves.
 //
 // Deterministic: no Math.random, no clock. Days are generated in order and kept; each day draws from its
 // own stream (hash of the seed and the day), so a rejection loop in one day never moves another.
@@ -27,7 +31,8 @@
 // Assumed, not decided (the model's own numbers; each is a named constant below): the kernel width, the
 // wet-day persistence, the rain amounts' gamma shape, the anomalies' size, memory and correlation, the
 // wet-day shifts, the cloud and wind ranges, the hour of the highest temperature, the night's cooling,
-// and the conversion of a rain-day count under 1 mm to one at 1 mm.
+// and the conversion of a rain-day count under 1 mm to one at 1 mm; the wind's belts, its turning and the
+// turning's memory.
 
 import { STATIONS } from './weather-stations.js';
 
@@ -46,6 +51,12 @@ export const WET_WARM = 0.4;          // a wet night's lowest is this much above
 export const PEAK_H = 14;             // the hour of the day's highest (local solar time)
 export const NIGHT_K = 3;             // the night's cooling: the fall from the highest is exp(-K x) shaped
 export const WIND_MS = [6, 7];        // a typical day's wind (m/s) in the trades (|lat| <= 25) and beyond 35
+// the compass direction the wind blows from (deg, 0 north, 90 east) in the trades and in the westerlies,
+// for the north; the south's is the mirror (180 - it). Between 25 and 35 degrees the two are blended.
+export const WIND_FROM = [60, 240];
+export const WIND_TURN_SD = [25, 60, 90]; // sd of the day's turn from it (deg): trades, westerlies, the ridge between
+export const WIND_TURN_RHO = 0.7;         // day-to-day memory of the turn
+export const WIND_EQ_DEG = 5;             // the trades from due east at the equator, their belt's direction from here
 
 const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -173,7 +184,16 @@ export function createWeather({ seed, latDeg, start }) {
   if (!start || !Number.isInteger(start.y) || !Number.isInteger(start.m) || !Number.isInteger(start.d)) throw new TypeError('start must be { y, m, d }');
   return { version: WEATHER_VERSION, seed, latDeg, start: { y: start.y, m: start.m, d: start.d }, clim: climateAt(latDeg), days: [], st: null };
 }
-const SALT = 0x5eed1e57;
+const SALT = 0x5eed1e57, DIR_SALT = 0x77d1e0f5;
+const DEG = Math.PI / 180, norm360 = (a) => ((a % 360) + 360) % 360;
+// The prevailing wind's direction at a latitude (deg from) and the sd of a day's turn from it
+export function prevailingWind(latDeg) {
+  const al = Math.abs(latDeg), wb = clamp((al - 25) / 10, 0, 1), m = (a) => (latDeg < 0 ? 180 - a : a);
+  // the trades turn through east across the equator (within WIND_EQ_DEG of it), not in a jump
+  const a = 90 + (WIND_FROM[0] - 90) * clamp(latDeg / WIND_EQ_DEG, -1, 1), b = m(WIND_FROM[1]), x = (1 - wb) * Math.sin(a * DEG) + wb * Math.sin(b * DEG), y = (1 - wb) * Math.cos(a * DEG) + wb * Math.cos(b * DEG);
+  const ridge = 1 - Math.abs(2 * wb - 1), sd = (1 - wb) * WIND_TURN_SD[0] + wb * WIND_TURN_SD[1] + ridge * (WIND_TURN_SD[2] - Math.max(WIND_TURN_SD[0], WIND_TURN_SD[1]));
+  return { fromDeg: norm360(Math.atan2(x, y) / DEG), sd };
+}
 function genDay(w, i) {
   const L = w.latDeg, al = Math.abs(L), date = dateOf(w.start, i), nm = normalsOn(w.clim, date.doy);
   const p = w.st || { wet: false, a1: 0, a2: 0 };
@@ -194,11 +214,12 @@ function genDay(w, i) {
   const tMean = (tMax + tMin) / 2, dewC = dewPoint(tMean, rhMean);
   const sun = dayLength(L, date.doy);
   const hours = wet ? clamp(1 + rainMm / 5, 1, 14) : 0, from = uStart * 24;
-  w.st = { wet, a1, a2 };
+  const pw = prevailingWind(L), turn = WIND_TURN_RHO * (p.turn || 0) + Math.sqrt(1 - WIND_TURN_RHO * WIND_TURN_RHO) * stream(hash32(w.seed ^ DIR_SALT, i)).n();
+  w.st = { wet, a1, a2, turn };
   return {
     i, date: { y: date.y, m: date.m, d: date.d }, doy: date.doy, season: seasonOf(L, date.m, nm.rainShare),
     tMax, tMin, wet, rainMm, rain: wet ? { from, to: from + hours, mmPerH: rainMm / hours } : null,
-    cloud, windMs, rhMean, dewC, sunrise: sun.sunrise, sunset: sun.sunset, normal: nm,
+    cloud, windMs, windFromDeg: norm360(pw.fromDeg + pw.sd * turn), rhMean, dewC, sunrise: sun.sunrise, sunset: sun.sunset, normal: nm,
   };
 }
 // The weather of day `i` (0 = the start date): days are made in order and kept.
@@ -248,10 +269,17 @@ function across(w, i, h, k) {
   const P = i > 0 ? weatherDay(w, i - 1) : D;
   return P[k] + (D[k] - P[k]) * (h + 12) / 24;
 }
+// The direction the wind blows from on day i at hour h (deg, 0 north, 90 east): each day's at noon, turned
+// the shorter way into the next day's
+export function windFromAt(w, i, h) {
+  const [a, b, f] = h >= 12 ? [weatherDay(w, i), weatherDay(w, i + 1), (h - 12) / 24] : [i > 0 ? weatherDay(w, i - 1) : weatherDay(w, i), weatherDay(w, i), (h + 12) / 24];
+  const d = ((b.windFromDeg - a.windFromDeg + 540) % 360) - 180;
+  return norm360(a.windFromDeg + d * f);
+}
 export function weatherAt(w, i, h, sun) {
   const D = weatherDay(w, i), tC = temperatureAt(w, i, h, sun);
   const rh = humidityAt(tC, across(w, i, h, 'dewC')), windMs = across(w, i, h, 'windMs') * (1 + 0.25 * Math.cos(2 * Math.PI * (h - PEAK_H) / 24));
-  return { tC, rh, windMs, feelsC: feelsLike(tC, rh, windMs), rainMmH: rainAt(w, i, h), cloud: D.cloud, day: D };
+  return { tC, rh, windMs, windFromDeg: windFromAt(w, i, h), feelsC: feelsLike(tC, rh, windMs), rainMmH: rainAt(w, i, h), cloud: D.cloud, day: D };
 }
 // A line a person would say about it: "24°C, feels 27°, humid, light rain".
 export function weatherLine(at) {

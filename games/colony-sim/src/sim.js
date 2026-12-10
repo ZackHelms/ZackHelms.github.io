@@ -16,7 +16,7 @@ import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limb
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
 import { placeOf, oldPlace } from './climate.js';
-import { COMFORT, WHERE, sleepPast, restPast, nightOf, complains, badNightMood, checkComfort } from './comfort.js';
+import { COMFORT, WHERE, sleepPast, restPast, nightOf, complaintOf, badNightMood, checkComfort, rainOn, wetDeg } from './comfort.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -466,16 +466,19 @@ export function moodTarget(sim, s) {
   return clamp(t, 5, 100);
 }
 
-function drain(sim, s, dt) {
+export function drain(sim, s, dt) {   // exported for test-sim (a night's rest under the rain)
   const h = dt / HOUR, m = s.m, asleep = s.act === 'sleep' || s.act === 'collapsed';
   const act = s.act, heavy = HEAVY.has(act) || (s.carry && (act === 'walk' || act === 'run')), light = LIGHT.has(act);
   const con = 1 - 0.03 * (s.attrs.CON - 10);
   if (asleep) {
-    // past their tolerance of heat or cold, the night rests less (item 9a, W2: comfort.js); the sums make the
-    // night's average when they wake (FX.wake)
-    const past = sleepPast(sim, s), [rate, cap] = restPast(...TUNE.sleep[s.sleep ? s.sleep.place : 'ground'], past.deg);
+    // past their tolerance of heat or cold, the night rests less (item 9a, W2: comfort.js), and so does rain on
+    // them (W3b-1: as degrees past it, wetDeg); the sums make the night's average when they wake (FX.wake)
+    const past = sleepPast(sim, s), wd = wetDeg(rainOn(sim, s)), [rate, cap] = restPast(...TUNE.sleep[s.sleep ? s.sleep.place : 'ground'], past.deg + wd);
     if (m.energy < cap) m.energy = Math.min(cap, m.energy + rate * h);
-    if (s.sleep) { s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h; }
+    if (s.sleep) {
+      s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h;
+      if (wd > 0) { s.sleep.wet = (s.sleep.wet || 0) + wd * h; s.sleep.wetH = (s.sleep.wetH || 0) + h; }
+    }
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
   m.thirst -= (asleep ? TUNE.thirstSleep : TUNE.thirstAwake * (heavy ? TUNE.thirstHeavy : 1)) * h;
@@ -1098,11 +1101,9 @@ export const FX = {
     // rest tell the leader when they are near (social)
     if (sl && st && st.until === 'rested') {
       const n = nightOf(sim, sl);
-      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg };
-      if (complains(sim, s, n)) {
-        const g = { k: 'night', side: n.side, at: n.at, deg: n.deg, t: sim.t };
-        if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g;
-      }
+      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg, wet: n.wet, wetH: n.wetH };
+      const g = complaintOf(sim, s, n);
+      if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
@@ -1668,7 +1669,7 @@ function heardGripe(sim, s, lead, g) {
   while (sim.gripes.length && sim.t - sim.gripes[0].t > TUNE.gripeKeepDays * DAY) sim.gripes.shift();
   const what = COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at];
   if (s === lead) { event(sim, s, 'gripe', s.name + ' noted a night ' + what + '.'); return; }
-  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at]), 'say');
+  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at], g.at), 'say');
   event(sim, s, 'gripe', s.name + ' told ' + lead.name + ' the nights are ' + what + '.');
 }
 const ASLEEP = new Set(['sleep', 'collapsed']);

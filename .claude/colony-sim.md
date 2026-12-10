@@ -479,9 +479,9 @@ listed under § Calls made while building.
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
-| `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so; (W3a) a night in a room (`feltIn`) and getting used to a climate (`adaptedTolerance`). Copied by `tools/vendor-weather.mjs` (2026-12-10) |
+| `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so; (W3a) a night in a room (`feltIn`) and getting used to a climate (`adaptedTolerance`); (W3b-1) the wind's direction (`windFromDeg`) and rain blown in under a roof (`rainInside`). Copied by `tools/vendor-weather.mjs` (2026-12-10) |
 | `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`, `weatherAtTime`), read by the HUD, the sky and `comfort.js`; `seedDraw`, a draw from the seed that moves no random stream; § Weather and seasons |
-| `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complains`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it |
+| `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complaintOf`: a wet night always, heat or cold by chance), the rain on a sleeper (`rainOn`, through a lean-to's openings `leantoOpenings` on the island's compass `bearingOf`) and what it costs (`wetDeg`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it, § Wet nights |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2566,6 +2566,109 @@ thirst ran down to 0 with 47 L in the cask.
   - a bed is its cabin's room (counted per cabin, warmer with more sleepers).
 - **Eight negative tests** through `negtest.sh`, each red on its own row; scan GREEN.
 - **The drive suite's problems row** reads the card's range as 13-34 moved by the shift it states.
+
+### Wet nights (2026-12-10; item 9a, step W3b-1)
+
+**The CD's answers (2026-12-10)**, asked what moves the leader to build the shore cabins now that settlers
+get used to the heat and no cabin sleeps cooler than a lean-to (verbatim in TODO.md item 9a, W3b):
+- **wet, windy nights** and **better beds** (W3b-2's guidebook);
+- complaints are **votes**: the first one a cabin could solve puts it at the bottom of the task list as a
+  want; a complaint that harms the settler weighs more (a need); the leader prioritizes and adjusts tasks
+  (windows added to a cabin) by the colony's state;
+- the leader asks the role-holder **when they next meet**, and at a **daily morning scrum** of the island's
+  leadership (the four founders and any newcomer whose trade they do not cover), after waking, eating and
+  the bathroom (W3b-2);
+- "The more sleep it costs them the more weight the complaint holds. Each night this happens they complain
+  on those mornings too."
+- W3b in three steps: **W3b-1** (this one) wet nights; **W3b-2** the scrum, the guidebook and the votes;
+  **W3b-3** the shore cabins designed at the scrum and built. The CD is open to longer days (up to 24 h) if
+  travel and needs run into logistics.
+
+**What was built:**
+- **Upstream first** (zmhstudio 944ae0b, vendored unchanged):
+  - zmh-weather's **wind direction** (`windFromDeg` on each day and hour): the latitude's belt (the trades
+    from 60 / 120, through due east at the equator; the westerlies from 240 / 300 beyond 35; blended across
+    the ridge), turned day by day. It draws from a stream of its own, so every other number of the weather
+    is as before (54,000 hours compared) and `WEATHER_VERSION` stays 1.
+  - **Rain blown in** (`rainInside(at, openings)`): a drop slants in past an opening's top edge by
+    `h x wind across / fall speed` (Best's drop size, Atlas's fall speed, the wind at 0.6 of the 10 m wind
+    near the ground); the floor gets the rain times the share the strips cover. `feltUnder(at, shelter,
+    { rain })` takes that share for the rain's chill.
+- **Colony Sim's glue** (`comfort.js`, `structures.js leantoShape`):
+  - **A lean-to's openings** (`leantoOpenings`): its open front faces back down the camp's frame (`-fwd`;
+    the builder's front is at local -z) and its two ends face either side, on the island's compass
+    (`bearingOf`: +x east, -z north, as render.js's `SKY_FRAME`). Heights and depth are the builder's own
+    (`leantoShape`: under the beam 1.40 m, rafters meeting the ground 1.78 m behind, 4.78 m or 2.34 m
+    wide), over a sleeper `TUNE.matH` (0.25 m) up; an end's height is its triangle's mean.
+  - **The rain on a sleeper** (`rainOn`): all of it on the ground (the camp or the pond before any shelter,
+    and a collapse), `rainInside` through a lean-to, none in a bed or a hut. Kept with the felt temperature
+    for the 10-minute step.
+  - **What it costs** (`wetDeg`, `sim.js drain`): while it rains on them at `RAIN_WETS` (0.2 mm/h) or
+    more, the night rests as if `TUNE.wetDegPerMm` (2) degrees past their tolerance a millimetre an hour,
+    at most `TUNE.wetDegMax` (6). The sleep keeps `wet` (degree-hours) and `wetH` (hours rained on). The
+    rain's chill in a lean-to is now by the same share (it was the kit's fixed 20%). The next day's mood
+    counts it like degrees.
+  - **The complaint** (`complaintOf`, a `COMFORT.wet` row): a night rained on for `TUNE.wetNightH` (0.5 h)
+    or more is always complained of (the CD's rule), with the hours; otherwise heat and cold as in W2
+    (a chance of 10% a degree). Said: "Rain blew into the lean-to all night. Soaked through." (on the
+    ground: "Rained on all night on the ground at camp."); the log: "told Ada the nights are wet in the
+    lean-tos"; the problems: "Nights wet in the lean-tos · 8 this week · … · rained on up to 4.3 h". The
+    settler card's Nights line adds "rained on 2.5 h".
+  - **The save**: the night's `wet` and `wetH` and the sleep's sums, checked; a `wet` complaint's side must
+    be `wet`. An old save has none.
+
+**Measured:**
+- **Every lean-to faces about south** (171-194 deg on seeds 1-6): the camp is on each island's south shore,
+  so its lean-tos open to the sea. In the trades (60 / 120) the wind comes over the front's left or right
+  shoulder and over an end; the floor gets wet on most nights it rains.
+- **30 days, seeds 1-6** (`wet.mjs` in the session's scratchpad):
+
+  | Seed | Latitude | Wet nights a settler | Complaints kept |
+  |---|---|---:|---|
+  | 1 | 10.3 S | 2 | 8 wet in the lean-tos, 1 hot on the ground |
+  | 2 | 21.3 S (winter, dry) | 0 | none |
+  | 3 | 7.1 S | 5 | 19 wet in the lean-tos |
+  | 4 | 16.3 N | 2 | 8 wet in the lean-tos |
+  | 5 | 8.4 N | 6 | 16 wet in the lean-tos, 4 wet on the ground, 1 hot |
+  | 6 | 11.2 N | 2 | 8 wet in the lean-tos |
+
+  So the shore cabins now have a steady, physical reason on most islands. A dry island (seed 2's winter)
+  has none until its wet season or better beds (W3b-2).
+- **Soaks**, seeds 1-6 to day 70, against f932bdd: all GREEN, no FAIL line.
+  - Failed tasks 112-244 a game (were 107-231). Lowest hunger 0-10 (0-21), lowest thirst 38-49 (39-48).
+  - Hours under 10 meals: seed 5 38 (was 0), seed 6 41 (was 157), the rest 0. The usual reshuffle of a
+    game whose nights now rest differently (the skill's warning: one trip an hour longer moves everything).
+- `run.mjs`: 30/30, median day 14.5 (was 13.4), range 9.8-19.8 (was 8.9-22.3), collapses 6 (was 5).
+
+**Assumed, not decided:**
+- Every number: `wetDegPerMm`, `wetDegMax`, `wetNightH`, `matH`; the kit's `NEAR_GROUND`, the wind's belts,
+  turn and memory.
+- A night rained on is always complained of, and before a temperature complaint (one complaint a night).
+- Rain on the ground at camp is all of it (no tree cover, no fire's shelter).
+- The lean-to's ends as triangles of their mean height; no wall or bush beside a lean-to shelters it.
+- The leader noting her own wet night, as she does a hot one.
+
+**Tests** (`test-sim.mjs` section `comfort`, 21 rows now):
+- the openings on the compass, from the builder's shape;
+- the rain on a sleeper by place (and none with the wind at the back), its chill by the same share, `wetDeg`;
+- a played two hours in a rained-in lean-to resting less than with the rain costing nothing;
+- a wet night always complained of, a short wetting not, the night kept for the mood;
+- said in passing, the leader's own noted, the problems' label and hours;
+- the save row's wet complaint and three new refusals;
+- the 20-day hot-island row now counts only heat-and-cold complaints.
+- **The drive suite's sky row now looks in the late afternoon when the sun is 15 deg up on the island it is
+  given, not at 17:30.** The suite plays a random island; south of about 20 S on day 1 (5 July, winter) the
+  sun sets before 17:30, so the dark sky failed the "no near-black pixels" check (a run at 24.9 S went red).
+  The same cause the sunrise row met in W2.
+
+**Negative tests:**
+- zmhstudio: 12 breaks of the wind and the rain blown in, each red. The smooth-turn test first passed a wind
+  turning the long way round (340 deg over a day is only 3.5 deg a quarter hour); it now also checks the
+  turn from noon to noon is the short one, at 30 S where the wind crosses north.
+- Colony Sim: 21 breaks through `negtest.sh`, each red on its own row. Two rows could not fail at first:
+  - the rain's chill: on a warm rainy night no one is past their cold edge, so the comparison read 0 either
+    way (the row now gives the settler a cold edge far above the night);
+  - the hours rained on: the row only asked for more than half an hour (it now counts the steps itself).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

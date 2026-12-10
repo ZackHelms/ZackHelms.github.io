@@ -26,21 +26,37 @@
 // came ashore (zmh-weather's adaptedTolerance, the adaptive comfort model), from ADAPT.home where it is as
 // written. Both derived, never saved: the running mean is a fold over the weather's days from the day they
 // landed (trmOf), so an old save gets it too.
+//
+// Step W3b-1 (2026-12-10): wet nights. The CD, asked what should move the leader to build the shore cabins:
+// "Wet, windy nights" (and better beds, W3b-2), and "The more sleep it costs them the more weight the
+// complaint holds. Each night this happens they complain on those mornings too." The rain that reaches a
+// sleeper is zmh-weather's rainInside through the lean-to's open front and ends (leantoOpenings: which way they
+// face on the island, from the camp's frame, and the lean-to's own shape), all of it on the ground, none in a
+// bed or a hut. While it rains on them (RAIN_WETS or more) the night rests less, as if TUNE.wetDegPerMm degrees
+// past their tolerance a millimetre an hour (at most TUNE.wetDegMax); the rain's chill joins the felt
+// temperature by the same share. A night rained on for TUNE.wetNightH or more is always complained of (the
+// 'wet' row), with how long; a night that is not is judged for heat and cold as before.
 import { TUNE, FOUNDERS, NEWCOMERS, TOL_RANGE, SLEEP_ORDER } from './data.js';
 import { weatherAtTime, weatherOf, seedDraw } from './climate.js';
 import { weatherDay } from './weather.js';
-import { feltUnder, feltIn, pastTolerance, complaintChance, runningMean, adaptedTolerance, ADAPT } from './weather-comfort.js';
-import { CABIN } from './structures.js';
+import { feltUnder, feltIn, pastTolerance, complaintChance, runningMean, adaptedTolerance, ADAPT, rainInside, RAIN_WETS } from './weather-comfort.js';
+import { CABIN, leantoShape } from './structures.js';
 
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
 // the shelter each sleeping place is (TUNE.sleep's places); a bed is in a cabin, judged as its room (feltBed)
 export const SHELTER_OF = { bed: 'cabin', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
-// the discomforts (one so far: a night too cold or too hot), each side's words, and where it was felt:
-// `at` is a sleep's slot made into a place (whereSlept)
+// the discomforts (a night too cold or too hot; a night rained on), each side's words, how the worst is told
+// and where it was felt: `at` is a sleep's slot made into a place (whereSlept)
 export const COMFORT = {
   night: {
     sides: { cold: 'too cold', hot: 'too hot' },
     said: { cold: (w) => 'Cold night ' + w + '. I hardly slept.', hot: (w) => 'Too hot to sleep ' + w + ' last night.' },
+    worst: (d) => 'up to ' + Math.round(d) + '° past',
+  },
+  wet: {
+    sides: { wet: 'wet' },
+    said: { wet: (w, at) => (at === 'leanto' ? 'Rain blew into the lean-to all night. Soaked through.' : 'Rained on all night ' + w + '. Soaked through.') },
+    worst: (d) => 'rained on up to ' + (Math.round(d * 10) / 10) + ' h',
   },
 };
 export const WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond' };
@@ -84,11 +100,41 @@ export function toleranceOf(sim, s) {
 // What a shelter feels like now ({ cold, hot }, deg C felt), read every TUNE.feltStep seconds of game time at
 // the step's own start, so it is the same whoever asks first (kept per sim, never saved)
 const kept = new WeakMap();
-export function feltNow(sim, shelter) {
+function stepNow(sim) {
   const b = Math.floor(sim.t / TUNE.feltStep);
   let k = kept.get(sim);
   if (!k || k.b !== b) { k = { b, at: weatherAtTime(sim, b * TUNE.feltStep), v: {} }; kept.set(sim, k); }
+  return k;
+}
+export function feltNow(sim, shelter) {
+  const k = stepNow(sim);
   return k.v[shelter] ??= feltUnder(k.at, shelter);
+}
+// The island's compass (render.js SKY_FRAME: +x east, -z north): the bearing of a world direction (deg)
+export const bearingOf = (dx, dz) => ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
+// A lean-to's openings for the rain ([{ facingDeg, h, d }]): its open front (facing back down the camp's
+// frame, -fwd: the builder's front is at -z, which is -fwd on the island) and its two open ends, each top edge
+// over a sleeper lying TUNE.matH up; an end's height is its triangle's mean. Every lean-to shares the frame.
+export function leantoOpenings(sim, slot) {
+  const S = leantoShape(slot === 'leanto' ? 2 : 1), f = sim.lay.fwd, r = sim.lay.right, h = S.under - TUNE.matH;
+  return [
+    { facingDeg: bearingOf(-f.x, -f.z), h, d: S.run },
+    { facingDeg: bearingOf(r.x, r.z), h: h / 2, d: S.w },
+    { facingDeg: bearingOf(-r.x, -r.z), h: h / 2, d: S.w },
+  ];
+}
+// The rain on a sleeper now (mm an hour): all of it in the open, through a lean-to's openings, none in a bed or a
+// hut; kept like feltNow
+export function rainOn(sim, s) {
+  if (!s.sleep) return 0;
+  const sh = SHELTER_OF[s.sleep.place] || 'open', k = stepNow(sim);
+  if (sh === 'open') return k.at.rainMmH || 0;
+  if (sh !== 'leanto') return 0;
+  return (k.v['rain:' + s.sleep.slot] ??= rainInside(k.at, leantoOpenings(sim, s.sleep.slot))).mmH;
+}
+// How much less a night rests for the rain on the sleeper: as many degrees past their tolerance
+export function wetDeg(mmH) {
+  return mmH >= RAIN_WETS ? Math.min(TUNE.wetDegMax, TUNE.wetDegPerMm * mmH) : 0;
 }
 // What a bed feels like now: its cabin as a room (CABIN.room, every cabin the default plan, its eaves open),
 // with however many are asleep in that cabin's beds; kept like feltNow, by the number asleep
@@ -106,28 +152,39 @@ export function feltBed(sim, people) {
 export function sleepPast(sim, s) {
   if (!s.sleep) return { cold: 0, hot: 0, side: null, deg: 0 };
   const sh = SHELTER_OF[s.sleep.place] || 'open';
+  if (sh === 'leanto') {
+    // the rain's chill by the share of the floor it reaches (W3b-1), not the kit's fixed share
+    rainOn(sim, s);
+    const k = stepNow(sim), R = k.v['rain:' + s.sleep.slot];
+    return pastTolerance(k.v['leanto:' + s.sleep.slot] ??= feltUnder(k.at, 'leanto', { rain: R.share }), toleranceOf(sim, s));
+  }
   return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees
 export function restPast(rate, cap, deg) {
   return [rate * Math.max(TUNE.restRateFloor, 1 - TUNE.restRatePerDeg * deg), cap - TUNE.restCapPerDeg * deg];
 }
-// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, at }, the average
-// degrees past on each side over the hours asleep
+// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, wet, wetH, at }, the
+// average degrees past on each side over the hours asleep, the rain's as degrees (wet) and the hours rained on
 export function nightOf(sim, sl) {
   const h = sl && sl.hrs > 0 ? sl.hrs : 0, cold = h ? sl.cold / h : 0, hot = h ? sl.hot / h : 0;
-  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), at: whereSlept(sl) };
+  const wet = h && sl.wet ? sl.wet / h : 0, wetH = (sl && sl.wetH) || 0;
+  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), wet, wetH, at: whereSlept(sl) };
 }
-// Whether this night is complained of: the chance in proportion to how far past it was, drawn from the seed,
-// the settler and the hour they woke
-export function complains(sim, s, night) {
-  return night.deg > 0 && night.at != null && seedDraw(sim.seed, s.id, Math.floor(sim.t / 60)) < complaintChance(night.deg);
+// What this night is complained of, or null: a night rained on for TUNE.wetNightH or more always (the CD:
+// "Each night this happens they complain on those mornings"), with the hours; else heat or cold, the chance in
+// proportion to how far past it was, drawn from the seed, the settler and the hour they woke
+export function complaintOf(sim, s, night) {
+  if (night.at == null) return null;
+  if (night.wetH >= TUNE.wetNightH) return { k: 'wet', side: 'wet', at: night.at, deg: night.wetH, t: sim.t };
+  if (night.deg > 0 && seedDraw(sim.seed, s.id, Math.floor(sim.t / 60)) < complaintChance(night.deg)) return { k: 'night', side: night.side, at: night.at, deg: night.deg, t: sim.t };
+  return null;
 }
 // How much lower mood aims the day after a night past it (0 once TUNE.badNightHours have gone)
 export function badNightMood(sim, s) {
-  const n = s.night;
-  if (!n || !(n.deg > 0) || sim.t - n.t >= TUNE.badNightHours * 3600) return 0;
-  return Math.min(TUNE.badNightMoodMax, TUNE.badNightMoodPerDeg * n.deg);
+  const n = s.night, d = n ? n.deg + (n.wet || 0) : 0;
+  if (!n || !(d > 0) || sim.t - n.t >= TUNE.badNightHours * 3600) return 0;
+  return Math.min(TUNE.badNightMoodMax, TUNE.badNightMoodPerDeg * d);
 }
 // The leader's problems: what was said to the leader in the last TUNE.gripeDays, by kind, side and place, the most
 // said first: [{ k, side, at, n, who: [ids], worst, label }]
@@ -137,8 +194,8 @@ export function problemsOf(sim, days = TUNE.gripeDays) {
     if (sim.t - g.t > days * 86400) continue;
     const key = g.k + '|' + g.side + '|' + g.at;
     let p = by.get(key);
-    if (!p) { p = { k: g.k, side: g.side, at: g.at, n: 0, who: [], worst: 0, label: 'Nights ' + COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at] }; by.set(key, p); }
-    p.n++; p.worst = Math.max(p.worst, g.deg); if (!p.who.includes(g.sid)) p.who.push(g.sid);
+    if (!p) { p = { k: g.k, side: g.side, at: g.at, n: 0, who: [], worst: 0, label: 'Nights ' + COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at], worstText: '' }; by.set(key, p); }
+    p.n++; p.worst = Math.max(p.worst, g.deg); p.worstText = COMFORT[g.k].worst(p.worst); if (!p.who.includes(g.sid)) p.who.push(g.sid);
   }
   return [...by.values()].sort((a, b) => b.n - a.n || b.worst - a.worst);
 }
@@ -148,7 +205,7 @@ export function checkComfort(o, bad) {
   if (o.gripes != null && !(Array.isArray(o.gripes) && o.gripes.every((g) => isG(g) && Number.isInteger(g.sid)))) bad('gripes');
   for (const s of o.settlers) {
     if (s.gripe != null && !isG(s.gripe)) bad('settler gripe');
-    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
-    if (s.sleep && ['cold', 'hot', 'hrs'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
+    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && [s.night.wet, s.night.wetH].every((v) => v == null || (Number.isFinite(v) && v >= 0)) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
+    if (s.sleep && ['cold', 'hot', 'hrs', 'wet', 'wetH'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
   }
 }

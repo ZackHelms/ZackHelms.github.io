@@ -22,6 +22,10 @@ export const TUNE = {
   restCapPerDeg: 2.5, restRatePerDeg: 0.04, restRateFloor: 0.4,
   badNightMoodPerDeg: 1.5, badNightMoodMax: 10, badNightHours: 12,
   gripeDays: 7, gripeKeepDays: 30, feltStep: 600,
+  // rain on a sleeper (item 9a, W3b-1): rests as if wetDegPerMm degrees past their tolerance a millimetre an
+  // hour (at most wetDegMax); a night rained on wetNightH hours or more is complained of; a sleeper lies matH
+  // over the ground. Assumed, not decided: every number
+  wetDegPerMm: 2, wetDegMax: 6, wetNightH: 0.5, matH: 0.25,
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,

@@ -3468,8 +3468,9 @@ section('comfort', async () => {
     const o = S.createSim(5); S.runFor(o, 20 * 86400);
     const P = K.problemsOf(o, 20), fin = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite) && (!q.night || Number.isFinite(q.night.deg)));
     const g = o.gripes || [], sh = o.settlers.map((q) => K.toleranceOf(o, q).shift);
+    const gh = g.filter((x) => x.k === 'night');   // (W3b-1's wet nights are complained of whenever they come)
     check('20 days on a hot island (8 N, July): a hot night in the lean-tos complained of and on the leader\'s list in the first days, none after day 5 once they are used to it (tolerances 2-3.3 degrees warmer), every number finite',
-      P.some((p) => p.side === 'hot' && p.at === 'leanto') && g.length >= 1 && g.every((x) => x.t < 5 * 86400) && sh.every((x) => x > 2 && x < 3.3) && fin, JSON.stringify({ P: P.map((p) => [p.label, p.n]), at: g.map((x) => +(x.t / 86400).toFixed(1)), sh }));
+      P.some((p) => p.side === 'hot' && p.at === 'leanto') && gh.length >= 1 && gh.every((x) => x.t < 5 * 86400) && sh.every((x) => x > 2 && x < 3.3) && fin, JSON.stringify({ P: P.map((p) => [p.label, p.n]), at: g.map((x) => +(x.t / 86400).toFixed(1)), sh }));
   }
   // getting used to it (W3a): a settler's running mean is the island's daily means folded from the day they
   // landed (a founder day 0, a newcomer the day the boat beached, today while it has not), and the tolerance
@@ -3502,10 +3503,83 @@ section('comfort', async () => {
       n1 === 1 && n3 === 3 && other === 3 && dn === 1 && three.hot >= one.hot && three.cold <= one.cold && three.hot === want.hot && K.feltBed(o, 3).hot > K.feltBed(o, 1).hot,
       JSON.stringify({ n1, n3, other, dn, one, three }));
   }
+  // wet nights (W3b-1): the lean-to's openings on the island's compass, from the builder's own shape
+  {
+    const o = S.createSim(5), SR = await import('../src/structures.js'), f = o.lay.fwd, r = o.lay.right;
+    const big = K.leantoOpenings(o, 'leanto'), small = K.leantoOpenings(o, 'leanto2'), sh2 = SR.leantoShape(2), sh1 = SR.leantoShape(1);
+    const turn = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
+    // the bearing of a world direction: +x east, -z north
+    const compass = K.bearingOf(0, -1) === 0 && K.bearingOf(1, 0) === 90 && K.bearingOf(0, 1) === 180 && K.bearingOf(-1, 0) === 270;
+    // the builder's front post tops and rafters agree with the shape: the beam's underside is a post top, the rafters reach the ground run behind
+    const parts = SR.STRUCTURES.leanto, posts = parts.filter((q) => q.k === 'M5'), postTop = Math.max(...posts.map((q) => q.y + 0.5 * 5 * 0.3048));
+    check('a lean-to\'s openings for the rain: its front facing back down the camp (-fwd) on the island\'s compass, its two ends facing either side, each over a sleeper ' + T.matH + ' m up, the floor as deep as the rafters run and as wide as the lean-to; the shape is the builder\'s',
+      compass && big.length === 3 && Math.abs(big[0].facingDeg - K.bearingOf(-f.x, -f.z)) < 1e-9 && turn(big[0].facingDeg, big[1].facingDeg) === 90 && turn(big[1].facingDeg, big[2].facingDeg) === 180
+      && Math.abs(big[0].h - (sh2.under - T.matH)) < 1e-9 && Math.abs(big[1].h - big[0].h / 2) < 1e-9 && big[0].d === sh2.run && big[1].d === sh2.w && small[1].d === sh1.w && sh1.w < sh2.w
+      && Math.abs(K.bearingOf(r.x, r.z) - big[1].facingDeg) < 1e-9 && sh2.under > 1.2 && sh2.under < 1.6 && sh2.run > 1.5 && sh2.run < 2.3 && Math.abs(postTop - sh2.under) < 0.05,
+      JSON.stringify({ big, sh2, postTop }));
+  }
+  // the rain on a sleeper: all of it on the ground, the kit's rainInside through a lean-to, none in a bed or hut or awake;
+  // as degrees off the night's rest
+  {
+    const o = S.createSim(5), s = o.settlers[2];
+    let t = null; for (let h = 2; h < 200 * 24 && t == null; h++) { const at = C.weatherAtTime(o, h * HR); if (WC.rainInside(at, K.leantoOpenings(o, 'leanto')).mmH >= 2 * WC.RAIN_WETS) t = h * HR; }
+    o.t = t ?? 0;
+    const at = C.weatherAtTime(o, Math.floor(o.t / T.feltStep) * T.feltStep), R = WC.rainInside(at, K.leantoOpenings(o, 'leanto'));
+    const on = (sleep) => { s.sleep = sleep; return K.rainOn(o, s); };
+    const ground = on({ place: 'ground', slot: 'ground' }), lean = on({ place: 'leanto', slot: 'leanto' }), bed = on({ place: 'bed', slot: 'cabin' }), hut = on({ place: 'hut' }), awake = on(null);
+    // the rain's chill in a lean-to is by the same share
+    // (a cold edge far above the night, so the degrees past it read the chill and are not clamped to 0)
+    const keepTol = D.FOUNDERS[2].tol; D.FOUNDERS[2].tol = { cold: 45, hot: 60, note: null };
+    s.sleep = { place: 'leanto', slot: 'leanto' }; let felt, byKit;
+    try { felt = K.sleepPast(o, s); byKit = WC.pastTolerance(WC.feltUnder(at, 'leanto', { rain: R.share }), K.toleranceOf(o, s)); } finally { D.FOUNDERS[2].tol = keepTol; }
+    // the wind at the lean-to's back: none in (the same hour, turned round)
+    const back = WC.rainInside({ ...at, windFromDeg: (K.leantoOpenings(o, 'leanto')[0].facingDeg + 180) % 360 }, K.leantoOpenings(o, 'leanto')).mmH;
+    const wd = [K.wetDeg(0), K.wetDeg(WC.RAIN_WETS / 2), K.wetDeg(1), K.wetDeg(100)];
+    check('the rain on a sleeper: on the ground all of it, in a lean-to the kit\'s rainInside through its openings (none with the wind at its back), in a bed or a hut or awake none; its chill in the lean-to by the same share; it rests as ' + T.wetDegPerMm + ' degrees a mm an hour (none under what wets, at most ' + T.wetDegMax + ')',
+      t != null && ground === at.rainMmH && lean === R.mmH && lean > 0 && lean < ground && bed === 0 && hut === 0 && awake === 0 && back === 0 && felt.cold === byKit.cold && felt.hot === byKit.hot
+      && wd[0] === 0 && wd[1] === 0 && wd[2] === T.wetDegPerMm && wd[3] === T.wetDegMax, JSON.stringify({ t, ground, lean, back, wd }));
+    // played: the same rainy night in the lean-to, rained on and (the openings turned away) not: less energy, the wet sums kept
+    const play = (dry) => {
+      const o2 = S.createSim(5); o2.t = (t ?? 0) - 1 * HR;
+      const q = o2.settlers[2]; q.m.energy = 30; q.m.hunger = q.m.thirst = q.m.bladder = q.m.bowel = 100;
+      q.sleep = { place: 'leanto', slot: 'leanto', start: o2.t, cold: 0, hot: 0, hrs: 0 }; q.act = 'sleep';
+      const keep = T.wetDegPerMm; if (dry) T.wetDegPerMm = 0;
+      let expH = 0;   // the steps it rained on them at what wets
+      try { for (let i = 0; i < 12; i++) { if (K.rainOn(o2, q) >= WC.RAIN_WETS) expH += 600 / HR; S.drain(o2, q, 600); o2.t += 600; } } finally { T.wetDegPerMm = keep; }
+      return { e: q.m.energy, wet: q.sleep.wet || 0, wetH: q.sleep.wetH || 0, expH };
+    };
+    const wet = play(false), dry = play(true);
+    check('played: two hours asleep in a lean-to the rain blows into rest less than the same hours with the rain costing nothing, and the sleep keeps the rain as degree-hours and hours rained on', wet.e < dry.e - 0.2 && wet.wetH > 0.5 && Math.abs(wet.wetH - wet.expH) < 1e-9 && wet.wet > 0 && dry.wetH === 0, JSON.stringify({ wet, dry }));
+  }
+  // a wet night: always complained of (the CD: "Each night this happens they complain on those mornings"), with its
+  // hours; a short wetting judged for heat and cold as before; the words; the leader's note; the problems
+  {
+    const o = S.createSim(5), s = o.settlers[2], L = o.settlers[0];
+    const wake = (who, wetH, slot = 'leanto', deg = 0) => {
+      delete who.gripe; who.night = null;
+      who.sleep = { place: slot === 'pond' ? 'ground' : 'leanto', slot, start: o.t - 8 * HR, cold: 0, hot: deg * 8, hrs: 8, wet: wetH * 3, wetH };
+      S.FX.wake(o, who, { until: 'rested' });
+      return who.gripe;
+    };
+    let all = true; for (let i = 0; i < 100; i++) { o.t += 61; const g = wake(s, 2); all = all && g && g.k === 'wet' && g.side === 'wet' && g.at === 'leanto' && g.deg === 2; }
+    let short = 0; for (let i = 0; i < 100; i++) { o.t += 61; if (wake(s, T.wetNightH / 2)) short++; }
+    const night = (o.t += 61, wake(s, 3), s.night);
+    check('a night rained on ' + T.wetNightH + ' h or more is always complained of, as wet, where, and how many hours; a shorter wetting is not; the night keeps its rain for the day after (mood aims lower by it too)',
+      all && short === 0 && night.wetH === 3 && Math.abs(night.wet - 3 * 3 / 8) < 1e-9 && K.badNightMood(o, s) === Math.min(T.badNightMoodMax, T.badNightMoodPerDeg * night.wet), JSON.stringify({ all, short, night }));
+    // said to the leader: the words; the leader's own noted; the problems with the hours
+    o.t += 61; wake(s, 2.5); s.x = L.x + 1; s.z = L.z; s.act = L.act = 'idle';
+    const before = o.events.length; S.social(o); const said = o.events.slice(before).some((e) => e.type === 'gripe' && /nights are wet in the lean-tos/.test(e.text)) && o.bubbles.some((x) => /Rain blew into the lean-to all night/.test(x.text));
+    o.t += 61; wake(L, 1.5);
+    const noted = o.events.some((e) => e.type === 'gripe' && /noted a night wet in the lean-tos/.test(e.text));
+    const P = K.problemsOf(o), w = P.find((p) => p.k === 'wet');
+    check('…said to the leader in passing ("Rain blew into the lean-to all night"), the leader\'s own noted; on the problems as "Nights wet in the lean-tos", the most hours rained on given', said && noted && w && w.label === 'Nights wet in the lean-tos' && w.worstText === 'rained on up to 2.5 h' && w.who.includes(s.id) && w.who.includes(L.id),
+      JSON.stringify({ said, noted, w, lines: o.bubbles.slice(-3) }));
+  }
   // saves: the complaints, the nights and the sleep's sums go with a save; a bad one is refused; an old one plays on
   {
     const o = S.createSim(5); S.runFor(o, 3 * 86400 + 2 * HR);   // 02:00, asleep
     o.settlers[2].gripe = { k: 'night', side: 'hot', at: 'leanto', deg: 2, t: o.t };
+    o.settlers[1].gripe = { k: 'wet', side: 'wet', at: 'leanto', deg: 1.5, t: o.t };
     o.gripes.push({ t: o.t, sid: 1, k: 'night', side: 'cold', at: 'pond', deg: 1.5 });
     const sleeping = o.settlers.filter((q) => q.sleep && q.sleep.hrs > 0).length;
     const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
@@ -3520,6 +3594,9 @@ section('comfort', async () => {
       refused((x) => { x.settlers[1].gripe = { k: 'night', side: 'hot', at: 'attic', deg: 1, t: 0 }; }),
       refused((x) => { x.settlers[1].night = { t: 0, cold: 0, hot: 'x', side: 'hot', deg: 1 }; }),
       refused((x) => { x.settlers[1].sleep = { place: 'leanto', hot: -1 }; }),
+      refused((x) => { x.settlers[1].sleep = { place: 'leanto', wetH: NaN }; }),
+      refused((x) => { x.settlers[1].night = { t: 0, cold: 0, hot: 0, side: null, deg: 0, wet: -1 }; }),
+      refused((x) => { x.gripes = [{ t: 0, sid: 1, k: 'wet', side: 'cold', at: 'leanto', deg: 1 }]; }),
       refused((x) => { x.gripes = 'none'; }),
     ];
     const old = snap(); delete old.gripes; for (const q of old.settlers) { delete q.gripe; delete q.night; if (q.sleep) { delete q.sleep.cold; delete q.sleep.hot; delete q.sleep.hrs; } }

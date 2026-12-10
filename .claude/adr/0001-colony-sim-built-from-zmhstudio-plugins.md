@@ -138,6 +138,13 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   lessons went into the skills: the kit's cabin always had open eaves (a comfort model treating it as
   sealed walls was wrong about it), and on a hot night only the breeze on a sleeper cools, so no vent
   makes a cabin cooler than a lean-to.
+  Wet nights (W3b-1, 2026-12-10) went upstream into zmh-weather (zmhstudio 944ae0b): the wind's direction
+  (a belt per latitude, turned day by day on a stream of its own, so no other number moved and
+  `WEATHER_VERSION` stayed 1) and `rainInside`, the rain on a sleeping floor through openings that face the
+  wind. Colony Sim's `comfort.js` only says which way each lean-to's openings face on its island's compass
+  and how high and deep they are (`structures.js leantoShape`, the builder's own numbers), and what a night
+  rained on costs and whether it is said. The lesson that a shelter's facing is the host's most important
+  input went into the skill.
 
 ## Future considerations
 

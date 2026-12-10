@@ -169,14 +169,19 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   // (CD, 2026-11-27). In daylight from 900 m out and up, nothing on screen is near-black.
   const band = await sky((T) => {
     const out = {};
-    for (const [name, t, pitch] of [['noon', 12 * 3600, 0.5], ['17:30', 17.5 * 3600, 0.3]]) {
+    // late afternoon is the minute the sun is 15 deg up on this island, not 17:30: the suite plays a random island,
+    // and at 30 S in July the sun has set by 17:30 (a run went red on one, 2026-12-10)
+    let lo = 12 * 3600, hi = 20 * 3600;
+    for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (T.draw(mid, {}).light.sun.altDeg > 15) lo = mid; else hi = mid; }
+    out.lateH = +(lo / 3600).toFixed(2); out.lat = window.__CS.G.sim.place.latDeg;
+    for (const [name, t, pitch] of [['noon', 12 * 3600, 0.5], ['late', Math.round(lo), 0.3]]) {
       T.draw(t, { dist: 900, pitch }); const im = T.px(); let n = 0;
       for (let i = 0; i < im.data.length; i += 4) if (T.lum(im.data, i) < 12) n++;
       out[name] = n;
     }
     return out;
   });
-  check('the sea reaches the sky (no near-black pixels from high up in daylight)', !band.err && band.noon === 0 && band['17:30'] === 0, JSON.stringify(band), true);
+  check('the sea reaches the sky (no near-black pixels from high up in daylight, at noon and with the sun 15 deg up in the afternoon)', !band.err && band.noon === 0 && band.late === 0, JSON.stringify(band), true);
 
   // 6. the star data's BSD-3 notice travels with the data, not on the play screen (CD, 2026-12-05: the
   // ⓘ panel's "(c) 2015 Olaf Frohn" read as a claim on the whole game). The panel names the sources

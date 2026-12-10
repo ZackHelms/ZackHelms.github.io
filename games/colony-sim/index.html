@@ -85,7 +85,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 21:29 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 23:43 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -121,7 +121,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, feltUnder, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complains, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4092,6 +4092,13 @@ const r = logR;
 const top = (k) => 2 * r(k);
 const sL = STONES.sL.size[1], sM = STONES.sM.size[1], sS = STONES.sS.size[1];
 
+// A lean-to's shape for the weather (comfort.js leantoOpenings), from the builder's own numbers below: its
+// width, the height under the beam at its open front, and how far behind the front the rafters meet the ground
+leantoShape = function leantoShape(bays) {
+  const w = bays * 8 * FT - 0.1, by = 5 * FT - 0.12 + r('M8'), ry = by + r('M8') + r('S8');
+  return { w, under: by - r('M8'), run: Math.sqrt(logLen('S8') ** 2 - ry ** 2) };
+}
+
 // A lean-to `w` wide: front posts (M5, 1.4 m above ground), a beam on them, rafters falling to the
 // ground behind (S8), purlins of sticks across them, palm thatch. Sleeps two per 8 ft bay.
 function leanto(bays) {
@@ -4661,7 +4668,7 @@ swell = (x, z, t) => 0.05 * Math.sin(x * 0.11 + t * 0.9) * Math.cos(z * 0.13 + t
 /* ===== weather-stations.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -4767,7 +4774,7 @@ STATIONS = [
 /* ===== weather.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -4785,6 +4792,10 @@ STATIONS = [
 // exponential fall to the next sunrise (in the spirit of Parton & Logan 1981), the humidity from the
 // day's dew point (blended into the next day's), a wind with a sea breeze in the afternoon, and a felt temperature by
 // the Australian Bureau of Meteorology's apparent temperature (Steadman 1994, shade, no sun).
+// The wind's direction (added 2026-12-10; every other number as before): the prevailing wind of the
+// latitude's belt (the trades from the east-north-east in the north and the east-south-east in the south,
+// the westerlies beyond, the two blended across the subtropical ridge, where the wind is most variable),
+// turned each day by an AR(1) anomaly drawn from a stream of its own, so no other draw moves.
 //
 // Deterministic: no Math.random, no clock. Days are generated in order and kept; each day draws from its
 // own stream (hash of the seed and the day), so a rejection loop in one day never moves another.
@@ -4795,7 +4806,8 @@ STATIONS = [
 // Assumed, not decided (the model's own numbers; each is a named constant below): the kernel width, the
 // wet-day persistence, the rain amounts' gamma shape, the anomalies' size, memory and correlation, the
 // wet-day shifts, the cloud and wind ranges, the hour of the highest temperature, the night's cooling,
-// and the conversion of a rain-day count under 1 mm to one at 1 mm.
+// and the conversion of a rain-day count under 1 mm to one at 1 mm; the wind's belts, its turning and the
+// turning's memory.
 
 
 WEATHER_VERSION = 1;
@@ -4813,6 +4825,12 @@ WET_WARM = 0.4;          // a wet night's lowest is this much above a dry night'
 PEAK_H = 14;             // the hour of the day's highest (local solar time)
 NIGHT_K = 3;             // the night's cooling: the fall from the highest is exp(-K x) shaped
 WIND_MS = [6, 7];        // a typical day's wind (m/s) in the trades (|lat| <= 25) and beyond 35
+// the compass direction the wind blows from (deg, 0 north, 90 east) in the trades and in the westerlies,
+// for the north; the south's is the mirror (180 - it). Between 25 and 35 degrees the two are blended.
+WIND_FROM = [60, 240];
+WIND_TURN_SD = [25, 60, 90]; // sd of the day's turn from it (deg): trades, westerlies, the ridge between
+WIND_TURN_RHO = 0.7;         // day-to-day memory of the turn
+WIND_EQ_DEG = 5;             // the trades from due east at the equator, their belt's direction from here
 
 const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -4940,7 +4958,16 @@ createWeather = function createWeather({ seed, latDeg, start }) {
   if (!start || !Number.isInteger(start.y) || !Number.isInteger(start.m) || !Number.isInteger(start.d)) throw new TypeError('start must be { y, m, d }');
   return { version: WEATHER_VERSION, seed, latDeg, start: { y: start.y, m: start.m, d: start.d }, clim: climateAt(latDeg), days: [], st: null };
 }
-const SALT = 0x5eed1e57;
+const SALT = 0x5eed1e57, DIR_SALT = 0x77d1e0f5;
+const DEG = Math.PI / 180, norm360 = (a) => ((a % 360) + 360) % 360;
+// The prevailing wind's direction at a latitude (deg from) and the sd of a day's turn from it
+prevailingWind = function prevailingWind(latDeg) {
+  const al = Math.abs(latDeg), wb = clamp((al - 25) / 10, 0, 1), m = (a) => (latDeg < 0 ? 180 - a : a);
+  // the trades turn through east across the equator (within WIND_EQ_DEG of it), not in a jump
+  const a = 90 + (WIND_FROM[0] - 90) * clamp(latDeg / WIND_EQ_DEG, -1, 1), b = m(WIND_FROM[1]), x = (1 - wb) * Math.sin(a * DEG) + wb * Math.sin(b * DEG), y = (1 - wb) * Math.cos(a * DEG) + wb * Math.cos(b * DEG);
+  const ridge = 1 - Math.abs(2 * wb - 1), sd = (1 - wb) * WIND_TURN_SD[0] + wb * WIND_TURN_SD[1] + ridge * (WIND_TURN_SD[2] - Math.max(WIND_TURN_SD[0], WIND_TURN_SD[1]));
+  return { fromDeg: norm360(Math.atan2(x, y) / DEG), sd };
+}
 function genDay(w, i) {
   const L = w.latDeg, al = Math.abs(L), date = dateOf(w.start, i), nm = normalsOn(w.clim, date.doy);
   const p = w.st || { wet: false, a1: 0, a2: 0 };
@@ -4961,11 +4988,12 @@ function genDay(w, i) {
   const tMean = (tMax + tMin) / 2, dewC = dewPoint(tMean, rhMean);
   const sun = dayLength(L, date.doy);
   const hours = wet ? clamp(1 + rainMm / 5, 1, 14) : 0, from = uStart * 24;
-  w.st = { wet, a1, a2 };
+  const pw = prevailingWind(L), turn = WIND_TURN_RHO * (p.turn || 0) + Math.sqrt(1 - WIND_TURN_RHO * WIND_TURN_RHO) * stream(hash32(w.seed ^ DIR_SALT, i)).n();
+  w.st = { wet, a1, a2, turn };
   return {
     i, date: { y: date.y, m: date.m, d: date.d }, doy: date.doy, season: seasonOf(L, date.m, nm.rainShare),
     tMax, tMin, wet, rainMm, rain: wet ? { from, to: from + hours, mmPerH: rainMm / hours } : null,
-    cloud, windMs, rhMean, dewC, sunrise: sun.sunrise, sunset: sun.sunset, normal: nm,
+    cloud, windMs, windFromDeg: norm360(pw.fromDeg + pw.sd * turn), rhMean, dewC, sunrise: sun.sunrise, sunset: sun.sunset, normal: nm,
   };
 }
 // The weather of day `i` (0 = the start date): days are made in order and kept.
@@ -5015,10 +5043,17 @@ function across(w, i, h, k) {
   const P = i > 0 ? weatherDay(w, i - 1) : D;
   return P[k] + (D[k] - P[k]) * (h + 12) / 24;
 }
+// The direction the wind blows from on day i at hour h (deg, 0 north, 90 east): each day's at noon, turned
+// the shorter way into the next day's
+windFromAt = function windFromAt(w, i, h) {
+  const [a, b, f] = h >= 12 ? [weatherDay(w, i), weatherDay(w, i + 1), (h - 12) / 24] : [i > 0 ? weatherDay(w, i - 1) : weatherDay(w, i), weatherDay(w, i), (h + 12) / 24];
+  const d = ((b.windFromDeg - a.windFromDeg + 540) % 360) - 180;
+  return norm360(a.windFromDeg + d * f);
+}
 weatherAt = function weatherAt(w, i, h, sun) {
   const D = weatherDay(w, i), tC = temperatureAt(w, i, h, sun);
   const rh = humidityAt(tC, across(w, i, h, 'dewC')), windMs = across(w, i, h, 'windMs') * (1 + 0.25 * Math.cos(2 * Math.PI * (h - PEAK_H) / 24));
-  return { tC, rh, windMs, feelsC: feelsLike(tC, rh, windMs), rainMmH: rainAt(w, i, h), cloud: D.cloud, day: D };
+  return { tC, rh, windMs, windFromDeg: windFromAt(w, i, h), feelsC: feelsLike(tC, rh, windMs), rainMmH: rainAt(w, i, h), cloud: D.cloud, day: D };
 }
 // A line a person would say about it: "24°C, feels 27°, humid, light rain".
 weatherLine = function weatherLine(at) {
@@ -5031,7 +5066,7 @@ weatherLine = function weatherLine(at) {
 /* ===== weather-comfort.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -5066,12 +5101,21 @@ weatherLine = function weatherLine(at) {
 // keeps each person's running mean (runningMean, once a day) and shifts their tolerance by it
 // (adaptedTolerance), from the climate their tolerance was set in.
 //
+// Rain blows in under a roof through its open sides (rainInside): a raindrop falls at its terminal speed and
+// is carried sideways by the wind, so through an opening that faces into the wind it slants in, reaching
+// h x (the wind across the opening) / (its fall speed) past the opening's top edge, h above the sleeper. The
+// rain that crosses the opening falls on that strip at the rate it falls outside (the flux through the
+// opening, spread over the strip), so the sleeping floor gets the rain times the share of it the strips
+// cover. The host describes the openings (which way each faces, how high, how deep the floor behind it is).
+// feltUnder takes that share in place of a shelter's fixed one.
+//
 // Assumed, not decided (named constants below): the three shelters' wind, rain, warmth and heat; the rain's
 // chill and the rain that wets; 10% a degree; in ROOM, the heat the walls give back at night, the leaks, the
-// breeze's pressure across a room, how much of it reaches a sleeper and a room's warmth; ADAPT's home climate.
+// breeze's pressure across a room, how much of it reaches a sleeper and a room's warmth; ADAPT's home climate;
+// the wind at a sleeper's height (NEAR_GROUND).
 
 
-COMFORT_VERSION = 2;
+COMFORT_VERSION = 3;
 // wind: the share of the wind left under it; rain: the share of the rain that reaches you; warm: degrees it
 // adds when the cold is judged; hot: degrees it adds when the heat is judged
 SHELTERS = Object.freeze({
@@ -5084,14 +5128,48 @@ RAIN_WETS = 0.2;        // mm an hour that wets a person in the open
 COMPLAIN_PER_DEG = 0.1; // the chance to say so, for each degree past the tolerance
 
 // What the hour `at` (weatherAt's) feels like under `shelter` (one of SHELTERS, or one of its names):
-// { cold, hot } in deg C, the felt temperature judged for the cold and for the heat.
-feltUnder = function feltUnder(at, shelter) {
+// { cold, hot } in deg C, the felt temperature judged for the cold and for the heat. `rain`, if given, is the
+// share of the rain that reaches the sleeper (rainInside's share) in place of the shelter's own.
+feltUnder = function feltUnder(at, shelter, { rain } = {}) {
   const S = typeof shelter === 'string' ? SHELTERS[shelter] : shelter;
   if (!S) throw new Error('feltUnder: no shelter ' + shelter);
   const base = feelsLike(at.tC, at.rh, at.windMs * S.wind);
-  const wet = at.rainMmH >= RAIN_WETS ? RAIN_CHILL * S.rain : 0;
+  const wet = at.rainMmH >= RAIN_WETS ? RAIN_CHILL * (rain ?? S.rain) : 0;
   return { cold: base + S.warm - wet, hot: base + S.hot };
 }
+// ---------------------------------------------------------------- rain blown in
+// Sources: the median raindrop's diameter, D50 = 1.3 R^0.232 mm for R mm an hour (Laws & Parsons 1943, as fitted
+// by Best 1950); its terminal speed, 9.65 - 10.3 exp(-0.6 D) m/s (Atlas, Srivastava & Sekhon 1973); the wind at
+// about a metre over open ground, 0.6 of the 10 m wind (the log profile with a 3 cm roughness length). The rain
+// through a vertical opening is the same flux the semi-empirical driving-rain formula gives (ISO 15927-3,
+// 0.222 U R^0.88: 1 / 0.222 is about a drop's fall speed).
+NEAR_GROUND = 0.6;
+// The fall speed of the median raindrop in rain of `mmH` mm an hour (m/s)
+dropSpeed = function dropSpeed(mmH) {
+  const D = 1.3 * Math.pow(Math.max(mmH, 0.01), 0.232);
+  return 9.65 - 10.3 * Math.exp(-0.6 * D);
+}
+// How far the rain at hour `at` slants in past an opening (m): the opening { facingDeg, h } faces facingDeg
+// (compass, the way out of it) with its top edge h above the sleeper; the wind blows from at.windFromDeg
+rainReach = function rainReach(at, { facingDeg, h }) {
+  if (!(at.rainMmH > 0)) return 0;
+  const across = at.windMs * NEAR_GROUND * Math.cos((at.windFromDeg - facingDeg) * Math.PI / 180);
+  return across > 0 ? h * across / dropSpeed(at.rainMmH) : 0;
+}
+// The rain that reaches a sleeping floor under a roof through `openings` ([{ facingDeg, h, d }], d the depth
+// of the floor behind the opening): { share, mmH, reach }, the share of the floor it falls on (the strips
+// behind each opening taken as independent), the rain on the floor (mm an hour, averaged over it) and the
+// longest reach. A shelter with no openings has none.
+rainInside = function rainInside(at, openings) {
+  let dry = 1, reach = 0;
+  for (const o of openings) {
+    const r = rainReach(at, o);
+    reach = Math.max(reach, r); dry *= 1 - Math.min(1, o.d > 0 ? r / o.d : 0);
+  }
+  const share = 1 - dry;
+  return { share, mmH: (at.rainMmH || 0) * share, reach };
+}
+
 // ---------------------------------------------------------------- a room
 // A room's physics. Sources: a sleeper's heat, ASHRAE 55 (sleeping 0.7 met x 58.2 W/m2 x 1.8 m2 = 73 W);
 // the openings' discharge coefficient and the stack and wind flow equations, CIBSE AM10 / ASHRAE Handbook,
@@ -5255,6 +5333,10 @@ TUNE = {
   restCapPerDeg: 2.5, restRatePerDeg: 0.04, restRateFloor: 0.4,
   badNightMoodPerDeg: 1.5, badNightMoodMax: 10, badNightHours: 12,
   gripeDays: 7, gripeKeepDays: 30, feltStep: 600,
+  // rain on a sleeper (item 9a, W3b-1): rests as if wetDegPerMm degrees past their tolerance a millimetre an
+  // hour (at most wetDegMax); a night rained on wetNightH hours or more is complained of; a sleeper lies matH
+  // over the ground. Assumed, not decided: every number
+  wetDegPerMm: 2, wetDegMax: 6, wetNightH: 0.5, matH: 0.25,
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,
@@ -5613,6 +5695,16 @@ LEARNED = {
 // came ashore (zmh-weather's adaptedTolerance, the adaptive comfort model), from ADAPT.home where it is as
 // written. Both derived, never saved: the running mean is a fold over the weather's days from the day they
 // landed (trmOf), so an old save gets it too.
+//
+// Step W3b-1 (2026-12-10): wet nights. The CD, asked what should move the leader to build the shore cabins:
+// "Wet, windy nights" (and better beds, W3b-2), and "The more sleep it costs them the more weight the
+// complaint holds. Each night this happens they complain on those mornings too." The rain that reaches a
+// sleeper is zmh-weather's rainInside through the lean-to's open front and ends (leantoOpenings: which way they
+// face on the island, from the camp's frame, and the lean-to's own shape), all of it on the ground, none in a
+// bed or a hut. While it rains on them (RAIN_WETS or more) the night rests less, as if TUNE.wetDegPerMm degrees
+// past their tolerance a millimetre an hour (at most TUNE.wetDegMax); the rain's chill joins the felt
+// temperature by the same share. A night rained on for TUNE.wetNightH or more is always complained of (the
+// 'wet' row), with how long; a night that is not is judged for heat and cold as before.
 
 
 
@@ -5622,12 +5714,18 @@ LEARNED = {
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
 // the shelter each sleeping place is (TUNE.sleep's places); a bed is in a cabin, judged as its room (feltBed)
 SHELTER_OF = { bed: 'cabin', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
-// the discomforts (one so far: a night too cold or too hot), each side's words, and where it was felt:
-// `at` is a sleep's slot made into a place (whereSlept)
+// the discomforts (a night too cold or too hot; a night rained on), each side's words, how the worst is told
+// and where it was felt: `at` is a sleep's slot made into a place (whereSlept)
 COMFORT = {
   night: {
     sides: { cold: 'too cold', hot: 'too hot' },
     said: { cold: (w) => 'Cold night ' + w + '. I hardly slept.', hot: (w) => 'Too hot to sleep ' + w + ' last night.' },
+    worst: (d) => 'up to ' + Math.round(d) + '° past',
+  },
+  wet: {
+    sides: { wet: 'wet' },
+    said: { wet: (w, at) => (at === 'leanto' ? 'Rain blew into the lean-to all night. Soaked through.' : 'Rained on all night ' + w + '. Soaked through.') },
+    worst: (d) => 'rained on up to ' + (Math.round(d * 10) / 10) + ' h',
   },
 };
 WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond' };
@@ -5671,11 +5769,41 @@ toleranceOf = function toleranceOf(sim, s) {
 // What a shelter feels like now ({ cold, hot }, deg C felt), read every TUNE.feltStep seconds of game time at
 // the step's own start, so it is the same whoever asks first (kept per sim, never saved)
 const kept = new WeakMap();
-feltNow = function feltNow(sim, shelter) {
+function stepNow(sim) {
   const b = Math.floor(sim.t / TUNE.feltStep);
   let k = kept.get(sim);
   if (!k || k.b !== b) { k = { b, at: weatherAtTime(sim, b * TUNE.feltStep), v: {} }; kept.set(sim, k); }
+  return k;
+}
+feltNow = function feltNow(sim, shelter) {
+  const k = stepNow(sim);
   return k.v[shelter] ??= feltUnder(k.at, shelter);
+}
+// The island's compass (render.js SKY_FRAME: +x east, -z north): the bearing of a world direction (deg)
+bearingOf = (dx, dz) => ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
+// A lean-to's openings for the rain ([{ facingDeg, h, d }]): its open front (facing back down the camp's
+// frame, -fwd: the builder's front is at -z, which is -fwd on the island) and its two open ends, each top edge
+// over a sleeper lying TUNE.matH up; an end's height is its triangle's mean. Every lean-to shares the frame.
+leantoOpenings = function leantoOpenings(sim, slot) {
+  const S = leantoShape(slot === 'leanto' ? 2 : 1), f = sim.lay.fwd, r = sim.lay.right, h = S.under - TUNE.matH;
+  return [
+    { facingDeg: bearingOf(-f.x, -f.z), h, d: S.run },
+    { facingDeg: bearingOf(r.x, r.z), h: h / 2, d: S.w },
+    { facingDeg: bearingOf(-r.x, -r.z), h: h / 2, d: S.w },
+  ];
+}
+// The rain on a sleeper now (mm an hour): all of it in the open, through a lean-to's openings, none in a bed or a
+// hut; kept like feltNow
+rainOn = function rainOn(sim, s) {
+  if (!s.sleep) return 0;
+  const sh = SHELTER_OF[s.sleep.place] || 'open', k = stepNow(sim);
+  if (sh === 'open') return k.at.rainMmH || 0;
+  if (sh !== 'leanto') return 0;
+  return (k.v['rain:' + s.sleep.slot] ??= rainInside(k.at, leantoOpenings(sim, s.sleep.slot))).mmH;
+}
+// How much less a night rests for the rain on the sleeper: as many degrees past their tolerance
+wetDeg = function wetDeg(mmH) {
+  return mmH >= RAIN_WETS ? Math.min(TUNE.wetDegMax, TUNE.wetDegPerMm * mmH) : 0;
 }
 // What a bed feels like now: its cabin as a room (CABIN.room, every cabin the default plan, its eaves open),
 // with however many are asleep in that cabin's beds; kept like feltNow, by the number asleep
@@ -5693,28 +5821,39 @@ feltBed = function feltBed(sim, people) {
 sleepPast = function sleepPast(sim, s) {
   if (!s.sleep) return { cold: 0, hot: 0, side: null, deg: 0 };
   const sh = SHELTER_OF[s.sleep.place] || 'open';
+  if (sh === 'leanto') {
+    // the rain's chill by the share of the floor it reaches (W3b-1), not the kit's fixed share
+    rainOn(sim, s);
+    const k = stepNow(sim), R = k.v['rain:' + s.sleep.slot];
+    return pastTolerance(k.v['leanto:' + s.sleep.slot] ??= feltUnder(k.at, 'leanto', { rain: R.share }), toleranceOf(sim, s));
+  }
   return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees
 restPast = function restPast(rate, cap, deg) {
   return [rate * Math.max(TUNE.restRateFloor, 1 - TUNE.restRatePerDeg * deg), cap - TUNE.restCapPerDeg * deg];
 }
-// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, at }, the average
-// degrees past on each side over the hours asleep
+// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, wet, wetH, at }, the
+// average degrees past on each side over the hours asleep, the rain's as degrees (wet) and the hours rained on
 nightOf = function nightOf(sim, sl) {
   const h = sl && sl.hrs > 0 ? sl.hrs : 0, cold = h ? sl.cold / h : 0, hot = h ? sl.hot / h : 0;
-  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), at: whereSlept(sl) };
+  const wet = h && sl.wet ? sl.wet / h : 0, wetH = (sl && sl.wetH) || 0;
+  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), wet, wetH, at: whereSlept(sl) };
 }
-// Whether this night is complained of: the chance in proportion to how far past it was, drawn from the seed,
-// the settler and the hour they woke
-complains = function complains(sim, s, night) {
-  return night.deg > 0 && night.at != null && seedDraw(sim.seed, s.id, Math.floor(sim.t / 60)) < complaintChance(night.deg);
+// What this night is complained of, or null: a night rained on for TUNE.wetNightH or more always (the CD:
+// "Each night this happens they complain on those mornings"), with the hours; else heat or cold, the chance in
+// proportion to how far past it was, drawn from the seed, the settler and the hour they woke
+complaintOf = function complaintOf(sim, s, night) {
+  if (night.at == null) return null;
+  if (night.wetH >= TUNE.wetNightH) return { k: 'wet', side: 'wet', at: night.at, deg: night.wetH, t: sim.t };
+  if (night.deg > 0 && seedDraw(sim.seed, s.id, Math.floor(sim.t / 60)) < complaintChance(night.deg)) return { k: 'night', side: night.side, at: night.at, deg: night.deg, t: sim.t };
+  return null;
 }
 // How much lower mood aims the day after a night past it (0 once TUNE.badNightHours have gone)
 badNightMood = function badNightMood(sim, s) {
-  const n = s.night;
-  if (!n || !(n.deg > 0) || sim.t - n.t >= TUNE.badNightHours * 3600) return 0;
-  return Math.min(TUNE.badNightMoodMax, TUNE.badNightMoodPerDeg * n.deg);
+  const n = s.night, d = n ? n.deg + (n.wet || 0) : 0;
+  if (!n || !(d > 0) || sim.t - n.t >= TUNE.badNightHours * 3600) return 0;
+  return Math.min(TUNE.badNightMoodMax, TUNE.badNightMoodPerDeg * d);
 }
 // The leader's problems: what was said to the leader in the last TUNE.gripeDays, by kind, side and place, the most
 // said first: [{ k, side, at, n, who: [ids], worst, label }]
@@ -5724,8 +5863,8 @@ problemsOf = function problemsOf(sim, days = TUNE.gripeDays) {
     if (sim.t - g.t > days * 86400) continue;
     const key = g.k + '|' + g.side + '|' + g.at;
     let p = by.get(key);
-    if (!p) { p = { k: g.k, side: g.side, at: g.at, n: 0, who: [], worst: 0, label: 'Nights ' + COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at] }; by.set(key, p); }
-    p.n++; p.worst = Math.max(p.worst, g.deg); if (!p.who.includes(g.sid)) p.who.push(g.sid);
+    if (!p) { p = { k: g.k, side: g.side, at: g.at, n: 0, who: [], worst: 0, label: 'Nights ' + COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at], worstText: '' }; by.set(key, p); }
+    p.n++; p.worst = Math.max(p.worst, g.deg); p.worstText = COMFORT[g.k].worst(p.worst); if (!p.who.includes(g.sid)) p.who.push(g.sid);
   }
   return [...by.values()].sort((a, b) => b.n - a.n || b.worst - a.worst);
 }
@@ -5735,8 +5874,8 @@ checkComfort = function checkComfort(o, bad) {
   if (o.gripes != null && !(Array.isArray(o.gripes) && o.gripes.every((g) => isG(g) && Number.isInteger(g.sid)))) bad('gripes');
   for (const s of o.settlers) {
     if (s.gripe != null && !isG(s.gripe)) bad('settler gripe');
-    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
-    if (s.sleep && ['cold', 'hot', 'hrs'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
+    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && [s.night.wet, s.night.wetH].every((v) => v == null || (Number.isFinite(v) && v >= 0)) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
+    if (s.sleep && ['cold', 'hot', 'hrs', 'wet', 'wetH'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
   }
 }
 
@@ -8032,16 +8171,19 @@ moodTarget = function moodTarget(sim, s) {
   return clamp(t, 5, 100);
 }
 
-function drain(sim, s, dt) {
+drain = function drain(sim, s, dt) {   // exported for test-sim (a night's rest under the rain)
   const h = dt / HOUR, m = s.m, asleep = s.act === 'sleep' || s.act === 'collapsed';
   const act = s.act, heavy = HEAVY.has(act) || (s.carry && (act === 'walk' || act === 'run')), light = LIGHT.has(act);
   const con = 1 - 0.03 * (s.attrs.CON - 10);
   if (asleep) {
-    // past their tolerance of heat or cold, the night rests less (item 9a, W2: comfort.js); the sums make the
-    // night's average when they wake (FX.wake)
-    const past = sleepPast(sim, s), [rate, cap] = restPast(...TUNE.sleep[s.sleep ? s.sleep.place : 'ground'], past.deg);
+    // past their tolerance of heat or cold, the night rests less (item 9a, W2: comfort.js), and so does rain on
+    // them (W3b-1: as degrees past it, wetDeg); the sums make the night's average when they wake (FX.wake)
+    const past = sleepPast(sim, s), wd = wetDeg(rainOn(sim, s)), [rate, cap] = restPast(...TUNE.sleep[s.sleep ? s.sleep.place : 'ground'], past.deg + wd);
     if (m.energy < cap) m.energy = Math.min(cap, m.energy + rate * h);
-    if (s.sleep) { s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h; }
+    if (s.sleep) {
+      s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h;
+      if (wd > 0) { s.sleep.wet = (s.sleep.wet || 0) + wd * h; s.sleep.wetH = (s.sleep.wetH || 0) + h; }
+    }
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
   m.thirst -= (asleep ? TUNE.thirstSleep : TUNE.thirstAwake * (heavy ? TUNE.thirstHeavy : 1)) * h;
@@ -8664,11 +8806,9 @@ FX = {
     // rest tell the leader when they are near (social)
     if (sl && st && st.until === 'rested') {
       const n = nightOf(sim, sl);
-      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg };
-      if (complains(sim, s, n)) {
-        const g = { k: 'night', side: n.side, at: n.at, deg: n.deg, t: sim.t };
-        if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g;
-      }
+      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg, wet: n.wet, wetH: n.wetH };
+      const g = complaintOf(sim, s, n);
+      if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
@@ -9234,7 +9374,7 @@ function heardGripe(sim, s, lead, g) {
   while (sim.gripes.length && sim.t - sim.gripes[0].t > TUNE.gripeKeepDays * DAY) sim.gripes.shift();
   const what = COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at];
   if (s === lead) { event(sim, s, 'gripe', s.name + ' noted a night ' + what + '.'); return; }
-  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at]), 'say');
+  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at], g.at), 'say');
   event(sim, s, 'gripe', s.name + ' told ' + lead.name + ' the nights are ' + what + '.');
 }
 const ASLEEP = new Set(['sleep', 'collapsed']);
@@ -23899,7 +24039,7 @@ makeUI = function makeUI(api) {
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
     // the leader's problems (item 9a, W2): the complaints said to the leader this week, by what and where
-    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · up to ${Math.round(p.worst)}° past</span></li>`).join('') + '</ul>' : '';
+    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · ${esc(p.worstText)}</span></li>`).join('') + '</ul>' : '';
     part('problems', ph, $('#problems'), ph);
   }
 
@@ -23939,7 +24079,8 @@ makeUI = function makeUI(api) {
     const friends = Object.entries(s.rel).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${esc(sim.settlers[id].name)} ${Math.round(v)}`).join(' · ');
     const logs = s.log.slice(-6).reverse().map((l) => { const c = clockOf({ t: l.t }); return `<div>D${c.day} ${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')} ${esc(l.text)}</div>`; }).join('');
     // the last night against their tolerance (item 9a, W2)
-    const N = s.night, nightTxt = !N ? '' : N.deg > 0.05 ? `<div class="log">Last night: ${Math.round(N.deg * 10) / 10}° ${N.side === 'cold' ? 'too cold' : 'too hot'}${s.gripe ? ' · means to tell ' + esc((sim.settlers.find((o) => o.role === 'leader') || s).name) : ''}</div>` : '<div class="log">Last night: comfortable</div>';
+    const N = s.night, wetTxt = N && N.wetH > 0 ? `rained on ${Math.round(N.wetH * 10) / 10} h` : '';
+    const nightTxt = !N ? '' : N.deg > 0.05 || wetTxt ? `<div class="log">Last night: ${[N.deg > 0.05 ? `${Math.round(N.deg * 10) / 10}° ${N.side === 'cold' ? 'too cold' : 'too hot'}` : '', wetTxt].filter(Boolean).join(', ')}${s.gripe ? ' · means to tell ' + esc((sim.settlers.find((o) => o.role === 'leader') || s).name) : ''}</div>` : '<div class="log">Last night: comfortable</div>';
     const mindSig = lessons + friends.replace(/\d+/g, (n) => Math.round(n / 5)) + logs + nightTxt;
     part('sMind', mindSig, $('#s-mind'), `${nightTxt}<h3>Lessons learned</h3><ul>${lessons}</ul><h3>Friends</h3><div class="tags">${friends}</div><h3>Recently</h3><div class="log">${logs || '—'}</div>`);
   }

@@ -13,18 +13,17 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, step W3b: the leader's guidebook and the shore cabins** (`/colony-testbed`; see
-  § Colony Sim item 9a, the CD's W3 brief and answers of 2026-12-10, and `.claude/colony-sim.md` § The
-  cabin as a room, and getting used to it). W3a (the cabin's windows, shutters, ridge vent and eaves in
-  zmh-materials; a night in a room and acclimatization in zmh-weather) shipped 2026-12-10. Next: the
-  leader reads the problems against a guidebook of ideas, consults the settler whose role fits (the
-  architect for a cabin: "the cabins are too hot, what could we do?") in conversation, and the shore
-  cabins are designed from the complaints (cooling fixes for heat, walls for cold, wind and rain) and
-  built. **Ask the CD first**: with acclimatization the heat complaints stop within a week or two on
-  every island measured, and no vented cabin is cooler than a lean-to (the breeze on a sleeper is what
-  cools), so what moves the leader to build the shore cabins (rain and wind, cold nights at higher
-  latitudes, the beds that sleep better than the ground, the newcomers' first weeks), and how many
-  complaints in how many days.
+- [colony-sim] **Item 9a, step W3b-2: the morning scrum, the leader's guidebook and the votes**
+  (`/colony-testbed`; see § Colony Sim item 9a, the CD's W3b answers of 2026-12-10, and `.claude/colony-sim.md`
+  § Wet nights). W3b-1 (the wind's direction and rain blown into the lean-tos in zmh-weather; wet nights in
+  Colony Sim, always complained of) shipped 2026-12-10. Next: a daily scrum of the island's leadership (the four
+  founders and any newcomer whose trade none of them covers) after waking, eating and the bathroom, where the
+  problems are discussed and plans and tasks ironed out; the leader's guidebook (problems to ideas, and whose
+  trade to ask; "better beds" among its ideas); the complaints as votes that place a task at the bottom of the
+  list and move it up, weighted by how much sleep each cost, a want (comfort) worth less than a need (harm),
+  and every past-tolerance night complained of that morning (the CD's rule, which replaces W2's chance); tasks
+  reprioritized and adjusted by the colony's state. Built with the CD's answers in hand; ask only if a call is
+  unclear.
 
 ## Needs Zack
 
@@ -706,7 +705,26 @@ and every call made for them: `.claude/colony-sim.md`.
            `.claude/colony-sim.md` § The cabin as a room, and getting used to it. Found: no vent makes a
            cabin cooler than a lean-to, and acclimatized settlers stop complaining of hot nights.
          - W3b. **The leader's guidebook, consulting the architect, the shore cabins designed from the
-           complaints and built.**
+           complaints and built.** The CD's answers (2026-12-10), asked what moves the leader to build them
+           now that settlers acclimatize and no cabin sleeps cooler than a lean-to: **wet, windy nights** and
+           **better beds**. How many complaints: "Leader should prioritize the task list appropriately. The
+           first complaint that can be solved via cabin is like one vote in favor of that as a task at the
+           bottom of the list if it is just a comfort increase. If the issue is harming the settler the vote
+           carries more weight (ie cabin is potentially a "need" not just a "want"). The tasks must be
+           prioritized and potentially adjusted (like adding windows to a cabin) based on colony status
+           overall." Consulting: "Talk when they next meet, plus a daily scrum meeting for the island
+           leadership (original 4 and any other specialists not covered by orig 4) where issues are discussed
+           and plans/tasks are ironed out (similar to an agile dev team scrum). Meet in the morning after
+           sunrise or after standard "wake up/eat/bathroom" routine." The CD is open to longer days (up to 24 h)
+           if travel and needs run into logistics. Then: three steps; the scrum is the four founders and any
+           newcomer whose trade they do not cover; a need or a want: "Both. The more sleep it costs them the
+           more weight the complaint holds. Each night this happens they complain on those mornings too."
+           - [x] W3b-1. **Wet nights** (shipped 2026-12-10; zmhstudio 944ae0b): zmh-weather's wind direction
+             and rain blown in under a roof; in Colony Sim the rain that reaches a sleeper (the lean-tos'
+             open front and ends, on the island's compass), resting less for it, and a night rained on always
+             complained of. `.claude/colony-sim.md` § Wet nights.
+           - W3b-2. **The morning scrum, the guidebook and the votes** (see the Now entry).
+           - W3b-3. **The shore cabins designed at the scrum and built.**
          - W3c. **Sleeping in them**, with the windows opened and shut as needed.
          - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight

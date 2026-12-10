@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 944ae0b (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */

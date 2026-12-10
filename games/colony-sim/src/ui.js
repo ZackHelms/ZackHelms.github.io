@@ -97,7 +97,7 @@ export function makeUI(api) {
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
     // the leader's problems (item 9a, W2): the complaints said to the leader this week, by what and where
-    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · up to ${Math.round(p.worst)}° past</span></li>`).join('') + '</ul>' : '';
+    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · ${esc(p.worstText)}</span></li>`).join('') + '</ul>' : '';
     part('problems', ph, $('#problems'), ph);
   }
 
@@ -137,7 +137,8 @@ export function makeUI(api) {
     const friends = Object.entries(s.rel).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${esc(sim.settlers[id].name)} ${Math.round(v)}`).join(' · ');
     const logs = s.log.slice(-6).reverse().map((l) => { const c = clockOf({ t: l.t }); return `<div>D${c.day} ${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')} ${esc(l.text)}</div>`; }).join('');
     // the last night against their tolerance (item 9a, W2)
-    const N = s.night, nightTxt = !N ? '' : N.deg > 0.05 ? `<div class="log">Last night: ${Math.round(N.deg * 10) / 10}° ${N.side === 'cold' ? 'too cold' : 'too hot'}${s.gripe ? ' · means to tell ' + esc((sim.settlers.find((o) => o.role === 'leader') || s).name) : ''}</div>` : '<div class="log">Last night: comfortable</div>';
+    const N = s.night, wetTxt = N && N.wetH > 0 ? `rained on ${Math.round(N.wetH * 10) / 10} h` : '';
+    const nightTxt = !N ? '' : N.deg > 0.05 || wetTxt ? `<div class="log">Last night: ${[N.deg > 0.05 ? `${Math.round(N.deg * 10) / 10}° ${N.side === 'cold' ? 'too cold' : 'too hot'}` : '', wetTxt].filter(Boolean).join(', ')}${s.gripe ? ' · means to tell ' + esc((sim.settlers.find((o) => o.role === 'leader') || s).name) : ''}</div>` : '<div class="log">Last night: comfortable</div>';
     const mindSig = lessons + friends.replace(/\d+/g, (n) => Math.round(n / 5)) + logs + nightTxt;
     part('sMind', mindSig, $('#s-mind'), `${nightTxt}<h3>Lessons learned</h3><ul>${lessons}</ul><h3>Friends</h3><div class="tags">${friends}</div><h3>Recently</h3><div class="log">${logs || '—'}</div>`);
   }
