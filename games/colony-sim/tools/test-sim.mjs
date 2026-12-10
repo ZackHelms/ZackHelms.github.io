@@ -2774,6 +2774,173 @@ section('cabin', async () => {
   }
 });
 
+/* ---------------- beds in the cabin (phase 3, 8c-ii) ---------------- */
+// Sleeping in the cabin by the pond: each bed set on the highest ground under its legs, a place in the aisle
+// to get in from, a free bed taken first come (sim.js cabinOf, brain.js freeBed), the way in and out by the
+// door (sim.js cabinRoute), zmh-anim's bed-in / sleep-bed / bed-out, and out of bed first whatever calls them.
+section('beds', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), A = await import('../src/anim-moves.js'), R = await import('../src/rig.js'), T = D.TUNE, DAY = 86400;
+  const C = ST.CABIN;
+  const camp = (seed) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * DAY });
+    o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 21 * 3600; o.water = T.caskL;
+    o.goals = []; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.showersOffered = o.stallBucketsOffered = o.cabinOffered = o.t;
+    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 }; o.pondCampOffered = o.t;
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    return o;
+  };
+  const done = (o, type, at) => { const B = D.BUILDINGS[type]; o.sites.push({ id: o.nextId++, type, goal: type === 'pondfire' ? 'pondcamp' : type, x: at.x, z: at.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+  const withCabin = (seed) => { const o = camp(seed); done(o, 'pondfire', o.lay.pondCamp.fire); done(o, 'pondcabin', o.lay.pondCabin); return o; };
+  const local = (o, q) => { const c = o.lay.pondCabin, dx = q.x - c.x, dz = q.z - c.z; return [dx * o.lay.right.x + dz * o.lay.right.z, dx * o.lay.fwd.x + dz * o.lay.fwd.z]; };
+  // each bed on the highest ground under its legs, its top over the aisle floor made for every settler's height;
+  // where a sleeper stands to get in in the aisle beside it, facing the bed's head, the bed on the side bed-in is told
+  const SEEDS = [];
+  {
+    const bad = []; let beds = 0, lo = Infinity, hi = -Infinity;
+    const heights = [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => (f.look && f.look.height) || 1);
+    for (let seed = 1; seed <= 40; seed++) {
+      const o = S.createSim(seed), c = o.lay.pondCabin; if (!c) continue;
+      if (SEEDS.length < 6) SEEDS.push(seed);
+      c.beds.forEach((b, i) => {
+        beds++;
+        const P = C.beds[i], hx = P.w / 2 - 0.05, hz = P.d / 2 - 0.05;
+        for (const [u, v] of [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]]) { const q = { x: c.x + o.lay.right.x * (P.x + u) + o.lay.fwd.x * (P.z + v), z: c.z + o.lay.right.z * (P.x + u) + o.lay.fwd.z * (P.z + v) }; if (I.heightAt(o.isl, q.x, q.z) > b.gy + 1e-9) bad.push(seed + ': bed ' + i + ' has a leg in the ground'); }
+        const [sx, sz] = local(o, b.stand), d = b.top - b.stand.y;
+        lo = Math.min(lo, d); hi = Math.max(hi, d);
+        if (!(Math.abs(sx) < C.aisle.x1 - 0.1 && sz > C.inside.z0 && sz < C.inside.z1)) bad.push(seed + ': bed ' + i + ' is got into from outside the aisle');
+        // the bed's middle on the figure's right for side 1 (the figure faces fwd, its right is (-fwd.z, fwd.x))
+        const r = (b.x - b.stand.x) * -o.lay.fwd.z + (b.z - b.stand.z) * o.lay.fwd.x;
+        if (Math.sign(r) !== b.side || Math.abs(Math.abs(r) - (P.w / 2 + A.BED.edge)) > 1e-6) bad.push(seed + ': bed ' + i + ' on side ' + b.side + ' but ' + r.toFixed(2) + ' m to the right');
+        if (Math.abs(Math.atan2(Math.sin(b.yaw - Math.atan2(o.lay.fwd.z, o.lay.fwd.x)), Math.cos(b.yaw - Math.atan2(o.lay.fwd.z, o.lay.fwd.x)))) > 1e-9) bad.push(seed + ': bed ' + i + ' not faced toward its head');
+        for (const sc of heights) if (!(d / sc >= A.BED.fit[0] && d / sc <= A.BED.fit[1])) bad.push(seed + ': bed ' + i + ' ' + d.toFixed(2) + ' m over the aisle, out of bed-in\'s ' + A.BED.fit + ' for a settler ' + sc + ' tall');
+      });
+    }
+    check('each of the cabin\'s ' + beds + ' beds on 40 islands stands on the highest ground under its legs, is got into from the aisle beside it facing its head with the bed on the side bed-in is told, and its top (' + lo.toFixed(2) + '-' + hi.toFixed(2) + ' m over the aisle floor) is a bed bed-in is made for at every settler\'s height', bad.length === 0 && beds > 100, bad.slice(0, 6).join('; '));
+  }
+  const seed = SEEDS[0];
+  // first come: a free bed is taken by a settler lying in it or with a sleep going to it, in hand or in their
+  // plan; their own bed first; none until the cabin is built; none for a settler the bed is not made for
+  {
+    const o = withCabin(seed), [a, b, c, d] = o.settlers, beds = o.lay.pondCabin.beds;
+    const f0 = BR.freeBed(o, a);
+    b.bed = { i: 0, at: { ...beds[0].stand }, yaw: beds[0].yaw, h: { h: 0.45, side: beds[0].side } };
+    const f1 = BR.freeBed(o, a);
+    c.task = { kind: 'sleep', i: 0, steps: [{ do: 'pass', name: 'bed-in', bed: 1 }] };
+    d.plan = [{ kind: 'sleep', steps: [{ do: 'pass', name: 'bed-in', bed: 2 }] }];
+    const f2 = BR.freeBed(o, a), own = BR.freeBed(o, b);
+    const o2 = camp(seed); done(o2, 'pondfire', o2.lay.pondCamp.fire); const none = BR.freeBed(o2, o2.settlers[0]);
+    const o3 = withCabin(seed), tall = o3.settlers[0]; tall.look = { ...tall.look, height: 0.5 }; const toolow = BR.freeBed(o3, tall);
+    check('a free bed is taken first come: not one a settler lies in, nor one a sleep in hand or in a plan goes to; a settler\'s own bed first; none before the cabin is built, nor for a settler no bed is made for', f0 && f0.i === 0 && f1 && f1.i === 1 && f2 && f2.i === 3 && own && own.i === 0 && none === null && toolow === null,
+      JSON.stringify({ f0: f0 && f0.i, f1: f1 && f1.i, f2: f2 && f2.i, own: own && own.i, none, toolow }));
+  }
+  // the sleep: by the door to the aisle, into the bed, asleep on it, out again; rough by the fire with the beds full
+  {
+    const o = withCabin(seed), s = o.settlers[1], P = o.lay.pondCamp;
+    s.x = P.fire.x + 2; s.z = P.fire.z + 1;
+    const T1 = BR.makeTask(o, s, 'sleep', {});
+    const kinds = T1.steps.map((st) => st.do + (st.name ? ':' + st.name : st.act ? ':' + st.act : ''));
+    const sl = T1.steps.find((st) => st.act === 'sleep');
+    for (const q of o.settlers) if (q !== s) q.bed = null;
+    // every bed in someone else's plan (four beds, three others: one has two sleeps planned)
+    const others = o.settlers.filter((q) => q !== s);
+    others.forEach((q) => { q.plan = []; });
+    [0, 1, 2, 3].forEach((k) => others[k % others.length].plan.push({ kind: 'sleep', steps: [{ do: 'pass', name: 'bed-in', bed: k }] }));
+    const T2 = BR.makeTask(o, s, 'sleep', {});
+    check('a settler by the pond fire with the cabin built sleeps in it: by the door to the aisle beside a bed, into it (bed-in), asleep on it (a bed\'s rest), out again (bed-out); with every bed taken, rough by the fire', JSON.stringify(kinds) === JSON.stringify(['go', 'pass:bed-in', 'work:sleep', 'pass:bed-out']) && T1.label === 'Sleep in the cabin' && sl.place === 'bed' && sl.bed && sl.bed.side === T1.steps[1].h.side && T2.steps.length === 2 && T2.steps[1].place === 'ground' && T2.steps[1].slot === 'pond',
+      JSON.stringify({ kinds, label: T1.label, t2: T2.steps.map((x) => x.place) }));
+  }
+  // the way in and out goes by the door: from all round the cabin to a bed's place in the aisle, never through a wall
+  {
+    const bad = []; let n = 0;
+    for (const sd of SEEDS) {
+      const o = withCabin(sd), c = o.lay.pondCabin, hd = C.d / 2, hw = C.w / 2;
+      const inWall = (q) => { const [u, v] = local(o, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05 && !(Math.abs(u) < C.door.w / 2 && v < -hd + 0.6) && !(Math.abs(u) < hw - 0.15 && v > -hd + 0.15 && v < hd - 0.15); };
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * 2 * Math.PI, from = { x: c.x + Math.cos(a) * 9, z: c.z + Math.sin(a) * 9 }, to = c.beds[k % 4].stand;
+        if (!Number.isFinite(o.nav.costAt(from.x, from.z))) continue;
+        for (const [p, q] of [[from, to], [to, from]]) {
+          const path = S.cabinRoute(o, p, q); n++;
+          if (!path) { bad.push(sd + ': no way'); continue; }
+          const pts = [p, ...path];
+          for (let i = 1; i < pts.length; i++) for (let f = 0; f <= 1; f += 0.02) { const m = { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f, z: pts[i - 1].z + (pts[i].z - pts[i - 1].z) * f }; if (inWall(m)) { bad.push(sd + ' ' + k + (p === from ? ' in' : ' out') + ': through a wall'); i = pts.length; break; } }
+        }
+      }
+      if (S.cabinRoute(o, { x: c.x + 20, z: c.z }, { x: c.x - 20, z: c.z }) !== undefined) bad.push(sd + ': a walk past the cabin routed by its door');
+    }
+    check('the way into the cabin to a bed and out again goes by its door, round its corners from beside or behind it, never through a wall (' + n + ' walks on ' + SEEDS.length + ' islands, from all round); a walk past it is not routed at all', bad.length === 0 && n > 60, bad.slice(0, 6).join('; '));
+  }
+  // a night in a bed played through: in by the door, into the bed, the bed's rest, out at dawn; the drawn body
+  // lies on the mat inside the bed, and the root holds still from getting in to lying asleep (no glide)
+  {
+    const o = withCabin(seed), s = o.settlers[2], P = o.lay.pondCamp;
+    for (const q of o.settlers) if (q !== s) { q.x = P.fire.x + 300; q.z = P.fire.z; q.task = null; q.plan = []; }
+    s.x = P.fire.x + 3; s.z = P.fire.z + 1; s.m.energy = 30; s.plan = []; s.task = null;
+    S.assignTask(o, s, 'sleep', { pinned: true });
+    const bedI = s.task.steps[1].bed, B = o.lay.pondCabin.beds[bedI], sc = s.look.height || 1;
+    let rig = null, prev = null, inBed = false, onMat = true, slept = false, out = false, glide = 0, last = null, inside = 0, maxE = 0, snap = null, mid = null;
+    const hw = C.w / 2, hd = C.d / 2;
+    // a wall crossed between two ticks (the walls, less the doorway; the inside and outside are open)
+    const inWall = (q) => { const [u, v] = local(o, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05 && !(Math.abs(u) < C.door.w / 2 && v < -hd + 0.6) && !(Math.abs(u) < hw - 0.15 && v > -hd + 0.15 && v < hd - 0.15); };
+    let walls = 0, was = { x: s.x, z: s.z };
+    for (let i = 0; i < 400000 && !out; i++) {
+      S.step(o);
+      if (!s.pass && !s.bed) { for (let f = 0.05; f <= 1; f += 0.05) if (inWall({ x: was.x + (s.x - was.x) * f, z: was.z + (s.z - was.z) * f })) { walls++; break; } }
+      was = { x: s.x, z: s.z };
+      if (s.bed) inBed = true;
+      const [u, v] = local(o, s); if (Math.abs(u) < hw && v > -hd && v < hd) inside++;
+      if (s.act === 'sleep' && s.bed) {
+        slept = true; maxE = Math.max(maxE, s.m.energy);
+        if (!snap && s.sleep && o.t - s.sleep.start > 3600) { snap = JSON.parse(JSON.stringify(S.snapshot(o))); mid = o.tick; }
+      }
+      if (inBed || s.pass) {
+        const vw = R.viewOf(s, prev, 1, 1, o); if (!rig) rig = R.makeRig(vw, o.isl);
+        R.updateRig(rig, vw, S.TICK / 48, o.isl);
+        if (s.act === 'sleep' && rig.blendT >= 1) {
+          const p = rig.J[0], [pu, pv] = local(o, p), Bp = C.beds[bedI];
+          if (!(Math.abs(pu - Bp.x) < Bp.w / 2 && Math.abs(pv - Bp.z) < Bp.d / 2 && p.y > B.top && p.y < B.top + 0.25 * sc)) onMat = false;
+        }
+        if (last && (s.pass?.name === 'bed-in' || s.act === 'sleep')) glide = Math.max(glide, Math.hypot(rig.x - last.x, rig.z - last.z));
+        last = { x: rig.x, z: rig.z };
+      }
+      if (inBed && !s.bed && !s.pass) out = true;
+      prev = { x: s.x, z: s.z, pass: s.pass && { ...s.pass } };
+    }
+    const atAisle = Math.hypot(s.x - B.stand.x, s.z - B.stand.z) < 0.05;
+    check('a night in a bed played through: in by the door (no wall walked through), into the bed, asleep with a bed\'s rest (energy to ' + maxE.toFixed(0) + '), out again where they got in', inBed && slept && out && inside > 0 && walls === 0 && atAisle && maxE > T.sleep.ground[1] && s.sleep && s.sleep.place === 'bed', JSON.stringify({ inBed, slept, out, inside, walls, atAisle, maxE }));
+    check('…the drawn sleeper lies on the mat inside the bed (sleep-bed), and the root holds still getting in and asleep (' + (glide * 100).toFixed(1) + ' cm a tick at most)', onMat && glide < 0.01, JSON.stringify({ onMat, glide }));
+    let same = false;
+    if (snap) { const r = S.restore(snap); const o2 = S.restore(JSON.parse(JSON.stringify(snap))); S.runFor(r, 2 * 3600); S.runFor(o2, 2 * 3600); same = S.simHash(r) === S.simHash(o2) && r.settlers[2].bed && r.settlers[2].bed.i === bedI; }
+    check('…and a save made asleep in the bed loads still in it and plays on identically', same);
+  }
+  // called away while in bed (a need, a task in its place): out of bed first, the way they got in backwards
+  {
+    const o = withCabin(seed), s = o.settlers[3], B = o.lay.pondCabin.beds[2];
+    s.bed = { i: 2, at: { ...B.stand }, yaw: B.yaw, h: { h: (B.top - B.stand.y) / (s.look.height || 1), side: B.side } };
+    s.x = B.stand.x; s.z = B.stand.z; s.plan = [];
+    s.task = BR.makeTask(o, s, 'drink', {}); s.task.started = o.t;
+    S.step(o);
+    const first = s.pass && s.pass.name;
+    let n = 0; while (s.pass && n++ < 2000) S.step(o);
+    check('a settler in bed called to something else gets out of bed first (bed-out from where they got in), then goes', first === 'bed-out' && !s.bed && !s.pass && Math.hypot(s.x - B.stand.x, s.z - B.stand.z) < 0.05, JSON.stringify({ first, bed: s.bed, n }));
+  }
+  // a bad bed in a save is refused, and a pass made for a bed loads
+  {
+    const o = withCabin(seed), s = o.settlers[0], B = o.lay.pondCabin.beds[0];
+    s.bed = { i: 0, at: { ...B.stand }, yaw: B.yaw, h: { h: 0.45, side: B.side } };
+    const P = A.passPlace('bed-out', B.stand, B.yaw, 1, s.bed.h);
+    s.pass = { name: 'bed-out', at: { ...B.stand }, yaw: B.yaw, sc: 1, h: { ...s.bed.h }, start: P.start, end: P.end, period: P.period, t: 1 };
+    const snap = JSON.parse(JSON.stringify(S.snapshot(o)));
+    let ok = true; try { S.restore(JSON.parse(JSON.stringify(snap))); } catch (e) { ok = false; }
+    const bads = [(q) => { q.settlers[0].bed.i = 7; }, (q) => { q.settlers[0].bed.h.side = 0; }, (q) => { q.settlers[0].bed.at = null; }, (q) => { q.settlers[0].pass.h = { h: 'x', side: 1 }; }, (q) => { q.settlers[0].pass.h.side = 2; }];
+    const leaked = bads.filter((f) => { const q = JSON.parse(JSON.stringify(snap)); f(q); try { S.restore(q); return true; } catch (e) { return false; } });
+    check('a save in a bed, getting out of it, loads; one with a bed that is not one of the cabin\'s, a side that is neither, no place got in at, or a pass made for a bed with no height or a bad side is refused', ok && leaked.length === 0, leaked.length + ' of ' + bads.length + ' loaded');
+  }
+});
+
 /* ---------------- haul ---------------- */
 // Item 8c-i½ (the CD's call, 2026-12-09): a haul interrupted by a need sets its load down where the settler
 // stands and comes back for it (sim.js preempt, setLoadDown); a short last leg is finished first

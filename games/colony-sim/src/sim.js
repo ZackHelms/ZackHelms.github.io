@@ -14,7 +14,7 @@ import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js'
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
 import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
-import { passFor, passCost, passPlace, SWIM } from './anim-moves.js';
+import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -204,7 +204,55 @@ export function cabinOf(isl, pc, sh, fwd, right) {
   }
   if (!best) return null;
   const W = (px, pz) => ({ x: best.x + right.x * px + fwd.x * pz, z: best.z + right.z * px + fwd.z * pz });
-  return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds: CABIN.beds.map((b) => ({ ...W(b.x, b.z), side: b.side })) };
+  // each bed (phase 3, item 8c-ii): set on the highest ground under its legs (gy; the floor is the ground,
+  // so the bed is drawn there and its top is gy + its height), and where a sleeper stands in the aisle
+  // to get in (zmh-anim's bed-in: BED.edge out from the bed's near long side, its middle BED.along ahead,
+  // facing the bed's head, the back of the cabin), with the side the bed is on for that figure: the site
+  // frame is a mirror of the world's, so the side is worked out in the world
+  const yaw = Math.atan2(fwd.z, fwd.x), figR = { x: -fwd.z, z: fwd.x };
+  const beds = CABIN.beds.map((b) => {
+    const sg = Math.sign(b.x), hx = b.w / 2 - 0.05, hz = b.d / 2 - 0.05;
+    let gy = -Infinity;
+    for (const [u, v] of [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]]) { const q = W(b.x + u, b.z + v); gy = Math.max(gy, heightAt(isl, q.x, q.z)); }
+    const stand = W(b.x - sg * (b.w / 2 + BED.edge), b.z - BED.along), c = W(b.x, b.z);
+    const side = (c.x - stand.x) * figR.x + (c.z - stand.z) * figR.z > 0 ? 1 : -1;
+    return { ...c, gy, top: gy + b.h, stand: { ...stand, y: heightAt(isl, stand.x, stand.z) }, yaw, side };
+  });
+  return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds };
+}
+// The way in and out of the cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
+// the walking map), so a walk to or from a point inside the cabin goes by its door: to just outside it by
+// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on.
+// Undefined when the cabin is not built or neither end is inside it.
+const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
+export function cabinRoute(sim, from, to) {
+  const P = sim.lay.pondCabin;
+  if (!P || !built(sim, 'pondcabin')) return undefined;
+  const { right, fwd } = sim.lay, hd = CABIN.d / 2, hw = CABIN.w / 2, I = CABIN.inside;
+  const loc = (q) => { const dx = q.x - P.x, dz = q.z - P.z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
+  const W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
+  const inside = (q) => { const [px, pz] = loc(q); return px > I.x0 && px < I.x1 && pz > I.z0 && pz < I.z1; };
+  const a = inside(from), b = inside(to);
+  if (!a && !b) return undefined;
+  if (a && b) return [{ x: to.x, z: to.z }];
+  // outside the door, and round the front corners from beside the cabin or behind it
+  const out = W(0, -hd - CABIN_WAY.outDoor), inn = W(0, -hd + CABIN_WAY.inDoor);
+  const round = (q) => {
+    const [px, pz] = loc(q), sg = px < 0 ? -1 : 1, c = hw + CABIN_WAY.corner, w = [];
+    if (pz < -hd) return w;                                                             // in front: straight to the door
+    if (pz > hd) w.push(W(sg * c, hd + CABIN_WAY.corner));                              // behind: a back corner first
+    if (Math.abs(px) > hw || pz > hd) w.push(W(sg * c, -hd - CABIN_WAY.corner));        // beside or behind: a front corner
+    return w;
+  };
+  if (b) {
+    // in: by the map to the first corner (or the door), round it, through the door to the point
+    const via = round(from), first = via[0] || out, head = findPath(sim.nav, from, first);
+    if (!head) return null;
+    return [...head, ...via.slice(1), ...(via.length ? [out] : []), inn, { x: to.x, z: to.z }];
+  }
+  const via = round(to).reverse(), last = via.length ? via[via.length - 1] : out, tail = findPath(sim.nav, last, to);
+  if (!tail) return null;
+  return [inn, out, ...via, ...tail];
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -581,6 +629,7 @@ function advancePass(sim, s, dt) {
   s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass';
   if (P.t < P.period) return;
   s.pass = null;
+  if (P.name === 'bed-out') s.bed = null;   // out of bed (bedOut)
   const st = s.task && s.task.steps[s.task.i];
   if (st && st.do === 'go' && st.path) {
     // the way the pass went (a climb down faces back the way it goes), past the waypoints behind it
@@ -602,7 +651,8 @@ function moveAlong(sim, s, step, dt) {
   }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
-    step.path = pierRoute(sim, s, to, step.pier);
+    step.path = cabinRoute(sim, s, to);
+    if (step.path === undefined) step.path = pierRoute(sim, s, to, step.pier);
     if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
@@ -711,6 +761,9 @@ function execStep(sim, s, dt) {
   const T = s.task, st = T.steps[T.i];
   if (!st) return 'done';
   if (s.pass) { advancePass(sim, s, dt); return 'busy'; }
+  // in a bed and called to something else (a need, a task in its place, a sleep cut short): out of bed
+  // first, the way they got in backwards
+  if (s.bed && !st.inBed) { bedOut(sim, s); return 'busy'; }
   if (st.do === 'go') {
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
@@ -736,6 +789,8 @@ function execStep(sim, s, dt) {
     const sc = (s.look && s.look.height) || 1, P = passPlace(st.name, st.at, st.yaw, sc, st.h);
     s.x = P.start.x; s.z = P.start.z;
     s.pass = { name: st.name, at: { ...st.at }, yaw: st.yaw, sc, h: st.h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+    // into a bed (brain.js sleepSpot): which, and where they got in, until they are out again
+    if (st.name === 'bed-in') s.bed = { i: st.bed, at: { ...st.at }, yaw: st.yaw, h: { ...st.h } };
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
     return 'busy';
   }
@@ -776,6 +831,15 @@ function execStep(sim, s, dt) {
     return 'busy';
   }
   return 'next';
+}
+
+// Out of a bed (phase 3, item 8c-ii): zmh-anim's bed-out from where the settler got in (s.bed), whatever
+// takes them out of it; s.bed is cleared when it ends (advancePass).
+function bedOut(sim, s) {
+  const B = s.bed, sc = (s.look && s.look.height) || 1, P = passPlace('bed-out', B.at, B.yaw, sc, B.h);
+  s.x = P.start.x; s.z = P.start.z;
+  s.pass = { name: 'bed-out', at: { ...B.at }, yaw: B.yaw, sc, h: { ...B.h }, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+  s.speed = 0; s.act = 'pass'; s.yaw = B.yaw;
 }
 
 function maybeInjure(sim, s, st, dt) {
@@ -1696,7 +1760,8 @@ export function validateSnap(o) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k]))))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');

@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 13;   // 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 14;   // 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -177,11 +177,12 @@ function swingDir(prev, cur, u, foot) {
 /* ============================== THE BODY ============================== */
 
 // Body channels every script carries (defaults below): pel (pelvis), pitch (the whole body tipped
-// forward about the hips, 0 upright, pi/2 lying on the front), lean and chestLean (buildPose's),
+// forward about the hips, 0 upright, pi/2 lying on the front), yaw (then turned about the vertical,
+// toward +z as it grows), lean and chestLean (buildPose's),
 // headPitch, headYaw, twist, sideLean, roll, kp (the knee pole, or 0 for the legs' own plane),
 // aL / aR (a free arm: V(swing, reach, out)), wL / wR (how far a hand goes to its contact plan, 0-1),
 // cL / cR (that hand's curl), and gL / gR (a target for a hand with no plan, used while wL / wR > 0).
-const BODY = { pitch: 0, lean: 0, chestLean: 0, headPitch: 0, headYaw: 0, twist: 0, sideLean: 0, roll: 0,
+const BODY = { pitch: 0, yaw: 0, lean: 0, chestLean: 0, headPitch: 0, headYaw: 0, twist: 0, sideLean: 0, roll: 0,
   kp: V(0, 0, 0), kL: V(0, 0, 0), kR: V(0, 0, 0), aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07), wL: 0, wR: 0, cL: 0.35, cR: 0.35, gL: V(0, 0, 0), gR: V(0, 0, 0), poleL: V(0, 0, 0), poleR: V(0, 0, 0) };
 const withBody = (keys) => carry([{ ...BODY, ...keys[0] }, ...keys.slice(1)]);
 
@@ -190,7 +191,10 @@ const withBody = (keys) => carry([{ ...BODY, ...keys[0] }, ...keys.slice(1)]);
 function poseOf(s, t, B, F, H) {
   const sc = (p) => mul(p, s);
   const c = Math.cos(B.pitch), sn = Math.sin(B.pitch);
-  const u = norm(add(mul(UP, c), mul(X, sn))), f = norm(sub(mul(X, c), mul(UP, sn)));
+  let u = norm(add(mul(UP, c), mul(X, sn))), f = norm(sub(mul(X, c), mul(UP, sn)));
+  // a turn about the vertical after the pitch (version 14: bed-in turns its back to the bed and lies
+  // along it), toward +z as yaw grows, as a host's facing (cos yaw, 0, sin yaw); 0 is the old frame exactly
+  if (B.yaw) { const cy = Math.cos(B.yaw), sy = Math.sin(B.yaw), ry = (v) => V(v.x * cy - v.z * sy, v.y, v.x * sy + v.z * cy); u = ry(u); f = ry(f); }
   const P = { f, u, softIK: true, sagPoles: true, pelvis: sc(B.pel), breath: B.breath || 0 };
   for (const k of ['lean', 'chestLean', 'headPitch', 'headYaw', 'twist', 'sideLean', 'roll']) P[k] = B[k];
   // knee directions: per knee (kL / kR), or one for both (kp); none, each bends in its own plane
@@ -450,8 +454,10 @@ function lie(t, s, period, collapsed) {
   const br = breathOf(t, period, s, collapsed ? 0.006 : 0.007);
   const P = { f: UP, u: X, softIK: true, sagPoles: true, breath: br, lean: 0, pelvis: V(0, 0.13 * s, 0) };
   const roll = collapsed ? 0.25 : 0;
+  // lying face up with the head toward +x the figure's left is +z (buildPose's side axis is f x u):
+  // until version 14 each ankle lay on the other side and the shins crossed (found by the legs check)
   for (let i = 0; i < 2; i++) {
-    const sg = i ? 1 : -1, a = V(-0.84 * s, 0.08 * s, sg * (collapsed ? 0.18 : 0.13) * s);
+    const sg = i ? -1 : 1, a = V(-0.84 * s, 0.08 * s, sg * (collapsed ? 0.18 : 0.13) * s);
     P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, norm(V(0.1, 1, sg * (collapsed ? 0.6 : 0.25))), 0.15 * s);
   }
   P.armL = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s }; P.armR = { sw: collapsed ? 0.9 : 0.05, reach: 0.52 * s, out: (collapsed ? 0.25 : 0.1) * s };
@@ -1749,6 +1755,79 @@ function showerPose(t, s) {
   return { J, items: [], contacts };
 }
 
+/* ============================== A BED ============================== */
+
+// Getting into a bed, sleeping on it and getting out (version 14, for zmh-materials' bed in a cabin, a
+// person standing in the aisle beside it: Colony Sim's cabin by the pond). Move space: the figure
+// stands at the origin facing +x, along the bed toward its head; the bed lies to its right (side 1,
+// +z; side -1, the same mirrored to its left), its near long edge BED.edge out from the line the
+// figure stands on, its middle BED.along ahead, its top (the mat) h over the floor. bed-in turns its
+// back to the bed, sits on the edge with the hands on the mat, then lies back along it, turning as it
+// goes, while the legs swing up onto it: it ends lying face up, head toward the head of the bed, as
+// sleep-bed lies (exactly its phase 0). bed-out is bed-in backwards. All three are made for the bed's
+// height and side, B = { h, side } (h in the figure's units, BED.fit; a number is h on side 1; null
+// the kit's bed), and keep the settler's place (passSpan: from the origin, no travel): the body lies
+// in the bed beside where the host's figure stands. Assumed, not measured on people: the edge, the
+// seat 17 cm in from the edge, 4.3 s to lie down.
+export const BED = Object.freeze({ h: 0.42, w: 0.9, d: 2.0, edge: 0.2, along: 0.05, seat: 0.17, mat: 0.06, fit: Object.freeze([0.36, 0.6]) });
+export function bedOf(B) {
+  const b = B == null ? { h: BED.h, side: 1 } : typeof B === 'number' ? { h: B, side: 1 } : { h: B.h ?? BED.h, side: B.side ?? 1 };
+  if (!(b.h >= BED.fit[0] - 1e-9 && b.h <= BED.fit[1] + 1e-9)) throw new Error(`move: no bed move is made for a bed ${b.h} m high (it fits ${BED.fit[0]}-${BED.fit[1]} m)`);
+  if (b.side !== 1 && b.side !== -1) throw new Error(`move: a bed's side is 1 (on the right) or -1 (on the left), not ${b.side}`);
+  return b;
+}
+// The flat foot turned toward the horizontal heading (hx, hz).
+const toward = (hx, hz) => { const l = Math.hypot(hx, hz); return V(Math.cos(FLAT) * hx / l, -Math.sin(FLAT), Math.cos(FLAT) * hz / l); };
+function bedInScript(h) {
+  const E = BED.edge, zc = E + BED.w / 2, seat = E + BED.seat, keys = [], PI = Math.PI;
+  const K = (t, o) => keys.push({ t, ...o });
+  const rest = V(0.05, 0.52, 0.07), lieArm = V(0.05, 0.52, 0.1), pel = V(0.13, h + 0.13, zc);
+  K(0, { pel: V(-0.01, 0.93, 0), yaw: 0, pitch: 0, lean: 0.03, headPitch: 0.05, headYaw: 0, aL: rest, aR: rest, wL: 0, wR: 0, gL: V(-0.27, h + 0.03, seat + 0.02), gR: V(0.27, h + 0.03, seat + 0.02), cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(0.3, { hold: true });
+  // a turn on the spot, a step each foot, to face across the aisle with the bed behind
+  K(0.8, { pel: V(-0.01, 0.935, -0.02), yaw: -0.85, headPitch: 0.12, headYaw: -0.2 });
+  K(1.3, { pel: V(0, 0.93, 0.0), yaw: -PI / 2, headPitch: 0.1, headYaw: 0 });
+  K(1.5, { hold: true });
+  // down onto the edge, leaning forward, the hands going back to the mat either side
+  K(1.95, { pel: V(0, Math.max(0.7, h + 0.24), 0.16), lean: 0.45, headPitch: -0.05, wL: 0.5, wR: 0.5, cL: 0.2, cR: 0.2, poleL: V(-0.3, -0.2, 1), poleR: V(0.3, -0.2, 1) });
+  K(2.45, { pel: V(0, h + 0.12, seat), lean: 0.1, headPitch: 0.1, wL: 1, wR: 1, cL: 0.1, cR: 0.1 });
+  K(2.75, { hold: true });
+  // back onto the mat, turning to lie along it as the legs come up
+  K(3.3, { pel: V(0.05, h + 0.13, (seat + zc) / 2), pitch: -0.75, yaw: -2.3, lean: 0.05, headPitch: 0.2, wL: 0.4, wR: 0.4 });
+  K(3.95, { pel, pitch: -PI / 2, yaw: -PI, lean: 0, headPitch: 0.1, aL: lieArm, aR: lieArm, wL: 0, wR: 0, cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(4.3, { hold: true });
+  // facing across the aisle the left foot is toward -x; lying, the left is +z (the head toward +x)
+  // the toes up, falling a little toward the foot of the bed; each turned no further than keeps the
+  // swing from the floor short of turning the foot end for end (swingDir's tucked-toe branch, which
+  // lands 0.3 rad off and flicked the left toe at 12.6 m/s)
+  const up = (sg) => norm(V(-0.12, 1, sg > 0 ? 0.01 : -0.05)), A = (sg) => V(pel.x - 0.92, h + 0.08, zc + sg * 0.13);   // the legs nearly straight (lie's 0.84 bends the knees up 17 cm)
+  const L = [{ at: V(0, ANK, -0.11) }, { at: V(-0.12, ANK, -0.03), dir: toward(-0.15, -1), t0: 0.35, t1: 0.85 },
+    { at: A(1), dir: up(1), t0: 2.85, t1: 3.85, via: V(-0.4, h + 0.22, 0.38), roll: 0 }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { at: V(0.12, ANK, -0.03), dir: toward(0.15, -1), t0: 0.75, t1: 1.25 },
+    { at: A(-1), dir: up(-1), t0: 2.9, t1: 3.9, via: V(-0.35, h + 0.22, 0.26), roll: 0 }];
+  return { feet: { L, R }, body: curve(withBody(keys)), end: 4.3, x: 0, x0: 0, y: 0 };
+}
+// A pose mirrored across the figure's middle (z to -z, left and right swapped): side -1.
+const MIRROR = [0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 17, 18, 19, 20, 13, 14, 15, 16, 21];
+function mirrored(r) {
+  const M = (p) => (p && p.x != null ? V(p.x, p.y, -p.z) : p);
+  const J = MIRROR.map((k) => M(r.J[k]));
+  if (r.J.hands) { const hh = (x) => { if (!x) return x; const o = {}; for (const k in x) o[k] = M(x[k]); return Object.freeze(o); }; J.hands = { L: hh(r.J.hands.R), R: hh(r.J.hands.L) }; }
+  const c = r.contacts || {}, mc = (x) => x && { ...x, p: M(x.p), dir: M(x.dir) };
+  return { J, items: r.items, contacts: { L: mc(c.R), R: mc(c.L), hL: mc(c.hR), hR: mc(c.hL) } };
+}
+function bedPose(name, t, s, B) {
+  const b = bedOf(B), W = scriptOf('bed-in', b.h);
+  let r;
+  if (name === 'sleep-bed') {
+    const Bd = { ...BODY, ...W.body(W.end) };
+    Bd.breath = breathOf(t, MOVES['sleep-bed'].period, s, 0.007);
+    const { J, contacts } = poseOf(s, W.end, Bd, W.feet, null);
+    r = { J, items: [], contacts };
+  } else r = pass('bed-in', name === 'bed-out' ? W.end - t : t, s, b.h);
+  return b.side < 0 ? mirrored(r) : r;
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -1806,6 +1885,11 @@ export const MOVES = {
   'fill-tub': { loop: false, obstacle: TUB_LADDER, tub: true, vessel: true, script: () => fillTubScript(null), made: (F) => fillTubScript(F), fn: (t, s, F) => fillTubPose(t, s, F) },
   lever: { period: 3.5, loop: true, once: true, at: LEVER.fit, fn: (t, s, h) => leverPose(t, s, h) },
   shower: { period: 8, loop: true, fn: (t, s) => showerPose(t, s) },
+  // a bed (version 14): in, asleep and out, made for the bed's height and side (bedOf); bed-in ends as
+  // sleep-bed begins and bed-out is bed-in backwards, all three from where the figure stands beside it
+  'bed-in': { loop: false, bed: true, script: () => bedInScript(BED.h), made: (h) => bedInScript(h), fn: (t, s, B) => bedPose('bed-in', t, s, B) },
+  'sleep-bed': { period: 8, loop: true, bed: true, fn: (t, s, B) => bedPose('sleep-bed', t, s, B) },
+  'bed-out': { loop: false, bed: true, fn: (t, s, B) => bedPose('bed-out', t, s, B) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -1843,6 +1927,8 @@ export const MOVES = {
 export function passSpan(name, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
+  // the bed's passes keep the figure's place: the body goes into the bed beside it and back
+  if (M.bed) return { period: scriptOf('bed-in', bedOf(h).h).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
   const k = M.fit || M.flight || M.tub ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   // (a pass that starts somewhere other than START, the swimming ones, names its x0)
@@ -1865,8 +1951,9 @@ void poleItems;
 export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight && !M.at && !M.tub) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) {
+    if (M.bed) return M.fn(t, s, h);
     // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)
     if (h != null && !(h >= M.at[0] - 1e-9 && h <= M.at[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it works ${M.at[0]}-${M.at[1]} m)`);
     return M.fn(t, s, h);

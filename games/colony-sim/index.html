@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 00:01 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 01:51 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -5719,9 +5719,34 @@ const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
 // to each small one), by the fire until it is built
+// A bed in the cabin by the pond (phase 3, item 8c-ii): first come. One is taken while a settler lies in it
+// (s.bed) or has a sleep in hand or in their plan that goes to it; a bed is only for a settler it is made
+// for (its top over the aisle floor in zmh-anim's BED.fit at their height). Null if none is free.
+const bedsOf = (T) => (T && T.steps ? T.steps.filter((st) => st.bed != null && st.do === 'pass' && st.name === 'bed-in').map((st) => st.bed) : []);
+freeBed = function freeBed(sim, s) {
+  const C = sim.lay.pondCabin;
+  if (!C || !built(sim, 'pondcabin')) return null;
+  const taken = new Set();
+  for (const q of sim.settlers) {
+    if (q === s) continue;
+    if (q.bed) taken.add(q.bed.i);
+    for (const b of [...bedsOf(q.task), ...q.plan.flatMap(bedsOf)]) taken.add(b);
+  }
+  const sc = (s.look && s.look.height) || 1;
+  // their own bed first (still in it, or going to it)
+  const own = s.bed ? s.bed.i : bedsOf(s.task)[0];
+  const order = own != null ? [own, ...C.beds.keys()] : [...C.beds.keys()];
+  for (const i of order) {
+    const b = C.beds[i], h = (b.top - b.stand.y) / sc;
+    if (!taken.has(i) && h >= BED.fit[0] && h <= BED.fit[1]) return { i, h, b };
+  }
+  return null;
+}
 function sleepSpot(sim, s) {
   const lay = sim.lay, i = sim.settlers.indexOf(s);
   const P = nightCamp(sim, s);
+  const B = P && freeBed(sim, s);
+  if (B) return { at: B.b.stand, place: 'bed', slot: 'cabin', bed: B.i, h: B.h, side: B.b.side, yaw: B.b.yaw };
   if (P) return { at: P.ground[i % P.ground.length], place: 'ground', slot: 'pond' };
   let k = 0, n = i;
   while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
@@ -5960,13 +5985,22 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
   switch (kind) {
     case 'sleep': {
       const sp = sleepSpot(sim, s), h = hourOf(sim);
-      T.label = sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
+      T.label = sp.place === 'bed' ? 'Sleep in the cabin' : sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
       // worn out in the daytime: a nap (napped: two hours, or 70% energy). `rested` wakes anyone from 09:00
       // to 18:00 at once, so a sleep there ended the tick it began, and the next began: found 2026-12-08
       // when nights sleeping rough by the pond left a settler exhausted by mid-afternoon (354 sleeps in a day)
       const nap = opts.need && opts.need.why === 'energy' && h >= TUNE.latestWake && h < 18;
-      if (nap) T.label = 'Nap' + (sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
-      S.push(go(sp.at, 'walk to bed'), work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [] }));
+      if (nap) T.label = 'Nap' + (sp.place === 'bed' ? ' in the cabin' : sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
+      const sleep = (extra) => work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [], ...extra });
+      if (sp.place === 'bed') {
+        // into the cabin by its door (sim.js cabinRoute) to the aisle beside the bed, into it (zmh-anim's
+        // bed-in, made for the bed's top over the aisle floor and its side), asleep on it, and out again
+        const at = { x: sp.at.x, y: sp.at.y, z: sp.at.z }, B = { h: sp.h, side: sp.side }, inBed = { inBed: true };
+        S.push(go(sp.at, 'walk to bed in the cabin'),
+          { do: 'pass', name: 'bed-in', at, yaw: sp.yaw, h: B, bed: sp.bed, label: 'get into bed', ...inBed },
+          sleep({ bed: B, floor: at.y, ...inBed }),
+          { do: 'pass', name: 'bed-out', at, yaw: sp.yaw, h: B, label: 'get out of bed', ...inBed });
+      } else S.push(go(sp.at, 'walk to bed'), sleep());
       break;
     }
     case 'collapse':
@@ -6853,7 +6887,55 @@ cabinOf = function cabinOf(isl, pc, sh, fwd, right) {
   }
   if (!best) return null;
   const W = (px, pz) => ({ x: best.x + right.x * px + fwd.x * pz, z: best.z + right.z * px + fwd.z * pz });
-  return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds: CABIN.beds.map((b) => ({ ...W(b.x, b.z), side: b.side })) };
+  // each bed (phase 3, item 8c-ii): set on the highest ground under its legs (gy; the floor is the ground,
+  // so the bed is drawn there and its top is gy + its height), and where a sleeper stands in the aisle
+  // to get in (zmh-anim's bed-in: BED.edge out from the bed's near long side, its middle BED.along ahead,
+  // facing the bed's head, the back of the cabin), with the side the bed is on for that figure: the site
+  // frame is a mirror of the world's, so the side is worked out in the world
+  const yaw = Math.atan2(fwd.z, fwd.x), figR = { x: -fwd.z, z: fwd.x };
+  const beds = CABIN.beds.map((b) => {
+    const sg = Math.sign(b.x), hx = b.w / 2 - 0.05, hz = b.d / 2 - 0.05;
+    let gy = -Infinity;
+    for (const [u, v] of [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]]) { const q = W(b.x + u, b.z + v); gy = Math.max(gy, heightAt(isl, q.x, q.z)); }
+    const stand = W(b.x - sg * (b.w / 2 + BED.edge), b.z - BED.along), c = W(b.x, b.z);
+    const side = (c.x - stand.x) * figR.x + (c.z - stand.z) * figR.z > 0 ? 1 : -1;
+    return { ...c, gy, top: gy + b.h, stand: { ...stand, y: heightAt(isl, stand.x, stand.z) }, yaw, side };
+  });
+  return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds };
+}
+// The way in and out of the cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
+// the walking map), so a walk to or from a point inside the cabin goes by its door: to just outside it by
+// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on.
+// Undefined when the cabin is not built or neither end is inside it.
+const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
+cabinRoute = function cabinRoute(sim, from, to) {
+  const P = sim.lay.pondCabin;
+  if (!P || !built(sim, 'pondcabin')) return undefined;
+  const { right, fwd } = sim.lay, hd = CABIN.d / 2, hw = CABIN.w / 2, I = CABIN.inside;
+  const loc = (q) => { const dx = q.x - P.x, dz = q.z - P.z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
+  const W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
+  const inside = (q) => { const [px, pz] = loc(q); return px > I.x0 && px < I.x1 && pz > I.z0 && pz < I.z1; };
+  const a = inside(from), b = inside(to);
+  if (!a && !b) return undefined;
+  if (a && b) return [{ x: to.x, z: to.z }];
+  // outside the door, and round the front corners from beside the cabin or behind it
+  const out = W(0, -hd - CABIN_WAY.outDoor), inn = W(0, -hd + CABIN_WAY.inDoor);
+  const round = (q) => {
+    const [px, pz] = loc(q), sg = px < 0 ? -1 : 1, c = hw + CABIN_WAY.corner, w = [];
+    if (pz < -hd) return w;                                                             // in front: straight to the door
+    if (pz > hd) w.push(W(sg * c, hd + CABIN_WAY.corner));                              // behind: a back corner first
+    if (Math.abs(px) > hw || pz > hd) w.push(W(sg * c, -hd - CABIN_WAY.corner));        // beside or behind: a front corner
+    return w;
+  };
+  if (b) {
+    // in: by the map to the first corner (or the door), round it, through the door to the point
+    const via = round(from), first = via[0] || out, head = findPath(sim.nav, from, first);
+    if (!head) return null;
+    return [...head, ...via.slice(1), ...(via.length ? [out] : []), inn, { x: to.x, z: to.z }];
+  }
+  const via = round(to).reverse(), last = via.length ? via[via.length - 1] : out, tail = findPath(sim.nav, last, to);
+  if (!tail) return null;
+  return [inn, out, ...via, ...tail];
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -7230,6 +7312,7 @@ function advancePass(sim, s, dt) {
   s.yaw = facing(P.name, P.yaw); s.speed = 0; s.act = 'pass';
   if (P.t < P.period) return;
   s.pass = null;
+  if (P.name === 'bed-out') s.bed = null;   // out of bed (bedOut)
   const st = s.task && s.task.steps[s.task.i];
   if (st && st.do === 'go' && st.path) {
     // the way the pass went (a climb down faces back the way it goes), past the waypoints behind it
@@ -7251,7 +7334,8 @@ function moveAlong(sim, s, step, dt) {
   }
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
-    step.path = pierRoute(sim, s, to, step.pier);
+    step.path = cabinRoute(sim, s, to);
+    if (step.path === undefined) step.path = pierRoute(sim, s, to, step.pier);
     if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
@@ -7360,6 +7444,9 @@ function execStep(sim, s, dt) {
   const T = s.task, st = T.steps[T.i];
   if (!st) return 'done';
   if (s.pass) { advancePass(sim, s, dt); return 'busy'; }
+  // in a bed and called to something else (a need, a task in its place, a sleep cut short): out of bed
+  // first, the way they got in backwards
+  if (s.bed && !st.inBed) { bedOut(sim, s); return 'busy'; }
   if (st.do === 'go') {
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
@@ -7385,6 +7472,8 @@ function execStep(sim, s, dt) {
     const sc = (s.look && s.look.height) || 1, P = passPlace(st.name, st.at, st.yaw, sc, st.h);
     s.x = P.start.x; s.z = P.start.z;
     s.pass = { name: st.name, at: { ...st.at }, yaw: st.yaw, sc, h: st.h, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+    // into a bed (brain.js sleepSpot): which, and where they got in, until they are out again
+    if (st.name === 'bed-in') s.bed = { i: st.bed, at: { ...st.at }, yaw: st.yaw, h: { ...st.h } };
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
     return 'busy';
   }
@@ -7425,6 +7514,15 @@ function execStep(sim, s, dt) {
     return 'busy';
   }
   return 'next';
+}
+
+// Out of a bed (phase 3, item 8c-ii): zmh-anim's bed-out from where the settler got in (s.bed), whatever
+// takes them out of it; s.bed is cleared when it ends (advancePass).
+function bedOut(sim, s) {
+  const B = s.bed, sc = (s.look && s.look.height) || 1, P = passPlace('bed-out', B.at, B.yaw, sc, B.h);
+  s.x = P.start.x; s.z = P.start.z;
+  s.pass = { name: 'bed-out', at: { ...B.at }, yaw: B.yaw, sc, h: { ...B.h }, start: { x: P.start.x, z: P.start.z }, end: { x: P.end.x, z: P.end.z }, period: P.period, t: 0 };
+  s.speed = 0; s.act = 'pass'; s.yaw = B.yaw;
 }
 
 function maybeInjure(sim, s, st, dt) {
@@ -8345,7 +8443,8 @@ validateSnap = function validateSnap(o) {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z) || !Number.isFinite(s.yaw)) bad('settler position');
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
-    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k]))))) bad('settler pass');
+    if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
@@ -8400,7 +8499,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8662,7 +8761,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -8993,7 +9092,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9198,7 +9297,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -9552,7 +9651,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -10056,7 +10155,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -10175,7 +10274,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -10869,7 +10968,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -10915,7 +11014,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 13;   // 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 14;   // 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -11046,11 +11145,12 @@ function swingDir(prev, cur, u, foot) {
 /* ============================== THE BODY ============================== */
 
 // Body channels every script carries (defaults below): pel (pelvis), pitch (the whole body tipped
-// forward about the hips, 0 upright, pi/2 lying on the front), lean and chestLean (buildPose's),
+// forward about the hips, 0 upright, pi/2 lying on the front), yaw (then turned about the vertical,
+// toward +z as it grows), lean and chestLean (buildPose's),
 // headPitch, headYaw, twist, sideLean, roll, kp (the knee pole, or 0 for the legs' own plane),
 // aL / aR (a free arm: V(swing, reach, out)), wL / wR (how far a hand goes to its contact plan, 0-1),
 // cL / cR (that hand's curl), and gL / gR (a target for a hand with no plan, used while wL / wR > 0).
-const BODY = { pitch: 0, lean: 0, chestLean: 0, headPitch: 0, headYaw: 0, twist: 0, sideLean: 0, roll: 0,
+const BODY = { pitch: 0, yaw: 0, lean: 0, chestLean: 0, headPitch: 0, headYaw: 0, twist: 0, sideLean: 0, roll: 0,
   kp: V(0, 0, 0), kL: V(0, 0, 0), kR: V(0, 0, 0), aL: V(0.05, 0.52, 0.07), aR: V(0.05, 0.52, 0.07), wL: 0, wR: 0, cL: 0.35, cR: 0.35, gL: V(0, 0, 0), gR: V(0, 0, 0), poleL: V(0, 0, 0), poleR: V(0, 0, 0) };
 const withBody = (keys) => carry([{ ...BODY, ...keys[0] }, ...keys.slice(1)]);
 
@@ -11059,7 +11159,10 @@ const withBody = (keys) => carry([{ ...BODY, ...keys[0] }, ...keys.slice(1)]);
 function poseOf(s, t, B, F, H) {
   const sc = (p) => mul(p, s);
   const c = Math.cos(B.pitch), sn = Math.sin(B.pitch);
-  const u = norm(add(mul(UP, c), mul(X, sn))), f = norm(sub(mul(X, c), mul(UP, sn)));
+  let u = norm(add(mul(UP, c), mul(X, sn))), f = norm(sub(mul(X, c), mul(UP, sn)));
+  // a turn about the vertical after the pitch (version 14: bed-in turns its back to the bed and lies
+  // along it), toward +z as yaw grows, as a host's facing (cos yaw, 0, sin yaw); 0 is the old frame exactly
+  if (B.yaw) { const cy = Math.cos(B.yaw), sy = Math.sin(B.yaw), ry = (v) => V(v.x * cy - v.z * sy, v.y, v.x * sy + v.z * cy); u = ry(u); f = ry(f); }
   const P = { f, u, softIK: true, sagPoles: true, pelvis: sc(B.pel), breath: B.breath || 0 };
   for (const k of ['lean', 'chestLean', 'headPitch', 'headYaw', 'twist', 'sideLean', 'roll']) P[k] = B[k];
   // knee directions: per knee (kL / kR), or one for both (kp); none, each bends in its own plane
@@ -11319,8 +11422,10 @@ function lie(t, s, period, collapsed) {
   const br = breathOf(t, period, s, collapsed ? 0.006 : 0.007);
   const P = { f: UP, u: X, softIK: true, sagPoles: true, breath: br, lean: 0, pelvis: V(0, 0.13 * s, 0) };
   const roll = collapsed ? 0.25 : 0;
+  // lying face up with the head toward +x the figure's left is +z (buildPose's side axis is f x u):
+  // until version 14 each ankle lay on the other side and the shins crossed (found by the legs check)
   for (let i = 0; i < 2; i++) {
-    const sg = i ? 1 : -1, a = V(-0.84 * s, 0.08 * s, sg * (collapsed ? 0.18 : 0.13) * s);
+    const sg = i ? -1 : 1, a = V(-0.84 * s, 0.08 * s, sg * (collapsed ? 0.18 : 0.13) * s);
     P[i ? 'ankR' : 'ankL'] = a; P[i ? 'toeR' : 'toeL'] = madd(a, norm(V(0.1, 1, sg * (collapsed ? 0.6 : 0.25))), 0.15 * s);
   }
   P.armL = { sw: 0.05, reach: 0.52 * s, out: 0.1 * s }; P.armR = { sw: collapsed ? 0.9 : 0.05, reach: 0.52 * s, out: (collapsed ? 0.25 : 0.1) * s };
@@ -12618,6 +12723,79 @@ function showerPose(t, s) {
   return { J, items: [], contacts };
 }
 
+/* ============================== A BED ============================== */
+
+// Getting into a bed, sleeping on it and getting out (version 14, for zmh-materials' bed in a cabin, a
+// person standing in the aisle beside it: Colony Sim's cabin by the pond). Move space: the figure
+// stands at the origin facing +x, along the bed toward its head; the bed lies to its right (side 1,
+// +z; side -1, the same mirrored to its left), its near long edge BED.edge out from the line the
+// figure stands on, its middle BED.along ahead, its top (the mat) h over the floor. bed-in turns its
+// back to the bed, sits on the edge with the hands on the mat, then lies back along it, turning as it
+// goes, while the legs swing up onto it: it ends lying face up, head toward the head of the bed, as
+// sleep-bed lies (exactly its phase 0). bed-out is bed-in backwards. All three are made for the bed's
+// height and side, B = { h, side } (h in the figure's units, BED.fit; a number is h on side 1; null
+// the kit's bed), and keep the settler's place (passSpan: from the origin, no travel): the body lies
+// in the bed beside where the host's figure stands. Assumed, not measured on people: the edge, the
+// seat 17 cm in from the edge, 4.3 s to lie down.
+BED = Object.freeze({ h: 0.42, w: 0.9, d: 2.0, edge: 0.2, along: 0.05, seat: 0.17, mat: 0.06, fit: Object.freeze([0.36, 0.6]) });
+bedOf = function bedOf(B) {
+  const b = B == null ? { h: BED.h, side: 1 } : typeof B === 'number' ? { h: B, side: 1 } : { h: B.h ?? BED.h, side: B.side ?? 1 };
+  if (!(b.h >= BED.fit[0] - 1e-9 && b.h <= BED.fit[1] + 1e-9)) throw new Error(`move: no bed move is made for a bed ${b.h} m high (it fits ${BED.fit[0]}-${BED.fit[1]} m)`);
+  if (b.side !== 1 && b.side !== -1) throw new Error(`move: a bed's side is 1 (on the right) or -1 (on the left), not ${b.side}`);
+  return b;
+}
+// The flat foot turned toward the horizontal heading (hx, hz).
+const toward = (hx, hz) => { const l = Math.hypot(hx, hz); return V(Math.cos(FLAT) * hx / l, -Math.sin(FLAT), Math.cos(FLAT) * hz / l); };
+function bedInScript(h) {
+  const E = BED.edge, zc = E + BED.w / 2, seat = E + BED.seat, keys = [], PI = Math.PI;
+  const K = (t, o) => keys.push({ t, ...o });
+  const rest = V(0.05, 0.52, 0.07), lieArm = V(0.05, 0.52, 0.1), pel = V(0.13, h + 0.13, zc);
+  K(0, { pel: V(-0.01, 0.93, 0), yaw: 0, pitch: 0, lean: 0.03, headPitch: 0.05, headYaw: 0, aL: rest, aR: rest, wL: 0, wR: 0, gL: V(-0.27, h + 0.03, seat + 0.02), gR: V(0.27, h + 0.03, seat + 0.02), cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(0.3, { hold: true });
+  // a turn on the spot, a step each foot, to face across the aisle with the bed behind
+  K(0.8, { pel: V(-0.01, 0.935, -0.02), yaw: -0.85, headPitch: 0.12, headYaw: -0.2 });
+  K(1.3, { pel: V(0, 0.93, 0.0), yaw: -PI / 2, headPitch: 0.1, headYaw: 0 });
+  K(1.5, { hold: true });
+  // down onto the edge, leaning forward, the hands going back to the mat either side
+  K(1.95, { pel: V(0, Math.max(0.7, h + 0.24), 0.16), lean: 0.45, headPitch: -0.05, wL: 0.5, wR: 0.5, cL: 0.2, cR: 0.2, poleL: V(-0.3, -0.2, 1), poleR: V(0.3, -0.2, 1) });
+  K(2.45, { pel: V(0, h + 0.12, seat), lean: 0.1, headPitch: 0.1, wL: 1, wR: 1, cL: 0.1, cR: 0.1 });
+  K(2.75, { hold: true });
+  // back onto the mat, turning to lie along it as the legs come up
+  K(3.3, { pel: V(0.05, h + 0.13, (seat + zc) / 2), pitch: -0.75, yaw: -2.3, lean: 0.05, headPitch: 0.2, wL: 0.4, wR: 0.4 });
+  K(3.95, { pel, pitch: -PI / 2, yaw: -PI, lean: 0, headPitch: 0.1, aL: lieArm, aR: lieArm, wL: 0, wR: 0, cL: 0.35, cR: 0.35, poleL: V(0, 0, 0), poleR: V(0, 0, 0) });
+  K(4.3, { hold: true });
+  // facing across the aisle the left foot is toward -x; lying, the left is +z (the head toward +x)
+  // the toes up, falling a little toward the foot of the bed; each turned no further than keeps the
+  // swing from the floor short of turning the foot end for end (swingDir's tucked-toe branch, which
+  // lands 0.3 rad off and flicked the left toe at 12.6 m/s)
+  const up = (sg) => norm(V(-0.12, 1, sg > 0 ? 0.01 : -0.05)), A = (sg) => V(pel.x - 0.92, h + 0.08, zc + sg * 0.13);   // the legs nearly straight (lie's 0.84 bends the knees up 17 cm)
+  const L = [{ at: V(0, ANK, -0.11) }, { at: V(-0.12, ANK, -0.03), dir: toward(-0.15, -1), t0: 0.35, t1: 0.85 },
+    { at: A(1), dir: up(1), t0: 2.85, t1: 3.85, via: V(-0.4, h + 0.22, 0.38), roll: 0 }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { at: V(0.12, ANK, -0.03), dir: toward(0.15, -1), t0: 0.75, t1: 1.25 },
+    { at: A(-1), dir: up(-1), t0: 2.9, t1: 3.9, via: V(-0.35, h + 0.22, 0.26), roll: 0 }];
+  return { feet: { L, R }, body: curve(withBody(keys)), end: 4.3, x: 0, x0: 0, y: 0 };
+}
+// A pose mirrored across the figure's middle (z to -z, left and right swapped): side -1.
+const MIRROR = [0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 17, 18, 19, 20, 13, 14, 15, 16, 21];
+function mirrored(r) {
+  const M = (p) => (p && p.x != null ? V(p.x, p.y, -p.z) : p);
+  const J = MIRROR.map((k) => M(r.J[k]));
+  if (r.J.hands) { const hh = (x) => { if (!x) return x; const o = {}; for (const k in x) o[k] = M(x[k]); return Object.freeze(o); }; J.hands = { L: hh(r.J.hands.R), R: hh(r.J.hands.L) }; }
+  const c = r.contacts || {}, mc = (x) => x && { ...x, p: M(x.p), dir: M(x.dir) };
+  return { J, items: r.items, contacts: { L: mc(c.R), R: mc(c.L), hL: mc(c.hR), hR: mc(c.hL) } };
+}
+function bedPose(name, t, s, B) {
+  const b = bedOf(B), W = scriptOf('bed-in', b.h);
+  let r;
+  if (name === 'sleep-bed') {
+    const Bd = { ...BODY, ...W.body(W.end) };
+    Bd.breath = breathOf(t, MOVES['sleep-bed'].period, s, 0.007);
+    const { J, contacts } = poseOf(s, W.end, Bd, W.feet, null);
+    r = { J, items: [], contacts };
+  } else r = pass('bed-in', name === 'bed-out' ? W.end - t : t, s, b.h);
+  return b.side < 0 ? mirrored(r) : r;
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -12675,6 +12853,11 @@ MOVES = {
   'fill-tub': { loop: false, obstacle: TUB_LADDER, tub: true, vessel: true, script: () => fillTubScript(null), made: (F) => fillTubScript(F), fn: (t, s, F) => fillTubPose(t, s, F) },
   lever: { period: 3.5, loop: true, once: true, at: LEVER.fit, fn: (t, s, h) => leverPose(t, s, h) },
   shower: { period: 8, loop: true, fn: (t, s) => showerPose(t, s) },
+  // a bed (version 14): in, asleep and out, made for the bed's height and side (bedOf); bed-in ends as
+  // sleep-bed begins and bed-out is bed-in backwards, all three from where the figure stands beside it
+  'bed-in': { loop: false, bed: true, script: () => bedInScript(BED.h), made: (h) => bedInScript(h), fn: (t, s, B) => bedPose('bed-in', t, s, B) },
+  'sleep-bed': { period: 8, loop: true, bed: true, fn: (t, s, B) => bedPose('sleep-bed', t, s, B) },
+  'bed-out': { loop: false, bed: true, fn: (t, s, B) => bedPose('bed-out', t, s, B) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -12712,6 +12895,8 @@ MOVES = {
 passSpan = function passSpan(name, h = null) {
   const M = MOVES[name];
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
+  // the bed's passes keep the figure's place: the body goes into the bed beside it and back
+  if (M.bed) return { period: scriptOf('bed-in', bedOf(h).h).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
   const k = M.fit || M.flight || M.tub ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   // (a pass that starts somewhere other than START, the swimming ones, names its x0)
@@ -12734,8 +12919,9 @@ void poleItems;
 move = function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight && !M.at && !M.tub) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) {
+    if (M.bed) return M.fn(t, s, h);
     // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)
     if (h != null && !(h >= M.at[0] - 1e-9 && h <= M.at[1] + 1e-9)) throw new Error(`move: no ${name} is made for ${h} m (it works ${M.at[0]}-${M.at[1]} m)`);
     return M.fn(t, s, h);
@@ -12842,7 +13028,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 0e8c777 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -14250,7 +14436,9 @@ const LOCO = new Set(['walk', 'run']);
 // legs out or cross-legged, by habit (rig.cross).
 function moveOf(rig, act) {
   switch (act) {
-    case 'sleep': case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
+    // asleep in a bed (moves v14, the cabin by the pond): sleep-bed, where bed-in left them
+    case 'sleep': return rig.bed ? 'sleep-bed' : 'sleep';
+    case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
     case 'eat': return rig.seat === 'log' ? 'eat-log' : 'eat-ground';
     case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
     case 'rope': return rig.seat === 'log' ? 'make-rope' : 'make-rope-ground';
@@ -14315,7 +14503,7 @@ viewOf = function viewOf(s, prev, a, mult, sim) {
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
     seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null, back: !!(work && work.back), floor: work && work.floor != null ? work.floor : null,
-    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null };
+    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null, bed: work && work.bed ? work.bed : null };
 }
 // Swimming (brain.js pondSwim): the stroke along a swim step, treading water at a tread step; y is
 // the water's surface.
@@ -14366,7 +14554,7 @@ updateRig = function updateRig(rig, st, dt, isl) {
   let act = st.swim ? st.swim.move : st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
-  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null; rig.back = !!st.back; rig.floor = st.floor ?? null;
+  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null; rig.back = !!st.back; rig.floor = st.floor ?? null; rig.bed = st.bed ?? null;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
@@ -14541,7 +14729,9 @@ function toolPose(rig, st, isl, fw, rt) {
 // goes on from where the pass leaves the figure. What is carried is drawn at the hands as ever.
 function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), R = passPose(place, P.t, rig.s), J = R.J;
-  rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  // (the bed's passes keep the root where the settler stands in the aisle: the body goes into the bed
+  // beside it, and sleep-bed is posed from there, so a root that followed the pelvis would glide back)
+  rig.yaw = P.yaw; rig.x = MOVES[P.name].bed ? P.at.x : J[0].x; rig.z = MOVES[P.name].bed ? P.at.z : J[0].z;
   // what the pass holds (fill-tub's bucket: zmh-anim's items, in the world), for render.js
   if (R.items && R.items.length) rig.work = { act: 'pass', tool: null, frame: null, items: R.items, o: V(J[0].x, P.at.y, J[0].z), yaw: P.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
@@ -14594,7 +14784,8 @@ function movePose(rig, isl, fw, rt, name) {
   const ox = rig.x, oz = rig.z, g = rig.floor ?? standAt(isl, ox, oz);
   // the moves at the water's edge (moves v11) are made for its level against the feet the same way
   const want = name === 'bathe' || MOVES[name].edge ? (rig.water ?? 0) - g : rig.moveH;
-  const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
+  // (a bed's moves are made for the bed's height and side, in the figure's units: the work step's bed)
+  const h = M.bed ? rig.bed : M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   // a move played once through (zmh-anim's `once`: the lever) runs from the act's start and holds at its
   // end, backwards for a step that undoes it (the lever pulled shut); a cycle from the settler's own phase
   const t = M.once ? (rig.back ? M.period - clamp(rig.wt - rig.actWt, 0, M.period) : clamp(rig.wt - rig.actWt, 0, M.period)) : rig.wt + rig.vary * M.period;
@@ -22065,7 +22256,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
       // (a pier's lashings are its own: its parts are made for its beach)
       const lt = x.type === 'pier' ? 'pier' + x.x.toFixed(2) + ',' + x.z.toFixed(2) : x.type;
-      let tubK = 0;   // the shower stalls' tubs, in order (sim.tubs)
+      let tubK = 0, bedK = 0;   // the shower stalls' tubs, in order (sim.tubs); the cabin's beds (lay.pondCabin.beds)
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
         if (p.lash) {
@@ -22083,8 +22274,10 @@ makeRenderer = function makeRenderer(canvas, isl) {
           push(MI.parts, matId('tub:' + open, () => tubMesh({ seed: 1, open })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.bed) {
           // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
-          // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's)
-          push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+          // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's), standing on
+          // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
+          const B = x.type === 'pondcabin' && sim.lay.pondCabin ? sim.lay.pondCabin.beds[bedK++] : null;
+          push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });

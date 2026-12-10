@@ -13,8 +13,8 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **8c-ii, sleeping in the cabin** (`/colony-testbed`; see § Colony Sim item 8c-ii). 8c-i½
-  done 2026-12-09.
+- [colony-sim] **8c-ii(b), another cabin once the beds are full** (`/colony-testbed`; see § Colony Sim
+  item 8c-ii). 8c-ii(a), sleeping in the cabin, done 2026-12-09.
 
 ## Needs Zack
 
@@ -618,9 +618,17 @@ and every call made for them: `.claude/colony-sim.md`.
          meter from 0-43 to 18-48 (seeds 1-12); `.claude/colony-sim.md` § Setting a load down. Its soak
          found more tool-held failures on paused tasks (a paused task claims no tool), left for
          `/colony-harden`.
-       - 8c-ii. **Sleeping in it**: zmh-anim moves into and out of a bed, the cabin's floor walked on, the
-         beds first come with a bed's rest, and another cabin once its beds are full and settlers still
-         sleep rough out there.
+       - 8c-ii. **Sleeping in it**, in two runs:
+         - 8c-ii(a). **The bed moves and the beds** (*done 2026-12-09*, zmhstudio 7ae9f40, moves v14:
+           `bed-in`, `sleep-bed`, `bed-out`, keeping the figure's place in the aisle): a settler sleeping
+           at the pond camp takes a free bed, first come, walks in by the door (`cabinRoute`; buildings are
+           not on the walking map), gets in, sleeps with a bed's rest and gets out where it got in, and gets
+           out first when called away. Soaks to day 70 unchanged (no cabin by then); with the cabin
+           finished, 16-31 nights in a bed in 20 days a seed and rough nights out there 0-3;
+           `.claude/colony-sim.md` § Sleeping in the cabin.
+         - 8c-ii(b). **Another cabin** (Colony Sim only): once its beds are full and settlers still sleep
+           rough out there, the leader offers another (`offerCabin` offers once today), on the same need
+           and wish rules, at its own place by the pond.
      **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
      doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by
      bucket in quantity.

@@ -39,7 +39,9 @@ const LOCO = new Set(['walk', 'run']);
 // legs out or cross-legged, by habit (rig.cross).
 function moveOf(rig, act) {
   switch (act) {
-    case 'sleep': case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
+    // asleep in a bed (moves v14, the cabin by the pond): sleep-bed, where bed-in left them
+    case 'sleep': return rig.bed ? 'sleep-bed' : 'sleep';
+    case 'collapsed': case 'squat': case 'talk': case 'look': case 'bathe': return act;
     case 'eat': return rig.seat === 'log' ? 'eat-log' : 'eat-ground';
     case 'sit': return rig.seat === 'log' ? 'sit-log' : rig.cross ? 'sit-cross' : 'sit-ground';
     case 'rope': return rig.seat === 'log' ? 'make-rope' : 'make-rope-ground';
@@ -104,7 +106,7 @@ export function viewOf(s, prev, a, mult, sim) {
   return { x, z, yaw: s.yaw, speed: s.speed * 48, mult, act: s.act, look: s.look, carry: s.carry, face: s.face,
     bare: !!(work && !work.tool), anchor: sim && work ? anchorOf(sim, s, work) : null,
     seat: work && work.ground ? 'ground' : work && work.seat ? 'log' : null, pass: passOf(s, prev, a), h: work && work.h != null ? work.h : null, back: !!(work && work.back), floor: work && work.floor != null ? work.floor : null,
-    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null };
+    props: !(work && work.props === false), swim: swimOf(s, st), water: work && work.water != null ? work.water : null, bed: work && work.bed ? work.bed : null };
 }
 // Swimming (brain.js pondSwim): the stroke along a swim step, treading water at a tread step; y is
 // the water's surface.
@@ -155,7 +157,7 @@ export function updateRig(rig, st, dt, isl) {
   let act = st.swim ? st.swim.move : st.boat ? st.boat.move : st.pass ? 'pass' : moving(st) ? (st.speed > 2.6 ? 'run' : 'walk') : (st.act === 'walk' || st.act === 'run' || st.act === 'pass' ? 'idle' : st.act || 'idle');
   rig.axeDown = act === 'buck';
   if (act === 'buck') act = 'mine';
-  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null; rig.back = !!st.back; rig.floor = st.floor ?? null;
+  rig.seat = st.seat; rig.moveH = st.h ?? null; rig.water = st.water ?? null; rig.back = !!st.back; rig.floor = st.floor ?? null; rig.bed = st.bed ?? null;
   // a tool act is its own group per tool in hand and load carried: taking the tool away (another
   // settler claimed it) or picking up a load changes the pose, so it blends like a new act
   // setting an armful down is its own group: zmh-anim's setDownArms lowers the body itself, so the
@@ -330,7 +332,9 @@ function toolPose(rig, st, isl, fw, rt) {
 // goes on from where the pass leaves the figure. What is carried is drawn at the hands as ever.
 function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), R = passPose(place, P.t, rig.s), J = R.J;
-  rig.yaw = P.yaw; rig.x = J[0].x; rig.z = J[0].z;
+  // (the bed's passes keep the root where the settler stands in the aisle: the body goes into the bed
+  // beside it, and sleep-bed is posed from there, so a root that followed the pelvis would glide back)
+  rig.yaw = P.yaw; rig.x = MOVES[P.name].bed ? P.at.x : J[0].x; rig.z = MOVES[P.name].bed ? P.at.z : J[0].z;
   // what the pass holds (fill-tub's bucket: zmh-anim's items, in the world), for render.js
   if (R.items && R.items.length) rig.work = { act: 'pass', tool: null, frame: null, items: R.items, o: V(J[0].x, P.at.y, J[0].z), yaw: P.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
@@ -383,7 +387,8 @@ function movePose(rig, isl, fw, rt, name) {
   const ox = rig.x, oz = rig.z, g = rig.floor ?? standAt(isl, ox, oz);
   // the moves at the water's edge (moves v11) are made for its level against the feet the same way
   const want = name === 'bathe' || MOVES[name].edge ? (rig.water ?? 0) - g : rig.moveH;
-  const h = M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
+  // (a bed's moves are made for the bed's height and side, in the figure's units: the work step's bed)
+  const h = M.bed ? rig.bed : M.at ? clamp(want != null ? want / s : (M.at[0] + M.at[1]) / 2, M.at[0], M.at[1]) : undefined;
   // a move played once through (zmh-anim's `once`: the lever) runs from the act's start and holds at its
   // end, backwards for a step that undoes it (the lever pulled shut); a cycle from the settler's own phase
   const t = M.once ? (rig.back ? M.period - clamp(rig.wt - rig.actWt, 0, M.period) : clamp(rig.wt - rig.actWt, 0, M.period)) : rig.wt + rig.vary * M.period;

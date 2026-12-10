@@ -1069,7 +1069,7 @@ export function makeRenderer(canvas, isl) {
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
       // (a pier's lashings are its own: its parts are made for its beach)
       const lt = x.type === 'pier' ? 'pier' + x.x.toFixed(2) + ',' + x.z.toFixed(2) : x.type;
-      let tubK = 0;   // the shower stalls' tubs, in order (sim.tubs)
+      let tubK = 0, bedK = 0;   // the shower stalls' tubs, in order (sim.tubs); the cabin's beds (lay.pondCabin.beds)
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
         if (p.lash) {
@@ -1087,8 +1087,10 @@ export function makeRenderer(canvas, isl) {
           push(MI.parts, matId('tub:' + open, () => tubMesh({ seed: 1, open })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.bed) {
           // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
-          // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's)
-          push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+          // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's), standing on
+          // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
+          const B = x.type === 'pondcabin' && sim.lay.pondCabin ? sim.lay.pondCabin.beds[bedK++] : null;
+          push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });

@@ -109,6 +109,11 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   log 8 ft at most, with its beds (`structureMesh('bed')`). Colony Sim maps each member to a log of its own
   stock and reads a bed's cost off the kit's bed; it says only when the cabin is wanted (the nights slept
   rough and the wishes said to the leader), where it stands, and who builds it.
+  Sleeping in it (8c-ii(a), 2026-12-09) went upstream first (zmhstudio 7ae9f40): zmh-anim's `bed-in`,
+  `sleep-bed` and `bed-out` (moves v14), made for zmh-materials' bed (`BED`, held to the kit's bed by
+  that plugin's test) and keeping the figure's place in the aisle. Colony Sim says only whose bed it is
+  (first come), the bed's place, height and side on its ground, and the way in by the door, since its
+  walking map has no walls.
 
 ## Future considerations
 

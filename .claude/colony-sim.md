@@ -2019,7 +2019,7 @@ mention it to the leader which either gets it on the leaders radar (if not alrea
 perceived priority for it. Ultimately i want this sim to be driven in this kind of way so things unfold
 naturally based on the situation."); a bed to whoever is nearer the pond at bedtime, first come; the kit's
 beds with a bed's rest; built of **posts and log infill** (piece-sur-piece), four beds, since the camp's
-logs are 8 ft at most. This run: the need, the offer and the cabin built. 8c-ii: sleeping in it.
+logs are 8 ft at most. This run: the need, the offer and the cabin built. 8c-ii: sleeping in it (§ Sleeping in the cabin).
 
 What was built:
 - **Upstream first** (zmhstudio 475e35c, vendored unchanged): zmh-materials' `postcabin`, a 10 x 16 ft
@@ -2133,6 +2133,58 @@ Item 8c-i½, the CD's call after 8c-i's soak ("fix next"). Colony Sim only, no k
   again), each rule negative-tested through `negtest.sh` (set-down off, held forever, held ignored by the
   tidy, no short-haul finish, the reach tripled, the save check off; the whole-game row read 1,235 samples
   carrying through a need with the set-down off).
+
+### Sleeping in the cabin (2026-12-09)
+Phase 3, item 8c, run 8c-ii(a): the bed moves and sleeping in the cabin's four beds. 8c-ii(b), another
+cabin once the beds are full and settlers still sleep rough out there, is the next run (Colony Sim only).
+- **Upstream first** (zmhstudio 7ae9f40, moves v14, vendored unchanged): zmh-anim's `bed-in` (4.3 s:
+  back to the bed, sit on the edge, lie back as the legs swing up), `sleep-bed` (its last frame,
+  breathing, 8 s loop) and `bed-out` (`bed-in` backwards), all taking `{ h, side }` and **keeping the
+  figure's place** in the aisle; `BED` (0.9 x 2.0 m, top 0.42 m, the near edge 0.2 m from where the
+  figure stands, `fit` 0.36-0.6 m) is zmh-materials' bed, held to it by a test in zmh-materials. The
+  same version uncrossed version 0's `sleep` and `collapsed` legs (each ankle had been on the other
+  side for weeks) and added a check that holds every move's legs to their own sides.
+- **The beds' places** (`sim.js cabinOf`, `lay.pondCabin.beds`, derived): each bed stands on the highest
+  ground under its four legs (`gy`, so none sinks into a slope; the renderer draws it there too), its top
+  `gy + BED.h`; where to stand (`stand`, in the aisle beside it), the facing toward its head (`yaw`) and the
+  side worked out in the world (the site frame is a mirror of the plan's, so the plan's side is not the
+  world's). Measured on 148 beds over 40 islands: the top 0.39-0.56 m over the aisle floor, in every
+  settler's fit.
+- **A bed** (`brain.js freeBed`, `sleepSpot`): a settler sleeping at the pond camp with the cabin built
+  takes a free bed, first come, its own (the one it is in or already going to) first; not one someone lies in, nor one
+  a sleep in hand or in anyone's plan goes to; the bed's height over the aisle, at the settler's scale,
+  must be in `BED.fit`. With no bed free it sleeps rough as before.
+- **The sleep** (`brain.js` sleep task): walk to `stand` ("walk to bed in the cabin"), `bed-in`, sleep
+  with a bed's rest (`T.sleep.bed`, above the lean-to's), `bed-out`; labelled "Sleep in the cabin" /
+  "Nap in the cabin".
+- **In by the door** (`sim.js cabinRoute`, before `pierRoute` in `moveAlong`): buildings are not obstacles
+  on the walking map, so a walk with an end inside the cabin goes by its door: from behind round a back
+  corner and then a front one, from beside a front one, from in front straight; `CABIN_WAY` (corners
+  0.9 m out, 0.35 m inside the door, 0.6 m before it). A walk with both ends inside goes straight.
+- **In bed** (`s.bed = { i, at, yaw, h }`, saved): set when `bed-in` begins and kept until `bed-out` ends.
+  A settler in bed called to anything else (a need, the player's "Do now") plays `bed-out` first
+  (`execStep`, `bedOut`), from where it got in.
+- **Drawn** (`rig.js`): `passRig` keeps the root at the aisle (`P.at`) for the bed moves, not on the
+  pelvis, so it holds still while the body goes into the bed and the walk goes on from where it started;
+  the sleep plays `sleep-bed` with the bed's `{ h, side }` (`viewOf` -> `rig.bed`).
+- **Measured**: the 70-day soaks for seeds 1-6 identical to 9304228's line for line (no cabin is finished
+  by day 70 on any of them, so nothing moves) and GREEN. With the cabin finished at day 70 and 20 days
+  played (a scratch measure): 16-31 nights in a bed a seed, the nights sleeping rough out there down to
+  0-3 (every bed full: 8c-ii(b)), no stretch in bed over 7 h, every settler called away got out first,
+  nothing non-finite, a restored save played the same. In the page (screenshot): all four asleep face up
+  one to a bed, no joint past 1.28 m from the cabin's centre line.
+- **Assumed, not decided**: own bed first; the fit's ends; the route's corners and distances; a nap
+  takes a bed too; the kit's bed given `T.sleep.bed`.
+- **Tests**: `test-sim.mjs` section `beds` (9 rows: every bed's place on 40 islands, its ground, stand,
+  side and fit; `freeBed` first come, taken, planned and too high; the sleep task's steps and rough when
+  the beds are full; `cabinRoute` in and out from 84 points never through a wall; a night played through
+  by the door with no wall crossed, a bed's rest and out where it got in; the drawn sleeper on the mat
+  with no root glide; a save in a bed getting out of it; called away gets out first; bad saves refused),
+  each rule negative-tested through `negtest.sh` (17 breaks: no door route, no corners, no `bed-out` when
+  called away, the bed never cleared, the root following the pelvis, the ground pose, plans not counted,
+  someone in bed not counted, no fit check, never a bed, a bed on its centre's ground, the side flipped
+  in the world and in the task, both save checks; two breaks first passed because the break itself was
+  wrong, and were redone).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
