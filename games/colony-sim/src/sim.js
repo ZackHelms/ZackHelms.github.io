@@ -16,6 +16,7 @@ import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limb
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
 import { placeOf, oldPlace } from './climate.js';
+import { COMFORT, WHERE, sleepPast, restPast, nightOf, complains, badNightMood, checkComfort } from './comfort.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -367,6 +368,9 @@ export function createSim(seed, opts = {}) {
     // the cabin by the pond (brain.js offerCabin): when each night slept rough by the pond fire ended, and
     // when each wish for a cabin was said to the leader (both kept TUNE.cabinDays)
     roughNights: [], cabinWishes: [], cabinMore: [],   // cabinMore: when each cabin after the first was offered (8c-ii(b))
+    // the complaints said to the leader (item 9a, W2; comfort.js): each { t, sid, k, side, at, deg }, kept
+    // TUNE.gripeKeepDays; the goals board lists them as problems (problemsOf)
+    gripes: [],
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -450,6 +454,7 @@ export function moodTarget(sim, s) {
   let t = 62;
   if (s.sleep && s.sleep.place && s.sleep.place !== 'wild') t += s.sleep.place === 'bed' ? 10 : s.sleep.place === 'ground' ? 2 : 6;
   if (sim.t - s.ateHot < 10 * HOUR) t += 6;
+  t -= badNightMood(sim, s);                              // a night past their tolerance (comfort.js)
   const rels = Object.values(s.rel).sort((a, b) => b - a).slice(0, 2);
   t += (rels.reduce((a, b) => a + b, 0) / Math.max(1, rels.length) - 50) / 4;
   if (s.cheerUntil > sim.t) t += 10;
@@ -466,8 +471,11 @@ function drain(sim, s, dt) {
   const act = s.act, heavy = HEAVY.has(act) || (s.carry && (act === 'walk' || act === 'run')), light = LIGHT.has(act);
   const con = 1 - 0.03 * (s.attrs.CON - 10);
   if (asleep) {
-    const [rate, cap] = TUNE.sleep[s.sleep ? s.sleep.place : 'ground'];
+    // past their tolerance of heat or cold, the night rests less (item 9a, W2: comfort.js); the sums make the
+    // night's average when they wake (FX.wake)
+    const past = sleepPast(sim, s), [rate, cap] = restPast(...TUNE.sleep[s.sleep ? s.sleep.place : 'ground'], past.deg);
     if (m.energy < cap) m.energy = Math.min(cap, m.energy + rate * h);
+    if (s.sleep) { s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h; }
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
   m.thirst -= (asleep ? TUNE.thirstSleep : TUNE.thirstAwake * (heavy ? TUNE.thirstHeavy : 1)) * h;
@@ -1076,6 +1084,17 @@ export const FX = {
       // (with a cabin built, a night out there means its beds were full: 8c-ii(b), another cabin, while there is room for one)
       if (s.role !== 'leader' && cabinsLeft(sim) && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
     }
+    // a night past their tolerance of heat or cold (item 9a, W2: comfort.js): remembered for the next day's
+    // mood, and perhaps complained of, in proportion to how far past it was: the leader notes their own, the
+    // rest tell the leader when they are near (social)
+    if (sl && st && st.until === 'rested') {
+      const n = nightOf(sim, sl);
+      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg };
+      if (complains(sim, s, n)) {
+        const g = { k: 'night', side: n.side, at: n.at, deg: n.deg, t: sim.t };
+        if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g;
+      }
+    }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
   collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
@@ -1630,6 +1649,18 @@ export function social(sim) {
   // a wish said to the leader in passing (brain.js tellLeader): awake, both of them, and near
   const lead = S.find((o) => o.role === 'leader');
   if (lead && !ASLEEP.has(lead.act)) for (const s of S) if (s.wish && s !== lead && !ASLEEP.has(s.act) && dist(s, lead) < TUNE.wishR) tellLeader(sim, s, lead);
+  // a complaint, the same way (item 9a, W2); one not said within TUNE.gripeDays is forgotten
+  for (const s of S) if (s.gripe && sim.t - s.gripe.t > TUNE.gripeDays * DAY) delete s.gripe;
+  if (lead && !ASLEEP.has(lead.act)) for (const s of S) if (s.gripe && s !== lead && !ASLEEP.has(s.act) && dist(s, lead) < TUNE.wishR) { heardGripe(sim, s, lead, s.gripe); delete s.gripe; }
+}
+// A complaint the leader hears (or, from the leader, notes): kept as a problem (comfort.js problemsOf)
+function heardGripe(sim, s, lead, g) {
+  sim.gripes.push({ t: sim.t, sid: s.id, k: g.k, side: g.side, at: g.at, deg: g.deg });
+  while (sim.gripes.length && sim.t - sim.gripes[0].t > TUNE.gripeKeepDays * DAY) sim.gripes.shift();
+  const what = COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at];
+  if (s === lead) { event(sim, s, 'gripe', s.name + ' noted a night ' + what + '.'); return; }
+  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at]), 'say');
+  event(sim, s, 'gripe', s.name + ' told ' + lead.name + ' the nights are ' + what + '.');
 }
 const ASLEEP = new Set(['sleep', 'collapsed']);
 
@@ -1842,6 +1873,7 @@ export function validateSnap(o) {
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
   for (const k of ['roughNights', 'cabinWishes', 'cabinMore']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
+  if (o.settlers.every((s) => s && typeof s === 'object')) checkComfort(o, bad);   // item 9a, W2 (comfort.js)
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');

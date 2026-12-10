@@ -479,8 +479,9 @@ listed under § Calls made while building.
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
-| `src/weather.js`, `src/weather-stations.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature. Copied by `tools/vendor-weather.mjs` (2026-12-10) |
-| `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`), read by the HUD and the sky; § Weather and seasons |
+| `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so. Copied by `tools/vendor-weather.mjs` (2026-12-10) |
+| `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`, `weatherAtTime`), read by the HUD, the sky and `comfort.js`; `seedDraw`, a draw from the seed that moves no random stream; § Weather and seasons |
+| `src/comfort.js` | a settler's tolerance of heat and cold (`toleranceOf`), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complains`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); § Comfort: tolerance and complaints |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2300,7 +2301,8 @@ W3, the shore cabins.
     - the island's latitude.
   - Settings shows the latitude beside the seed.
 
-**Nothing on the island feels it yet.** No settler reads the weather, and no rain or cloud is drawn.
+**Nothing on the island felt it in W1.** No settler read the weather (W2 made the nights felt: § Comfort:
+tolerance and complaints), and no rain or cloud is drawn.
 The 70-day soaks on seeds 1-6 came out line for line the same as the previous commit's (W1 changes no
 behaviour).
 
@@ -2337,6 +2339,119 @@ behaviour).
 - The kit's first export name, `describe`, clashed with `materials.js` in the bundle. The kit renamed it
   `weatherLine` and its skill now says to name a kit's exports for the kit.
 - `negtest.sh scan <directory>` passed GREEN with a live break in it; it now walks directories.
+
+### Comfort: tolerance and complaints (2026-12-10; item 9a, step W2)
+
+**The CD's answers (2026-12-10)**, after the brief in TODO.md item 9a:
+- the founders' tolerances are **hand-set**, the newcomers' drawn from the seed;
+- a sleeping place's **shelter shifts what the sleeper feels** (open, a lean-to, walls);
+- a complaint is **told to the leader and listed on the goals board**;
+- a night past the tolerance means **less energy and a lower mood**.
+
+**What was built:**
+- **Upstream first** (zmhstudio 122efe1, vendored unchanged as `src/weather-comfort.js`): zmh-weather's
+  `weather-comfort.mjs`.
+  - `feltUnder(at, shelter)` gives the felt temperature under `open`, `leanto` or `walls`, judged for the
+    cold and for the heat. A shelter cuts the wind (lean-to half, walls all), keeps rain off (rain chills
+    whoever it reaches by 3 deg; a lean-to lets 20% through) and holds warmth (+2 and +4 for the cold;
+    walls +1 for the heat too).
+  - `pastTolerance` gives the degrees past a `{ cold, hot }` tolerance.
+  - `complaintChance` is 10% a degree, at most certain.
+  - Library: a year of nights under each shelter, and the nights past a typical tolerance at five
+    latitudes.
+- **Tolerances** (`data.js`, `comfort.js toleranceOf`; derived, never saved). They are felt temperatures
+  on the apparent-temperature scale, where a muggy equatorial night feels about 28 deg in the open and 30
+  under a lean-to:
+
+  | Founder | Comfortable from-to | Note |
+  |---|---|---|
+  | Ada, the leader | 18-29 | sensitive to both |
+  | Bram, the gatherer | 13-34 | hardy |
+  | Kit, the hunter | 15-29 | likes it cool |
+  | Ines, the architect | 20-32 | feels the cold |
+
+  A newcomer's tolerance is drawn from the seed (`seedDraw`, which moves no random stream) in half
+  degrees, cold edge 15-20 and hot edge 29-33 (`TOL_RANGE`).
+- **The night** (`sim.js drain`, `comfort.js sleepPast`, `restPast`).
+  - The shelter: a bed or a hut is walls, a lean-to a lean-to, the ground and a collapse the open
+    (`SHELTER_OF`).
+  - The felt temperature is read every 10 game minutes, at the step's own start (`feltNow`).
+  - Each degree past the tolerance takes `restCapPerDeg` (2.5) off the energy the place lets them sleep
+    up to, and `restRatePerDeg` (4%) off how fast they get it, never below 40% of the rate.
+  - The sleep keeps the degree-hours on each side and the hours slept (`s.sleep.cold`, `.hot`, `.hrs`).
+- **Waking** (`FX.wake`; a night, not a nap):
+  - The night's average is kept (`s.night`). For `badNightHours` (12) the next day's mood aims 1.5 lower
+    a degree, at most 10 (`badNightMood`).
+  - The settler complains with a chance in proportion to the degrees (`complains`, drawn from the seed,
+    the settler and the minute they woke).
+  - The leader notes her own complaint at once ("noted a night too hot in the lean-tos").
+  - Anyone else keeps the complaint (`s.gripe`) until they are within `wishR` (6 m) of the leader, both
+    awake (`social`): a bubble ("Too hot to sleep in the lean-tos last night.") and a line in the log.
+    One not said in `gripeDays` (7) is forgotten.
+- **The leader's problems** (`sim.gripes`, kept `gripeKeepDays` (30); `problemsOf`): this week's
+  complaints by what, side and place, the most said first. The goals panel lists them under "Problems"
+  ("Nights too hot in the lean-tos · 3 this week · Ada, Kit · up to 3° past"). A settler's card gives
+  their comfortable nights and how last night went.
+- **The mechanism, for more than nights** (the CD: "solidify this type of mechanism", straw hats against
+  the sun next):
+  1. A `COMFORT` row names the discomfort and its words.
+  2. While it lasts, `pastTolerance` gives the degrees, and the effect follows from them.
+  3. When it is over, `complaintChance(degrees)` decides whether it is said.
+  4. Said, it joins `sim.gripes`, which `problemsOf` reads.
+
+  A solution (W3's cabins) answers a problem.
+- **The save**: `sim.gripes`, each settler's `gripe` and `night`, and the sleep's sums, checked by
+  `checkComfort`. An old save has none.
+
+**Measured:**
+- **What the islands do.** On seeds 1-6, 30 days each:
+  - Seeds 1, 3 and 5 (10 S, 7 S, 8 N) had 9-10 complaints, nearly all "too hot in the lean-tos", from Ada
+    and Kit (past their 29 on 20-28 nights of 29, by up to 5 deg).
+  - Seed 2 (21 S, in winter) had none.
+  - Bram never minded a night, and Ines only a few warm ones.
+  - Cold complaints come at higher latitudes in winter and from the ground by the pond.
+- **On most islands the complaints are of heat, which walls make worse** (the kit's table: under walls
+  at 1 N, 346 nights a year too hot for a 17-31 sleeper). W3's cabins answer cold, wind and rain; see
+  TODO.md item 9a.
+- **Soaks**, seeds 1-6 to day 70, against 4db2770: all GREEN, no FAIL line. Failed tasks 102-203 a game
+  (were 121-241); no hours under 10 meals (seed 6 had 157); the lowest hunger meter 1-20 (was 0-20), the
+  lowest thirst 15-45 (was 18-48).
+- **`run.mjs`**: 30/30, median day 13.6 (was 15), range 10.4-25.8 (was 8.8-21), collapses 5 (was 1).
+  - The day each seed reaches phase 1 moved both ways, with no pattern by latitude. The seeds near the
+    equator moved by -7 to +8.
+  - The four new collapses are hunger collapses on days 4-8, before the skipped-meal lesson is learned.
+  - Seeds 31-60 measured 5 collapses on 2026-12-06.
+- **The wear row's floor** went from 80% to 75%. It had measured 80.5% on seed 1 before this run and
+  80.0% after it (82-84% on seeds 2-4 in both builds, 0% with wear off).
+
+**Assumed, not decided:**
+- Every number: the tolerances, the newcomers' range, the shelters', the rest's, the mood's, the 7 and
+  30 days, the 10-minute step.
+- The leader noting her own complaint.
+- A nap never complained of.
+- The night's average, not its worst hour, deciding the complaint.
+- A complaint's words.
+
+**Tests:**
+- **`test-sim.mjs` section `comfort`**, 14 rows: the tolerances; the shelter on a cold night at 21 S; the
+  felt temperature's step; the rest; a played night; the complaint's chance; kept and the night; the
+  leader's own; said in passing and forgotten; kept 30 days; the problems; the next day's mood; 20 days
+  on a hot island; saves.
+- **Every rule negative-tested** through `negtest.sh` (29 breaks).
+  - 28 turned their own row red.
+  - A new game without `gripes` went red by throwing at an earlier row.
+  - Two rows could not fail at first, and were fixed:
+    - the felt temperature's step: it read a sim whose step was already kept;
+    - the problems' order: its complaints went in already in the sorted order.
+- The `climate` section's old-save row now asks a restored save to play as its original. An old save at
+  15 S need no longer play as the game would at its own latitude.
+- **The drive suite's problems row**: the list under the goals, the settler card's nights, no list when
+  there are no complaints. Negative-tested: with the list never drawn, it went red.
+- **The drive suite's sunrise row now looks when the sun is 7 deg up on the island it is given.** It drew
+  06:30 and asked for a sun in the east, bright against the sky. Since W1 each island has its own latitude,
+  and the suite plays a random seed, so at 06:30 the sun stands about 15 deg up at 30 N and has not risen
+  at 30 S. A run on a far-north island went red (the sky round a high sun was too bright for the contrast
+  floor). Day 1 is 5 July everywhere, so the sun rises north of east at every latitude the game picks.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

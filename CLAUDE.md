@@ -146,7 +146,7 @@ available there — verify the Pages run instead, per `.claude/zmh/producer.md`
   Node); `index.html` is **generated, do NOT edit by hand** — `node games/colony-sim/build.mjs`.
   Hand-written WebGL2 on zmh-3d's island kit (the seeded terrain and its water; vendored `src/island-*.js`): the ground, rocks, lumber and buildings zmh-materials (textured splat ground, buildings going up part by part; vendored `src/mat-*.js`), the settlers zmh-anim skinned
   meshes working with zmh-3d's hand tools and walking on zmh-anim's gait and sitting, sleeping, talking and swimming in its moves (vendored `src/anim-*.js` by `tools/vendor-anim.mjs`, `src/handtools*.js`), the trees,
-  bushes and grass zmh-flora plants grown in a Web Worker (vendored `src/flora-*.js`), the island's latitude, climate and weather zmh-weather (vendored `src/weather*.js`, glue `src/climate.js`). Tune with `node games/colony-sim/tools/run.mjs`.
+  bushes and grass zmh-flora plants grown in a Web Worker (vendored `src/flora-*.js`), the island's latitude, climate and weather zmh-weather (vendored `src/weather*.js`, glue `src/climate.js`), and how a night feels to each settler, past whose tolerance it costs rest and mood and may be complained of to the leader, zmh-weather's comfort module (glue `src/comfort.js`). Tune with `node games/colony-sim/tools/run.mjs`.
   **Every building block comes from a zmhstudio plugin, and Colony Sim is their testbed** (ADR
   `.claude/adr/0001-colony-sim-built-from-zmhstudio-plugins.md`). Open (MIT). See `.claude/colony-sim.md`; its roadmap is TODO.md § Colony Sim
 - `games/neon-clash/models/` — **3D source** for Neon Clash's pre-rendered `sprite`

@@ -2,8 +2,7 @@
 // 2026-12-10: "Random latitude affects the weather, climate, seasons, sky, etc.", on a real 365-day year,
 // the weather from zmh-weather (vendored: weather.js, weather-stations.js). The sim keeps only
 // sim.place = { latDeg, start, v }: the weather is derived from it and the seed, never saved (a save
-// cannot drift from it). Read by the HUD and the renderer's sky; nothing a settler does depends on it yet
-// (W2 will: each settler's tolerance of heat and cold).
+// cannot drift from it). Read by the HUD, the renderer's sky and, since W2, a settler's night (comfort.js).
 // Assumed, not decided: the latitude is drawn area-uniform up to PLACE.maxLat either side of the equator
 // (30 degrees, so the island's coconut palms and bananas stay plausible until its plants follow its
 // climate); it comes from a hash of the seed, never the sim's random streams, so a game plays exactly as
@@ -36,6 +35,10 @@ export function weatherOf(sim) {
 }
 // The weather now: game day 1 is the start date (zmh-weather's day 0), the hour local solar time, as the sky's
 const DAY_S = 86400;
-export function weatherNow(sim) { return weatherAt(weatherOf(sim), Math.floor(sim.t / DAY_S), (sim.t % DAY_S) / 3600); }
+export function weatherNow(sim) { return weatherAtTime(sim, sim.t); }
+export function weatherAtTime(sim, t) { return weatherAt(weatherOf(sim), Math.floor(t / DAY_S), (t % DAY_S) / 3600); }
+// A number in [0, 1) from the seed and up to two integers, never the sim's random streams (so a draw that
+// is not taken moves nothing else): comfort.js's chance to complain, a newcomer's tolerance
+export function seedDraw(seed, a, b = 0) { return mix((mix(seed) ^ Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca77)) | 0) / 4294967296; }
 // "15°S" / "8.2°N"
 export function latText(latDeg) { const a = Math.abs(latDeg); return (a >= 10 ? Math.round(a) : Math.round(a * 10) / 10) + '°' + (latDeg < 0 ? 'S' : 'N'); }

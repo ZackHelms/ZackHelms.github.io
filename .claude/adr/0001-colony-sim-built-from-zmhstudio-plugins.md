@@ -124,6 +124,12 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   `tools/vendor-weather.mjs`. Colony Sim says only where its island is (a latitude from its seed, in
   `climate.js`) and what the HUD shows; the bundler's one-claim-per-name rule renamed the kit's
   `describe` to `weatherLine` in the plugin, and the lesson went into the plugin's skill.
+  Tolerance and comfort (W2, 2026-12-10) put the general part upstream first, zmh-weather's
+  `weather-comfort.mjs` (zmhstudio 122efe1): what a person feels under a shelter, how far past a tolerance,
+  and the chance to say so. Colony Sim keeps only its glue in `comfort.js`: its settlers' tolerances, which
+  sleeping place is which shelter, what a night past it does to its meters, and the leader's problems.
+  The lesson that the apparent temperature sits well above the air on a muggy night, so tolerances are set
+  on its own scale, went into the plugin's skill.
 
 ## Future considerations
 

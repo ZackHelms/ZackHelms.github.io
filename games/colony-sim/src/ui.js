@@ -8,6 +8,7 @@ import { POIS, PATCH } from './patches.js';
 import { DONE } from './paths.js';
 import { lessonParam, forecastNeeds, bucketsToMake } from './brain.js';
 import { weatherNow, latText } from './climate.js';
+import { problemsOf, toleranceOf } from './comfort.js';
 import { weatherLine } from './weather.js';
 
 const $ = (s) => document.querySelector(s);
@@ -95,6 +96,9 @@ export function makeUI(api) {
     const opts = Object.keys(GOALS).filter((g) => !sim.goals.includes(g) && (!GOALS[g].path || known(sim, GOALS[g].path)));   // a path only to a place the camp knows
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
+    // the leader's problems (item 9a, W2): the complaints said to the leader this week, by what and where
+    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · up to ${Math.round(p.worst)}° past</span></li>`).join('') + '</ul>' : '';
+    part('problems', ph, $('#problems'), ph);
   }
 
   function settler() {
@@ -109,7 +113,7 @@ export function makeUI(api) {
       body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
       $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · ${s.founder ? 'founder' : 'newcomer'} · perseverance</div></div></div>` +
         `<h3>Attributes</h3><div class="attrs">${Object.entries(s.attrs).map(([k, v]) => `<div>${v}<small>${k}</small></div>`).join('')}</div>` +
-        `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}</div>`;
+        `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}<br><em>Nights:</em> ${(() => { const T = toleranceOf(sim, s); return 'comfortable from ' + T.cold + '° to ' + T.hot + '° felt' + (T.note ? ' (' + esc(T.note) + ')' : ''); })()}</div>`;
     }
     // meters: values change every tick, so update in place
     const mEl = $('#s-meters');
@@ -132,8 +136,10 @@ export function makeUI(api) {
     const lessons = Object.entries(s.lessons).map(([k, l]) => `<li>✦ ${esc(LESSONS[k].label)} <span class="role">— ${esc(LESSONS[k].fmt(l.v))} (day ${l.day})</span></li>`).join('') || '<li class="role">none yet</li>';
     const friends = Object.entries(s.rel).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${esc(sim.settlers[id].name)} ${Math.round(v)}`).join(' · ');
     const logs = s.log.slice(-6).reverse().map((l) => { const c = clockOf({ t: l.t }); return `<div>D${c.day} ${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')} ${esc(l.text)}</div>`; }).join('');
-    const mindSig = lessons + friends.replace(/\d+/g, (n) => Math.round(n / 5)) + logs;
-    part('sMind', mindSig, $('#s-mind'), `<h3>Lessons learned</h3><ul>${lessons}</ul><h3>Friends</h3><div class="tags">${friends}</div><h3>Recently</h3><div class="log">${logs || '—'}</div>`);
+    // the last night against their tolerance (item 9a, W2)
+    const N = s.night, nightTxt = !N ? '' : N.deg > 0.05 ? `<div class="log">Last night: ${Math.round(N.deg * 10) / 10}° ${N.side === 'cold' ? 'too cold' : 'too hot'}${s.gripe ? ' · means to tell ' + esc((sim.settlers.find((o) => o.role === 'leader') || s).name) : ''}</div>` : '<div class="log">Last night: comfortable</div>';
+    const mindSig = lessons + friends.replace(/\d+/g, (n) => Math.round(n / 5)) + logs + nightTxt;
+    part('sMind', mindSig, $('#s-mind'), `${nightTxt}<h3>Lessons learned</h3><ul>${lessons}</ul><h3>Friends</h3><div class="tags">${friends}</div><h3>Recently</h3><div class="log">${logs || '—'}</div>`);
   }
 
   function topbar() {

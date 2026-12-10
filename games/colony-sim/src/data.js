@@ -13,6 +13,15 @@ export const TUNE = {
   healIdle: 0.8, healSleep: 1.6, healWork: 0.25,
   // sleep: energy per hour and the cap each place allows
   sleep: { bed: [12, 100], leanto: [11.5, 96], hut: [10, 92], ground: [8, 72], wild: [6, 50] },
+  // a night past a settler's tolerance of heat or cold (item 9a, W2; comfort.js): each degree past it, now,
+  // takes restCapPerDeg off the energy the place lets them sleep up to and restRatePerDeg off how fast they
+  // get it (never below restRateFloor of it); the day after, mood aims badNightMoodPerDeg lower for each
+  // degree the night was past it on average (at most badNightMoodMax) for badNightHours. A complaint not said
+  // to the leader within gripeDays is forgotten; the leader keeps what was said gripeKeepDays. The felt
+  // temperature is read every feltStep seconds. Assumed, not decided: every number
+  restCapPerDeg: 2.5, restRatePerDeg: 0.04, restRateFloor: 0.4,
+  badNightMoodPerDeg: 1.5, badNightMoodMax: 10, badNightHours: 12,
+  gripeDays: 7, gripeKeepDays: 30, feltStep: 600,
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,
@@ -108,6 +117,7 @@ export const FOUNDERS = [
     prefs: ['Coffee at dawn', 'Everyone eating together', 'A tidy camp'],
     goals: ['Bring all four through the first season', 'Have the camp ready for newcomers'],
     fears: ['Losing someone on her watch', 'Deep water'],
+    tol: { cold: 18, hot: 29, note: 'Sleeps badly when it is too hot or too cold' },
     look: { body: 'tunic', skin: '#c99a76', hair: '#3b2a1f', hairStyle: 'bun', beard: false, shirt: '#2f6f8f', pants: '#4a4237', boots: '#3a2a1c', hat: null, height: 1.0, width: 0.97 },
   },
   {
@@ -118,6 +128,7 @@ export const FOUNDERS = [
     prefs: ['Working outdoors', 'A big dinner', 'Sleeping by the fire'],
     goals: ['A woodpile that never runs low', 'A proper axe of his own one day'],
     fears: ['Being idle', 'Heights'],
+    tol: { cold: 13, hot: 34, note: 'Sleeps through heat and cold' },
     look: { body: 'workwear', skin: '#7a4e2d', hair: '#151010', hairStyle: 'short', beard: true, shirt: '#a0452d', pants: '#3d4a5c', boots: '#2b211a', hat: null, height: 1.06, width: 1.12 },
   },
   {
@@ -128,6 +139,7 @@ export const FOUNDERS = [
     prefs: ['Dawn and dusk', 'Quiet', 'Fish over meat'],
     goals: ['Three days of food in store', 'Find fresh water inland'],
     fears: ['Being lost after dark', 'Snakes'],
+    tol: { cold: 15, hot: 29, note: 'Likes a cool night; a hot one means little sleep' },
     look: { body: 'ranger', skin: '#e0b48e', hair: '#a8642a', hairStyle: 'pony', beard: false, shirt: '#4f6b34', pants: '#5b4a33', boots: '#3d2e20', hat: '#6b5a3a', height: 0.96, width: 0.95 },
   },
   {
@@ -138,9 +150,20 @@ export const FOUNDERS = [
     prefs: ['Straight lines', 'A clean shirt', 'Quiet evenings'],
     goals: ['A hut for everyone before the rains', 'A real workshop'],
     fears: ['Fire getting loose', 'The dark'],
+    tol: { cold: 20, hot: 32, note: 'Feels the cold at night' },
     look: { body: 'castaway', skin: '#a8754f', hair: '#1c1612', hairStyle: 'long', beard: false, shirt: '#d8c9a3', pants: '#2c3e50', boots: '#4a3322', hat: null, height: 1.0, width: 0.96 },
   },
 ];
+
+// How warm or cool each settler likes a night (item 9a, W2; the CD, 2026-12-10: "Each settler has a temperature
+// tolerance. Some prefer it warmer, some prefer it colder, some tolerate very hot or very cold, some are very
+// sensitive to temp extremes"): the felt temperature (zmh-weather's apparent temperature, deg C) they sleep
+// well between. The founders' are written above, by the CD's call (each the same on every island: the leader
+// sensitive to both, the gatherer hardy, the hunter liking it cool, the architect warm); each newcomer's is
+// drawn from the seed within TOL_RANGE (comfort.js toleranceOf). On this scale a muggy night at the equator
+// feels about 28 deg in the open and 30 under a lean-to (the air 25-26), so a typical edge is 17 and 31.
+// Assumed, not decided: every number
+export const TOL_RANGE = { cold: [15, 20], hot: [29, 33] };
 
 // The four who come on the boat when the leader calls the mainland after phase 1 (CD, 2026-12-05:
 // "call in additional settlers (4)"). Their names, roles and looks are assumed.

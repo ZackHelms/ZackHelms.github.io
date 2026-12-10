@@ -31,6 +31,10 @@ ol,ul{margin:0;padding:0;list-style:none}
 .mini{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--ink);font:inherit;font-size:11px;padding:0 5px;cursor:pointer;line-height:18px}
 .mini:hover{border-color:var(--gold)}
 #goal-add{margin-top:8px;width:100%}
+#problems h3{margin:10px 0 2px}
+#problems li{list-style:none;padding:3px 0;border-bottom:1px solid #222b20}
+#problems li .gs{display:block;color:var(--dim);font-size:11px}
+#problems ul{margin:0;padding:0}
 .x{position:absolute;top:6px;right:8px;background:transparent;border:0;color:var(--dim);font-size:15px;cursor:pointer}
 .who{display:flex;gap:10px;align-items:center}
 .swatch{width:26px;height:40px;border-radius:5px;flex:none;border:1px solid #000}

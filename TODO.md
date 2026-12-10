@@ -13,13 +13,16 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, step W2: temperature tolerance and comfort** (`/colony-testbed`; see § Colony
-  Sim item 9a and the CD's answers there, 2026-12-10). W1 shipped 2026-12-10 (zmh-weather vendored, a
-  latitude per island, the weather chip and card; `.claude/colony-sim.md` § Weather and seasons). Next: each
-  settler's tolerance of heat and cold; a night past it rests less; a general comfort-complaint mechanism
-  whose chance grows with how far past it was, which the leader turns into problems to solve. Ask the CD
-  before building where the brief leaves a choice open (the tolerances' spread, what a sleeper feels
-  through a lean-to, how a complaint shows). Then W3 (the shore cabins).
+- [colony-sim] **Item 9a, step W3: the shore cabins** (`/colony-testbed`; see § Colony Sim item 9a and the
+  CD's answers there, 2026-12-10). W1 (weather and seasons) and W2 (tolerances, a night's rest past them,
+  complaints told to the leader and listed as problems; `.claude/colony-sim.md` § Comfort: tolerance and
+  complaints) shipped 2026-12-10. **Ask the CD first**: on most islands (within about 20 degrees of the
+  equator) the complaints are of **hot** nights in the lean-tos, and walls make a night hotter, not cooler
+  (zmh-weather's table: under walls at 1 N, 346 nights a year too hot for a typical sleeper). The cabins
+  answer cold, wind and rain, which come at higher latitudes in winter. So: cabins only when the problems
+  are cold ones, or a cabin built to stay cool (open eaves, shutters: a ventilated shelter the kit does not
+  have yet), or something else for heat (sleeping out in the breeze, hammocks)? And how many complaints in
+  how many days make the leader build. Then the lean-tos taken down and their logs and stone reclaimed.
 
 ## Needs Zack
 
@@ -680,9 +683,13 @@ and every call made for them: `.claude/colony-sim.md`.
          weather, the hour's temperature, humidity and felt temperature, a library page), vendored in; a
          random latitude per island for the sky and the weather; the sim knows the date; the HUD shows the
          weather. No behaviour change.
-       - W2. **Temperature tolerance and comfort**: each settler's tolerance of heat and cold; a night beyond
-         it rests less; a general comfort-complaint mechanism (a chance to say so to the leader that grows
-         with how far past their tolerance it was), which the leader turns into problems to solve.
+       - [x] W2. **Temperature tolerance and comfort** (shipped 2026-12-10; zmhstudio 122efe1): each settler's
+         tolerance of heat and cold (the CD's answers: the founders' hand-set, the newcomers' from the seed; a
+         shelter shifts the felt temperature; complaints told to the leader and listed on the goals board; a
+         night past it costs energy and mood); a night beyond it rests less; a comfort-complaint mechanism (a
+         chance to say so that grows with how far past it was), which the leader keeps as problems.
+         `.claude/colony-sim.md` § Comfort: tolerance and complaints. Found: near the equator the
+         complaints are of heat, which walls make worse (the W3 question above).
        - W3. **The shore cabins** from those complaints (walls keep out cold, wind and rain), then the
          lean-tos taken down and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight

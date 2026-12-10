@@ -102,13 +102,20 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   const hand = await sky((T) => { const o = T.draw(12 * 3600, {}); return { h: o.light.handedness }; });
   check("the sky's frame is right-handed (handedness +1)", hand.h === 1, JSON.stringify(hand));
 
-  // 2. day 1 at 06:30: the sun is in the east, north of east, and the sky is bright where the kit says it is
+  // 2. day 1 just after sunrise: the sun is in the east, north of east, and the sky is bright where the kit says
+  // it is. Each island has its own latitude (item 9a, W1) and the suite plays a random one, so 06:30 is not one
+  // moment: at 30 N the sun is 15 deg up by then, at 30 S not yet risen (a run on a far-north island went red).
+  // The row finds the minute the sun is 7 deg up on this island (day 1 is 5 July everywhere, so it rises north
+  // of east at every latitude the game picks) and looks then.
   const rise = await sky((T) => {
     const G = window.__CS.G, k = G.R.cam, cv = document.getElementById('view');
-    const probe = T.draw(6.5 * 3600, {}), d = probe.light.sun.dir, alt = probe.light.sun.altDeg;
+    let lo = 3 * 3600, hi = 9 * 3600;
+    for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (T.draw(mid, {}).light.sun.altDeg < 7) lo = mid; else hi = mid; }
+    const tRise = Math.round(hi);
+    const probe = T.draw(tRise, {}), d = probe.light.sun.dir, alt = probe.light.sun.altDeg;
     // look along the sun's azimuth from high up (the sun is a few degrees up, so no hill can hide it);
     // the eye sits at target + (cos yaw, ., sin yaw), so yaw = atan2(-dz, -dx) looks along (dx, dz)
-    T.draw(6.5 * 3600, { ty: 150, dist: 300, pitch: 0.2, yaw: Math.atan2(-d[2], -d[0]) });
+    T.draw(tRise, { ty: 150, dist: 300, pitch: 0.2, yaw: Math.atan2(-d[2], -d[0]) });
     const sp = G.R.project(k.tx + 1e5 * d[0], k.ty + 1e5 * d[1], k.tz + 1e5 * d[2]);
     if (!sp) return { d, alt, why: 'the sun is behind the camera' };
     const im = T.px(), s = cv.width / cv.clientWidth, cx = sp.sx * s, cy = sp.sy * s, R = 40 * s;
@@ -120,9 +127,9 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     } return { peak, hot }; };
     const a = near(im), median = T.median(im.data, im.height);
     // the same screen point with the camera turned round to the anti-sun side: no disc there
-    T.draw(6.5 * 3600, { yaw: k.yaw + Math.PI });
+    T.draw(tRise, { yaw: k.yaw + Math.PI });
     const b = near(T.px());
-    return { d, alt, at: [Math.round(cx), Math.round(cy)], peak: a.peak, hot: a.hot, median, awayPeak: b.peak, awayHot: b.hot };
+    return { d, alt, at: [Math.round(cx), Math.round(cy)], peak: a.peak, hot: a.hot, median, awayPeak: b.peak, awayHot: b.hot, lat: G.sim.place.latDeg, at_h: +(tRise / 3600).toFixed(2) };
   });
   check('day 1 sunrise is in the east, north of east, and bright there',
     !rise.err && !rise.why && rise.d[0] > 0.8 && rise.d[2] < -0.2 && rise.alt > -2 && rise.peak >= 250 && rise.peak - rise.median >= 80 && rise.peak - rise.awayPeak >= 40 && rise.hot >= HOT_FLOOR && rise.awayHot === 0,
@@ -770,6 +777,28 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   await page.setViewportSize(vp0); await frames(4);
   check('the weather chip shows the temperature, and its card (date, season, felt temperature, latitude) opens under the bar, on the screen, and closes, at ' + wxRows.map((x) => x.vp).join(' and '),
     wxRows.every((x) => x.ok), JSON.stringify(wxRows), true);
+
+  // the leader's problems (item 9a, W2; comfort.js): complaints said to her this week listed under the goals,
+  // most said first; a settler's card shows the nights they are comfortable in and how the last one went;
+  // with no complaints, no list
+  {
+    const put = await page.evaluate(() => {
+      const o = window.__CS.G.sim, t = o.t;
+      o.gripes = [{ t, sid: 1, k: 'night', side: 'hot', at: 'leanto', deg: 2.2 }, { t, sid: 2, k: 'night', side: 'hot', at: 'leanto', deg: 3.4 }, { t, sid: 3, k: 'night', side: 'cold', at: 'pond', deg: 1.1 }];
+      o.settlers[1].night = { t, cold: 0, hot: 2.4, side: 'hot', deg: 2.4 };
+      return o.settlers.slice(1, 4).map((q) => q.name);
+    });
+    await frames(4);
+    const list = await page.evaluate(() => document.getElementById('problems').innerText);
+    await page.selectOption('#follow-sel', '1'); await frames(4);
+    const card = await page.evaluate(() => document.getElementById('settler-body').innerText);
+    await page.evaluate(() => { const o = window.__CS.G.sim; o.gripes = []; o.settlers[1].night = null; }); await frames(4);
+    const gone = await page.evaluate(() => document.getElementById('problems').innerText.trim());
+    const lines = list.split('\n').filter(Boolean);
+    const ok = /^Problems$/i.test(lines[0]) && lines[1] === 'Nights too hot in the lean-tos' && lines[2].startsWith('2 this week · ' + put[0] + ', ' + put[1] + ' · up to 3° past') && lines[3] === 'Nights too cold on the ground by the pond' &&
+      /Nights: comfortable from 13° to 34° felt \(Sleeps through heat and cold\)/.test(card) && /Last night: 2\.4° too hot/.test(card) && gone === '';
+    check('the leader\'s problems are listed under the goals (the most said first, who and how far past), a settler\'s card shows the nights they sleep well in and how the last one went, and with no complaints there is no list', ok, JSON.stringify({ lines, card: card.match(/Nights:.*|Last night:.*/g), gone }));
+  }
 
   // control B: ▲ in the Next list
   await page.selectOption('#follow-sel', '1');

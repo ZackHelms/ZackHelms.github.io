@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // vendor-weather.mjs - copy zmh-weather's kit into src/: the model (weather.mjs -> weather.js) and its
-// stations (weather-stations.mjs -> weather-stations.js), byte for byte but for a header and the import
+// stations (weather-stations.mjs -> weather-stations.js) and comfort under a shelter (weather-comfort.mjs ->
+// weather-comfort.js), byte for byte but for a header and the import
 // path (./weather-stations.mjs -> ./weather-stations.js).
 //
 //   node games/colony-sim/tools/vendor-weather.mjs <path to zmhstudio checkout>
@@ -19,7 +20,7 @@ if (execSync('git status --porcelain -- plugins/zmh-weather/lib', { cwd: zmh }).
 }
 const commit = execSync('git rev-parse --short HEAD', { cwd: zmh }).toString().trim();
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const FILES = ['weather-stations', 'weather'];
+const FILES = ['weather-stations', 'weather', 'weather-comfort'];
 for (const f of FILES) {
   const body = readFileSync(join(zmh, 'plugins/zmh-weather/lib', f + '.mjs'), 'utf8').replace(/from '\.\/([\w-]+)\.mjs'/g, "from './$1.js'");
   const head = `/*\n * VENDORED from zmhstudio plugins/zmh-weather/lib/${f}.mjs at commit ${commit} (the zmh-weather kit, skill zmh-weather:weather).\n` +

@@ -1370,8 +1370,10 @@ section('wear', async () => {
   }
   const W = sim.world.wear, keys = Object.keys(W).map(Number).filter((k) => k !== far);
   const hit = [...walked].filter((k) => W[k] > 0).length / walked.size;
-  // (not all: a cell a path only clips at its corner gains under 2% in a crossing and grows back)
-  check('wear: the ground wears where the settlers walk (80%+ of cells they were seen walking on)', hit >= 0.8, (hit * 100).toFixed(1) + '% of ' + walked.size);
+  // (not all: a cell a path only clips at its corner gains under 2% in a crossing and grows back). Measured
+  // 2026-12-10 on seeds 1-4: 80.5-84.5% (4db2770) and 80.0-84.3% (W2, whose hot nights reshuffle seed 1's day);
+  // with wear off, 0%. The floor sits under that spread, not on its edge
+  check('wear: the ground wears where the settlers walk (75%+ of cells they were seen walking on)', hit >= 0.75, (hit * 100).toFixed(1) + '% of ' + walked.size);
   // every worn cell lies on a walk: within 4 m of where a settler stood at some tick (a tick walks up to ~15 m,
   // so a cell crossed between two ticks is checked against the straight line, loosely, by the 95% above)
   const stray = keys.filter((k) => !near.has(k)).length;
@@ -3313,8 +3315,159 @@ section('climate', async () => {
   const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(a))));
   const old = JSON.parse(JSON.stringify(S.snapshot(a))); delete old.place;
   const r2 = S.restore(old);
-  check('a save keeps its place, and a save from before the place is at 15 degrees south and plays on the same',
-    JSON.stringify(r.place) === JSON.stringify(a.place) && r2.place.latDeg === -15 && (() => { S.runFor(r2, 7200); S.runFor(r, 7200); const x = JSON.parse(JSON.stringify(S.snapshot(r2))), y = JSON.parse(JSON.stringify(S.snapshot(r))); delete x.place; delete y.place; return JSON.stringify(x) === JSON.stringify(y); })());
+  // (since W2 a night's comfort reads the latitude, so the old save at 15 degrees south need not play as the
+  // same game at its own latitude would: it plays on, and a restored save plays as its original)
+  check('a save keeps its place and plays on as its original; a save from before the place is at 15 degrees south and plays on',
+    JSON.stringify(r.place) === JSON.stringify(a.place) && r2.place.latDeg === -15 && (() => {
+      S.runFor(r2, 7200); S.runFor(r, 7200); S.runFor(a, 7200);
+      return S.simHash(r) === S.simHash(a) && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
+    })());
+});
+
+/* ---------------- comfort: a night past a settler's tolerance (item 9a, W2) ---------------- */
+section('comfort', async () => {
+  const S = await simAshore(), K = await import('../src/comfort.js'), D = await import('../src/data.js'), C = await import('../src/climate.js');
+  const WC = await import('../src/weather-comfort.js'), BR = await import('../src/brain.js'), T = D.TUNE, HR = 3600;
+  // tolerances: the founders' as written (the CD's call), each newcomer's from the seed within TOL_RANGE
+  {
+    const o = S.createSim(5);
+    const F = D.FOUNDERS.map((f) => K.toleranceOf(o, { id: f.id }));
+    const asWritten = D.FOUNDERS.every((f, i) => F[i] === f.tol) && F.map((t) => t.cold + '/' + t.hot).join(' ') === '18/29 13/34 15/29 20/32';
+    const N = []; for (let sd = 1; sd <= 60; sd++) for (const f of D.NEWCOMERS) N.push(K.toleranceOf({ seed: sd }, { id: f.id }));
+    const R = D.TOL_RANGE, inRange = N.every((t) => t.cold >= R.cold[0] && t.cold <= R.cold[1] && t.hot >= R.hot[0] && t.hot <= R.hot[1] && t.cold * 2 % 1 === 0 && t.hot * 2 % 1 === 0);
+    const spread = Math.min(...N.map((t) => t.cold)) <= R.cold[0] + 0.5 && Math.max(...N.map((t) => t.cold)) >= R.cold[1] - 0.5 && Math.min(...N.map((t) => t.hot)) <= R.hot[0] + 0.5 && Math.max(...N.map((t) => t.hot)) >= R.hot[1] - 0.5;
+    const same = D.NEWCOMERS.every((f) => JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })) === JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })));
+    const differ = new Set(D.NEWCOMERS.map((f) => JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })))).size > 1;
+    check('tolerances: the founders\' as written (the leader 18-29, the gatherer 13-34, the hunter 15-29, the architect 20-32); a newcomer\'s from the seed, in half degrees within ' + JSON.stringify(R) + ', spread across it, the same twice, not all alike', asWritten && inRange && spread && same && differ,
+      JSON.stringify({ asWritten, inRange, spread, same, differ, f: F.map((t) => t.cold + '/' + t.hot) }));
+  }
+  // the shelter each sleeping place is, and what it does on a cold night: open worse than a lean-to worse than walls
+  {
+    const o = S.createSim(2), ines = o.settlers[3];   // 21 S, in July: winter
+    let t = null; for (let d = 0; d < 40 && t == null; d++) { const tt = d * 86400 + 3 * HR; o.t = tt; ines.sleep = { place: 'ground' }; if (K.sleepPast(o, ines).cold > 1.5) t = tt; }
+    o.t = t ?? 0;
+    const p = Object.fromEntries(['ground', 'leanto', 'bed', 'wild', 'hut'].map((pl) => { ines.sleep = { place: pl }; return [pl, K.sleepPast(o, ines)]; }));
+    ines.sleep = null; const awake = K.sleepPast(o, ines);
+    const at = C.weatherAtTime(o, Math.floor(o.t / T.feltStep) * T.feltStep), byKit = WC.pastTolerance(WC.feltUnder(at, 'leanto'), K.toleranceOf(o, ines));
+    check('a sleeper feels their place\'s shelter (a bed and a hut walls, a lean-to a lean-to, the ground and a collapse the open): on a cold night at 21 S, past their tolerance most on the ground, less in a lean-to, least in a bed; awake, nothing; the kit\'s numbers', t != null && p.ground.cold > p.leanto.cold && p.leanto.cold >= p.bed.cold && p.wild.cold === p.ground.cold && p.hut.cold === p.bed.cold && awake.deg === 0 && p.leanto.cold === byKit.cold && K.SHELTER_OF.bed === 'walls' && K.SHELTER_OF.leanto === 'leanto',
+      JSON.stringify({ t, ground: p.ground.cold, leanto: p.leanto.cold, bed: p.bed.cold }));
+    // the felt temperature is read once a step, at the step's start, whoever asks and whatever the sim's clock within it
+    // (each read on a sim object of its own, so neither finds the other's step already kept)
+    const b0 = Math.floor(o.t / T.feltStep) * T.feltStep, late = K.feltNow({ ...o, t: b0 + T.feltStep - 1 }, 'open'), early = K.feltNow({ ...o, t: b0 }, 'open');
+    check('the felt temperature is read every ' + T.feltStep + ' s at the step\'s own start: the same whoever asks first and whenever in the step', JSON.stringify(late) === JSON.stringify(early) && JSON.stringify(late) === JSON.stringify(WC.feltUnder(C.weatherAtTime(o, b0), 'open')));
+  }
+  // the rest: each degree past takes TUNE.restCapPerDeg off the cap and TUNE.restRatePerDeg off the rate (a floor)
+  {
+    const [r0, c0] = T.sleep.leanto, z = K.restPast(r0, c0, 0), four = K.restPast(r0, c0, 4), far = K.restPast(r0, c0, 40);
+    check('a night past the tolerance rests less: none past, the place\'s own; 4 degrees, ' + (c0 - 4 * T.restCapPerDeg) + ' cap and ' + (100 - 4 * T.restRatePerDeg * 100) + '% of the rate; far past, never under ' + T.restRateFloor * 100 + '% of it',
+      z[0] === r0 && z[1] === c0 && Math.abs(four[1] - (c0 - 4 * T.restCapPerDeg)) < 1e-9 && Math.abs(four[0] - r0 * (1 - 4 * T.restRatePerDeg)) < 1e-9 && Math.abs(far[0] - r0 * T.restRateFloor) < 1e-9, JSON.stringify({ z, four, far }));
+  }
+  // played: a night at 8 N (seed 5), the leader asleep in the open with a tolerance the night is well past
+  // (comfortable only to 20) beside the same night with it widened: less energy, and the night's sums
+  {
+    const play = (wide) => {
+      const keep = D.FOUNDERS[0].tol; D.FOUNDERS[0].tol = wide ? { cold: -50, hot: 60, note: null } : { cold: 10, hot: 20, note: null };
+      try {
+        const o = S.createSim(5); while (S.hourOf(o) < 22 || S.hourOf(o) > 23) S.step(o);
+        const s = o.settlers[0]; s.m.energy = 30; s.m.hunger = s.m.thirst = s.m.bladder = s.m.bowel = 100;
+        S.replaceTask(o, s, BR.makeTask(o, s, 'sleep', {}));
+        S.runFor(o, 3 * HR);
+        return { e: s.m.energy, sl: s.sleep, act: s.act };
+      } finally { D.FOUNDERS[0].tol = keep; }
+    };
+    const hot = play(false), wide = play(true);
+    check('played: the leader asleep at 8 N with a tolerance the night is well past gets less energy than with it widened, and her sleep keeps how far past it she was, hour by hour', hot.act === 'sleep' && wide.act === 'sleep' && hot.e < wide.e - 3 && hot.sl.hot / hot.sl.hrs > 4 && hot.sl.hrs > 2 && hot.sl.hrs <= 3.01 && wide.sl.hot === 0 && hot.sl.cold === 0,
+      JSON.stringify({ hot: hot.e, wide: wide.e, sums: hot.sl && [hot.sl.hot, hot.sl.hrs] }));
+  }
+  // waking: the night's average remembered; a complaint in proportion to how far past it was
+  {
+    const o = S.createSim(5), s = o.settlers[2], L = o.settlers[0];
+    const wake = (who, deg, slot = 'leanto2', until = 'rested', side = 'hot') => {
+      delete who.gripe; who.night = null;
+      who.sleep = { place: slot === 'pond' ? 'ground' : 'leanto', slot, start: o.t - 8 * HR, cold: side === 'cold' ? deg * 8 : 0, hot: side === 'hot' ? deg * 8 : 0, hrs: 8 };
+      S.FX.wake(o, who, { until });
+      return who.gripe;
+    };
+    const rate = (deg) => { let n = 0; for (let i = 0; i < 600; i++) { o.t += 61; if (wake(s, deg)) n++; } return n / 600; };
+    const r0 = rate(0), r3 = rate(3), r6 = rate(6), r20 = rate(20);
+    check('a complaint after a night past the tolerance: none within it, about 10% a degree past (3: ' + r3.toFixed(2) + ', 6: ' + r6.toFixed(2) + '), certain far past', r0 === 0 && Math.abs(r3 - 0.3) < 0.06 && Math.abs(r6 - 0.6) < 0.06 && r20 === 1, JSON.stringify({ r0, r3, r6, r20 }));
+    o.t += 61; const g = (() => { for (let i = 0; i < 50; i++) { o.t += 61; const q = wake(s, 9, 'pond', 'rested', 'cold'); if (q) return q; } })();
+    const nap = wake(s, 30, 'leanto2', 'napped'), napNight = s.night;
+    wake(s, 2.5, 'leanto', 'rested', 'hot');
+    const night = s.night;
+    check('…kept as the settler\'s complaint (what, which side, where, how far, when) until said; the night\'s average kept for the day after; a nap is not a night', g && g.k === 'night' && g.side === 'cold' && g.at === 'pond' && Math.abs(g.deg - 9) < 1e-9 && nap === undefined && napNight === null && night && night.side === 'hot' && Math.abs(night.deg - 2.5) < 1e-9,
+      JSON.stringify({ g, nap, napNight, night }));
+    // the leader notes her own: straight into the problems, with a line in the log
+    const before = o.gripes.length; let noted = false;
+    for (let i = 0; i < 50 && !noted; i++) { o.t += 61; wake(L, 20); noted = o.gripes.length > before; }
+    check('the leader notes her own complaint at once (no one to tell): kept as a problem, a line in the log, nothing left to say', noted && !L.gripe && o.gripes[o.gripes.length - 1].sid === L.id && o.events.some((e) => e.type === 'gripe' && /noted a night too hot in the lean-tos/.test(e.text)));
+  }
+  // said to the leader in passing (sim.js social): near and both awake, as a wish is; forgotten after gripeDays
+  {
+    const o = S.createSim(5), L = o.settlers[0], h = o.settlers[2];
+    for (const q of o.settlers) if (q !== L && q !== h) { q.x = L.x + 300; q.z = L.z; }
+    const g = () => ({ k: 'night', side: 'hot', at: 'leanto', deg: 3, t: o.t });
+    h.gripe = g(); h.x = L.x + T.wishR + 1; h.z = L.z; S.social(o); const far = !!h.gripe && o.gripes.length === 0;
+    h.x = L.x + T.wishR - 1; L.act = 'sleep'; S.social(o); const asleep = !!h.gripe && o.gripes.length === 0; L.act = 'idle';
+    h.act = 'sleep'; S.social(o); const sleeper = !!h.gripe && o.gripes.length === 0; h.act = 'idle';
+    S.social(o); const said = !h.gripe && o.gripes.length === 1 && o.gripes[0].sid === h.id && o.bubbles.some((b) => b.sid === h.id && /Too hot to sleep in the lean-tos/.test(b.text)) && o.events.some((e) => e.type === 'gripe' && e.text === h.name + ' told ' + L.name + ' the nights are too hot in the lean-tos.');
+    h.gripe = { ...g(), t: o.t - T.gripeDays * 86400 - 1 }; h.x = L.x + 300; S.social(o); const forgot = !h.gripe;
+    check('a complaint is said to the leader when within ' + T.wishR + ' m and both awake (a bubble and a line in the log), not further, not while either sleeps; one not said in ' + T.gripeDays + ' days is forgotten', far && asleep && sleeper && said && forgot, JSON.stringify({ far, asleep, sleeper, said, forgot }));
+    // the leader keeps them gripeKeepDays
+    o.gripes = [{ t: o.t - (T.gripeKeepDays + 1) * 86400, sid: 1, k: 'night', side: 'cold', at: 'pond', deg: 2 }, ...o.gripes];
+    h.gripe = g(); h.x = L.x; S.social(o);
+    check('…and the leader keeps what was said ' + T.gripeKeepDays + ' days', o.gripes.length === 2 && o.gripes.every((x) => o.t - x.t <= T.gripeKeepDays * 86400));
+  }
+  // the problems: this week's complaints by what, side and place, the most said first
+  {
+    const o = { t: 40 * 86400, gripes: [] }, G = (d, sid, side, at, deg) => o.gripes.push({ t: o.t - d * 86400, sid, k: 'night', side, at, deg });
+    // (put in out of the order they are listed in, so the order is the sort's)
+    G(6.9, 5, 'cold', 'camp', 1); G(0.5, 3, 'cold', 'pond', 3); G(1, 1, 'hot', 'leanto', 2); G(8, 2, 'cold', 'pond', 9); G(2, 2, 'hot', 'leanto', 4); G(3, 1, 'hot', 'leanto', 1);
+    const P = K.problemsOf(o);
+    check('the leader\'s problems: this week\'s complaints grouped by what, side and place, the most said first, who said them once each, the worst; older ones not counted',
+      P.length === 3 && P[0].label === 'Nights too hot in the lean-tos' && P[0].n === 3 && JSON.stringify(P[0].who) === '[1,2]' && P[0].worst === 4 && P[1].label === 'Nights too cold on the ground by the pond' && P[1].n === 1 && P[1].worst === 3 && P[2].at === 'camp' && K.problemsOf({ t: 0 }).length === 0,
+      JSON.stringify(P.map((p) => [p.label, p.n, p.who, p.worst])));
+  }
+  // the day after: mood aims lower, by the night's degrees, for badNightHours
+  {
+    const o = S.createSim(5), s = o.settlers[1];
+    s.night = null; const base = S.moodTarget(o, s);
+    s.night = { t: o.t, cold: 0, hot: 3, side: 'hot', deg: 3 }; const three = S.moodTarget(o, s);
+    s.night = { t: o.t, cold: 0, hot: 30, side: 'hot', deg: 30 }; const far = S.moodTarget(o, s);
+    s.night = { t: o.t - T.badNightHours * HR, cold: 0, hot: 3, side: 'hot', deg: 3 }; const later = S.moodTarget(o, s);
+    check('the day after a night past the tolerance, mood aims ' + T.badNightMoodPerDeg + ' lower a degree (at most ' + T.badNightMoodMax + ') for ' + T.badNightHours + ' hours', Math.abs(base - three - 3 * T.badNightMoodPerDeg) < 1e-9 && Math.abs(base - far - T.badNightMoodMax) < 1e-9 && later === base, JSON.stringify({ base, three, far, later }));
+  }
+  // a whole stretch: 20 days on a hot island (seed 5, 8 N) bring complaints of hot nights in the lean-tos
+  {
+    const o = S.createSim(5); S.runFor(o, 20 * 86400);
+    const P = K.problemsOf(o, 20), fin = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite) && (!q.night || Number.isFinite(q.night.deg)));
+    check('20 days on a hot island (8 N, July): hot nights complained of and on the leader\'s list, every number finite', P.some((p) => p.side === 'hot' && p.n >= 2) && fin, JSON.stringify(P.map((p) => [p.label, p.n])));
+  }
+  // saves: the complaints, the nights and the sleep's sums go with a save; a bad one is refused; an old one plays on
+  {
+    const o = S.createSim(5); S.runFor(o, 3 * 86400 + 2 * HR);   // 02:00, asleep
+    o.settlers[2].gripe = { k: 'night', side: 'hot', at: 'leanto', deg: 2, t: o.t };
+    o.gripes.push({ t: o.t, sid: 1, k: 'night', side: 'cold', at: 'pond', deg: 1.5 });
+    const sleeping = o.settlers.filter((q) => q.sleep && q.sleep.hrs > 0).length;
+    const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 6 * HR); S.runFor(r, 6 * HR);
+    const same = S.simHash(o) === S.simHash(r);
+    const snap = () => JSON.parse(JSON.stringify(S.snapshot(o)));
+    const refused = (f) => { const x = snap(); f(x); try { S.validateSnap(x); return false; } catch { return true; } };
+    const bad = [
+      refused((x) => { x.gripes = [{ t: 0, sid: 1, k: 'night', side: 'warm', at: 'pond', deg: 1 }]; }),
+      refused((x) => { x.gripes = [{ t: 0, sid: 1, k: 'night', side: 'cold', at: 'pond', deg: NaN }]; }),
+      refused((x) => { x.gripes = [{ t: 0, sid: 1.5, k: 'night', side: 'cold', at: 'pond', deg: 1 }]; }),
+      refused((x) => { x.settlers[1].gripe = { k: 'night', side: 'hot', at: 'attic', deg: 1, t: 0 }; }),
+      refused((x) => { x.settlers[1].night = { t: 0, cold: 0, hot: 'x', side: 'hot', deg: 1 }; }),
+      refused((x) => { x.settlers[1].sleep = { place: 'leanto', hot: -1 }; }),
+      refused((x) => { x.gripes = 'none'; }),
+    ];
+    const old = snap(); delete old.gripes; for (const q of old.settlers) { delete q.gripe; delete q.night; if (q.sleep) { delete q.sleep.cold; delete q.sleep.hot; delete q.sleep.hrs; } }
+    const r2 = S.restore(old); S.runFor(r2, 12 * HR);
+    const oldOk = Array.isArray(r2.gripes) && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
+    check('saves: the complaints, the nights and the sleep\'s sums go with a save (' + sleeping + ' asleep when it was made) and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before plays on', sleeping > 0 && same && bad.every(Boolean) && oldOk, JSON.stringify({ sleeping, same, bad, oldOk }));
+  }
 });
 
 for (const s of sections) {
