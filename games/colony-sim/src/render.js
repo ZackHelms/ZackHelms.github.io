@@ -44,8 +44,9 @@ import { lashMesh, coilMesh } from './mat-rope.js';
 import { caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING } from './mat-vessels.js';
 
 // Plan colonysimc's calls (the CD's to overrule):
-const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
-const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
+// The sky's observer and day 1 are the island's place (sim.place, climate.js: a random latitude per island,
+// the CD, 2026-12-10), at 150°W; day 1 is 5 July 2027, two days after a new moon.
+const SKY_LON = -150;
 const SKY_FRAME = { east: [1, 0, 0], up: [0, 1, 0], north: [0, 0, -1] }; // the island's own compass: +x east, +y up, -z north
 // Tuned against screenshots: the July sun at 15°S stands 52° up in the north at noon and the
 // land rises northward, away from it, so the sun and ambient gains are what keep midday as
@@ -302,7 +303,8 @@ function matsLevel(gl, M) {
   } else if (M.ground) groundAniso(gl, M.ground, Q.aniso);
 }
 
-export function makeRenderer(canvas, isl) {
+export function makeRenderer(canvas, isl, place) {
+  const SKY_OBSERVER = { latDeg: place.latDeg, lonEastDeg: SKY_LON, heightM: 0 }, SKY_START = place.start;
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
   const prog = (vs, fs) => {
@@ -894,7 +896,7 @@ export function makeRenderer(canvas, isl) {
     const V = lookAt(eye, [cam.tx, cam.ty, cam.tz]);
     VP = mmul(persp(0.9, vw / vh, 0.25, 4000), V);
     invVP = inv(VP);
-    // the sky's clock: game day 1 is SKY_START, game noon is local mean solar noon
+    // the sky's clock: game day 1 is SKY_START (the island's start date), game noon is local mean solar noon
     const dayIndex = Math.floor(sim.t / DAY), hour = (sim.t % DAY) / 3600;
     const jdUT = ZMH_SKY.gameClockToJd(SKY_START, dayIndex, hour, SKY_OBSERVER.lonEastDeg);
     const light = sky.update(jdUT);   // this frame's sun lights the opaque pass below

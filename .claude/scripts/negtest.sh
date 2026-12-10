@@ -91,7 +91,15 @@ restore)
   fi
   ;;
 scan)
-  files=("$@")
+  # A directory scans every file under it. Before 2026-12-10 a directory was skipped by the [ -f ] test
+  # below and the scan said GREEN with a live @negtest break inside it (colony-sim/src/climate.js).
+  files=()
+  for a in "$@"; do
+    if [ -d "$a" ]; then while IFS= read -r f; do files+=("$f"); done < <(find "$a" -type f)
+    elif [ -e "$a" ]; then files+=("$a")
+    else echo "NEGTEST-SCAN: RED (no such file or directory: $a)"; exit 1
+    fi
+  done
   # An unrestored snapshot is a live break, whether or not it was marked.
   outstanding=0
   if [ -d "$STORE" ]; then

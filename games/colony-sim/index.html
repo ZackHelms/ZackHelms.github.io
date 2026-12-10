@@ -19,6 +19,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #topbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:100px;right:110px;height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:60;font-size:14px;overflow:hidden;white-space:nowrap}
 #clock{font-family:'Black Ops One',sans-serif;letter-spacing:.5px;min-width:120px;color:var(--gold)}
 #speeds{display:flex;gap:3px}
+.wx{white-space:nowrap;flex:none}
+#wx-card{position:fixed;top:calc(44px + env(safe-area-inset-top));left:100px;z-index:61;padding:8px 12px;font-size:13px;line-height:1.5;max-width:min(320px,calc(100vw - 110px))}
+#wx-card .dim{color:var(--dim)}
 .tb,.spd{background:transparent;border:1px solid var(--border);border-radius:5px;color:var(--ink);font:inherit;font-size:13px;padding:1px 7px;cursor:pointer}
 .spd.on{background:var(--gold);color:#1a1508;border-color:var(--gold)}
 .tb:hover,.spd:hover{border-color:var(--gold)}
@@ -78,7 +81,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 03:11 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 12:50 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -88,11 +91,14 @@ ol,ul{margin:0;padding:0;list-style:none}
 <div id="topbar" class="panel">
   <button id="phone-btn" class="tb phone" aria-label="Call the mainland" hidden>📞</button>
   <span id="clock">Day 1 · 06:00</span>
+  <button id="wx-btn" class="tb wx" aria-label="Weather">--°</button>
   <span id="speeds"></span>
   <select id="follow-sel" aria-label="Follow a settler"><option value="">follow: none</option></select>
   <button id="info-btn" class="tb" aria-label="About">ⓘ</button>
   <button id="gear-btn" class="tb" aria-label="Settings">⚙</button>
 </div>
+
+<div id="wx-card" class="panel hidden"></div>
 
 <div id="goals" class="panel side left">
   <h2>Goals</h2>
@@ -110,7 +116,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, placeOf, weatherOf, weatherNow, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4547,6 +4553,421 @@ oarGrips = function oarGrips(P, ph, s, y0 = 0) {
 swell = (x, z, t) => 0.05 * Math.sin(x * 0.11 + t * 0.9) * Math.cos(z * 0.13 + t * 0.7);
 
 }
+/* ===== weather-stations.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit c75bd23 (the zmh-weather kit, skill zmh-weather:weather).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
+ */
+// zmh-weather - the climate stations: monthly normals from small oceanic islands, from the equator to
+// 38 degrees, that lib/weather.mjs smooths across latitude into a climate for any island in between.
+//
+// Each row: the station, its latitude (north positive), where the numbers came from, the rain-day
+// threshold its table counts with (mm), and twelve months (January first) of mean daily maximum and
+// minimum (deg C), precipitation (mm), rain days and mean relative humidity (%; null where the table has
+// none, or has only an afternoon figure). Read from each English Wikipedia article's climate box on
+// 2026-12-10, which cites the source named in `src`. `read` says how: 'verbatim' (the table's text) or
+// 'summary' (a model-made extract of the page, which a person should spot-check against the page).
+//
+// Dropped: Avarua, Rarotonga (its box cites Climate-Data.org, a modelled climate, not a station, and
+// has no rain days). Norfolk Island's humidity is an afternoon figure, so it is left null.
+// Every export is a declaration, so a host that bundles by stripping `export` takes this file unchanged.
+
+STATIONS = [
+  {
+    id: 'tarawa', name: 'Tarawa, Kiribati', lat: 1.333, rainDayMm: 0.3, read: 'verbatim',
+    src: 'Deutscher Wetterdienst, 1961-1990', url: 'https://en.wikipedia.org/wiki/Tarawa',
+    tmax: [30.7, 30.6, 30.7, 30.7, 30.8, 30.8, 30.9, 31.0, 31.1, 31.2, 31.3, 30.9],
+    tmin: [25.3, 25.3, 25.2, 25.3, 25.5, 25.3, 25.1, 25.2, 25.3, 25.4, 25.4, 25.3],
+    rain: [271, 218, 204, 184, 158, 155, 168, 138, 120, 110, 115, 212],
+    rdays: [15, 12, 14, 15, 15, 14, 16, 18, 15, 11, 10, 17],
+    rh: [81, 80, 81, 82, 81, 81, 80, 79, 77, 77, 79, 81],
+  },
+  {
+    id: 'funafuti', name: 'Funafuti, Tuvalu', lat: -8.517, rainDayMm: 1, read: 'summary',
+    src: 'NOAA 1991-2020 (humidity DWD 1961-1990)', url: 'https://en.wikipedia.org/wiki/Funafuti',
+    tmax: [31.1, 31.2, 31.3, 31.6, 31.6, 31.4, 31.1, 31.1, 31.4, 31.6, 31.7, 31.6],
+    tmin: [25.8, 25.7, 25.8, 26.2, 26.3, 26.3, 26.2, 26.0, 26.1, 26.0, 26.0, 25.9],
+    rain: [413.8, 351.2, 354.3, 274.9, 241.4, 215.0, 242.9, 254.0, 206.5, 253.6, 256.4, 332.6],
+    rdays: [19.2, 18.5, 19.3, 17.3, 17.4, 17.0, 18.1, 18.3, 16.2, 16.1, 16.2, 18.9],
+    rh: [82, 82, 82, 82, 82, 82, 83, 82, 81, 81, 80, 81],
+  },
+  {
+    id: 'pagopago', name: 'Pago Pago, American Samoa', lat: -14.274, rainDayMm: 0.254, read: 'summary',
+    src: 'NOAA 1991-2020 (humidity 1961-1990)', url: 'https://en.wikipedia.org/wiki/Pago_Pago',
+    tmax: [31.0, 31.2, 31.3, 31.0, 30.3, 29.6, 29.2, 29.3, 29.8, 30.2, 30.6, 30.9],
+    tmin: [25.7, 25.7, 25.7, 25.6, 25.5, 25.4, 25.1, 25.0, 25.3, 25.4, 25.6, 25.7],
+    rain: [387, 348, 278, 286, 298, 162, 191, 176, 203, 260, 306, 364],
+    rdays: [24.3, 22.0, 23.8, 22.2, 20.8, 18.8, 20.0, 19.0, 18.4, 21.1, 21.3, 23.8],
+    rh: [82.8, 83.3, 83.2, 84.0, 83.6, 82.0, 80.4, 79.8, 80.2, 81.5, 82.3, 82.1],
+  },
+  {
+    id: 'papeete', name: 'Papeete, Tahiti', lat: -17.535, rainDayMm: 1, read: 'verbatim',
+    src: 'Meteociel 1981-2010', url: 'https://en.wikipedia.org/wiki/Papeete',
+    tmax: [31.2, 31.4, 31.9, 31.8, 31.1, 30.3, 30.0, 30.0, 30.3, 30.5, 30.6, 30.4],
+    tmin: [23.0, 23.1, 23.4, 23.3, 22.6, 21.6, 21.2, 21.1, 21.6, 22.1, 22.6, 22.9],
+    rain: [317.5, 277.7, 240.2, 143.1, 149.5, 80.8, 62.7, 66.4, 64.3, 120.9, 155.2, 396.8],
+    rdays: [14.6, 13.4, 11.3, 9.2, 8.5, 6.0, 5.7, 5.2, 5.2, 7.8, 9.9, 15.3],
+    rh: null,
+  },
+  {
+    id: 'honolulu', name: 'Honolulu, Hawaii', lat: 21.3, rainDayMm: 0.254, read: 'summary',
+    src: 'NOAA 1991-2020 (humidity 1961-1990)', url: 'https://en.wikipedia.org/wiki/Honolulu',
+    tmax: [26.9, 26.9, 27.3, 28.4, 29.3, 30.5, 31.2, 31.6, 31.3, 30.5, 28.9, 27.7],
+    tmin: [19.3, 19.5, 20.1, 21.2, 21.9, 23.2, 23.9, 24.2, 23.8, 23.3, 22.1, 20.7],
+    rain: [47, 49, 60, 20, 21, 13, 13, 21, 22, 38, 57, 55],
+    rdays: [7.7, 7.6, 8.7, 7.5, 6.0, 6.3, 7.3, 5.7, 7.2, 7.7, 8.6, 8.9],
+    rh: [73.3, 70.8, 68.8, 67.3, 66.1, 64.4, 64.6, 64.1, 65.5, 67.5, 70.4, 72.4],
+  },
+  {
+    id: 'norfolk', name: 'Norfolk Island', lat: -29.033, rainDayMm: 1, read: 'summary',
+    src: 'Bureau of Meteorology 1991-2020', url: 'https://en.wikipedia.org/wiki/Norfolk_Island',
+    tmax: [24.8, 25.3, 24.5, 23.0, 21.1, 19.4, 18.6, 18.5, 19.4, 20.4, 21.9, 23.6],
+    tmin: [19.5, 20.2, 19.5, 18.0, 16.5, 14.9, 14.0, 13.5, 14.3, 15.2, 16.4, 18.2],
+    rain: [80.3, 86.8, 106.8, 95.4, 101.5, 120.6, 122.5, 99.6, 78.4, 62.0, 72.0, 83.9],
+    rdays: [7.7, 8.8, 9.3, 10.3, 12.2, 13.0, 13.6, 12.2, 9.4, 7.5, 6.8, 6.7],
+    rh: null,
+  },
+  {
+    id: 'lordhowe', name: 'Lord Howe Island', lat: -31.554, rainDayMm: 0.2, read: 'summary',
+    src: 'Bureau of Meteorology 1991-2020', url: 'https://en.wikipedia.org/wiki/Lord_Howe_Island',
+    tmax: [25.5, 25.8, 25.0, 23.4, 21.6, 19.9, 19.1, 19.1, 20.1, 21.0, 22.4, 24.1],
+    tmin: [20.8, 21.1, 20.1, 18.1, 16.3, 14.8, 13.9, 13.6, 14.7, 15.7, 17.4, 19.2],
+    rain: [102.5, 107.0, 126.8, 138.7, 153.2, 169.4, 138.0, 104.7, 109.5, 99.0, 110.9, 101.1],
+    rdays: [12.6, 13.1, 15.3, 18.3, 20.7, 21.5, 22.7, 19.8, 16.5, 13.7, 13.5, 12.7],
+    rh: [69, 66, 66, 66, 66, 65, 65, 64, 68, 67, 67, 66],
+  },
+  {
+    id: 'bermuda', name: 'Bermuda', lat: 32.32, rainDayMm: 1, read: 'summary',
+    src: 'Bermuda Weather Service 1991-2020 (humidity 1995-2010)', url: 'https://en.wikipedia.org/wiki/Bermuda',
+    tmax: [20.7, 20.4, 20.5, 22.1, 24.3, 27.2, 29.6, 30.1, 29.1, 26.7, 23.8, 21.8],
+    tmin: [15.9, 15.4, 15.6, 17.3, 19.8, 22.7, 24.9, 25.2, 24.4, 22.2, 19.3, 17.3],
+    rain: [127.6, 123.6, 118.9, 86.8, 94.6, 110.2, 116.2, 165.2, 145.2, 149.1, 111.6, 104.8],
+    rdays: [13.8, 12.6, 12.2, 8.9, 7.8, 9.9, 10.7, 13.2, 11.6, 12.1, 11.8, 11.7],
+    rh: [73, 73, 73, 74, 79, 81, 80, 79, 77, 74, 72, 72],
+  },
+  {
+    id: 'pontadelgada', name: 'Ponta Delgada, Azores', lat: 37.741, rainDayMm: 1, read: 'summary',
+    src: 'IPMA 1991-2020, Afonso Chaves Observatory (humidity NOAA 1961-1990)', url: 'https://en.wikipedia.org/wiki/Ponta_Delgada',
+    tmax: [17.5, 17.4, 17.9, 18.8, 20.2, 22.4, 24.7, 26.0, 25.0, 22.6, 19.9, 18.3],
+    tmin: [12.7, 12.1, 12.6, 13.3, 14.6, 16.8, 18.9, 19.9, 19.1, 17.1, 14.9, 13.4],
+    rain: [102.1, 87.2, 97.1, 79.6, 61.0, 44.4, 26.0, 45.8, 78.2, 118.0, 95.3, 152.8],
+    rdays: [13.0, 10.8, 11.7, 10.2, 8.7, 6.6, 4.8, 6.5, 9.4, 13.7, 11.8, 15.0],
+    rh: [82, 82, 81, 79, 80, 80, 78, 79, 80, 80, 82, 83],
+  },
+];
+
+}
+/* ===== weather.js ===== */
+{
+/*
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit c75bd23 (the zmh-weather kit, skill zmh-weather:weather).
+ * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
+ * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
+ */
+// zmh-weather - an island's climate and its weather, day by day and hour by hour, for any latitude.
+//
+// Climatology: monthly normals of small oceanic island stations from the equator to 38 degrees
+// (weather-stations.mjs), each station's months moved half a year if it is in the south, smoothed across
+// latitude by a local linear fit (a Gaussian kernel KERNEL_DEG wide), and moved back for a southern
+// island. Between months, values are interpolated linearly between mid-months.
+// Meteorology: a seeded day-by-day weather generator of the Richardson (1981) kind: wet or dry days from a
+// two-state Markov chain whose wet-day share is the climate's, rain on a wet day from a gamma
+// distribution, the day's highest and lowest temperatures as the normals plus two correlated AR(1)
+// anomalies, wet days a little cooler by day and warmer by night, a cloud cover, a wind and a mean
+// humidity. Hour by hour: the lowest at sunrise and the highest at PEAK_H, a cosine rise and an
+// exponential fall to the next sunrise (in the spirit of Parton & Logan 1981), the humidity from the
+// day's dew point (blended into the next day's), a wind with a sea breeze in the afternoon, and a felt temperature by
+// the Australian Bureau of Meteorology's apparent temperature (Steadman 1994, shade, no sun).
+//
+// Deterministic: no Math.random, no clock. Days are generated in order and kept; each day draws from its
+// own stream (hash of the seed and the day), so a rejection loop in one day never moves another.
+// The calendar is the real Gregorian one: day 0 is the host's start date. Sunrise and sunset come from
+// a simple solar declination (dayLength); a host with zmh-sky may pass its own to weatherAt.
+// Every export is a declaration (a host that bundles by stripping `export` takes this file unchanged).
+//
+// Assumed, not decided (the model's own numbers; each is a named constant below): the kernel width, the
+// wet-day persistence, the rain amounts' gamma shape, the anomalies' size, memory and correlation, the
+// wet-day shifts, the cloud and wind ranges, the hour of the highest temperature, the night's cooling,
+// and the conversion of a rain-day count under 1 mm to one at 1 mm.
+
+
+WEATHER_VERSION = 1;
+KERNEL_DEG = 4;          // the latitude kernel's width (sd, degrees)
+LAT_RANGE = [0, 37.741]; // |latitude| the stations span; beyond it the climate is the edge's
+WET_DAY_MM = 1;          // a wet day has at least this much rain
+RAINDAY_TO_1MM = 0.8;    // rain days counted at a lower threshold, as days of 1 mm or more
+WET_PERSIST = 0.35;      // lag-1 correlation of wet days: P(wet | wet) = p + d (1 - p)
+RAIN_SHAPE = 0.75;       // gamma shape of a wet day's rain above WET_DAY_MM
+ANOM_RHO = 0.65;         // day-to-day memory of the temperature anomalies
+ANOM_CORR = 0.6;         // how alike the highest's and the lowest's anomalies are
+ANOM_SD = [0.7, 0.035];  // sd of the highest's anomaly: a + b |latitude| (deg C); the lowest's 0.8 of it
+WET_COOL = 1.5;          // a wet day's highest is this much below a dry day's (deg C)
+WET_WARM = 0.4;          // a wet night's lowest is this much above a dry night's
+PEAK_H = 14;             // the hour of the day's highest (local solar time)
+NIGHT_K = 3;             // the night's cooling: the fall from the highest is exp(-K x) shaped
+WIND_MS = [6, 7];        // a typical day's wind (m/s) in the trades (|lat| <= 25) and beyond 35
+
+const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+// ---------------------------------------------------------------- calendar
+isLeap = function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+// days since 1970-01-01 of a date, and back (H. Hinnant's civil-from-days)
+daysFromCivil = function daysFromCivil(y, m, d) {
+  y -= m <= 2 ? 1 : 0;
+  const era = Math.floor(y / 400), yoe = y - era * 400, doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+  return era * 146097 + (yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy) - 719468;
+}
+civilFromDays = function civilFromDays(z) {
+  z += 719468;
+  const era = Math.floor(z / 146097), doe = z - era * 146097, yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153);
+  const d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+  return { y: yoe + era * 400 + (m <= 2 ? 1 : 0), m, d };
+}
+// the date `dayIndex` days after `start` ({ y, m, d }), with its day of the year (1 = 1 January)
+dateOf = function dateOf(start, dayIndex) {
+  const c = civilFromDays(daysFromCivil(start.y, start.m, start.d) + dayIndex);
+  return { ...c, doy: daysFromCivil(c.y, c.m, c.d) - daysFromCivil(c.y, 1, 1) + 1 };
+}
+
+// ---------------------------------------------------------------- the sun, simply
+// solar declination (deg) on a day of the year (Cooper 1969)
+declinationDeg = function declinationDeg(doy) { return 23.44 * Math.sin(2 * Math.PI * (284 + doy) / 365); }
+// sunrise and sunset (local solar hours) and the day's length, with the sun's upper limb and refraction
+// (-0.833 deg); in polar day or night the length is 24 or 0
+dayLength = function dayLength(latDeg, doy) {
+  const r = Math.PI / 180, phi = latDeg * r, dec = declinationDeg(doy) * r;
+  const c = (Math.sin(-0.833 * r) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+  const h = c <= -1 ? 12 : c >= 1 ? 0 : Math.acos(c) / r / 15;
+  return { sunrise: 12 - h, sunset: 12 + h, hours: 2 * h };
+}
+
+// ---------------------------------------------------------------- climate
+// a month's values for one station, in the northern calendar (a southern station's months moved by 6)
+function stationMonths(st) {
+  const k = (i) => (st.lat < 0 ? (i + 6) % 12 : i);
+  const thr = st.rainDayMm < WET_DAY_MM ? RAINDAY_TO_1MM : 1;
+  return Array.from({ length: 12 }, (_, i) => {
+    const j = k(i), wd = st.rdays[j] * thr;
+    return { tMax: st.tmax[j], tMin: st.tmin[j], wetP: wd / MDAYS[j], wetMm: st.rain[j] / Math.max(0.5, wd), rh: st.rh ? st.rh[j] : null };
+  });
+}
+// local linear regression of y on |lat| at a, Gaussian weights; rows with y null are left out
+function localLinear(xs, ys, a) {
+  let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < xs.length; i++) {
+    if (ys[i] == null) continue;
+    const w = Math.exp(-0.5 * ((xs[i] - a) / KERNEL_DEG) ** 2), x = xs[i] - a;
+    sw += w; sx += w * x; sy += w * ys[i]; sxx += w * x * x; sxy += w * x * ys[i];
+  }
+  const det = sw * sxx - sx * sx;
+  return Math.abs(det) < 1e-9 ? sy / sw : (sy * sxx - sx * sxy) / det;   // the fitted line's value at a
+}
+// The climate of an island at latDeg: twelve months (January first, in the island's own calendar) of
+// normals, the annual figures and which stations weigh most. Clamped to LAT_RANGE (`edge` says so).
+climateAt = function climateAt(latDeg) {
+  if (!Number.isFinite(latDeg) || Math.abs(latDeg) > 90) throw new RangeError('latitude out of range: ' + latDeg);
+  const a = clamp(Math.abs(latDeg), LAT_RANGE[0], LAT_RANGE[1]), xs = STATIONS.map((s) => Math.abs(s.lat));
+  const rows = STATIONS.map(stationMonths), north = [];
+  for (let i = 0; i < 12; i++) {
+    const f = (k) => localLinear(xs, rows.map((r) => r[i][k]), a);
+    north.push({ tMax: f('tMax'), tMin: f('tMin'), wetP: clamp(f('wetP'), 0.02, 0.95), wetMm: Math.max(1.5, f('wetMm')), rh: clamp(f('rh'), 40, 98) });
+  }
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const n = north[latDeg < 0 ? (i + 6) % 12 : i];
+    if (n.tMin > n.tMax - 1) n.tMin = n.tMax - 1;
+    return { ...n, rainMm: n.wetP * MDAYS[i] * n.wetMm, wetDays: n.wetP * MDAYS[i] };
+  });
+  const rainMm = months.reduce((s, m) => s + m.rainMm, 0);
+  const tMean = months.reduce((s, m, i) => s + (m.tMax + m.tMin) / 2 * MDAYS[i], 0) / 365;
+  const near = STATIONS.map((s) => ({ id: s.id, w: Math.exp(-0.5 * ((Math.abs(s.lat) - a) / KERNEL_DEG) ** 2) })).sort((p, q) => q.w - p.w).slice(0, 3).map((p) => p.id);
+  return { latDeg, edge: Math.abs(latDeg) > LAT_RANGE[1], months, rainMm, tMean, near };
+}
+// mid-month days of the year (non-leap), for interpolating between months
+const MID = MDAYS.map((d, i) => MDAYS.slice(0, i).reduce((s, x) => s + x, 0) + (d + 1) / 2);
+// the normals on a day of the year, linear between mid-months (and round the year's end)
+normalsOn = function normalsOn(clim, doy) {
+  const t = clamp(doy, 1, 365);
+  let i = MID.findIndex((m) => m > t) - 1;
+  if (i === -2) i = 11; if (i === -1) i = 11;
+  const j = (i + 1) % 12, t0 = MID[i], t1 = j === 0 ? MID[0] + 365 : MID[j], tt = t < t0 ? t + 365 : t, f = (tt - t0) / (t1 - t0);
+  const A = clim.months[i], B = clim.months[j], L = (k) => A[k] + (B[k] - A[k]) * f;
+  const annual = clim.rainMm / 365, perDay = L('wetP') * L('wetMm');
+  return { tMax: L('tMax'), tMin: L('tMin'), wetP: L('wetP'), wetMm: L('wetMm'), rh: L('rh'), rainShare: perDay / annual };
+}
+// the season on a date: the meteorological season for the island's hemisphere, and 'wet' or 'dry'
+// where the normal rain is 1.25x or 0.8x the year's mean or more so (null between)
+seasonOf = function seasonOf(latDeg, m, rainShare) {
+  const N = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
+  const S = { winter: 'summer', summer: 'winter', spring: 'autumn', autumn: 'spring' };
+  const name = latDeg < 0 ? S[N[m - 1]] : N[m - 1];
+  return { name, rains: rainShare >= 1.25 ? 'wet' : rainShare <= 0.8 ? 'dry' : null };
+}
+
+// ---------------------------------------------------------------- seeded numbers
+function hash32(a, b) {
+  let h = (Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35)) >>> 0;
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+function stream(seed) {
+  let s = seed >>> 0;
+  const u = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = () => { const a = Math.max(u(), 1e-12), b = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); };
+  return { u, n };
+}
+// a gamma variate of shape k and mean m (Marsaglia & Tsang 2000; k < 1 by the u^(1/k) boost)
+function gamma(r, k, m) {
+  const kk = k < 1 ? k + 1 : k, d = kk - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  let v;
+  for (;;) { const x = r.n(); v = 1 + c * x; if (v <= 0) continue; v = v * v * v; const u = r.u(); if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) break; }
+  let g = d * v; if (k < 1) g *= Math.pow(Math.max(r.u(), 1e-12), 1 / k);
+  return g * m / k;
+}
+
+// ---------------------------------------------------------------- weather
+// A weather for an island: createWeather({ seed, latDeg, start: { y, m, d } }). seed an integer.
+createWeather = function createWeather({ seed, latDeg, start }) {
+  if (!Number.isInteger(seed)) throw new TypeError('seed must be an integer');
+  if (!start || !Number.isInteger(start.y) || !Number.isInteger(start.m) || !Number.isInteger(start.d)) throw new TypeError('start must be { y, m, d }');
+  return { version: WEATHER_VERSION, seed, latDeg, start: { y: start.y, m: start.m, d: start.d }, clim: climateAt(latDeg), days: [], st: null };
+}
+const SALT = 0x5eed1e57;
+function genDay(w, i) {
+  const L = w.latDeg, al = Math.abs(L), date = dateOf(w.start, i), nm = normalsOn(w.clim, date.doy);
+  const p = w.st || { wet: false, a1: 0, a2: 0 };
+  const r = stream(hash32(w.seed ^ SALT, i));
+  // fixed draws first, whatever the day turns out to be
+  const uOcc = r.u(), z1 = r.n(), z2 = r.n(), z3 = r.n(), z4 = r.n(), uCloud = r.u(), uStart = r.u();
+  const k = Math.sqrt(1 - ANOM_RHO * ANOM_RHO), a1 = ANOM_RHO * p.a1 + k * z1, a2 = ANOM_RHO * p.a2 + k * (ANOM_CORR * z1 + Math.sqrt(1 - ANOM_CORR * ANOM_CORR) * z2);
+  const pi = nm.wetP, p11 = pi + WET_PERSIST * (1 - pi), p01 = pi * (1 - p11) / (1 - pi);
+  const wet = uOcc < (p.wet ? p11 : p01);
+  const sd = ANOM_SD[0] + ANOM_SD[1] * al;
+  let tMax = nm.tMax + sd * a1 + (wet ? -WET_COOL * (1 - pi) : WET_COOL * pi);
+  let tMin = nm.tMin + 0.8 * sd * a2 + (wet ? WET_WARM * (1 - pi) : -WET_WARM * pi);
+  if (tMax - tMin < 1.5) { const mid = (tMax + tMin) / 2; tMax = mid + 0.75; tMin = mid - 0.75; }
+  const rainMm = wet ? WET_DAY_MM + gamma(r, RAIN_SHAPE, Math.max(0.1, nm.wetMm - WET_DAY_MM)) : 0;
+  const cloud = wet ? 0.7 + 0.3 * uCloud : 0.1 + 0.5 * uCloud;
+  const wb = clamp((al - 25) / 10, 0, 1), windMs = (WIND_MS[0] + (WIND_MS[1] - WIND_MS[0]) * wb) * Math.exp(0.3 * z3 - 0.045) * (wet ? 1.2 : 1);
+  const rhMean = clamp(nm.rh + (wet ? 6 * (1 - pi) : -6 * pi) + 3 * z4, 40, 99);
+  const tMean = (tMax + tMin) / 2, dewC = dewPoint(tMean, rhMean);
+  const sun = dayLength(L, date.doy);
+  const hours = wet ? clamp(1 + rainMm / 5, 1, 14) : 0, from = uStart * 24;
+  w.st = { wet, a1, a2 };
+  return {
+    i, date: { y: date.y, m: date.m, d: date.d }, doy: date.doy, season: seasonOf(L, date.m, nm.rainShare),
+    tMax, tMin, wet, rainMm, rain: wet ? { from, to: from + hours, mmPerH: rainMm / hours } : null,
+    cloud, windMs, rhMean, dewC, sunrise: sun.sunrise, sunset: sun.sunset, normal: nm,
+  };
+}
+// The weather of day `i` (0 = the start date): days are made in order and kept.
+weatherDay = function weatherDay(w, i) {
+  if (!Number.isInteger(i) || i < 0) throw new RangeError('day must be an integer >= 0');
+  while (w.days.length <= i) w.days.push(genDay(w, w.days.length));
+  return w.days[i];
+}
+// dew point (Magnus, WMO constants) and humidity back from it
+const MB = 17.62, MC = 243.12;
+dewPoint = function dewPoint(tC, rh) { const g = Math.log(clamp(rh, 1, 100) / 100) + MB * tC / (MC + tC); return MC * g / (MB - g); }
+humidityAt = function humidityAt(tC, dewC) { return Math.min(100, 100 * Math.exp(MB * dewC / (MC + dewC) - MB * tC / (MC + tC))); }
+// the apparent temperature (deg C) of air at tC, rh %, wind m/s, in the shade (Bureau of Meteorology)
+feelsLike = function feelsLike(tC, rh, windMs) {
+  const e = rh / 100 * 6.105 * Math.exp(17.27 * tC / (237.7 + tC));
+  return tC + 0.33 * e - 0.70 * windMs - 4.00;
+}
+// the night's fall from a highest to the next lowest, x from 0 (the peak) to 1 (sunrise)
+const fall = (x) => (Math.exp(-NIGHT_K * x) - Math.exp(-NIGHT_K)) / (1 - Math.exp(-NIGHT_K));
+// The temperature on day i at hour h (local solar time, 0-24).
+temperatureAt = function temperatureAt(w, i, h, sun) {
+  const D = weatherDay(w, i), sr = sun ? sun.sunrise : D.sunrise;
+  if (h < sr) {
+    if (i === 0) return D.tMin + (D.tMax - D.tMin) * fall(1 - (sr - h) / (sr + 24 - PEAK_H));   // no yesterday: today's highest stands in
+    const P = weatherDay(w, i - 1), x = (h - (PEAK_H - 24)) / (sr - PEAK_H + 24);
+    return D.tMin + (P.tMax - D.tMin) * fall(x);
+  }
+  if (h <= PEAK_H) return D.tMin + (D.tMax - D.tMin) * (1 - Math.cos(Math.PI * (h - sr) / (PEAK_H - sr))) / 2;
+  const N = weatherDay(w, i + 1), x = (h - PEAK_H) / ((sun && sun.nextSunrise != null ? sun.nextSunrise : N.sunrise) + 24 - PEAK_H);
+  return N.tMin + (D.tMax - N.tMin) * fall(x);
+}
+// How hard it rains on day i at hour h, in mm an hour (a wet day's rain falls in one spell, which may
+// run past midnight into the next day's)
+rainAt = function rainAt(w, i, h) {
+  const D = weatherDay(w, i);
+  let r = D.rain && h >= D.rain.from && h < D.rain.to ? D.rain.mmPerH : 0;
+  if (i > 0) { const P = weatherDay(w, i - 1); if (P.rain && h + 24 < P.rain.to) r += P.rain.mmPerH; }   // yesterday's, on top
+  return r;
+}
+// Everything at an hour: temperature, humidity, wind, felt temperature, rain (mm/h), the day.
+// `sun` ({ sunrise, nextSunrise } in local solar hours) is optional: a host with zmh-sky may pass its own.
+// The day's dew point and wind are its values at noon, blended linearly into the next day's (and from the
+// last), so the humidity and the felt temperature do not jump at midnight.
+function across(w, i, h, k) {
+  const D = weatherDay(w, i);
+  if (h >= 12) return D[k] + (weatherDay(w, i + 1)[k] - D[k]) * (h - 12) / 24;
+  const P = i > 0 ? weatherDay(w, i - 1) : D;
+  return P[k] + (D[k] - P[k]) * (h + 12) / 24;
+}
+weatherAt = function weatherAt(w, i, h, sun) {
+  const D = weatherDay(w, i), tC = temperatureAt(w, i, h, sun);
+  const rh = humidityAt(tC, across(w, i, h, 'dewC')), windMs = across(w, i, h, 'windMs') * (1 + 0.25 * Math.cos(2 * Math.PI * (h - PEAK_H) / 24));
+  return { tC, rh, windMs, feelsC: feelsLike(tC, rh, windMs), rainMmH: rainAt(w, i, h), cloud: D.cloud, day: D };
+}
+// A line a person would say about it: "24°C, feels 27°, humid, light rain".
+weatherLine = function weatherLine(at) {
+  const r = at.rainMmH, rain = r >= 8 ? 'heavy rain' : r >= 2.5 ? 'rain' : r > 0 ? 'light rain' : at.cloud > 0.7 ? 'overcast' : at.cloud > 0.4 ? 'cloudy' : 'clear';
+  const hum = at.rh >= 85 ? ', humid' : at.rh <= 45 ? ', dry' : '', wind = at.windMs >= 10 ? ', windy' : '';
+  return `${Math.round(at.tC)}°C, feels ${Math.round(at.feelsC)}°${hum}${wind}, ${rain}`;
+}
+
+}
+/* ===== climate.js ===== */
+{
+// climate.js — where the island is on the globe, and its weather (phase 3, item 9a step W1). The CD,
+// 2026-12-10: "Random latitude affects the weather, climate, seasons, sky, etc.", on a real 365-day year,
+// the weather from zmh-weather (vendored: weather.js, weather-stations.js). The sim keeps only
+// sim.place = { latDeg, start, v }: the weather is derived from it and the seed, never saved (a save
+// cannot drift from it). Read by the HUD and the renderer's sky; nothing a settler does depends on it yet
+// (W2 will: each settler's tolerance of heat and cold).
+// Assumed, not decided: the latitude is drawn area-uniform up to PLACE.maxLat either side of the equator
+// (30 degrees, so the island's coconut palms and bananas stay plausible until its plants follow its
+// climate); it comes from a hash of the seed, never the sim's random streams, so a game plays exactly as
+// before; the start date is the one the sky already used (5 July 2027); a save from before keeps the
+// island at 15 degrees south, where the sky had it.
+
+
+PLACE = { maxLat: 30, start: { y: 2027, m: 7, d: 5 }, oldLat: -15 };
+function mix(seed) {
+  let h = Math.imul((seed | 0) ^ 0x2c1b3c6d, 0x297a2d39) >>> 0;
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+}
+// the island's place for a new game on this seed
+placeOf = function placeOf(seed) {
+  const h = mix(seed), u = (h >>> 8) / 16777216, r = Math.PI / 180;
+  const lat = Math.asin(u * Math.sin(PLACE.maxLat * r)) / r;
+  return { latDeg: Math.round(((h & 1) ? -lat : lat) * 100) / 100, start: { ...PLACE.start }, v: WEATHER_VERSION };
+}
+// a save from before the place: the island the sky drew, 15 degrees south
+oldPlace = () => ({ latDeg: PLACE.oldLat, start: { ...PLACE.start }, v: WEATHER_VERSION });
+// The island's weather (zmh-weather), made once per island and kept: a few islands at most (a page, or a
+// tool playing seeds one after another).
+const kept = new Map();
+weatherOf = function weatherOf(sim) {
+  const p = sim.place, key = sim.seed + '|' + p.latDeg + '|' + p.start.y + '-' + p.start.m + '-' + p.start.d;
+  let w = kept.get(key);
+  if (!w) { w = createWeather({ seed: sim.seed, latDeg: p.latDeg, start: p.start }); kept.set(key, w); if (kept.size > 4) kept.delete(kept.keys().next().value); }
+  return w;
+}
+// The weather now: game day 1 is the start date (zmh-weather's day 0), the hour local solar time, as the sky's
+const DAY_S = 86400;
+weatherNow = function weatherNow(sim) { return weatherAt(weatherOf(sim), Math.floor(sim.t / DAY_S), (sim.t % DAY_S) / 3600); }
+// "15°S" / "8.2°N"
+latText = function latText(latDeg) { const a = Math.abs(latDeg); return (a >= 10 ? Math.round(a) : Math.round(a * 10) / 10) + '°' + (latDeg < 0 ? 'S' : 'N'); }
+
+}
 /* ===== data.js ===== */
 {
 // data.js — every number and every written thing the simulation reads.
@@ -6719,6 +7140,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 
 
 
+
 TICK = 10;
 const HOUR = 3600, DAYS = 86400;
 DAY = DAYS;
@@ -7051,6 +7473,7 @@ createSim = function createSim(seed, opts = {}) {
   const isl = genIsland(seed, { version: islandV }), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
   const sim = {
     v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
+    place: placeOf(seed),   // where the island is on the globe and its first day (climate.js; item 9a, W1)
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
@@ -8585,6 +9008,7 @@ restore = function restore(snap) {
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
+  if (!('place' in snap)) sim.place = oldPlace();   // a save from before the place: 15 degrees south, as its sky was
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed
@@ -21339,8 +21763,9 @@ limbPieces = function limbPieces(isl, t, j) {
 
 
 // Plan colonysimc's calls (the CD's to overrule):
-const SKY_OBSERVER = { latDeg: -15, lonEastDeg: -150, heightM: 0 };     // a South Pacific island at 15°S, 150°W
-const SKY_START = { y: 2027, m: 7, d: 5 };                                // game day 1: two days after a new moon
+// The sky's observer and day 1 are the island's place (sim.place, climate.js: a random latitude per island,
+// the CD, 2026-12-10), at 150°W; day 1 is 5 July 2027, two days after a new moon.
+const SKY_LON = -150;
 const SKY_FRAME = { east: [1, 0, 0], up: [0, 1, 0], north: [0, 0, -1] }; // the island's own compass: +x east, +y up, -z north
 // Tuned against screenshots: the July sun at 15°S stands 52° up in the north at noon and the
 // land rises northward, away from it, so the sun and ambient gains are what keep midday as
@@ -21597,7 +22022,8 @@ function matsLevel(gl, M) {
   } else if (M.ground) groundAniso(gl, M.ground, Q.aniso);
 }
 
-makeRenderer = function makeRenderer(canvas, isl) {
+makeRenderer = function makeRenderer(canvas, isl, place) {
+  const SKY_OBSERVER = { latDeg: place.latDeg, lonEastDeg: SKY_LON, heightM: 0 }, SKY_START = place.start;
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
   const prog = (vs, fs) => {
@@ -22189,7 +22615,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
     const V = lookAt(eye, [cam.tx, cam.ty, cam.tz]);
     VP = mmul(persp(0.9, vw / vh, 0.25, 4000), V);
     invVP = inv(VP);
-    // the sky's clock: game day 1 is SKY_START, game noon is local mean solar noon
+    // the sky's clock: game day 1 is SKY_START (the island's start date), game noon is local mean solar noon
     const dayIndex = Math.floor(sim.t / DAY), hour = (sim.t % DAY) / 3600;
     const jdUT = ZMH_SKY.gameClockToJd(SKY_START, dayIndex, hour, SKY_OBSERVER.lonEastDeg);
     const light = sky.update(jdUT);   // this frame's sun lights the opaque pass below
@@ -22901,6 +23327,8 @@ makeAudio = function makeAudio() {
 
 
 
+
+
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
@@ -22944,6 +23372,9 @@ makeUI = function makeUI(api) {
   });
   $('#info-btn').addEventListener('click', () => showInfo());
   $('#gear-btn').addEventListener('click', () => showSettings());
+  // the weather (item 9a, W1): a chip by the clock, and a card with the day under it when it is tapped
+  $('#wx-btn').addEventListener('click', () => { $('#wx-card').classList.toggle('hidden'); wxSig = ''; });
+  let wxSig = '';
   $('#phone-btn').addEventListener('click', () => { if (api.sim().phase1 && !api.sim().call) showPhase1(api.sim()); });
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') hideOverlay(); });
 
@@ -23035,6 +23466,28 @@ makeUI = function makeUI(api) {
     const ph = $('#phone-btn'), can = !!sim.phase1 && !sim.call;
     if (ph.hidden === can) ph.hidden = !can;
     if (sim.call && sim.call.landed == null) $('#clock').textContent += ' · boat due ' + hhmm((sim.call.arrive % 86400) / 3600);
+    weather(sim);
+  }
+  // The island's weather now (climate.js, zmh-weather): the temperature and the sky by the clock; the card
+  // says the date and season, how it feels, the humidity and wind, the day's lowest and highest and its rain.
+  // (Nothing on the island shows rain or cloud yet, and no settler feels the weather: W2 and later.)
+  function weather(sim) {
+    const a = weatherNow(sim), D = a.day, h = hourOf(sim), night = h < D.sunrise || h > D.sunset;
+    const sky = a.rainMmH > 0 ? '🌧' : a.cloud > 0.7 ? '☁' : a.cloud > 0.4 ? (night ? '☁' : '⛅') : night ? '☾' : '☀';
+    const chip = Math.round(a.tC) + '° ' + sky, btn = $('#wx-btn');
+    if (btn.textContent !== chip) btn.textContent = chip;
+    const card = $('#wx-card');
+    if (card.classList.contains('hidden')) return;
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], s = D.season;
+    const html = `<b>${D.date.d} ${MON[D.date.m - 1]} ${D.date.y}</b> · ${s.name}${s.rains ? ', the ' + s.rains + ' season' : ''}<br>` +
+      `${esc(weatherLine(a))}<br>humidity ${Math.round(a.rh)}% · wind ${Math.round(a.windMs * 3.6)} km/h<br>` +
+      `today ${Math.round(D.tMin)}–${Math.round(D.tMax)}°C, ${D.wet ? Math.round(D.rainMm) + ' mm of rain' : 'dry'}<br><span class="dim">the island lies at ${latText(sim.place.latDeg)}</span>`;
+    if (html !== wxSig) { card.innerHTML = html; wxSig = html; }
+    // under the bar wherever it ends (it wraps to two rows on a phone), lined up with the chip, on the screen
+    const bar = $('#topbar').getBoundingClientRect(), chipAt = btn.getBoundingClientRect(), cw = card.offsetWidth;
+    const top = Math.round(bar.bottom + 6) + 'px', left = Math.round(Math.max(8, Math.min(chipAt.left, innerWidth - cw - 8))) + 'px';
+    if (card.style.top !== top) card.style.top = top;
+    if (card.style.left !== left) card.style.left = left;
   }
 
   // speech bubbles over heads, for 8 real seconds each
@@ -23079,7 +23532,7 @@ makeUI = function makeUI(api) {
   function showSettings() {
     const g = api.graphics();
     overlay(`<h1>Settings</h1>
-<p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day}</p>
+<p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day} · ${latText(api.sim().place.latDeg)}</p>
 <p><label>New island with seed <input id="seed-in" type="number" value="${Math.floor(Math.random() * 99999)}" style="width:110px;background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px"></label></p>
 <button class="btn" id="ov-new">Start a new island</button>
 <h3>Graphics</h3>
@@ -23157,9 +23610,9 @@ const audio = makeAudio();
 function boot(sim) {
   G.sim = sim; G.loadedAt = sim.t; G.shownP1 = !!sim.phase1;
   if (!G.R) {
-    try { G.R = makeRenderer(canvas, sim.isl); } catch (e) { console.error(e); G.R = null; }
+    try { G.R = makeRenderer(canvas, sim.isl, sim.place); } catch (e) { console.error(e); G.R = null; }
     if (!G.R) { document.getElementById('overlay-card').innerHTML = '<h1>Colony Sim</h1><p>This page needs WebGL2, which this browser does not offer.</p>'; document.getElementById('overlay').classList.remove('hidden'); return false; }
-  } else G.R = makeRenderer(canvas, sim.isl);
+  } else G.R = makeRenderer(canvas, sim.isl, sim.place);
   G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
   G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1, sim));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));

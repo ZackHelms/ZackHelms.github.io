@@ -81,8 +81,11 @@ if [ ${#PAGES[@]} -eq 0 ]; then
     [ -n "$f" ] && [ -f "$f" ] && PAGES+=("$f")
   done < <( { git diff --name-only; git diff --cached --name-only;
               git diff --name-only "$base"...HEAD 2>/dev/null; } \
-            | grep -E '\.html$' | sort -u )
+            | grep -E '\.html$' | grep -vE '^games/[^/]+/src/' | sort -u )
 fi
+# A game's src/*.html is the source of a generated page (Colony Sim's src/page.html is the fragment
+# build.mjs splices into index.html), never a page itself: smoke loaded it bare and went RED (2026-12-10).
+# The generated index.html changes with it, so the page is still gated.
 echo "PAGES=${#PAGES[@]}${PAGES[*]+ ${PAGES[*]}}"
 
 rc=0

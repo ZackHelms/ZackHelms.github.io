@@ -13,10 +13,13 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, the beach camp's two cabins** (`/colony-testbed`; see § Colony Sim item 9). The
-  pond camp's cabins (8c) are done (8c-ii(b), another cabin, 2026-12-10); the shore's reuse the cabin, its
-  beds and the walks round it. Ask the CD first when the shore's are wanted (by need, as the pond's, or the
-  two at once once some phase is reached) and whether the lean-tos come down as they go up.
+- [colony-sim] **Item 9a, step W2: temperature tolerance and comfort** (`/colony-testbed`; see § Colony
+  Sim item 9a and the CD's answers there, 2026-12-10). W1 shipped 2026-12-10 (zmh-weather vendored, a
+  latitude per island, the weather chip and card; `.claude/colony-sim.md` § Weather and seasons). Next: each
+  settler's tolerance of heat and cold; a night past it rests less; a general comfort-complaint mechanism
+  whose chance grows with how far past it was, which the leader turns into problems to solve. Ask the CD
+  before building where the brief leaves a choice open (the tolerances' spread, what a sleeper feels
+  through a lean-to, how a complaint shows). Then W3 (the shore cabins).
 
 ## Needs Zack
 
@@ -644,6 +647,47 @@ and every call made for them: `.claude/colony-sim.md`.
      fishing and the sea, where salt water is gathered and salt is made from it (first use: better
      food and preserved meat; more later); and a small village by the shore that welcomes newcomers and
      teaches them the island's ways (their lessons).
+     - 9a. **The shore's two cabins, and the weather they answer.** The CD's answers (2026-12-10): the
+       lean-tos come down only once both cabins are up (the brief of 2026-12-07: "build 2 cabins first and
+       then deconstruct/ reclaim materials from the lean-tos"), and the cabins are wanted from settlers'
+       wishes after lean-to nights, with no pond cabin needed. Asked what would make them wish, the CD,
+       verbatim:
+       > Each settler has a temperature tolerance. Some prefer it warmer, some prefer it colder, some
+       > tolerate very hot or very cold, some are very sensitive to temp extremes.The percent chance that a
+       > settler will "wish" or mention this issue to the leader increases proportionally as the temperature
+       > at night exceeds each individual's tolerance (for hot or cold). This also corresponds to a less
+       > restful night of sleep which impacts the settler's needs like energy level, comfort, etc. A cabin
+       > with walls protects against weather like cold, rain, wind, etc.This kind of mechanism can be
+       > leveraged to influence emergent behavior related to other comfort things too; if someone is too hot
+       > while fishing they may complain about this to the leader and the leader must think up solutions
+       > for problems (like creating straw hats to provide shade for folks sensitive to heat and/or folks
+       > working in the sun for long periods of time). So, lets solidify this type of mechanism in the code
+       > base and be on the lookout for other mechanisms that we can add to move us closer to realistic
+       > human simulation and emergent behavior.I want the weather, temperature, humidity, etc to be
+       > realistic, including seasons (spring, summer, fall, winter). This likely deserve its own plugin
+       > module(s) unless we already have one that is suitable to piggyback on.The scientific study of
+       > weather is called meteorology, while long-term seasonal and climate patterns fall under
+       > climatology, and the study of how living things (our settlers & the flora & fauna on the island)
+       > respond to seasonal cycles is called phenology. [...] So there is some relationship to the zmh-sky
+       > plugin which should contain guidance for things like moon phases and possible earth tilt & orbit?
+
+       Then (the same day): **a random latitude** per island sets its weather, climate, seasons and sky
+       ("Random latitude affects the weather, climate, seasons, sky, etc."); **a real 365-day year** from
+       the game's start date; **a new zmh-weather plugin** (zmh-sky stays astronomy; Driving Simulator's
+       weather is visual spells for Raleigh, no temperature, so nothing to piggyback on); and this order,
+       one `/colony-testbed` run each:
+       - [x] W1. **Weather and seasons** (shipped 2026-12-10; zmhstudio 2fd7b21 and c75bd23): zmh-weather (climate normals for any latitude, a seeded day-by-day
+         weather, the hour's temperature, humidity and felt temperature, a library page), vendored in; a
+         random latitude per island for the sky and the weather; the sim knows the date; the HUD shows the
+         weather. No behaviour change.
+       - W2. **Temperature tolerance and comfort**: each settler's tolerance of heat and cold; a night beyond
+         it rests less; a general comfort-complaint mechanism (a chance to say so to the leader that grows
+         with how far past their tolerance it was), which the leader turns into problems to solve.
+       - W3. **The shore cabins** from those complaints (walls keep out cold, wind and rain), then the
+         lean-tos taken down and their logs and stone reclaimed.
+       - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight
+         at the island's latitude (the sim's hours are fixed today), phenology (flora and fauna by season;
+         the island's palms and bananas do not follow its climate yet).
   **Open questions for phase 3, to ask before it is built** (not blocking phases 1-2):
   - ~~Are there cabins at both camps?~~ Answered 2026-12-08: both (the pond camp's in 8c, the shore's two
     in item 9).

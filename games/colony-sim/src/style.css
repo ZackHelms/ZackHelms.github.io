@@ -11,6 +11,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #topbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:100px;right:110px;height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:60;font-size:14px;overflow:hidden;white-space:nowrap}
 #clock{font-family:'Black Ops One',sans-serif;letter-spacing:.5px;min-width:120px;color:var(--gold)}
 #speeds{display:flex;gap:3px}
+.wx{white-space:nowrap;flex:none}
+#wx-card{position:fixed;top:calc(44px + env(safe-area-inset-top));left:100px;z-index:61;padding:8px 12px;font-size:13px;line-height:1.5;max-width:min(320px,calc(100vw - 110px))}
+#wx-card .dim{color:var(--dim)}
 .tb,.spd{background:transparent;border:1px solid var(--border);border-radius:5px;color:var(--ink);font:inherit;font-size:13px;padding:1px 7px;cursor:pointer}
 .spd.on{background:var(--gold);color:#1a1508;border-color:var(--gold)}
 .tb:hover,.spd:hover{border-color:var(--gold)}

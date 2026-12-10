@@ -3,7 +3,7 @@
 - **Status:** Accepted (CD, 2026-12-06)
 - **Scope:** `games/colony-sim/` and any later colony game (Colony Sim 2), and the zmhstudio
   plugins they use (`zmh-anim`, `zmh-3d`, `zmh-materials`, `zmh-flora`, `zmh-vfx`, `zmh-sky`, later
-  `zmh-synth` and others)
+  `zmh-synth`, `zmh-weather` and others)
 
 ## Context
 
@@ -118,6 +118,12 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   kit's `postcabin`, offered by need once the last is built. Since buildings are not on the walking map,
   Colony Sim sends every walk round a cabin by its corners, or in by its door; zmh-anim's skill notes that
   this is the host's job.
+  Weather and seasons (item 9a W1, 2026-12-10) went upstream first as a new plugin, zmh-weather
+  (zmhstudio 2fd7b21, c75bd23): an island's climate at any latitude from nine island stations, a seeded
+  daily weather and the hour's temperature, humidity, wind, rain and felt temperature, vendored by
+  `tools/vendor-weather.mjs`. Colony Sim says only where its island is (a latitude from its seed, in
+  `climate.js`) and what the HUD shows; the bundler's one-claim-per-name rule renamed the kit's
+  `describe` to `weatherLine` in the plugin, and the lesson went into the plugin's skill.
 
 ## Future considerations
 

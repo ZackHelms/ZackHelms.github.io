@@ -3288,6 +3288,35 @@ section('haul', async () => {
   }
 });
 
+/* ---------------- the island's place and weather (item 9a, W1) ---------------- */
+section('climate', async () => {
+  const S = await import('../src/sim.js'), C = await import('../src/climate.js'), W = await import('../src/weather.js');
+  // a latitude per seed, from a hash of the seed: within 30 degrees, both hemispheres, spread out, the same twice
+  const lats = []; for (let s = 1; s <= 400; s++) lats.push(C.placeOf(s).latDeg);
+  check('400 seeds: every island within ' + C.PLACE.maxLat + ' degrees of the equator, on both sides, spread from the equator to the edge',
+    lats.every((v) => Math.abs(v) <= C.PLACE.maxLat) && lats.filter((v) => v < 0).length > 150 && lats.filter((v) => v > 0).length > 150 &&
+    lats.filter((v) => Math.abs(v) < 8).length > 60 && lats.filter((v) => Math.abs(v) > 22).length > 60 && lats.every((v, i) => C.placeOf(i + 1).latDeg === v),
+    JSON.stringify({ south: lats.filter((v) => v < 0).length, near: lats.filter((v) => Math.abs(v) < 8).length, far: lats.filter((v) => Math.abs(v) > 22).length }));
+  const o = S.createSim(5);
+  check('a new game keeps its place: its seed\'s latitude and day 1 on 5 July 2027', JSON.stringify(o.place) === JSON.stringify(C.placeOf(5)) && o.place.start.y === 2027 && o.place.start.m === 7 && o.place.start.d === 5);
+  // the weather reads the sim and never moves it: two games, one asked the weather every game hour
+  const a = S.createSim(5), b = S.createSim(5); let n = 0, finite = true;
+  for (let h = 0; h < 48; h++) { S.runFor(a, 3600); S.runFor(b, 3600); const w = C.weatherNow(b); n++; finite = finite && [w.tC, w.rh, w.feelsC, w.windMs, w.rainMmH].every(Number.isFinite); }
+  check('asking the weather every hour for two days changes nothing in the game, and every figure is a number', S.simHash(a) === S.simHash(b) && finite && n === 48);
+  const w0 = C.weatherNow(S.createSim(5));
+  check('day 1 is 5 July 2027 in the island\'s season (' + w0.day.season.name + ' at ' + C.latText(o.place.latDeg) + ')',
+    w0.day.date.y === 2027 && w0.day.date.m === 7 && w0.day.date.d === 5 && w0.day.season.name === (o.place.latDeg < 0 ? 'winter' : 'summer'));
+  // the weather is the kit's own, for this island
+  const k = W.createWeather({ seed: 5, latDeg: o.place.latDeg, start: o.place.start });
+  check('the island\'s weather is zmh-weather\'s for its seed, latitude and start date', JSON.stringify(W.weatherAt(k, 3, 15)) === JSON.stringify(C.weatherNow({ ...o, t: 3 * 86400 + 15 * 3600 })));
+  // saves: the place goes with a save; a save from before it is at 15 degrees south, where its sky was
+  const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(a))));
+  const old = JSON.parse(JSON.stringify(S.snapshot(a))); delete old.place;
+  const r2 = S.restore(old);
+  check('a save keeps its place, and a save from before the place is at 15 degrees south and plays on the same',
+    JSON.stringify(r.place) === JSON.stringify(a.place) && r2.place.latDeg === -15 && (() => { S.runFor(r2, 7200); S.runFor(r, 7200); const x = JSON.parse(JSON.stringify(S.snapshot(r2))), y = JSON.parse(JSON.stringify(S.snapshot(r))); delete x.place; delete y.place; return JSON.stringify(x) === JSON.stringify(y); })());
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');

@@ -15,6 +15,7 @@ import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
 import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
 import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
+import { placeOf, oldPlace } from './climate.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -348,6 +349,7 @@ export function createSim(seed, opts = {}) {
   const isl = genIsland(seed, { version: islandV }), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
   const sim = {
     v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
+    place: placeOf(seed),   // where the island is on the globe and its first day (climate.js; item 9a, W1)
     R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
@@ -1882,6 +1884,7 @@ export function restore(snap) {
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
   sim.world.limbs ??= {};  // a save from before limbing: no limb cut yet
   sim.world.patch ??= {};  // a save from before the fruit patches: none picked (none found: createSim's)
+  if (!('place' in snap)) sim.place = oldPlace();   // a save from before the place: 15 degrees south, as its sky was
   if (!('boat' in snap)) sim.boat = null;      // a save from before the rowboat: everyone already ashore
   if (!('crates' in snap)) sim.crates = [];    // (and no crate on the sand)
   // a save from before thirst (2026-12-08): everyone has just drunk, and the cask holds what landed

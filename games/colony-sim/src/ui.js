@@ -7,6 +7,8 @@ import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known, buck
 import { POIS, PATCH } from './patches.js';
 import { DONE } from './paths.js';
 import { lessonParam, forecastNeeds, bucketsToMake } from './brain.js';
+import { weatherNow, latText } from './climate.js';
+import { weatherLine } from './weather.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -51,6 +53,9 @@ export function makeUI(api) {
   });
   $('#info-btn').addEventListener('click', () => showInfo());
   $('#gear-btn').addEventListener('click', () => showSettings());
+  // the weather (item 9a, W1): a chip by the clock, and a card with the day under it when it is tapped
+  $('#wx-btn').addEventListener('click', () => { $('#wx-card').classList.toggle('hidden'); wxSig = ''; });
+  let wxSig = '';
   $('#phone-btn').addEventListener('click', () => { if (api.sim().phase1 && !api.sim().call) showPhase1(api.sim()); });
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') hideOverlay(); });
 
@@ -142,6 +147,28 @@ export function makeUI(api) {
     const ph = $('#phone-btn'), can = !!sim.phase1 && !sim.call;
     if (ph.hidden === can) ph.hidden = !can;
     if (sim.call && sim.call.landed == null) $('#clock').textContent += ' · boat due ' + hhmm((sim.call.arrive % 86400) / 3600);
+    weather(sim);
+  }
+  // The island's weather now (climate.js, zmh-weather): the temperature and the sky by the clock; the card
+  // says the date and season, how it feels, the humidity and wind, the day's lowest and highest and its rain.
+  // (Nothing on the island shows rain or cloud yet, and no settler feels the weather: W2 and later.)
+  function weather(sim) {
+    const a = weatherNow(sim), D = a.day, h = hourOf(sim), night = h < D.sunrise || h > D.sunset;
+    const sky = a.rainMmH > 0 ? '🌧' : a.cloud > 0.7 ? '☁' : a.cloud > 0.4 ? (night ? '☁' : '⛅') : night ? '☾' : '☀';
+    const chip = Math.round(a.tC) + '° ' + sky, btn = $('#wx-btn');
+    if (btn.textContent !== chip) btn.textContent = chip;
+    const card = $('#wx-card');
+    if (card.classList.contains('hidden')) return;
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], s = D.season;
+    const html = `<b>${D.date.d} ${MON[D.date.m - 1]} ${D.date.y}</b> · ${s.name}${s.rains ? ', the ' + s.rains + ' season' : ''}<br>` +
+      `${esc(weatherLine(a))}<br>humidity ${Math.round(a.rh)}% · wind ${Math.round(a.windMs * 3.6)} km/h<br>` +
+      `today ${Math.round(D.tMin)}–${Math.round(D.tMax)}°C, ${D.wet ? Math.round(D.rainMm) + ' mm of rain' : 'dry'}<br><span class="dim">the island lies at ${latText(sim.place.latDeg)}</span>`;
+    if (html !== wxSig) { card.innerHTML = html; wxSig = html; }
+    // under the bar wherever it ends (it wraps to two rows on a phone), lined up with the chip, on the screen
+    const bar = $('#topbar').getBoundingClientRect(), chipAt = btn.getBoundingClientRect(), cw = card.offsetWidth;
+    const top = Math.round(bar.bottom + 6) + 'px', left = Math.round(Math.max(8, Math.min(chipAt.left, innerWidth - cw - 8))) + 'px';
+    if (card.style.top !== top) card.style.top = top;
+    if (card.style.left !== left) card.style.left = left;
   }
 
   // speech bubbles over heads, for 8 real seconds each
@@ -186,7 +213,7 @@ export function makeUI(api) {
   function showSettings() {
     const g = api.graphics();
     overlay(`<h1>Settings</h1>
-<p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day}</p>
+<p>Island seed: <b>${api.sim().seed}</b> · day ${clockOf(api.sim()).day} · ${latText(api.sim().place.latDeg)}</p>
 <p><label>New island with seed <input id="seed-in" type="number" value="${Math.floor(Math.random() * 99999)}" style="width:110px;background:#141c16;color:var(--ink);border:1px solid var(--border);border-radius:5px;font:inherit;padding:2px 5px"></label></p>
 <button class="btn" id="ov-new">Start a new island</button>
 <h3>Graphics</h3>

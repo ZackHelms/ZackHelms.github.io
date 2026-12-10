@@ -750,6 +750,27 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   await page.click('.spd[data-i="0"]');
   check('the clock label shows the day', /Day \d+ · \d\d:\d\d/.test(await page.textContent('#clock')));
 
+  // the weather (item 9a, W1; zmh-weather via climate.js): a chip by the clock with the hour's temperature
+  // and sky, and a tap opens a card under the bar (wherever the bar ends: it wraps on a phone) with the date,
+  // the season and the island's latitude, inside the screen; a second tap closes it. At this size and a phone's.
+  const vp0 = page.viewportSize(), wxRows = [];
+  for (const vp of [vp0, { width: 390, height: 844 }]) {
+    await page.setViewportSize(vp); await frames(4);
+    const chip = (await page.textContent('#wx-btn')).trim();
+    await page.evaluate(() => document.getElementById('wx-btn').click()); await frames(4);
+    const r = await page.evaluate(() => {
+      const c = document.getElementById('wx-card'), cr = c.getBoundingClientRect(), br = document.getElementById('topbar').getBoundingClientRect(), o = window.__CS.G.sim;
+      return { open: !c.classList.contains('hidden'), text: c.innerText, top: cr.top, barBottom: br.bottom, left: cr.left, right: cr.right, w: innerWidth, lat: o.place.latDeg };
+    });
+    await page.evaluate(() => document.getElementById('wx-btn').click()); await frames(2);
+    const shut = await page.evaluate(() => document.getElementById('wx-card').classList.contains('hidden'));
+    const latOk = new RegExp((Math.abs(r.lat) >= 10 ? Math.round(Math.abs(r.lat)) : Math.round(Math.abs(r.lat) * 10) / 10) + '°' + (r.lat < 0 ? 'S' : 'N')).test(r.text);
+    wxRows.push({ vp: vp.width + 'x' + vp.height, ok: /^-?\d+° \S/.test(chip) && r.open && /\d+ \w{3} 20\d\d · (winter|spring|summer|autumn)/.test(r.text) && /feels -?\d+°/.test(r.text) && latOk && r.top >= r.barBottom && r.left >= 0 && r.right <= r.w && shut, chip, r: { ...r, text: r.text.replace(/\n/g, ' | ') } });
+  }
+  await page.setViewportSize(vp0); await frames(4);
+  check('the weather chip shows the temperature, and its card (date, season, felt temperature, latitude) opens under the bar, on the screen, and closes, at ' + wxRows.map((x) => x.vp).join(' and '),
+    wxRows.every((x) => x.ok), JSON.stringify(wxRows), true);
+
   // control B: ▲ in the Next list
   await page.selectOption('#follow-sel', '1');
   await frames(10);

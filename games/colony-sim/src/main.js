@@ -25,9 +25,9 @@ const audio = makeAudio();
 function boot(sim) {
   G.sim = sim; G.loadedAt = sim.t; G.shownP1 = !!sim.phase1;
   if (!G.R) {
-    try { G.R = makeRenderer(canvas, sim.isl); } catch (e) { console.error(e); G.R = null; }
+    try { G.R = makeRenderer(canvas, sim.isl, sim.place); } catch (e) { console.error(e); G.R = null; }
     if (!G.R) { document.getElementById('overlay-card').innerHTML = '<h1>Colony Sim</h1><p>This page needs WebGL2, which this browser does not offer.</p>'; document.getElementById('overlay').classList.remove('hidden'); return false; }
-  } else G.R = makeRenderer(canvas, sim.isl);
+  } else G.R = makeRenderer(canvas, sim.isl, sim.place);
   G.prev = sim.settlers.map((s) => ({ x: s.x, z: s.z }));
   G.views = sim.settlers.map((s, i) => viewOf(s, G.prev[i] || s, 1, 1, sim));
   G.rigs = sim.settlers.map((s, i) => makeRig(G.views[i], sim.isl));

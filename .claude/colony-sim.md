@@ -479,6 +479,8 @@ listed under § Calls made while building.
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
+| `src/weather.js`, `src/weather-stations.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature. Copied by `tools/vendor-weather.mjs` (2026-12-10) |
+| `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`), read by the HUD and the sky; § Weather and seasons |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2251,6 +2253,90 @@ rough out there, the leader offers another, on the same need and wish rules, at 
   The rows in `cabin` and `beds` were updated for the new rules. Every rule was negative-tested through
   `negtest.sh` (23 breaks). Each turned a row red; the straight step's second break did so only once the
   played straight row was added. Scan GREEN.
+
+### Weather and seasons (2026-12-10; item 9a, step W1)
+
+**Why it exists.** The CD was asked what would make a settler wish for a cabin at the shore, where
+nobody sleeps rough. The answer (verbatim in TODO.md section Colony Sim, item 9a):
+- each settler has a tolerance of heat and cold;
+- a night past it rests less;
+- the chance they say so to the leader grows with how far past it the night was;
+- the leader thinks up solutions (cabins against the cold, rain and wind; straw hats against the sun);
+- the weather, temperature, humidity and seasons are realistic, likely in a plugin of their own.
+
+Then three more calls:
+- a **random latitude** per island "affects the weather, climate, seasons, sky, etc.";
+- a **real 365-day year**;
+- a **new zmh-weather plugin**.
+
+The order is three runs: W1, weather and seasons (this one); W2, the tolerance and the complaints;
+W3, the shore cabins.
+
+**What W1 built:**
+- **The plugin.** zmhstudio `plugins/zmh-weather/` (skill `zmh-weather:weather`, library
+  `library/weather/`), vendored by `tools/vendor-weather.mjs` as `src/weather.js` and
+  `src/weather-stations.js`. It provides:
+  - the climate of an island at any latitude up to 38 degrees, from nine oceanic island stations'
+    monthly normals smoothed across latitude;
+  - a seeded day-by-day weather: wet spells, rain, highs and lows, cloud, wind and humidity;
+  - the hour's temperature, humidity, wind, rain and felt temperature, on the real calendar.
+- **Its glue, `src/climate.js`.**
+  - `placeOf(seed)` gives a new game `sim.place = { latDeg, start, v }`. The latitude is drawn
+    area-uniform within 30 degrees of the equator from a hash of the seed. It never comes from the
+    sim's random streams, so a game plays exactly as before.
+  - A save from before the place is at 15 degrees south (`oldPlace`), where its sky was.
+  - `weatherOf(sim)` makes the island's weather once and keeps it; it is derived, never saved.
+  - `weatherNow(sim)`: game day 1 is the kit's day 0, and the hour is local solar time, as the sky's.
+- **The sky.** `makeRenderer(canvas, isl, place)` sets the sky's observer to `place.latDeg` (at 150 W)
+  and day 1 to `place.start`. The sun's path, the day's length and the stars follow the island's
+  latitude.
+- **The HUD.**
+  - A chip by the clock shows the hour's temperature and sky (☀ ⛅ ☁ 🌧 ☾).
+  - A tap opens a card under the bar (wherever the bar ends; it wraps on a phone) with:
+    - the date and the season (and the wet or dry season where the rain says so);
+    - how it feels;
+    - the humidity and the wind;
+    - the day's lowest and highest and its rain;
+    - the island's latitude.
+  - Settings shows the latitude beside the seed.
+
+**Nothing on the island feels it yet.** No settler reads the weather, and no rain or cloud is drawn.
+The 70-day soaks on seeds 1-6 came out line for line the same as the previous commit's (W1 changes no
+behaviour).
+
+**Assumed, not decided:**
+- Latitudes within 30 degrees, so the coconut palms and bananas stay plausible until the island's plants
+  follow its climate.
+- The start date stays 5 July 2027 (a northern island starts in summer, a southern one in winter).
+- Longitude stays 150 W.
+- The chip's glyphs and the card's wording.
+- Every number of the model is the plugin's (its skill lists them).
+
+**Known limits, for later:**
+- The sim's hours are fixed (`isDark` is 05:54-19:36, bedtime is a learned hour), so at 30 degrees in
+  winter settlers work after sunset. The day shaped by daylight is in TODO.md item 9a's "Later".
+- Rain and cloud are not drawn.
+- Islands near 30 degrees differ by ocean, by up to 4 deg C in summer, so the climate is a typical
+  island, not any one station.
+- Seven of the nine stations' numbers came from a model-made summary of their pages: spot-check them.
+
+**Tests and checks:**
+- **`test-sim.mjs` section `climate`.** Six rows:
+  - 400 seeds within 30 degrees, both sides, spread;
+  - a new game's place;
+  - asking the weather every hour changes nothing;
+  - day 1's date and season;
+  - the weather is the kit's;
+  - saves, old and new.
+  - Each row was negative-tested through `negtest.sh` (five breaks, each red).
+- **The drive suite's weather row.** Chip, card under the bar, inside the screen, closes; at the
+  suite's size and at 390 x 844.
+- **The plugin's own 11 tests.**
+
+**Hosting lessons:**
+- The kit's first export name, `describe`, clashed with `materials.js` in the bundle. The kit renamed it
+  `weatherLine` and its skill now says to name a kit's exports for the kit.
+- `negtest.sh scan <directory>` passed GREEN with a live break in it; it now walks directories.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
