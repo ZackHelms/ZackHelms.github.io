@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */

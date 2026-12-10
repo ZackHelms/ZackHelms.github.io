@@ -85,7 +85,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 19:41 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 21:29 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -121,7 +121,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, feltUnder, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, toleranceOf, feltNow, sleepPast, restPast, nightOf, complains, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, feltUnder, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complains, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1289,11 +1289,11 @@ SMALL_ROCK = 0.3;
 
 }
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, tubValve, roseHoles, tubMesh, cupMesh, litres, waterLevel, stillMesh, stillFaults, VESSELS, BUCKET_MAKING, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, showerInfo, postCabinPlan, structureMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, SHOWER_FIT, CABIN_FIT, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, tubValve, roseHoles, tubMesh, cupMesh, litres, waterLevel, stillMesh, stillFaults, VESSELS, BUCKET_MAKING, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, showerInfo, postCabinPlan, structureMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, SHOWER_FIT, CABIN_VENT, CABIN_FIT, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1333,7 +1333,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1419,7 +1419,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1826,7 +1826,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1974,7 +1974,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-rope.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2197,7 +2197,7 @@ coilMesh = function coilMesh(o = {}) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2357,7 +2357,7 @@ stumpMesh = function stumpMesh(o = {}) {
 /* ===== mat-vessels.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2786,7 +2786,7 @@ stillFaults = function stillFaults(I) {
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2943,7 +2943,7 @@ rockMesh = function rockMesh(o = {}) {
 /* ===== mat-hewn.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3027,7 +3027,7 @@ hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12, material = 'basalt') 
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3089,7 +3089,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3126,7 +3126,8 @@ STRUCTURES = Object.freeze({
   bench: { w: 2.4, d: 1.0, top: 0.82, what: 'A work bench: log legs and stretchers, a top of heavy boards (top at 0.82 m, zmh-anim tool use\'s bench height).' },
   rack: { w: 2.4, d: 1.0, h: 1.6, what: 'A drying rack: an A-frame of poles at each end, a ridge pole and two rails to hang fish and meat from.' },
   bed: { w: 0.9, d: 2.0, h: 0.42, what: 'A bed: four short legs, log rails, board slats and a woven mat.' },
-  postcabin: { w: 10 * 0.3048, d: 16 * 0.3048, wallH: 1.6, logR: 0.1, bay: 8 * 0.3048, door: Object.freeze({ w: 0.8, h: 1.9 }), pitch: 40 * Math.PI / 180, eave: 0.3, beds: 4, what: 'A cabin of short logs (piece-sur-piece): grooved posts no more than 8 ft apart with logs slid down between them, on flat stones; plates on the side walls, log gables front and back with the door in the front one, couples of rafters, purlins and palm thatch; four beds along the side walls.' },
+  postcabin: { w: 10 * 0.3048, d: 16 * 0.3048, wallH: 1.6, logR: 0.1, bay: 8 * 0.3048, door: Object.freeze({ w: 0.8, h: 1.9 }), pitch: 40 * Math.PI / 180, eave: 0.3, beds: 4, windows: 0, ridgeVent: false, eaves: 'open', shutters: 0, what: 'A cabin of short logs (piece-sur-piece): grooved posts no more than 8 ft apart with logs slid down between them, on flat stones; plates on the side walls, log gables front and back with the door in the front one, couples of rafters, purlins and palm thatch; four beds along the side walls.' },
+  ventcabin: { w: 10 * 0.3048, d: 16 * 0.3048, wallH: 1.6, logR: 0.1, bay: 8 * 0.3048, door: Object.freeze({ w: 0.8, h: 1.9 }), pitch: 40 * Math.PI / 180, eave: 0.3, beds: 4, windows: 4, ridgeVent: true, eaves: 'open', shutters: 60 * Math.PI / 180, what: 'The cabin of short logs built to stay cool: a window in every bay of the side walls, opposite each other, with a top-hinged board shutter propped open (it sheds rain open); a ridge vent, the thatch stopped short of the apex under a raised cap on struts; the eaves left open between the rafters (soffit vents).' },
   shower: { w: 1.0, d: 1.0, deck: 2.25, wallH: 1.75, tubZ: 0.15, what: 'A shower stall: four posts sunk in the ground, a floor of slats, a palisade of poles round three sides and half the front, two beams and a board deck over head with a coopered tub on it, its valve lever and drilled rose under the deck, and a ladder up the back to fill the tub by bucket.' },
 });
 STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
@@ -3414,17 +3415,42 @@ function shower(o, seed) {
 // stands on. The floor is the ground. Four beds (the `bed` structure) stand two end to end along each side
 // wall, heads to the back, an aisle down the middle from the door.
 //
+// Its ventilation (Colony Sim's shore, 2026-12-10, the CD: for hot cabins "windows that can be opened and
+// closed as needed, a ridge vent so warm air escapes at the top while rain stays out, and vented soffits so
+// air can flow in under the eaves"; cabins still serve cold, wind and rain). Options, all off by default so
+// the plan is the cabin it was:
+// - `windows` (0, 2 or 4): a window in the back bay of each side wall (2) or in every side bay (4), the two
+//   walls' opposite each other for a breeze through. In a window's bay the courses beside the opening run
+//   from the post's groove to a grooved jamb (role jamb) standing on the sill course; the course over it is
+//   the head. A board shutter (role shutter) hangs from the head outside, top-hinged: `shutters` is how far
+//   it is propped open (radians, 0 shut), and open it still sheds the rain.
+// - `ridgeVent`: the thatch stops short of the apex each side (a slot), and a cap of thatch rides over the
+//   slot on a pole held up by struts from each couple's apex (roles ventpost, ventridge), an air gap under
+//   it, wide enough that rain falling straight down cannot reach the slot.
+// - `eaves`: 'open' (the default, as the cabin always was: the gaps between the rafters over the plates are
+//   open to the air, soffit vents) or 'blocked' (a short log laid on the plate in each gap, role block, the
+//   rest stuffed with thatch: a cabin for the cold).
+// The plan's `room` describes the cabin as a room for a comfort model (zmh-weather's feltIn): its floor,
+// volume, walls and roof, and every opening with its area, height and side.
+//
 // postCabinPlan(opts) lays it out as members, in the order they are built: { role, a, b, r, len } for a
 // log from a to b (centreline, radius r; role post, course, plate, lintel, king, gable, rafter, purlin),
 // { role: 'stone', at, top } a flat stone with its top at `top`, { role: 'thatch', spec, at, yaw } a band
-// of roofMesh, { role: 'bed', at, yaw } a bed. A host builds the cabin from the members with its own logs
+// of roofMesh, { role: 'bed', at, yaw } a bed, { role: 'shutter', hinge, side, w, h, open } a board shutter
+// hung by its top edge at `hinge` on the wall at x side (-1 or 1), `open` radians out from the wall. A host builds the cabin from the members with its own logs
 // (a log of the next whole foot up hides its extra length in the posts' grooves; see CABIN_FIT) and reads
 // the door, the beds and the aisle from the plan. Sizes are assumed, not decided: 10 x 16 ft (8 ft rafters
 // reach the apex at palm thatch's 40 deg over 10 ft, not over 12), walls 1.6 m to the eaves, the door 0.8 x
-// 1.9 m, grooves 40% of a log's radius deep.
+// 1.9 m, grooves 40% of a log's radius deep; a window 0.6 m wide and three courses (0.6 m) high with its
+// sill about 0.9 m up (over a bed); the ridge vent's slot 0.1 m each side of the apex, its cap 0.4 m out and
+// 6 cm over the thatch.
+CABIN_VENT = Object.freeze({ winW: 0.6, sill: 0.9, winH: 0.6, slot: 0.1, capRun: 0.4, capGap: 0.06, capThick: 0.1, board: 0.025, blockR: 0.07, blockLeft: 0.1, source: 'assumed: a window a person can see out of over a bed and a breeze can come through; a ridge slot and cap like a thatched roof\'s raised ridge; blocked eaves stuffed with thatch leave a tenth of the gap' });
 CABIN_FIT = Object.freeze({ maxLog: 8 * 0.3048, head: 1.9, aisle: 0.6, gap: 0.03, source: 'the CD (2026-12-09): logs of 8 ft at most; assumed: a doorway a person 1.9 m tall walks through upright, an aisle of 0.6 m or more beside every bed to sit on it from, beds 3 cm off the walls and each other' });
 postCabinPlan = function postCabinPlan(opts = {}) {
   const S = { ...STRUCTURES.postcabin, ...opts }, { w, d, wallH, logR: r, bay, door, pitch, eave } = S;
+  const V = CABIN_VENT, nWinBays = S.windows | 0, blocked = S.eaves === 'blocked';
+  if (![0, 2, 4].includes(nWinBays)) throw new Error('postCabinPlan: windows is 0, 2 or 4');
+  if (S.eaves !== 'open' && !blocked) throw new Error("postCabinPlan: eaves is 'open' or 'blocked'");
   const hw = w / 2, hd = d / 2, D = 2 * r, groove = 0.4 * r, tp = Math.tan(pitch), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const foot = 0.11, n = Math.max(3, Math.round(wallH / D)), wallTop = foot + n * D, plateTop = wallTop + D;
   const rr = 0.06, kr = 0.025, over = 0.3;   // rafters (small logs), purlins (sticks), the thatch past the gables
@@ -3449,6 +3475,19 @@ postCabinPlan = function postCabinPlan(opts = {}) {
     for (const f of [r + 0.14, L - r - 0.14]) M.push({ role: 'stone', at: [x0 + ux * f, 0, z0 + uz * f], top: foot });
   }
   for (const [x, z] of posts) log('post', [x, 0, z], [x, isDoorPost(x, z) ? doorTop : wallTop, z]);
+  // the windows: in the side walls (0 and 1), the back bay or both; three courses of a bay left out but for a
+  // short log each side between the post and a jamb
+  const iSill = Math.round((V.sill - foot) / D), nWin = Math.round(V.winH / D);
+  if (nWinBays && iSill + nWin >= n) throw new Error('postCabinPlan: the walls are too low for a window');
+  const winAt = new Map(), windows = [];
+  for (const wi of nWinBays ? [0, 1] : []) for (let j = 0; j + 1 < walls[wi].posts.length; j++) {
+    if (nWinBays === 2 && j !== walls[wi].posts.length - 2) continue;
+    const [x0, z0] = walls[wi].posts[j], [x1, z1] = walls[wi].posts[j + 1], cz = (z0 + z1) / 2, side = wi === 0 ? -1 : 1;
+    const jz = V.winW / 2 + r, jambs = [[x0, cz - jz], [x0, cz + jz]];
+    winAt.set(wi + '|' + j, jambs);
+    windows.push({ side, x: x0, z: cz, w: V.winW, h: nWin * D, sill: foot + iSill * D, jambs });
+  }
+  const inBand = (i) => i >= iSill && i < iSill + nWin;
   // the walls, a course at a time all round; a log runs from groove to groove
   const between = (p0, p1, y) => {
     const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / L, uz = (p1[1] - p0[1]) / L, e = r - groove;
@@ -3456,7 +3495,13 @@ postCabinPlan = function postCabinPlan(opts = {}) {
   };
   for (let i = 0; i < n; i++) {
     const y = foot + r + i * D;
-    for (const W of walls) for (let j = 0; j + 1 < W.posts.length; j++) if (W.door !== j) log('course', ...between(W.posts[j], W.posts[j + 1], y));
+    if (i === iSill) for (const wn of windows) for (const [x, z] of wn.jambs) log('jamb', [x, wn.sill, z], [x, wn.sill + wn.h, z]);
+    walls.forEach((W, wi) => { for (let j = 0; j + 1 < W.posts.length; j++) {
+      if (W.door === j) continue;
+      const jb = inBand(i) && winAt.get(wi + '|' + j);
+      if (jb) { log('course', ...between(W.posts[j], jb[0], y)); log('course', ...between(jb[1], W.posts[j + 1], y)); }
+      else log('course', ...between(W.posts[j], W.posts[j + 1], y));
+    } });
   }
   // the plates on the side walls' posts, a bay at a time (the rafters stand on them), the lintel over the door
   for (const W of walls.slice(0, 2)) for (let j = 0; j + 1 < W.posts.length; j++) {
@@ -3485,26 +3530,61 @@ postCabinPlan = function postCabinPlan(opts = {}) {
     if (!made && y - r >= doorTop) break;
   }
   // the couples: a pair of rafters every 0.8 m or so, from past the eaves up to the apex
-  const nr = Math.max(2, Math.round(d / 0.8));
-  for (const z of span(d, nr)) for (const s of [-1, 1]) log('rafter', [s * (hw + eave), yC(hw + eave), z], [0, apex, z], rr);
+  const nr = Math.max(2, Math.round(d / 0.8)), coupleZ = span(d, nr);
+  for (const z of coupleZ) for (const s of [-1, 1]) log('rafter', [s * (hw + eave), yC(hw + eave), z], [0, apex, z], rr);
+  // blocked eaves: a short log on the plate in each gap between the rafters, a little inside the wall line
+  // (clear of the thatch and the lowest purlin over it)
+  if (blocked) for (const s of [-1, 1]) for (let i = 0; i < nr; i++) {
+    const x = s * (hw - 0.04), y = plateTop + V.blockR;
+    log('block', [x, y, coupleZ[i] + rr], [x, y, coupleZ[i + 1] - rr], V.blockR);
+  }
   // purlins along each slope, on the rafters, each run in pieces no longer than a bay
   const runL = d + 2 * over, pieces = Math.ceil(runL / bay - 1e-9);
   for (const f of [0.15, 0.45, 0.75]) for (const s of [-1, 1]) {
     const x = (hw + eave) * (1 - f), y = yC(x) + rr / cp + kr;
     for (let k = 0; k < pieces; k++) log('purlin', [s * x, y, -runL / 2 + (runL * k) / pieces], [s * x, y, -runL / 2 + (runL * (k + 1)) / pieces], kr);
   }
-  // the thatch from the eaves up: its coat starts on the purlins, the ridge at the apex
-  const T = THATCH.palmthatch, top = apex + rr / cp + 2 * kr / cp;
-  for (const [from, to] of [[0.62, 1], [0.3, 0.66], [0, 0.34]]) for (const s of [1, -1]) {
-    M.push({ role: 'thatch', spec: { material: 'palmthatch', length: round5(runL), run: round5(hw + eave), pitch, thick: T.thick, from, to }, at: [s * T.thick * sp, top + T.thick * cp, 0], yaw: s > 0 ? -PI / 2 : PI / 2 });
+  // the ridge vent's cap stands on struts from each couple's apex and a pole along them: the thatch's top
+  // face is the plane y = top + T.thick / cp - x tan(pitch), and the cap's underside is parallel to it
+  // V.capGap above
+  const T = THATCH.palmthatch, top = apex + rr / cp + 2 * kr / cp, run = hw + eave;
+  const capU = top + T.thick / cp + V.capGap, vr = rr;
+  if (S.ridgeVent) {
+    for (const z of coupleZ) log('ventpost', [0, apex + rr, z], [0, capU - 2 * vr, z], kr);
+    for (let k = 0; k < pieces; k++) log('ventridge', [0, capU - vr, -runL / 2 + (runL * k) / pieces], [0, capU - vr, -runL / 2 + (runL * (k + 1)) / pieces], vr);
   }
+  // the thatch from the eaves up: its coat starts on the purlins, the ridge at the apex (with a ridge vent, a
+  // slot V.slot wide each side of it, and the cap last)
+  const f0 = S.ridgeVent ? V.slot / run : 0;
+  for (const [from, to] of [[0.62, 1], [0.3, 0.66], [f0, 0.34]]) for (const s of [1, -1]) {
+    M.push({ role: 'thatch', spec: { material: 'palmthatch', length: round5(runL), run: round5(run), pitch, thick: T.thick, from, to }, at: [s * T.thick * sp, top + T.thick * cp, 0], yaw: s > 0 ? -PI / 2 : PI / 2 });
+  }
+  if (S.ridgeVent) for (const s of [1, -1]) {
+    M.push({ role: 'thatch', cap: true, spec: { material: 'palmthatch', length: round5(runL), run: V.capRun, pitch, thick: V.capThick, from: 0, to: 1 }, at: [s * V.capThick * sp, capU + V.capThick * cp, 0], yaw: s > 0 ? -PI / 2 : PI / 2 });
+  }
+  // the shutters, hung from each window's head outside
+  const shH = nWin * D + 0.1, shW = V.winW + 2 * r;
+  for (const wn of windows) M.push({ role: 'shutter', hinge: [wn.side * (hw + r), wn.sill + wn.h + 0.05, wn.z], side: wn.side, w: shW, h: shH, open: S.shutters || 0 });
   // the beds, two end to end along each side wall, heads to the back
   const Bd = STRUCTURES.bed, g = CABIN_FIT.gap, bx = hw - r - g - Bd.w / 2, zBack = hd - r - g - Bd.d / 2;
   const beds = [[-bx, zBack], [bx, zBack], [-bx, zBack - Bd.d - g], [bx, zBack - Bd.d - g]].slice(0, S.beds)
     .map(([x, z]) => ({ x, z, yaw: 0, w: Bd.w, d: Bd.d, h: Bd.h, side: x < 0 ? -1 : 1 }));
   for (const b of beds) M.push({ role: 'bed', at: [b.x, 0, b.z], yaw: 0 });
+  // the room, for a comfort model: the eaves' gaps over the plates between the couples (the lowest purlin
+  // runs over the wall line, so a gap is the rafters' depth less the purlin's), the windows' openings and the
+  // ridge vent's way out (the cap's air gap along both sides, inside the gables), heights from the ground
+  const gapH = top - hw * tp - plateTop - 2 * kr, eaveA = nr * ((d / nr) - 2 * rr) * gapH * (blocked ? V.blockLeft : 1);
+  const openings = [-1, 1].map((side) => ({ kind: 'eaves', side, area: eaveA, y: plateTop + gapH / 2 }));
+  for (const wn of windows) openings.push({ kind: 'window', side: wn.side, area: wn.w * wn.h, y: wn.sill + wn.h / 2, z: wn.z });
+  if (S.ridgeVent) openings.push({ kind: 'ridge', side: 0, area: 2 * d * V.capGap, y: apex });
+  const gableA = 2 * (w * w / 4) * tp, wallA = 2 * (w + d) * wallTop + gableA - door.w * door.h - windows.reduce((a, wn) => a + wn.w * wn.h, 0);
+  const room = {
+    floor: (w - D) * (d - D), volume: (w - D) * (d - D) * (wallTop + (apex - wallTop) / 2), sideWall: d * wallTop, sleepY: STRUCTURES.bed.h,
+    envelope: [{ material: 'log', thick: D, area: wallA }, { material: 'palmthatch', thick: T.thick, area: 2 * runL * run / cp }],
+    openings,
+  };
   return {
-    w, d, wallTop, plateTop, apex, foot, pitch,
+    w, d, wallTop, plateTop, apex, foot, pitch, room, windows,
     door: { x: 0, z: -hd, w: 2 * (dx - r), h: door.h, sill: 0 },
     aisle: { x0: -(bx - Bd.w / 2), x1: bx - Bd.w / 2 },
     inside: { x0: -hw + r, x1: hw - r, z0: -hd + r, z1: hd - r },
@@ -3514,12 +3594,32 @@ postCabinPlan = function postCabinPlan(opts = {}) {
   };
 }
 
+// A board shutter hung by its top edge: boards side by side along the wall, two battens across them outside,
+// and, open, a prop from its foot back to the wall. u runs down the boards from the hinge, n out of their face.
+function shutter(B, m) {
+  const { hinge: [hx, hy, hz], side: s, w, h, open: th } = m, th0 = CABIN_VENT.board, nb = Math.max(2, Math.round(w / 0.2)), bw = w / nb;
+  const u = [s * Math.sin(th), -Math.cos(th)], nn = [s * Math.cos(th), Math.sin(th)], tilt = s > 0 ? th - PI / 2 : PI / 2 - th;
+  for (let k = 0; k < nb; k++) {
+    const z = hz - w / 2 + bw * (k + 0.5);
+    B.parts.push({ mesh: { type: 'plank', length: round5(h), width: round5(bw - 0.005), thickness: th0, seed: k + 1 }, x: hx + u[0] * h / 2 + nn[0] * th0 / 2, y: hy + u[1] * h / 2 + nn[1] * th0 / 2, z, yaw: 0, tilt, w: 0.5 });
+  }
+  const kr = 0.02;
+  for (const f of [0.15, 0.85]) B.log(w, kr, hx + u[0] * h * f + nn[0] * (th0 + kr), hy + u[1] * h * f + nn[1] * (th0 + kr), hz, PI / 2, 0);
+  if (th > 0.05) {
+    // the prop: from the shutter's foot back to the wall face at the opening's sill, at one end of the shutter
+    const a = [hx + u[0] * h, hy + u[1] * h, hz + w / 2 - 0.06], b = [hx, hy - h + 0.05, hz + w / 2 - 0.06];
+    const L = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    B.log(L, kr, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2], Math.atan2(0, a[0] - b[0]), Math.asin((a[1] - b[1]) / L));
+  }
+}
+
 function postcabin(o, seed) {
   const B = builder(seed), P = postCabinPlan(o), weight = { stone: 0.5, thatch: 3, bed: 0.2 };
   for (const m of P.members) {
     if (m.role === 'stone') B.stone(0.24, m.at[0], m.at[2], 'basalt', 'cobble');
     else if (m.role === 'thatch') B.roof(m.spec, m.at[0], m.at[1], m.at[2], m.yaw, weight.thatch);
     else if (m.role === 'bed') for (const p of structureParts('bed', { seed })) B.parts.push({ ...p, x: p.x + m.at[0], z: p.z + m.at[2], w: weight.bed });
+    else if (m.role === 'shutter') shutter(B, m);
     else {
       const [a, b] = [m.a, m.b], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
       B.log(m.len, m.r, c[0], c[1], c[2], Math.atan2(b[2] - a[2], b[0] - a[0]), Math.asin((b[1] - a[1]) / m.len), m.role === 'post' || m.role === 'king' ? ['sawn', 'chopped'] : 'sawn');
@@ -3534,7 +3634,7 @@ structureMesh = function structureMesh(kind, opts = {}) {
   return mergeMeshes(structureParts(kind, opts).map((p) => placeMesh(partMesh(p.mesh), p)));
 }
 
-const BUILDERS = { postcabin, cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed, shower };
+const BUILDERS = { postcabin, ventcabin: postcabin, cabin, leanto, granary: (o, s) => cabin({ ...o, logD: 0.15, door: { w: 0.6, h: 0.8 }, eave: 0.35 }, s), platform, privy, firepit, bench, rack, bed, shower };
 
 structureParts = function structureParts(kind, opts = {}) {
   const S = STRUCTURES[kind];
@@ -3547,7 +3647,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3736,7 +3836,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3803,7 +3903,7 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 475e35c (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -4561,7 +4661,7 @@ swell = (x, z, t) => 0.05 * Math.sin(x * 0.11 + t * 0.9) * Math.cos(z * 0.13 + t
 /* ===== weather-stations.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 122efe1 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-stations.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -4667,7 +4767,7 @@ STATIONS = [
 /* ===== weather.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 122efe1 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -4931,7 +5031,7 @@ weatherLine = function weatherLine(at) {
 /* ===== weather-comfort.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 122efe1 (the zmh-weather kit, skill zmh-weather:weather).
+ * VENDORED from zmhstudio plugins/zmh-weather/lib/weather-comfort.mjs at commit 36f3d65 (the zmh-weather kit, skill zmh-weather:weather).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import path differs from upstream (./x.mjs -> ./x.js). Copied by tools/vendor-weather.mjs.
  */
@@ -4953,11 +5053,25 @@ weatherLine = function weatherLine(at) {
 //
 // Deterministic: no Math.random, no clock. Every export is a declaration.
 //
+// A room (a cabin: walls, a roof and openings) is judged by what goes on inside it (feltIn): the sleepers' and
+// the walls' heat warm its air, and the air that comes through its openings carries the heat away. The
+// breeze drives air through openings on opposite walls, and warm air rising drives it in low and out high
+// (the stack effect); the walls and roof lose heat too. Its air is warmer than outside by the heat over what
+// carries it away. Open windows on both sides let some of the breeze reach the sleepers. The host describes
+// the room (zmh-materials' postCabinPlan gives a cabin's `room`) and says which openings are open.
+//
+// A person gets used to the climate they live in (acclimatize): their comfortable range shifts with the
+// recent outdoor temperature, by the adaptive comfort model of ASHRAE 55 and EN 16798-1 (the comfort
+// temperature is 0.33 of the running mean of the daily mean outdoor temperature, plus a constant). The host
+// keeps each person's running mean (runningMean, once a day) and shifts their tolerance by it
+// (adaptedTolerance), from the climate their tolerance was set in.
+//
 // Assumed, not decided (named constants below): the three shelters' wind, rain, warmth and heat; the rain's
-// chill and the rain that wets; 10% a degree.
+// chill and the rain that wets; 10% a degree; in ROOM, the heat the walls give back at night, the leaks, the
+// breeze's pressure across a room, how much of it reaches a sleeper and a room's warmth; ADAPT's home climate.
 
 
-COMFORT_VERSION = 1;
+COMFORT_VERSION = 2;
 // wind: the share of the wind left under it; rain: the share of the rain that reaches you; warm: degrees it
 // adds when the cold is judged; hot: degrees it adds when the heat is judged
 SHELTERS = Object.freeze({
@@ -4978,6 +5092,82 @@ feltUnder = function feltUnder(at, shelter) {
   const wet = at.rainMmH >= RAIN_WETS ? RAIN_CHILL * S.rain : 0;
   return { cold: base + S.warm - wet, hot: base + S.hot };
 }
+// ---------------------------------------------------------------- a room
+// A room's physics. Sources: a sleeper's heat, ASHRAE 55 (sleeping 0.7 met x 58.2 W/m2 x 1.8 m2 = 73 W);
+// the openings' discharge coefficient and the stack and wind flow equations, CIBSE AM10 / ASHRAE Handbook,
+// Fundamentals ch. 16 (wind and stack flows combined in quadrature); a breeze through windows in opposite
+// walls of 30-40% of the outdoor speed, Givoni, Man, Climate and Architecture (for openings about a third of
+// the wall, less for smaller ones); the conductivities, softwood 0.12 and thatch 0.07 W/m K, CIBSE Guide A,
+// with surface resistances of 0.17 m2 K/W.
+ROOM = Object.freeze({
+  sleeperW: 73,       // W, a sleeper's heat
+  releaseW: 5,        // W per m2 of floor, the day's heat the walls and roof give back at night (assumed)
+  rhoC: 1206,         // J/m3 K, air's heat capacity
+  cd: 0.6,            // an opening's discharge coefficient
+  dCp: 0.5,           // the breeze's pressure difference across the room, windward to leeward (assumed)
+  leakAch: 3,         // air changes an hour through a shut room's cracks (assumed: log walls and thatch leak)
+  velCoef: 0.3,       // the share of the breeze that reaches a sleeper through windows open on both sides...
+  velFrac: 0.1,       // ...when the windows open on each side are this share of its wall or more (assumed)
+  warm: 2,            // deg felt warmer for the cold: walls and a roof instead of the night sky (a lean-to's 2)
+  rSurf: 0.17,        // m2 K/W, the inside and outside surfaces
+  k: Object.freeze({ log: 0.12, plank: 0.12, palmthatch: 0.07, thatch: 0.07 }),
+});
+const G = 9.81;
+// two openings air goes through one after the other, as one (m2)
+const series = (a, b) => (a > 0 && b > 0 ? 1 / Math.sqrt(1 / (a * a) + 1 / (b * b)) : 0);
+// The room `room` (postCabinPlan's room: floor, volume, sideWall, envelope [{ material, thick, area }],
+// openings [{ kind, side (-1, 0 or 1), area, y }]) at the hour `at`, with `people` asleep in it and `open(o)`
+// saying which openings are open (all by default): { tIn, rhIn, rise, flow, airMs, ua }. rise is how much
+// warmer its air is than outside (deg C), flow the air through it (m3/s), airMs the breeze on a sleeper.
+roomAir = function roomAir(at, room, { people = 0, open = () => true } = {}) {
+  const R = ROOM, ops = room.openings.filter(open), sum = (f) => ops.filter(f).reduce((a, o) => a + o.area, 0);
+  const ua = room.envelope.reduce((a, e) => a + e.area / (R.rSurf + e.thick / (R.k[e.material] ?? R.k.log)), 0);
+  const heat = people * R.sleeperW + room.floor * R.releaseW, v = at.windMs;
+  // the breeze: in on one side, out on the other (the two sides in series)
+  const qWind = R.cd * series(sum((o) => o.side < 0), sum((o) => o.side > 0)) * v * Math.sqrt(R.dCp);
+  // warm air rising: in by the low openings and out by the high ones, H apart
+  const hi = ops.filter((o) => o.kind === 'ridge'), lo = ops.filter((o) => o.kind !== 'ridge');
+  const wins = lo.filter((o) => o.kind === 'window'), eaves = lo.filter((o) => o.kind === 'eaves');
+  const yOf = (L) => L.reduce((a, o) => a + o.y * o.area, 0) / Math.max(1e-9, L.reduce((a, o) => a + o.area, 0));
+  const [aLo, aHi, H] = hi.length ? [sum((o) => o.kind !== 'ridge'), sum((o) => o.kind === 'ridge'), yOf(hi) - yOf(lo)]
+    : wins.length && eaves.length ? [sum((o) => o.kind === 'window'), sum((o) => o.kind === 'eaves'), yOf(eaves) - yOf(wins)] : [0, 0, 0];
+  const aStack = H > 0 ? series(aLo, aHi) : 0, qLeak = R.leakAch * room.volume / 3600;
+  let rise = 1, flow = 0;
+  for (let i = 0; i < 40; i++) {
+    const qStack = R.cd * aStack * Math.sqrt(2 * G * H * Math.max(0, rise) / (at.tC + rise + 273.15));
+    flow = Math.sqrt(qWind * qWind + qStack * qStack + qLeak * qLeak);
+    const next = heat / (ua + R.rhoC * flow);
+    if (Math.abs(next - rise) < 1e-9) { rise = next; break; }
+    rise = (rise + next) / 2;
+  }
+  const tIn = at.tC + rise, rhIn = humidityAt(tIn, dewPoint(at.tC, at.rh));
+  // the breeze on a sleeper: only through windows open on both sides
+  const winOn = (side) => sum((o) => o.kind === 'window' && o.side === side) / room.sideWall;
+  const airMs = R.velCoef * v * Math.min(1, Math.min(winOn(-1), winOn(1)) / R.velFrac);
+  return { tIn, rhIn, rise, flow, airMs, ua };
+}
+// What the hour `at` feels like asleep in the room: { cold, hot } in deg C felt, as feltUnder, and the air
+feltIn = function feltIn(at, room, o = {}) {
+  const A = roomAir(at, room, o), base = feelsLike(A.tIn, A.rhIn, A.airMs);
+  return { cold: base + ROOM.warm, hot: base, air: A };
+}
+
+// ---------------------------------------------------------------- getting used to it
+// The adaptive comfort model (ASHRAE 55-2020 section 5.4; EN 16798-1): the comfortable temperature moves by
+// `slope` for each degree of the running mean of the daily mean outdoor temperature, Trm = (1 - alpha) x
+// yesterday's mean + alpha x yesterday's Trm, for Trm `from`-`to` (outside it, no further). `home` is the
+// running mean a tolerance is written for (assumed: a temperate climate), where it is as written.
+ADAPT = Object.freeze({ slope: 0.33, alpha: 0.8, from: 10, to: 33.5, home: 20 });
+// The running mean after a day whose mean temperature was dayMeanC
+runningMean = function runningMean(trm, dayMeanC, alpha = ADAPT.alpha) {
+  return alpha * trm + (1 - alpha) * dayMeanC;
+}
+// A tolerance ({ cold, hot }) shifted for a person whose running mean is trm: { cold, hot, shift }
+adaptedTolerance = function adaptedTolerance(tol, trm, home = ADAPT.home) {
+  const c = (t) => Math.min(ADAPT.to, Math.max(ADAPT.from, t)), shift = ADAPT.slope * (c(trm) - c(home));
+  return { ...tol, cold: tol.cold + shift, hot: tol.hot + shift, shift };
+}
+
 // How far `felt` ({ cold, hot }) is past `tol` ({ cold, hot }): degrees on each side, the side that is past
 // ('cold', 'hot' or null) and how far (`deg`).
 pastTolerance = function pastTolerance(felt, tol) {
@@ -5415,13 +5605,23 @@ LEARNED = {
 //     (problemsOf), the board's list; a later step's solution answers a problem.
 // Derived, never saved: tolerances and the felt temperature. Saved: s.sleep's running sums, s.night,
 // s.gripe, sim.gripes (sim.js validateSnap).
+//
+// Step W3a (2026-12-10): a night in a cabin is judged as a room (zmh-weather's feltIn on the cabin plan's
+// `room`: the sleepers in it and the walls warm its air, the breeze through its open eaves carries the heat
+// off; no breeze reaches a sleeper), and settlers get used to the island (the CD: "Settlers acclimatize
+// too"): a tolerance moves with the running mean of the island's daily mean temperature since the settler
+// came ashore (zmh-weather's adaptedTolerance, the adaptive comfort model), from ADAPT.home where it is as
+// written. Both derived, never saved: the running mean is a fold over the weather's days from the day they
+// landed (trmOf), so an old save gets it too.
+
+
 
 
 
 
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
-// the shelter each sleeping place is (TUNE.sleep's places)
-SHELTER_OF = { bed: 'walls', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
+// the shelter each sleeping place is (TUNE.sleep's places); a bed is in a cabin, judged as its room (feltBed)
+SHELTER_OF = { bed: 'cabin', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
 // the discomforts (one so far: a night too cold or too hot), each side's words, and where it was felt:
 // `at` is a sleep's slot made into a place (whereSlept)
 COMFORT = {
@@ -5436,12 +5636,37 @@ function whereSlept(sl) {
   return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : null;
 }
 
-// A settler's tolerance { cold, hot, note }: a founder's as written, a newcomer's from the seed
-toleranceOf = function toleranceOf(sim, s) {
+// A settler's tolerance as written { cold, hot, note }: a founder's hand-set, a newcomer's from the seed
+baseTolerance = function baseTolerance(sim, s) {
   const F = DEFS[s.id];
   if (F && F.tol) return F.tol;
   const u = seedDraw(sim.seed, 1000 + s.id, 1), v = seedDraw(sim.seed, 1000 + s.id, 2), r = (a, x) => Math.round((a[0] + (a[1] - a[0]) * x) * 2) / 2;
   return { cold: r(TOL_RANGE.cold, u), hot: r(TOL_RANGE.hot, v), note: null };
+}
+// The day a settler came ashore (a founder day 0; a newcomer the day the boat beached, today while it has not)
+const DAY = 86400;
+landedDay = function landedDay(sim, s) {
+  const today = Math.floor(sim.t / DAY);
+  if (s.founder) return 0;
+  return sim.call && sim.call.landed != null ? Math.min(today, Math.floor(sim.call.landed / DAY)) : today;
+}
+// The running mean of the island's daily mean temperature a settler is used to at the start of today: from
+// ADAPT.home the day they landed, folded a day at a time (kept per sim and landing day, never saved)
+const trmKept = new WeakMap();
+trmOf = function trmOf(sim, s) {
+  const today = Math.floor(sim.t / DAY), from = landedDay(sim, s);
+  let k = trmKept.get(sim);
+  if (!k) trmKept.set(sim, (k = new Map()));
+  let e = k.get(from);
+  if (!e || e.day > today) e = { day: from, trm: ADAPT.home };
+  const w = weatherOf(sim);
+  while (e.day < today) { const d = weatherDay(w, e.day); e.trm = runningMean(e.trm, (d.tMax + d.tMin) / 2); e.day++; }
+  k.set(from, e);
+  return e.trm;
+}
+// A settler's tolerance now { cold, hot, note, shift }: as written, shifted for what they are used to
+toleranceOf = function toleranceOf(sim, s) {
+  return adaptedTolerance(baseTolerance(sim, s), trmOf(sim, s));
 }
 // What a shelter feels like now ({ cold, hot }, deg C felt), read every TUNE.feltStep seconds of game time at
 // the step's own start, so it is the same whoever asks first (kept per sim, never saved)
@@ -5452,10 +5677,23 @@ feltNow = function feltNow(sim, shelter) {
   if (!k || k.b !== b) { k = { b, at: weatherAtTime(sim, b * TUNE.feltStep), v: {} }; kept.set(sim, k); }
   return k.v[shelter] ??= feltUnder(k.at, shelter);
 }
+// What a bed feels like now: its cabin as a room (CABIN.room, every cabin the default plan, its eaves open),
+// with however many are asleep in that cabin's beds; kept like feltNow, by the number asleep
+cabinSleepers = function cabinSleepers(sim, s) {
+  const k = s.bed ? Math.floor(s.bed.i / CABIN.beds.length) : -1;
+  if (k < 0) return 1;
+  return Math.max(1, sim.settlers.filter((o) => o.sleep && o.sleep.place === 'bed' && o.bed && Math.floor(o.bed.i / CABIN.beds.length) === k).length);
+}
+feltBed = function feltBed(sim, people) {
+  feltNow(sim, 'open');                      // the step's weather, kept
+  const k = kept.get(sim);
+  return k.v['cabin' + people] ??= feltIn(k.at, CABIN.room, { people });
+}
 // How far past their tolerance a sleeper is now ({ cold, hot, side, deg }); none for someone not asleep
 sleepPast = function sleepPast(sim, s) {
   if (!s.sleep) return { cold: 0, hot: 0, side: null, deg: 0 };
-  return pastTolerance(feltNow(sim, SHELTER_OF[s.sleep.place] || 'open'), toleranceOf(sim, s));
+  const sh = SHELTER_OF[s.sleep.place] || 'open';
+  return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees
 restPast = function restPast(rate, cap, deg) {
@@ -8007,7 +8245,9 @@ function ledgeAhead(sim, s, q) {
   const sc = (s.look && s.look.height) || 1;
   let name = ledgeWay(s, h, sc);
   if (name && h.up) { const out = X.find((c) => c.ledge === h.ledge && !c.up); if (out && !ledgeWay(s, out, sc)) name = null; }
-  if (!name) return h.up ? { d: h.d, way: roundLedge(sim, s, q, h.ledge) } : null;
+  // no way up: round it; and where the leg never comes down off it, the point it heads for is on the top
+  // (the router's path runs through a ledge's cells at the price of walking round), out of reach
+  if (!name) return h.up ? { d: h.d, way: roundLedge(sim, s, q, h.ledge), onTop: !X.some((c) => c.ledge === h.ledge && !c.up) } : null;
   if (name === 'walk') return null;
   const at = { x: h.x, y: heightAt(isl, h.x, h.z), z: h.z }, yaw = Math.atan2(-h.nz, -h.nx), k = h.rise / sc;
   const P = passPlace(name, at, yaw, sc, k);
@@ -8096,19 +8336,26 @@ function moveAlong(sim, s, step, dt) {
     // short); where it last looked is kept in the step, so a loaded game looks when the unbroken one
     // would have (a throttle held beside the sim made a restored run diverge)
     const lk = step.look;
-    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) {
+    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) for (let again = 0; again < 8; again++) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
       const w = detourAhead(sim, s, step.path[step.pi]);
       if (w) step.path.splice(step.pi, 0, w);
       const q = step.path[step.pi], c0 = crossingAhead(sim, s, q), g = ledgeAhead(sim, s, q);
       const c = g && (!c0 || g.d < c0.d) ? g : c0;
-      if (c && c.way) step.path.splice(step.pi, 0, c.way);
+      if (c && c.onTop) {
+        // a point on top of a ledge with no way up (each corner would send the walker to the other, for
+        // hours: seed 5, 2026-12-10): on to the next point, looked at again; the walk's end there, its
+        // corner nearest the way on instead
+        if (step.pi < step.path.length - 1) { step.path.splice(step.pi, 1); continue; }
+        if (c.way) step.path[step.pi] = c.way;
+      } else if (c && c.way) step.path.splice(step.pi, 0, c.way);
       else if (c && c.name) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
       else if (q.link != null && Math.hypot(q.x - s.x, q.z - s.z) <= PASS_LOOK) {
         // the start of a flight of steps: the walker's own start for it, then the flight
         const f = stairAhead(sim, s, q);
         if (f) { step.path[step.pi] = { x: f.start.x, z: f.start.z, cross: true, link: q.link }; step.cross = f; }
       }
+      break;
     }
   }
   while (left > 1e-6 && step.pi < step.path.length) {
@@ -23668,7 +23915,7 @@ makeUI = function makeUI(api) {
       body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
       $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · ${s.founder ? 'founder' : 'newcomer'} · perseverance</div></div></div>` +
         `<h3>Attributes</h3><div class="attrs">${Object.entries(s.attrs).map(([k, v]) => `<div>${v}<small>${k}</small></div>`).join('')}</div>` +
-        `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}<br><em>Nights:</em> ${(() => { const T = toleranceOf(sim, s); return 'comfortable from ' + T.cold + '° to ' + T.hot + '° felt' + (T.note ? ' (' + esc(T.note) + ')' : ''); })()}</div>`;
+        `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}<br><em>Nights:</em> ${(() => { const T = toleranceOf(sim, s), f = (x) => Math.round(x * 10) / 10, sh = f(T.shift); return 'comfortable from ' + f(T.cold) + '° to ' + f(T.hot) + '° felt' + (T.note ? ' (' + esc(T.note) + ')' : '') + (sh !== 0 ? ', used to the ' + (sh > 0 ? 'warmth' : 'cool') + ' here: ' + (sh > 0 ? '+' : '') + sh + '°' : ''); })()}</div>`;
     }
     // meters: values change every tick, so update in place
     const mEl = $('#s-meters');

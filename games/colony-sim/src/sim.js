@@ -679,7 +679,9 @@ function ledgeAhead(sim, s, q) {
   const sc = (s.look && s.look.height) || 1;
   let name = ledgeWay(s, h, sc);
   if (name && h.up) { const out = X.find((c) => c.ledge === h.ledge && !c.up); if (out && !ledgeWay(s, out, sc)) name = null; }
-  if (!name) return h.up ? { d: h.d, way: roundLedge(sim, s, q, h.ledge) } : null;
+  // no way up: round it; and where the leg never comes down off it, the point it heads for is on the top
+  // (the router's path runs through a ledge's cells at the price of walking round), out of reach
+  if (!name) return h.up ? { d: h.d, way: roundLedge(sim, s, q, h.ledge), onTop: !X.some((c) => c.ledge === h.ledge && !c.up) } : null;
   if (name === 'walk') return null;
   const at = { x: h.x, y: heightAt(isl, h.x, h.z), z: h.z }, yaw = Math.atan2(-h.nz, -h.nx), k = h.rise / sc;
   const P = passPlace(name, at, yaw, sc, k);
@@ -768,19 +770,26 @@ function moveAlong(sim, s, step, dt) {
     // short); where it last looked is kept in the step, so a loaded game looks when the unbroken one
     // would have (a throttle held beside the sim made a restored run diverge)
     const lk = step.look;
-    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) {
+    if (!lk || lk.pi !== step.pi || Math.hypot(s.x - lk.x, s.z - lk.z) >= 3) for (let again = 0; again < 8; again++) {
       step.look = { pi: step.pi, x: s.x, z: s.z };
       const w = detourAhead(sim, s, step.path[step.pi]);
       if (w) step.path.splice(step.pi, 0, w);
       const q = step.path[step.pi], c0 = crossingAhead(sim, s, q), g = ledgeAhead(sim, s, q);
       const c = g && (!c0 || g.d < c0.d) ? g : c0;
-      if (c && c.way) step.path.splice(step.pi, 0, c.way);
+      if (c && c.onTop) {
+        // a point on top of a ledge with no way up (each corner would send the walker to the other, for
+        // hours: seed 5, 2026-12-10): on to the next point, looked at again; the walk's end there, its
+        // corner nearest the way on instead
+        if (step.pi < step.path.length - 1) { step.path.splice(step.pi, 1); continue; }
+        if (c.way) step.path[step.pi] = c.way;
+      } else if (c && c.way) step.path.splice(step.pi, 0, c.way);
       else if (c && c.name) { step.path.splice(step.pi, 0, { x: c.start.x, z: c.start.z, cross: true }); step.cross = c; }
       else if (q.link != null && Math.hypot(q.x - s.x, q.z - s.z) <= PASS_LOOK) {
         // the start of a flight of steps: the walker's own start for it, then the flight
         const f = stairAhead(sim, s, q);
         if (f) { step.path[step.pi] = { x: f.start.x, z: f.start.z, cross: true, link: q.link }; step.cross = f; }
       }
+      break;
     }
   }
   while (left > 1e-6 && step.pi < step.path.length) {

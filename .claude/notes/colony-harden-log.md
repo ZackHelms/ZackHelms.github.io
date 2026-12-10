@@ -15,6 +15,10 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   7-30 on seeds 1-10 (0-14 before run 1), even while the store holds food. Who, where, doing what?
   Perhaps a scout far out, or work that puts off a meal. (interest: medium, a watcher may see a
   collapse; cost: an hour to trace)
+  - One cause found and fixed 2026-12-10 (testbed W3a's soak, seed 5): a walk with a waypoint on top of a
+    ledge no one can climb. Each corner of the ledge sent the walker to the other for 12 game hours,
+    with hunger and then thirst run down to 0 (`sim.js ledgeAhead`, `onTop`; `test-sim.mjs` ledges).
+    There may be others: trace the next one the soak shows.
 - **Tests: the firelight row is flaky inside `gates.sh`** (found 2026-12-08, two testbed runs in a
   row). `drive-colony-sim.cjs` asks the lit ground in front of the fire for 2x the unlit ground + 20;
   inside the full gate it read 155.3 and 148.8 (need 157-160), alone 185.7. It samples nine points

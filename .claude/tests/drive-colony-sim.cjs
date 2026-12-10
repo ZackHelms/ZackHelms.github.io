@@ -795,8 +795,11 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     await page.evaluate(() => { const o = window.__CS.G.sim; o.gripes = []; o.settlers[1].night = null; }); await frames(4);
     const gone = await page.evaluate(() => document.getElementById('problems').innerText.trim());
     const lines = list.split('\n').filter(Boolean);
+    // the card's range is the written 13-34 moved by what they are used to (W3a), and says by how much
+    const nm = card.match(/Nights: comfortable from (-?[\d.]+)° to (-?[\d.]+)° felt \(Sleeps through heat and cold\)(?:, used to the (warmth|cool) here: ([+-][\d.]+)°)?/);
+    const shift = nm ? (nm[4] ? +nm[4] : 0) : NaN, nightsOk = !!nm && Math.abs(+nm[1] - shift - 13) < 0.11 && Math.abs(+nm[2] - shift - 34) < 0.11 && (!nm[3] || (nm[3] === 'warmth') === (shift > 0));
     const ok = /^Problems$/i.test(lines[0]) && lines[1] === 'Nights too hot in the lean-tos' && lines[2].startsWith('2 this week · ' + put[0] + ', ' + put[1] + ' · up to 3° past') && lines[3] === 'Nights too cold on the ground by the pond' &&
-      /Nights: comfortable from 13° to 34° felt \(Sleeps through heat and cold\)/.test(card) && /Last night: 2\.4° too hot/.test(card) && gone === '';
+      nightsOk && /Last night: 2\.4° too hot/.test(card) && gone === '';
     check('the leader\'s problems are listed under the goals (the most said first, who and how far past), a settler\'s card shows the nights they sleep well in and how the last one went, and with no complaints there is no list', ok, JSON.stringify({ lines, card: card.match(/Nights:.*|Last night:.*/g), gone }));
   }
 

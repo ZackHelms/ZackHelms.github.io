@@ -13,16 +13,18 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, step W3: the shore cabins** (`/colony-testbed`; see § Colony Sim item 9a and the
-  CD's answers there, 2026-12-10). W1 (weather and seasons) and W2 (tolerances, a night's rest past them,
-  complaints told to the leader and listed as problems; `.claude/colony-sim.md` § Comfort: tolerance and
-  complaints) shipped 2026-12-10. **Ask the CD first**: on most islands (within about 20 degrees of the
-  equator) the complaints are of **hot** nights in the lean-tos, and walls make a night hotter, not cooler
-  (zmh-weather's table: under walls at 1 N, 346 nights a year too hot for a typical sleeper). The cabins
-  answer cold, wind and rain, which come at higher latitudes in winter. So: cabins only when the problems
-  are cold ones, or a cabin built to stay cool (open eaves, shutters: a ventilated shelter the kit does not
-  have yet), or something else for heat (sleeping out in the breeze, hammocks)? And how many complaints in
-  how many days make the leader build. Then the lean-tos taken down and their logs and stone reclaimed.
+- [colony-sim] **Item 9a, step W3b: the leader's guidebook and the shore cabins** (`/colony-testbed`; see
+  § Colony Sim item 9a, the CD's W3 brief and answers of 2026-12-10, and `.claude/colony-sim.md` § The
+  cabin as a room, and getting used to it). W3a (the cabin's windows, shutters, ridge vent and eaves in
+  zmh-materials; a night in a room and acclimatization in zmh-weather) shipped 2026-12-10. Next: the
+  leader reads the problems against a guidebook of ideas, consults the settler whose role fits (the
+  architect for a cabin: "the cabins are too hot, what could we do?") in conversation, and the shore
+  cabins are designed from the complaints (cooling fixes for heat, walls for cold, wind and rain) and
+  built. **Ask the CD first**: with acclimatization the heat complaints stop within a week or two on
+  every island measured, and no vented cabin is cooler than a lean-to (the breeze on a sleeper is what
+  cools), so what moves the leader to build the shore cabins (rain and wind, cold nights at higher
+  latitudes, the beds that sleep better than the ground, the newcomers' first weeks), and how many
+  complaints in how many days.
 
 ## Needs Zack
 
@@ -690,8 +692,23 @@ and every call made for them: `.claude/colony-sim.md`.
          chance to say so that grows with how far past it was), which the leader keeps as problems.
          `.claude/colony-sim.md` § Comfort: tolerance and complaints. Found: near the equator the
          complaints are of heat, which walls make worse (the W3 question above).
-       - W3. **The shore cabins** from those complaints (walls keep out cold, wind and rain), then the
-         lean-tos taken down and their logs and stone reclaimed.
+       - W3. **The shore cabins** from those complaints. The CD's brief (2026-12-10): no tasks or goals
+         handed out, building emergent from what the settlers feel; the leader comes up with ideas from
+         an internal guidebook and consults the settler whose role fits (the architect: "the cabins are
+         too hot, what could we do?"), which takes talking; the architect knows real techniques (windows
+         that open and close, a ridge vent, vented soffits under the eaves); heat complaints lead to
+         cooling fixes, not to plain closed cabins. The CD's answers: settlers acclimatize too, and kits
+         first, in four steps:
+         - [x] W3a. **The techniques in the kits** (shipped 2026-12-10; zmhstudio 36f3d65): zmh-materials'
+           cabin with windows, top-hinged shutters, a ridge vent and open or blocked eaves, and its room;
+           zmh-weather's `feltIn` (a night in a room) and `adaptedTolerance` (acclimatization). A bed is
+           now judged as its cabin's room, and every tolerance moves with the weather lived through.
+           `.claude/colony-sim.md` § The cabin as a room, and getting used to it. Found: no vent makes a
+           cabin cooler than a lean-to, and acclimatized settlers stop complaining of hot nights.
+         - W3b. **The leader's guidebook, consulting the architect, the shore cabins designed from the
+           complaints and built.**
+         - W3c. **Sleeping in them**, with the windows opened and shut as needed.
+         - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight
          at the island's latitude (the sim's hours are fixed today), phenology (flora and fauna by season;
          the island's palms and bananas do not follow its climate yet).

@@ -18,13 +18,23 @@
 //     (problemsOf), the board's list; a later step's solution answers a problem.
 // Derived, never saved: tolerances and the felt temperature. Saved: s.sleep's running sums, s.night,
 // s.gripe, sim.gripes (sim.js validateSnap).
+//
+// Step W3a (2026-12-10): a night in a cabin is judged as a room (zmh-weather's feltIn on the cabin plan's
+// `room`: the sleepers in it and the walls warm its air, the breeze through its open eaves carries the heat
+// off; no breeze reaches a sleeper), and settlers get used to the island (the CD: "Settlers acclimatize
+// too"): a tolerance moves with the running mean of the island's daily mean temperature since the settler
+// came ashore (zmh-weather's adaptedTolerance, the adaptive comfort model), from ADAPT.home where it is as
+// written. Both derived, never saved: the running mean is a fold over the weather's days from the day they
+// landed (trmOf), so an old save gets it too.
 import { TUNE, FOUNDERS, NEWCOMERS, TOL_RANGE, SLEEP_ORDER } from './data.js';
-import { weatherAtTime, seedDraw } from './climate.js';
-import { feltUnder, pastTolerance, complaintChance } from './weather-comfort.js';
+import { weatherAtTime, weatherOf, seedDraw } from './climate.js';
+import { weatherDay } from './weather.js';
+import { feltUnder, feltIn, pastTolerance, complaintChance, runningMean, adaptedTolerance, ADAPT } from './weather-comfort.js';
+import { CABIN } from './structures.js';
 
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
-// the shelter each sleeping place is (TUNE.sleep's places)
-export const SHELTER_OF = { bed: 'walls', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
+// the shelter each sleeping place is (TUNE.sleep's places); a bed is in a cabin, judged as its room (feltBed)
+export const SHELTER_OF = { bed: 'cabin', hut: 'walls', leanto: 'leanto', ground: 'open', wild: 'open' };
 // the discomforts (one so far: a night too cold or too hot), each side's words, and where it was felt:
 // `at` is a sleep's slot made into a place (whereSlept)
 export const COMFORT = {
@@ -39,12 +49,37 @@ function whereSlept(sl) {
   return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : null;
 }
 
-// A settler's tolerance { cold, hot, note }: a founder's as written, a newcomer's from the seed
-export function toleranceOf(sim, s) {
+// A settler's tolerance as written { cold, hot, note }: a founder's hand-set, a newcomer's from the seed
+export function baseTolerance(sim, s) {
   const F = DEFS[s.id];
   if (F && F.tol) return F.tol;
   const u = seedDraw(sim.seed, 1000 + s.id, 1), v = seedDraw(sim.seed, 1000 + s.id, 2), r = (a, x) => Math.round((a[0] + (a[1] - a[0]) * x) * 2) / 2;
   return { cold: r(TOL_RANGE.cold, u), hot: r(TOL_RANGE.hot, v), note: null };
+}
+// The day a settler came ashore (a founder day 0; a newcomer the day the boat beached, today while it has not)
+const DAY = 86400;
+export function landedDay(sim, s) {
+  const today = Math.floor(sim.t / DAY);
+  if (s.founder) return 0;
+  return sim.call && sim.call.landed != null ? Math.min(today, Math.floor(sim.call.landed / DAY)) : today;
+}
+// The running mean of the island's daily mean temperature a settler is used to at the start of today: from
+// ADAPT.home the day they landed, folded a day at a time (kept per sim and landing day, never saved)
+const trmKept = new WeakMap();
+export function trmOf(sim, s) {
+  const today = Math.floor(sim.t / DAY), from = landedDay(sim, s);
+  let k = trmKept.get(sim);
+  if (!k) trmKept.set(sim, (k = new Map()));
+  let e = k.get(from);
+  if (!e || e.day > today) e = { day: from, trm: ADAPT.home };
+  const w = weatherOf(sim);
+  while (e.day < today) { const d = weatherDay(w, e.day); e.trm = runningMean(e.trm, (d.tMax + d.tMin) / 2); e.day++; }
+  k.set(from, e);
+  return e.trm;
+}
+// A settler's tolerance now { cold, hot, note, shift }: as written, shifted for what they are used to
+export function toleranceOf(sim, s) {
+  return adaptedTolerance(baseTolerance(sim, s), trmOf(sim, s));
 }
 // What a shelter feels like now ({ cold, hot }, deg C felt), read every TUNE.feltStep seconds of game time at
 // the step's own start, so it is the same whoever asks first (kept per sim, never saved)
@@ -55,10 +90,23 @@ export function feltNow(sim, shelter) {
   if (!k || k.b !== b) { k = { b, at: weatherAtTime(sim, b * TUNE.feltStep), v: {} }; kept.set(sim, k); }
   return k.v[shelter] ??= feltUnder(k.at, shelter);
 }
+// What a bed feels like now: its cabin as a room (CABIN.room, every cabin the default plan, its eaves open),
+// with however many are asleep in that cabin's beds; kept like feltNow, by the number asleep
+export function cabinSleepers(sim, s) {
+  const k = s.bed ? Math.floor(s.bed.i / CABIN.beds.length) : -1;
+  if (k < 0) return 1;
+  return Math.max(1, sim.settlers.filter((o) => o.sleep && o.sleep.place === 'bed' && o.bed && Math.floor(o.bed.i / CABIN.beds.length) === k).length);
+}
+export function feltBed(sim, people) {
+  feltNow(sim, 'open');                      // the step's weather, kept
+  const k = kept.get(sim);
+  return k.v['cabin' + people] ??= feltIn(k.at, CABIN.room, { people });
+}
 // How far past their tolerance a sleeper is now ({ cold, hot, side, deg }); none for someone not asleep
 export function sleepPast(sim, s) {
   if (!s.sleep) return { cold: 0, hot: 0, side: null, deg: 0 };
-  return pastTolerance(feltNow(sim, SHELTER_OF[s.sleep.place] || 'open'), toleranceOf(sim, s));
+  const sh = SHELTER_OF[s.sleep.place] || 'open';
+  return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees
 export function restPast(rate, cap, deg) {

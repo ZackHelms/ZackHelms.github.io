@@ -130,6 +130,14 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   sleeping place is which shelter, what a night past it does to its meters, and the leader's problems.
   The lesson that the apparent temperature sits well above the air on a muggy night, so tolerances are set
   on its own scale, went into the plugin's skill.
+  The cabin's ventilation and getting used to a climate (W3a, 2026-12-10) went upstream into two plugins
+  in one commit (zmhstudio 36f3d65): zmh-materials' post cabin got windows with top-hinged shutters, a
+  ridge vent and open or blocked eaves, and its plan a `room`; zmh-weather got `feltIn`, a night judged by
+  a room's air, and the adaptive comfort model (`adaptedTolerance`). Colony Sim's `comfort.js` only says a
+  bed is its cabin's room, how many sleep in it, and since when a settler has been on the island. Two
+  lessons went into the skills: the kit's cabin always had open eaves (a comfort model treating it as
+  sealed walls was wrong about it), and on a hot night only the breeze on a sleeper cools, so no vent
+  makes a cabin cooler than a lean-to.
 
 ## Future considerations
 

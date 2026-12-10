@@ -772,6 +772,30 @@ section('ledges', async () => {
   check('a ledge 1.3 m high (no pass made for it), the climbable one with a load, and one whose way off is at a corner: walked round, never on it, and on beyond',
     [high, laden, corner].every((r) => r.seen.length === 0 && r.inside === 0 && r.beyond),
     JSON.stringify({ high: [high.seen, high.inside, high.beyond], laden: [laden.seen, laden.inside, laden.beyond], corner: [corner.seen, corner.inside, corner.beyond] }));
+  // a waypoint on top of a ledge with no way up (the router's path runs through its cells at the price of
+  // walking round): skipped, not walked round to one corner and back to the other for hours (seed 5 on
+  // 2026-12-10, Kit, 12 game hours, 81 waypoints); a walk that ends on the top ends at a corner
+  {
+    const o = S.createSim(1), Lg = mk(1.3); o.isl.ledges = [Lg]; S.updateObstacles(o); S.setAcross(o, []);
+    const w = o.settlers[0]; w.carry = null; w.plan = []; w.pass = null;
+    const walk = (from, path) => {
+      w.x = from.x; w.z = from.z; const st = { do: 'go', to: path[path.length - 1], path: path.map((p) => ({ ...p })), pi: 0 };
+      w.task = { kind: 'wander', label: 'ledge', steps: [st], i: 0, started: o.t };
+      let i = 0, most = 0, onIt = 0; for (; i < 400 && w.task && w.task.steps[0] === st && st.pi < st.path.length; i++) {
+        for (const v of o.settlers) for (const k in v.m) v.m[k] = 100;
+        S.step(o); most = Math.max(most, st.path.length); if (inside(Lg, w.x, w.z)) onIt++;
+      }
+      return { ticks: i, most, onIt, at: { x: w.x, z: w.z } };
+    };
+    // from in front of the near corner, a point on the top 1 m in from it, then on to beyond the far side
+    const top = { x: O.x + 1.5, z: O.z - 1 }, beyond = { x: O.x, z: O.z + 7 };
+    const a = walk({ x: O.x + 1.5, z: O.z - 6 }, [top, beyond]);
+    const endsOn = walk({ x: O.x + 1.5, z: O.z - 6 }, [top]);
+    const cornerD = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => Math.hypot(endsOn.at.x - (Lg.x + u * (Lg.len / 2 + 0.8)), endsOn.at.z - (Lg.z + v * (Lg.depth / 2 + 0.8)))));
+    check('a waypoint on top of a ledge 1.3 m high (no way up): skipped, never on the ledge, and on beyond in minutes; a walk that ends on the top ends at a corner',
+      a.ticks < 120 && a.most <= 4 && a.onIt === 0 && Math.hypot(a.at.x - beyond.x, a.at.z - beyond.z) < 0.5 && endsOn.ticks < 120 && endsOn.onIt === 0 && cornerD < 0.3,
+      JSON.stringify({ a, endsOn, cornerD }));
+  }
   // the router: the cells under a climbable ledge cost the two climbs' time
   {
     const o = climb.o, c = o.nav.cellOf(O.x, O.z), extra = o.nav.cost[c] - o.nav.base[c], h = 0.985;
@@ -3331,13 +3355,13 @@ section('comfort', async () => {
   // tolerances: the founders' as written (the CD's call), each newcomer's from the seed within TOL_RANGE
   {
     const o = S.createSim(5);
-    const F = D.FOUNDERS.map((f) => K.toleranceOf(o, { id: f.id }));
+    const F = D.FOUNDERS.map((f) => K.baseTolerance(o, { id: f.id }));
     const asWritten = D.FOUNDERS.every((f, i) => F[i] === f.tol) && F.map((t) => t.cold + '/' + t.hot).join(' ') === '18/29 13/34 15/29 20/32';
-    const N = []; for (let sd = 1; sd <= 60; sd++) for (const f of D.NEWCOMERS) N.push(K.toleranceOf({ seed: sd }, { id: f.id }));
+    const N = []; for (let sd = 1; sd <= 60; sd++) for (const f of D.NEWCOMERS) N.push(K.baseTolerance({ seed: sd }, { id: f.id }));
     const R = D.TOL_RANGE, inRange = N.every((t) => t.cold >= R.cold[0] && t.cold <= R.cold[1] && t.hot >= R.hot[0] && t.hot <= R.hot[1] && t.cold * 2 % 1 === 0 && t.hot * 2 % 1 === 0);
     const spread = Math.min(...N.map((t) => t.cold)) <= R.cold[0] + 0.5 && Math.max(...N.map((t) => t.cold)) >= R.cold[1] - 0.5 && Math.min(...N.map((t) => t.hot)) <= R.hot[0] + 0.5 && Math.max(...N.map((t) => t.hot)) >= R.hot[1] - 0.5;
-    const same = D.NEWCOMERS.every((f) => JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })) === JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })));
-    const differ = new Set(D.NEWCOMERS.map((f) => JSON.stringify(K.toleranceOf({ seed: 9 }, { id: f.id })))).size > 1;
+    const same = D.NEWCOMERS.every((f) => JSON.stringify(K.baseTolerance({ seed: 9 }, { id: f.id })) === JSON.stringify(K.baseTolerance({ seed: 9 }, { id: f.id })));
+    const differ = new Set(D.NEWCOMERS.map((f) => JSON.stringify(K.baseTolerance({ seed: 9 }, { id: f.id })))).size > 1;
     check('tolerances: the founders\' as written (the leader 18-29, the gatherer 13-34, the hunter 15-29, the architect 20-32); a newcomer\'s from the seed, in half degrees within ' + JSON.stringify(R) + ', spread across it, the same twice, not all alike', asWritten && inRange && spread && same && differ,
       JSON.stringify({ asWritten, inRange, spread, same, differ, f: F.map((t) => t.cold + '/' + t.hot) }));
   }
@@ -3348,8 +3372,9 @@ section('comfort', async () => {
     o.t = t ?? 0;
     const p = Object.fromEntries(['ground', 'leanto', 'bed', 'wild', 'hut'].map((pl) => { ines.sleep = { place: pl }; return [pl, K.sleepPast(o, ines)]; }));
     ines.sleep = null; const awake = K.sleepPast(o, ines);
-    const at = C.weatherAtTime(o, Math.floor(o.t / T.feltStep) * T.feltStep), byKit = WC.pastTolerance(WC.feltUnder(at, 'leanto'), K.toleranceOf(o, ines));
-    check('a sleeper feels their place\'s shelter (a bed and a hut walls, a lean-to a lean-to, the ground and a collapse the open): on a cold night at 21 S, past their tolerance most on the ground, less in a lean-to, least in a bed; awake, nothing; the kit\'s numbers', t != null && p.ground.cold > p.leanto.cold && p.leanto.cold >= p.bed.cold && p.wild.cold === p.ground.cold && p.hut.cold === p.bed.cold && awake.deg === 0 && p.leanto.cold === byKit.cold && K.SHELTER_OF.bed === 'walls' && K.SHELTER_OF.leanto === 'leanto',
+    const at = C.weatherAtTime(o, Math.floor(o.t / T.feltStep) * T.feltStep), tol = K.toleranceOf(o, ines), byKit = WC.pastTolerance(WC.feltUnder(at, 'leanto'), tol);
+    const SR = await import('../src/structures.js'), bedKit = WC.pastTolerance(WC.feltIn(at, SR.CABIN.room, { people: 1 }), tol), hutKit = WC.pastTolerance(WC.feltUnder(at, 'walls'), tol);
+    check('a sleeper feels their place\'s shelter (a bed its cabin as a room, a hut walls, a lean-to a lean-to, the ground and a collapse the open): on a cold night at 21 S, past their tolerance most on the ground, less in a lean-to, least in a bed; awake, nothing; the kit\'s numbers', t != null && p.ground.cold > p.leanto.cold && p.leanto.cold >= p.bed.cold && p.wild.cold === p.ground.cold && p.bed.cold === bedKit.cold && p.hut.cold === hutKit.cold && awake.deg === 0 && p.leanto.cold === byKit.cold && K.SHELTER_OF.bed === 'cabin' && K.SHELTER_OF.leanto === 'leanto',
       JSON.stringify({ t, ground: p.ground.cold, leanto: p.leanto.cold, bed: p.bed.cold }));
     // the felt temperature is read once a step, at the step's start, whoever asks and whatever the sim's clock within it
     // (each read on a sim object of its own, so neither finds the other's step already kept)
@@ -3437,11 +3462,45 @@ section('comfort', async () => {
     s.night = { t: o.t - T.badNightHours * HR, cold: 0, hot: 3, side: 'hot', deg: 3 }; const later = S.moodTarget(o, s);
     check('the day after a night past the tolerance, mood aims ' + T.badNightMoodPerDeg + ' lower a degree (at most ' + T.badNightMoodMax + ') for ' + T.badNightHours + ' hours', Math.abs(base - three - 3 * T.badNightMoodPerDeg) < 1e-9 && Math.abs(base - far - T.badNightMoodMax) < 1e-9 && later === base, JSON.stringify({ base, three, far, later }));
   }
-  // a whole stretch: 20 days on a hot island (seed 5, 8 N) bring complaints of hot nights in the lean-tos
+  // a whole stretch: 20 days on a hot island (seed 5, 8 N): a hot night in the lean-tos complained of in the
+  // first days, then none once they are used to it (W3a: before acclimatizing, 9-10 a month)
   {
     const o = S.createSim(5); S.runFor(o, 20 * 86400);
     const P = K.problemsOf(o, 20), fin = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite) && (!q.night || Number.isFinite(q.night.deg)));
-    check('20 days on a hot island (8 N, July): hot nights complained of and on the leader\'s list, every number finite', P.some((p) => p.side === 'hot' && p.n >= 2) && fin, JSON.stringify(P.map((p) => [p.label, p.n])));
+    const g = o.gripes || [], sh = o.settlers.map((q) => K.toleranceOf(o, q).shift);
+    check('20 days on a hot island (8 N, July): a hot night in the lean-tos complained of and on the leader\'s list in the first days, none after day 5 once they are used to it (tolerances 2-3.3 degrees warmer), every number finite',
+      P.some((p) => p.side === 'hot' && p.at === 'leanto') && g.length >= 1 && g.every((x) => x.t < 5 * 86400) && sh.every((x) => x > 2 && x < 3.3) && fin, JSON.stringify({ P: P.map((p) => [p.label, p.n]), at: g.map((x) => +(x.t / 86400).toFixed(1)), sh }));
+  }
+  // getting used to it (W3a): a settler's running mean is the island's daily means folded from the day they
+  // landed (a founder day 0, a newcomer the day the boat beached, today while it has not), and the tolerance
+  // moves by the kit's slope from ADAPT.home; derived, the same on a sim restored from its save
+  {
+    const o = S.createSim(5), W = await import('../src/weather.js'), w = C.weatherOf(o), A = WC.ADAPT;
+    o.t = 9 * 86400 + 5 * HR;
+    let trm = A.home; for (let d = 0; d < 9; d++) { const x = W.weatherDay(w, d); trm = WC.runningMean(trm, (x.tMax + x.tMin) / 2); }
+    const ada = o.settlers[0], kit0 = K.trmOf(o, ada), tol = K.toleranceOf(o, ada), base = K.baseTolerance(o, ada);
+    const newc = { id: 5, founder: false }, none = K.trmOf(o, newc);
+    o.call = { t: 0, arrive: 0, landed: 6 * 86400 + 7 * HR };
+    let t6 = A.home; for (let d = 6; d < 9; d++) { const x = W.weatherDay(w, d); t6 = WC.runningMean(t6, (x.tMax + x.tMin) / 2); }
+    const landed = K.trmOf(o, newc);
+    const day0 = S.createSim(5); const at0 = K.toleranceOf(day0, day0.settlers[0]);
+    check('acclimatize: the running mean folds the island\'s days from the landing (a founder from day 0, a newcomer from the boat\'s beaching, at home while still to land); the tolerance moves 0.33 a degree from home; on day 0 as written; derived, not saved',
+      Math.abs(kit0 - trm) < 1e-9 && Math.abs(tol.hot - base.hot - A.slope * (trm - A.home)) < 1e-9 && Math.abs(tol.cold - base.cold - tol.shift) < 1e-12 && tol.note === base.note && none === A.home && Math.abs(landed - t6) < 1e-9 && at0.shift === 0 && at0.hot === base.hot && !('trm' in ada),
+      JSON.stringify({ kit0, trm, none, landed, t6, shift: tol.shift }));
+  }
+  // a bed is its cabin as a room: the sleepers in that cabin's beds warm it, another cabin's do not
+  {
+    const o = S.createSim(5); o.t = 3 * 86400 + 2 * HR;
+    const sl = (q, i) => { q.sleep = { place: 'bed' }; q.bed = { i }; };
+    const [a, b, c2, d] = o.settlers; sl(a, 0); for (const q of [b, c2, d]) q.sleep = null;
+    const one = K.sleepPast(o, a), n1 = K.cabinSleepers(o, a);
+    sl(b, 1); sl(c2, 2); const three = K.sleepPast(o, a), n3 = K.cabinSleepers(o, a);
+    sl(d, 4); const other = K.cabinSleepers(o, a), dn = K.cabinSleepers(o, d);
+    const SR = await import('../src/structures.js'), at = C.weatherAtTime(o, Math.floor(o.t / T.feltStep) * T.feltStep);
+    const want = WC.pastTolerance(WC.feltIn(at, SR.CABIN.room, { people: 3 }), K.toleranceOf(o, a));
+    check('a bed is its cabin as a room (zmh-weather feltIn on CABIN.room): the more asleep in that cabin, the warmer; a sleeper in another cabin\'s bed is counted there',
+      n1 === 1 && n3 === 3 && other === 3 && dn === 1 && three.hot >= one.hot && three.cold <= one.cold && three.hot === want.hot && K.feltBed(o, 3).hot > K.feltBed(o, 1).hot,
+      JSON.stringify({ n1, n3, other, dn, one, three }));
   }
   // saves: the complaints, the nights and the sleep's sums go with a save; a bad one is refused; an old one plays on
   {

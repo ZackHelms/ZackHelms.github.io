@@ -479,9 +479,9 @@ listed under § Calls made while building.
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
-| `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so. Copied by `tools/vendor-weather.mjs` (2026-12-10) |
+| `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so; (W3a) a night in a room (`feltIn`) and getting used to a climate (`adaptedTolerance`). Copied by `tools/vendor-weather.mjs` (2026-12-10) |
 | `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`, `weatherAtTime`), read by the HUD, the sky and `comfort.js`; `seedDraw`, a draw from the seed that moves no random stream; § Weather and seasons |
-| `src/comfort.js` | a settler's tolerance of heat and cold (`toleranceOf`), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complains`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); § Comfort: tolerance and complaints |
+| `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complains`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2452,6 +2452,120 @@ behaviour).
   and the suite plays a random seed, so at 06:30 the sun stands about 15 deg up at 30 N and has not risen
   at 30 S. A run on a far-north island went red (the sky round a high sun was too bright for the contrast
   floor). Day 1 is 5 July everywhere, so the sun rises north of east at every latitude the game picks.
+
+### The cabin as a room, and getting used to it (2026-12-10; item 9a, step W3a)
+
+**The CD's brief (2026-12-10)** for the shore cabins, in their words:
+- No tasks or goals handed to the settlers. Building should be emergent, driven by what they feel.
+- A night too far past a tolerance is complained of to the leader, as now.
+- The leader is special and comes up with ideas from something like an internal guidebook. The leader
+  can also consult a settler whose role fits, such as the architect: "the cabins are too hot, what could
+  we do?" That takes talking. If not the architect, then whoever has the skills.
+- The architect's techniques for hot cabins:
+  - windows that open and close as needed;
+  - a ridge vent, so warm air escapes at the top while rain stays out;
+  - vented soffits, so air flows in under the eaves.
+- "Cabins can still serve cold, wind and rain, but heat complaints should lead to cooling fixes like
+  these, not to plain closed cabins."
+
+**The CD's two answers:**
+- **"Settlers acclimatize too."** A settler's tolerance follows the weather they have lived through.
+- **Kits first.** W3 is split into four steps:
+  - **W3a** (this step): the techniques in the kits;
+  - **W3b**: the leader's guidebook, consulting the architect, and the shore cabins designed from the
+    complaints and built;
+  - **W3c**: sleeping in them, with the windows opened and shut as needed;
+  - **W3d**: the lean-tos taken down and reclaimed.
+
+**What was built (zmhstudio 36f3d65, vendored unchanged):**
+- **zmh-materials** (`src/mat-structures.js`):
+  - The post cabin takes `windows`, `ridgeVent`, `eaves` (`'open'` or `'blocked'`) and `shutters` (the
+    angle they are propped open at). Its defaults are unchanged: the default cabin's plan and parts are
+    byte-identical.
+  - A new kind, `ventcabin`: four windows, two each side over the beds, top-hinged plank shutters propped
+    at 60 deg, and a ridge vent (a capped slot along the ridge on struts).
+  - Every plan returns a `room`: floor, volume, side-wall area, sleeping height, envelope, and every
+    opening with its side, area and height.
+  - The kit's cabin always had **open eaves**: a 15 cm gap between each pair of rafters on the wall
+    plate, 0.64 m2 a side. Blocking them is the kit's option now.
+- **zmh-weather** (`src/weather-comfort.js`):
+  - `feltIn(at, room, { people })`: the night inside a room, from its heat balance.
+    - The heat in: the sleepers (73 W each) and the day's heat given back (5 W a m2 of floor).
+    - The heat out: through the envelope, and with the air through the openings, driven by the wind
+      across the two sides and by the warm air rising from the low openings to the high ones, plus a
+      leak.
+    - The breeze on a sleeper is only there with windows open on both sides.
+  - `adaptedTolerance(tolerance, trm)`: the adaptive comfort model. Both edges move by `ADAPT.slope`
+    (0.33) a degree of the running mean of the daily means (`runningMean`, alpha 0.8) away from
+    `ADAPT.home` (20 deg), with the mean held to 10-33.5.
+- **Colony Sim's glue** (`comfort.js`):
+  - **A bed is its cabin's room** (`SHELTER_OF.bed = 'cabin'`, `feltBed`): the cabin by the pond is
+    judged with `feltIn(CABIN.room)`, with as many people as sleep in that cabin's beds
+    (`cabinSleepers`). A hut is still walls.
+  - **Acclimatization** (`toleranceOf` = `adaptedTolerance(baseTolerance, trmOf)`):
+    - The running mean is folded over the island's daily weather from the day the settler landed:
+      day 0 for a founder, the boat's beaching for a newcomer, today for one still to land.
+    - It is derived, never saved, and cached a sim and landing day at a time.
+  - The settler's card shows the range rounded to a tenth, and by how much they are used to the place
+    ("used to the warmth here: +2.6°").
+
+**Measured:**
+- **No window or vent makes a cabin cooler than a lean-to.** On a hot night only the breeze on a
+  sleeper cools. A lean-to keeps half of it; the best vented cabin lets about a quarter of it reach the
+  beds.
+  - At 1 N, for a 17-31 sleeper, nights too hot a year: lean-to 32; vented cabin with windows open 135,
+    shut 283; the default cabin (open eaves) 283; eaves blocked 364.
+  - So the cooling fixes matter against a plain cabin, not against the lean-to.
+- **Acclimatized, heat complaints stop.** On seeds 1, 3 and 5 every settler's tolerance moves 2-3 deg
+  warmer within two weeks. Seed 5 (8 N) has one hot-night complaint in the first days and none after day
+  5 (it was 9-10 a month). Across a year at 1 N and 15 S, an acclimatized sleeper in a lean-to has no hot
+  nights. Cold nights fall too (at 29 S, 93 to 68; at 37 N, 176 to 143), since the both-edges model also
+  moves the cold edge.
+- **Soaks**, seeds 1-6 to day 70, against 70b8ca8 soaked the same way: all GREEN, no FAIL line.
+  - Failed tasks: 107-231 a game (were 102-203).
+  - Lowest hunger meter: 0-21 (was 1-20).
+  - Lowest thirst meter: 39-48 (was 15-45).
+  - Seed 6 is back on 4db2770's course, with 157 hours under 10 meals around day 45 (0 in 70b8ca8).
+  - Before the ledge fix below, seed 5's lowest thirst was 0. The fix changes only the games where the
+    stall happens: seeds 3, 4 and 6 played byte-identically with and without it.
+- **`run.mjs`**: 30/30, median day 13.4 (was 13.6), range 8.9-22.3 (was 10.4-25.8), collapses 5 (was 5).
+
+**Found by the soak and fixed: a waypoint on top of a ledge no one can climb.** On seed 5, Kit's walk to a
+berry bush stalled for 12 game hours by a ledge 1.44 m high above the falls. Its hunger and then its
+thirst ran down to 0 with 47 L in the cask.
+- The router prices the cells under a ledge with no way up as the time to walk round it, so its path
+  can run over the ledge and put a waypoint on top.
+- `ledgeAhead` sent the walker round by the ledge's nearest corner. From each corner the waypoint on
+  top was still across the ledge, so each corner sent the walker to the other, adding a waypoint a
+  look (7 waypoints became 81) until "too long" gave the task up.
+- Now `ledgeAhead` says when the point ahead is on the top (the leg goes up and never comes down), and
+  the walk drops it and looks again toward the next one. A walk that ends on the top ends at the
+  corner instead.
+- Test: `test-sim.mjs` section `ledges`, a test ledge 1.3 m high, a waypoint on it and one beyond, and
+  a walk that ends on it. Three negative tests, each red.
+
+**Assumed, not decided:**
+- **Both edges move.** The CD's option spoke of the heat tolerance rising. The adaptive comfort model
+  moves the whole band, so a settler used to a hot island also minds a cool night sooner, and the
+  reverse. One line to change if the CD wants only the hot edge to move.
+- Every number in `ADAPT` (from the adaptive comfort standards, EN 16798 and ASHRAE 55) and in `ROOM`.
+- A newcomer arriving as used to 20 deg, wherever they came from.
+- The pond cabin judged with its windows as the kit's default cabin has them (none, eaves open).
+  W3c opens and shuts them.
+
+**Tests:**
+- zmhstudio: two zmh-materials tests (the ventilation geometry, and the cabin through zmh-weather's
+  `feltIn`) and five zmh-weather tests (the room's heat balance, the shut room's flow, the stack and the
+  breeze, the breeze on a sleeper, acclimatization). 27 negative tests, every one red on its own test.
+- **`test-sim.mjs` section `comfort`**, 16 rows now:
+  - the written tolerances read `baseTolerance`;
+  - the shelter row has a bed judged as the cabin's room;
+  - 20 days at 8 N: complaints only in the first days, then the tolerances 2-3.3 deg warmer;
+  - acclimatization (the fold from the landing, founders and newcomers, the slope, day 0 as written,
+    nothing saved);
+  - a bed is its cabin's room (counted per cabin, warmer with more sleepers).
+- **Eight negative tests** through `negtest.sh`, each red on its own row; scan GREEN.
+- **The drive suite's problems row** reads the card's range as 13-34 moved by the shift it states.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
