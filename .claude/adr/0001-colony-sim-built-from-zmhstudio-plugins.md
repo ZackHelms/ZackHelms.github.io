@@ -114,6 +114,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   that plugin's test) and keeping the figure's place in the aisle. Colony Sim says only whose bed it is
   (first come), the bed's place, height and side on its ground, and the way in by the door, since its
   walking map has no walls.
+  Another cabin (8c-ii(b), 2026-12-10) needed no plugin change: up to three cabins by the pond, each the
+  kit's `postcabin`, offered by need once the last is built. Since buildings are not on the walking map,
+  Colony Sim sends every walk round a cabin by its corners, or in by its door; zmh-anim's skill notes that
+  this is the host's job.
 
 ## Future considerations
 

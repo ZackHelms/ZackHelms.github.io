@@ -2019,7 +2019,7 @@ mention it to the leader which either gets it on the leaders radar (if not alrea
 perceived priority for it. Ultimately i want this sim to be driven in this kind of way so things unfold
 naturally based on the situation."); a bed to whoever is nearer the pond at bedtime, first come; the kit's
 beds with a bed's rest; built of **posts and log infill** (piece-sur-piece), four beds, since the camp's
-logs are 8 ft at most. This run: the need, the offer and the cabin built. 8c-ii: sleeping in it (§ Sleeping in the cabin).
+logs are 8 ft at most. This run: the need, the offer and the cabin built. 8c-ii: sleeping in it (§ Sleeping in the cabin). 8c-ii(b): another cabin (§ Another cabin).
 
 What was built:
 - **Upstream first** (zmhstudio 475e35c, vendored unchanged): zmh-materials' `postcabin`, a 10 x 16 ft
@@ -2136,7 +2136,7 @@ Item 8c-i½, the CD's call after 8c-i's soak ("fix next"). Colony Sim only, no k
 
 ### Sleeping in the cabin (2026-12-09)
 Phase 3, item 8c, run 8c-ii(a): the bed moves and sleeping in the cabin's four beds. 8c-ii(b), another
-cabin once the beds are full and settlers still sleep rough out there, is the next run (Colony Sim only).
+cabin once the beds are full and settlers still sleep rough out there, followed (§ Another cabin).
 - **Upstream first** (zmhstudio 7ae9f40, moves v14, vendored unchanged): zmh-anim's `bed-in` (4.3 s:
   back to the bed, sit on the edge, lie back as the legs swing up), `sleep-bed` (its last frame,
   breathing, 8 s loop) and `bed-out` (`bed-in` backwards), all taking `{ h, side }` and **keeping the
@@ -2185,6 +2185,72 @@ cabin once the beds are full and settlers still sleep rough out there, is the ne
   someone in bed not counted, no fit check, never a bed, a bed on its centre's ground, the side flipped
   in the world and in the task, both save checks; two breaks first passed because the break itself was
   wrong, and were redone).
+
+### Another cabin (2026-12-10)
+Phase 3, item 8c, run 8c-ii(b), Colony Sim only: once the cabin's beds are full and settlers still sleep
+rough out there, the leader offers another, on the same need and wish rules, at its own place by the pond.
+- **The places** (`sim.js cabinOf`, `lay.pondCabins`, derived; `lay.pondCabin` is still `pondCabins[0]`, so
+  the first place is the same as before): up to `CABINS.max` (3), found in order, each after the first
+  `CABINS.apart` (2.0 m) eave to eave from the others, and none on the walk from another's door to the fire
+  (`CABINS.lane`, 0.4 m, sampled every 0.25 m). Measured on 40 islands: a second place on 36, a third on 36;
+  seed 3 has room for one. Placing them takes about 82 ms an island (33 ms for one).
+- **The goals** (`data.js`): `pondcabin` (cabin 0), `pondcabin2` "Another cabin by the pond" (1),
+  `pondcabin3` "A third cabin by the pond" (2); `brain.js CABIN_GOALS` lists them by `cabin`. Each site
+  carries `cabin: k` (a save without it is cabin 0) and stands at `pondCabins[k]`.
+- **The offer** (`brain.js offerCabin`): the next cabin is offered only once the one before it is built, at
+  the same `TUNE.cabinNeed`, counting only the nights slept rough out there and the wishes said **since the
+  last cabin was finished** (`cabinSince`): a rough night with a cabin built means its beds were full. The
+  first offer's time stays in `sim.cabinOffered`, the later ones in `sim.cabinMore` (saved). The leader says
+  "... with the beds full. We build another cabin out there." Taken off the board, it stays off, and so do
+  the ones after it.
+- **Wishes** (`tellLeader`, `FX.wake`): made while a place is left (`cabinsLeft`); with a cabin built the
+  settler says "Another night on the ground by the pond, the cabin full. Another one out there would be
+  something.", and the wish moves the first unfinished cabin goal up the board by the old rules.
+- **Beds** across cabins (`sim.js cabinBed`): a bed id is `k * 4 + i`, so `s.bed.i` runs to 11 and an old
+  save's ids are unchanged. `freeBed` looks through the built cabins in order, the oldest first, so a second
+  cabin is slept in only while the first is full.
+- **Walking round cabins** (`sim.js cabinWay`, `roundAll`, `roundCabins`, `straightPath`). Buildings are not
+  on the walking map, so before this run a walk that only passed the cabin went through its walls, and a
+  straight step taken inside one ("kneel at the water") left through the back wall: a gap since 8c-i that
+  the soak's wall count found. Now `cabinRoute` takes a walk in and out by each built cabin's door and from
+  one cabin to another; every map path (`findPath`, `pierRoute`) goes through `roundCabins`, which drops the
+  points inside a cabin's box and sends each leg that crosses one round its corner ring (the shorter way that
+  crosses no wall); a straight step from inside goes out by the door first. The private spot
+  (`bathroomSpot`) turns until it is clear of every cabin (`inCabin`).
+- **Measured**:
+  - The 70-day soaks for seeds 1-6 match acfc019's line for line and are GREEN: no cabin is finished by day 70.
+    One run of seed 4, made beside the full test suite, came out different (122 failed tasks against 135).
+    Sixteen more runs, ten on this build and six on acfc019, some of them in parallel, all gave 135.
+    `diverge.mjs` stepped both builds side by side to day 70 and found no difference. Not traced
+    (`.claude/notes/colony-harden-log.md`).
+  - Scratch runs, with cabin 0 finished at day 70 and 30 more days played, seeds 1-6:
+    - In natural play no second cabin was offered (1-2 rough nights out there in 30 days, need 0-1). With one
+      cabin the need for a second seldom arises.
+    - With the second offered at day 70, it had half to nearly all of its materials delivered by day 100 (104-189 of 212);
+      run on, it was finished on day 107.7 (seed 4) and 115.7 (seed 5), about 40 days.
+    - Walls crossed 0 on every run, nothing non-finite, a restored save played the same, no stretch in bed
+      over 7 h.
+    - Nobody slept in the second cabin while the first still had a free bed.
+  - In the page (screenshot, seed 1, the cabins 21.8 m apart): three asleep in the first cabin and the fourth
+    in the second's first bed (id 4), no page errors.
+- **Assumed, not decided**: three at most; the 2 m apart and the 0.4 m lane; counting from the last finished;
+  the next offered only once the last is built; the oldest cabin's beds first; going round by the corners.
+- **Tests**: `test-sim.mjs` section `cabins` (15 rows):
+  - the places;
+  - the offer, and the nights before the last cabin not counted;
+  - the wish, unbuilt, and on a one-place island;
+  - the site at its own place; taken off, it stays off; the third cabin;
+  - the wish moving the goal up;
+  - the beds numbered across cabins;
+  - the routes with two cabins; a walk past by the map or straight (348 walks, 118 sent round);
+  - a played walk home three ways (by the map, straight, from inside);
+  - the private spot;
+  - a night in the second cabin, and a save made asleep there;
+  - the save rules.
+
+  The rows in `cabin` and `beds` were updated for the new rules. Every rule was negative-tested through
+  `negtest.sh` (23 breaks). Each turned a row red; the straight step's second break did so only once the
+  played straight row was added. Scan GREEN.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

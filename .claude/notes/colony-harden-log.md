@@ -48,6 +48,21 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
 - **Debt: the giant closures.** `render.js makeRenderer` is 994 lines (73 KB); `brain.js makeTask` is
   a 313-line switch. They are the hottest files (27 and 10 changes in 60 days). Split them only with a
   reason in hand, such as a feature that needs a seam. (interest: medium; cost: more than a session)
+- **Tests: one soak run that did not repeat** (found by `/colony-testbed` 8c-ii(b), 2026-12-10). Seed 4's 70-day
+  soak, run beside the full test suite, gave 122 failed tasks against the 135 that 16 other runs gave on that
+  build and on acfc019. Some of those runs were in parallel. A side-by-side `step()` of the two builds to day
+  70 found no difference, and no sim module reads a clock or `Math.random`. Is something in the soak harness
+  or a cache keyed by object lifetime (the WeakMaps in `sim.js`, `pier.js`, `patches.js`) order- or
+  load-dependent? If the soak is not deterministic, its restore check could report a drift that is not
+  there. (interest: medium-high, the soak is the ship gate's judge; cost: an hour, running the same seed
+  many times)
+- **Pace: cabins are slow and seldom wanted.** With one cabin by the pond, a second was never offered in
+  30 days (seeds 1-6, 1-2 rough nights a month), and offered by hand it took about 40 days to build (212
+  materials, 20 hours). A tuning question for the CD's eye. (interest: low-medium; cost: an hour)
+- **Debt: buildings are not on the walking map.** Cabins are walked round by `sim.js roundCabins` /
+  `cabinRoute` (corners and the door), a patch over every path; the lean-tos, stalls and stores are still
+  walked through. Putting buildings on the nav grid would serve all of them, but it costs re-pathing when
+  one goes up. (interest: medium; cost: a session)
 - **Debt, small: copiers stamp zmhstudio's HEAD**, not the commit the file came from, so
   re-vendoring an unchanged kit rewrites its headers (31 files on run 1). A copier could keep the old
   stamp when the body is the same. That is a change to the 8 `tools/vendor-*.mjs`. (interest: low;

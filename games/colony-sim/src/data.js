@@ -269,7 +269,11 @@ export const GOALS = {
   showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
   // offered by the leader once the nights slept rough out there say a cabin is wanted (brain.js offerCabin),
   // ahead of the paths like the camp; moved up the board when a settler wishes for it aloud
-  pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], prereq: [] },
+  pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], cabin: 0, prereq: [] },
+  // another, each at its own place by the pond (sim.js cabinOf), offered once the one before is built and the
+  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); brain.js offerCabin)
+  pondcabin2: { label: 'Another cabin by the pond', builds: ['pondcabin'], cabin: 1, prereq: [] },
+  pondcabin3: { label: 'A third cabin by the pond', builds: ['pondcabin'], cabin: 2, prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },

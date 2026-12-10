@@ -74,7 +74,11 @@ export function layoutOf(isl) {
   }
   const pondCamp = pondCampOf(isl);
   const lay = { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp, showers: showersOf(isl, pondCamp, fwd, right) };
-  lay.pondCabin = cabinOf(isl, pondCamp, lay.showers, fwd, right);
+  // the cabins' places, in the order they are built (8c-ii(b): another once the beds are full); the first is
+  // where the one cabin stood before there could be more
+  lay.pondCabins = [];
+  for (let k = 0; k < CABINS.max; k++) { const c = cabinOf(isl, pondCamp, lay.showers, fwd, right, lay.pondCabins); if (!c) break; lay.pondCabins.push(c); }
+  lay.pondCabin = lay.pondCabins[0] || null;
   return lay;
 }
 // The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
@@ -172,12 +176,21 @@ export function showersOf(isl, pc, fwd, right) {
 // stalls by CABINS.gap, and with the sleeping places round the fire and the fire itself outside it; the
 // fire before the door rather than behind the cabin, then the nearest, breaking ties. Assumed, not decided:
 // all of it. Null if nothing will do (no cabin is offered then).
-export const CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5 };
-export function cabinOf(isl, pc, sh, fwd, right) {
+// Another cabin (8c-ii(b)) goes where the first would have, and also clear of the cabins already placed
+// (`others`): their eaves and porches CABINS.apart apart, so the walk round a corner (cabinRoute) is between
+// them, and none of them on the walk from another's door to the fire, so a sleeper going in or out at one
+// does not walk into another. Up to CABINS.max of them (12 beds for 8 settlers, the beach camp its own).
+export const CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5, max: 3, apart: 2.0, lane: 0.4 };
+export function cabinOf(isl, pc, sh, fwd, right, others = []) {
   if (!pc) return null;
   const f = pc.fire, dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
   const hw = CABIN.w / 2 + CABINS.eave, front = -CABIN.d / 2 - CABINS.porch, back = CABIN.d / 2 + CABINS.eave;
   const frameOf = (o, x, z) => { const dx = o.x - x, dz = o.z - z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
+  // how far a point is outside the footprint (eaves and porch) of a cabin standing at (x, z)
+  const offAt = (o, x, z) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
+  const doorOf = (x, z) => ({ x: x - fwd.x * (CABIN.d / 2 + 0.6), z: z - fwd.z * (CABIN.d / 2 + 0.6) });
+  // the walk from a door to the fire, clear of a cabin at (x, z)
+  const laneClear = (d, x, z) => { const n = Math.ceil(Math.hypot(f.x - d.x, f.z - d.z) / 0.25); for (let i = 0; i <= n; i++) if (offAt({ x: d.x + (f.x - d.x) * i / n, z: d.z + (f.z - d.z) * i / n }, x, z) < CABINS.lane) return false; return true; };
   // the stalls' footprint in the camp's frame (the same frame: both are axis-aligned in it)
   const stHalf = SHOWER_STALLS[SHOWER_STALLS.length - 1] + SHOWER.w / 2 + 0.1, stFront = -SHOWER.d / 2 - 0.3, stBack = SHOWER_LADDER_Z + 0.7;
   let best = null;
@@ -185,6 +198,10 @@ export function cabinOf(isl, pc, sh, fwd, right) {
     const x = f.x + Math.cos(a / 48 * 2 * Math.PI) * d, z = f.z + Math.sin(a / 48 * 2 * Math.PI) * d;
     const off = (o) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
     if ([f, ...pc.ground].some((p) => off(p) < 1.0)) continue;
+    if (others.some((o) => {
+      const [ox, oz] = frameOf(o, x, z), gx = Math.abs(ox) - 2 * hw, gz = Math.max(oz + front - back, front - oz - back);
+      return Math.max(gx, gz) < CABINS.apart || !laneClear(o.door, x, z) || !laneClear(doorOf(x, z), o.x, o.z);
+    })) continue;
     if (sh) {
       const [sx, sz] = frameOf(sh, x, z);   // the stalls' middle, from the cabin's
       if (Math.abs(sx) < hw + stHalf + CABINS.gap && sz + stBack > front - CABINS.gap && sz + stFront < back + CABINS.gap) continue;
@@ -220,23 +237,28 @@ export function cabinOf(isl, pc, sh, fwd, right) {
   });
   return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds };
 }
-// The way in and out of the cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
-// the walking map), so a walk to or from a point inside the cabin goes by its door: to just outside it by
-// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on.
-// Undefined when the cabin is not built or neither end is inside it.
+// The way in and out of a cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
+// the walking map), so a walk to or from a point inside a cabin goes by its door: to just outside it by
+// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on; from
+// one cabin to another (8c-ii(b)), out of the one by its door and into the other by its; and the legs walked by
+// the map go round any cabin they would cross, by its corners (roundCabins). Undefined when no cabin is built
+// or neither end is inside one.
 const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
-export function cabinRoute(sim, from, to) {
-  const P = sim.lay.pondCabin;
-  if (!P || !built(sim, 'pondcabin')) return undefined;
+// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before)
+export const cabinsBuilt = (sim) => (sim.lay.pondCabins || []).map((P, k) => ({ P, k })).filter(({ k }) => sim.sites.some((x) => x.type === 'pondcabin' && x.done && (x.cabin ?? 0) === k));
+// A place left for another cabin
+export const cabinsLeft = (sim) => cabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
+// A bed by its number: the k-th cabin's beds are numbered from k times a cabin's beds (so a save from before
+// the second cabin keeps its bed)
+export const cabinBed = (sim, id) => { const P = (sim.lay.pondCabins || [])[Math.floor(id / CABIN.beds.length)]; return P ? P.beds[id % CABIN.beds.length] : null; };
+// A built cabin's ways: what is inside it, the corners round it to its door, whether a walk crosses its walls,
+// the way round it by its corners, and the points just outside and inside its door (cabinRoute, roundCabins)
+function cabinWay(sim, P) {
   const { right, fwd } = sim.lay, hd = CABIN.d / 2, hw = CABIN.w / 2, I = CABIN.inside;
   const loc = (q) => { const dx = q.x - P.x, dz = q.z - P.z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
   const W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
   const inside = (q) => { const [px, pz] = loc(q); return px > I.x0 && px < I.x1 && pz > I.z0 && pz < I.z1; };
-  const a = inside(from), b = inside(to);
-  if (!a && !b) return undefined;
-  if (a && b) return [{ x: to.x, z: to.z }];
-  // outside the door, and round the front corners from beside the cabin or behind it
-  const out = W(0, -hd - CABIN_WAY.outDoor), inn = W(0, -hd + CABIN_WAY.inDoor);
+  // round the front corners from beside the cabin or behind it, to outside the door
   const round = (q) => {
     const [px, pz] = loc(q), sg = px < 0 ? -1 : 1, c = hw + CABIN_WAY.corner, w = [];
     if (pz < -hd) return w;                                                             // in front: straight to the door
@@ -244,15 +266,76 @@ export function cabinRoute(sim, from, to) {
     if (Math.abs(px) > hw || pz > hd) w.push(W(sg * c, -hd - CABIN_WAY.corner));        // beside or behind: a front corner
     return w;
   };
-  if (b) {
-    // in: by the map to the first corner (or the door), round it, through the door to the point
-    const via = round(from), first = via[0] || out, head = findPath(sim.nav, from, first);
-    if (!head) return null;
-    return [...head, ...via.slice(1), ...(via.length ? [out] : []), inn, { x: to.x, z: to.z }];
+  // does the walk p-q cross its walls (a hand's breadth to spare)? (the slabs of its box in its frame)
+  const crosses = (p, q) => {
+    const [ax, az] = loc(p), [bx, bz] = loc(q), m = 0.1; let t0 = 0, t1 = 1;
+    for (const [a, d, lo, hi] of [[ax, bx - ax, -hw - m, hw + m], [az, bz - az, -hd - m, hd + m]]) {
+      if (Math.abs(d) < 1e-12) { if (a < lo || a > hi) return false; continue; }
+      let u = (lo - a) / d, v = (hi - a) / d; if (u > v) [u, v] = [v, u];
+      t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false;
+    }
+    return true;
+  };
+  const c = hw + CABIN_WAY.corner, e = hd + CABIN_WAY.corner, ring = [W(-c, -e), W(c, -e), W(c, e), W(-c, e)];
+  // round it from p to q by its corners, the shortest way that crosses no wall
+  const detour = (p, q) => {
+    let best = null, bl = Infinity;
+    for (let i = 0; i < 4; i++) for (const dir of [1, 3]) for (let n = 0; n < 4; n++) {
+      const seq = []; for (let j = 0; j <= n; j++) seq.push(ring[(i + dir * j) % 4]);
+      if (crosses(p, seq[0]) || crosses(seq[n], q)) continue;
+      let L = Math.hypot(seq[0].x - p.x, seq[0].z - p.z) + Math.hypot(q.x - seq[n].x, q.z - seq[n].z);
+      for (let j = 1; j <= n; j++) L += Math.hypot(seq[j].x - seq[j - 1].x, seq[j].z - seq[j - 1].z);
+      if (L < bl) { bl = L; best = seq; }
+    }
+    return best;
+  };
+  const inBox = (q) => { const [px, pz] = loc(q); return Math.abs(px) < hw + 0.1 && Math.abs(pz) < hd + 0.1; };
+  return { inside, inBox, round, crosses, detour, out: W(0, -hd - CABIN_WAY.outDoor), inn: W(0, -hd + CABIN_WAY.inDoor) };
+}
+// A path by the map (or a straight step) round every built cabin it would walk through, by its corners: no
+// building is on the walking map, so a walk past a cabin went through its walls (seen in play, 8c-ii(b)). A
+// step of the path inside one is dropped first (the last, where it is going, kept); a part of the walk that
+// starts or ends inside a cabin is cabinRoute's, and is left as it is.
+function roundAll(ws, p, path) {
+  if (!ws.length) return path;
+  path = path.filter((r, i) => i === path.length - 1 || !ws.some((w) => w.inBox(r)));
+  for (let i = 0, n = 0; i < path.length && n < 12; i++) {
+    const a = i ? path[i - 1] : p, w = ws.find((x) => x.crosses(a, path[i])), d = w && w.detour(a, path[i]);
+    if (d) { path.splice(i, 0, ...d.map((r) => ({ x: r.x, z: r.z }))); n++; i--; }
   }
-  const via = round(to).reverse(), last = via.length ? via[via.length - 1] : out, tail = findPath(sim.nav, last, to);
+  return path;
+}
+export const roundCabins = (sim, from, path) => roundAll(cabinsBuilt(sim).map(({ P }) => cabinWay(sim, P)), from, path);
+// Is q in a built cabin or within m of its walls? (a spot to go to that is not on the map's own terms)
+export const inCabin = (sim, q, m = 0.6) => cabinsBuilt(sim).some(({ P }) => { const dx = q.x - P.x, dz = q.z - P.z; return Math.abs(dx * sim.lay.right.x + dz * sim.lay.right.z) < CABIN.w / 2 + m && Math.abs(dx * sim.lay.fwd.x + dz * sim.lay.fwd.z) < CABIN.d / 2 + m; });
+// A straight step (to the water's edge, onto a ladder) taken from inside a cabin: out by its door and round
+// toward where it goes first, then straight on round any cabin in the way (8c-ii(b): out of bed to drink at
+// the pond, through the back wall)
+export function straightPath(sim, from, to) {
+  const ws = cabinsBuilt(sim).map(({ P }) => cabinWay(sim, P)), A = ws.find((w) => w.inside(from));
+  const pre = A ? [A.inn, A.out, ...A.round(to).reverse()].map((q) => ({ x: q.x, z: q.z })) : [];
+  return [...pre, ...roundAll(ws, pre.length ? pre[pre.length - 1] : from, [{ x: to.x, z: to.z }])];
+}
+export function cabinRoute(sim, from, to) {
+  const B = cabinsBuilt(sim);
+  if (!B.length) return undefined;
+  const ws = B.map(({ P }) => cabinWay(sim, P)), A = ws.find((w) => w.inside(from)), Z = ws.find((w) => w.inside(to));
+  if (!A && !Z) return undefined;
+  // a leg by the map from p, round every cabin it would walk through
+  const leg = (p, q) => { const path = findPath(sim.nav, p, q); return path && roundAll(ws, p, path); };
+  if (A && A === Z) return [{ x: to.x, z: to.z }];
+  // out: through the door, and round the corners toward where they are going
+  let start = from, pre = [];
+  if (A) { pre = [A.inn, A.out, ...A.round(Z ? Z.out : to).reverse()]; start = pre[pre.length - 1]; }
+  if (Z) {
+    // in: by the map to the first corner (or the door), round it, through the door to the point
+    const via = Z.round(start), first = via[0] || Z.out, head = leg(start, first);
+    if (!head) return null;
+    return [...pre, ...head, ...via.slice(1), ...(via.length ? [Z.out] : []), Z.inn, { x: to.x, z: to.z }];
+  }
+  const tail = leg(start, to);
   if (!tail) return null;
-  return [inn, out, ...via, ...tail];
+  return [...pre, ...tail];
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -281,7 +364,7 @@ export function createSim(seed, opts = {}) {
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
     // the cabin by the pond (brain.js offerCabin): when each night slept rough by the pond fire ended, and
     // when each wish for a cabin was said to the leader (both kept TUNE.cabinDays)
-    roughNights: [], cabinWishes: [],
+    roughNights: [], cabinWishes: [], cabinMore: [],   // cabinMore: when each cabin after the first was offered (8c-ii(b))
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -639,7 +722,7 @@ function advancePass(sim, s, dt) {
   }
 }
 function moveAlong(sim, s, step, dt) {
-  if (!step.path && step.straight) { step.path = [{ x: step.to.x, z: step.to.z }]; step.pi = 0; step.cross = null; step.look = null; }
+  if (!step.path && step.straight) { step.path = straightPath(sim, s, step.to); step.pi = 0; step.cross = null; step.look = null; }
   if (!step.path && step.wade) {
     // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
     // water or the beach spot, and by the map to the beach spot first from anywhere else (a wash taken
@@ -652,8 +735,11 @@ function moveAlong(sim, s, step, dt) {
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
     step.path = cabinRoute(sim, s, to);
-    if (step.path === undefined) step.path = pierRoute(sim, s, to, step.pier);
-    if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
+    if (step.path === undefined) {
+      step.path = pierRoute(sim, s, to, step.pier);
+      if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
+      if (step.path) step.path = roundCabins(sim, s, step.path);   // a walk past a cabin goes round it
+    }
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
@@ -985,7 +1071,8 @@ export const FX = {
     // cabin out there until they have said so to the leader (social) or the wish is old (brain.js offerCabin)
     if (sl && sl.slot === 'pond' && sl.place === 'ground' && st && st.until === 'rested') {
       sim.roughNights.push(sim.t);
-      if (s.role !== 'leader' && !built(sim, 'pondcabin') && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
+      // (with a cabin built, a night out there means its beds were full: 8c-ii(b), another cabin, while there is room for one)
+      if (s.role !== 'leader' && cabinsLeft(sim) && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
@@ -1752,7 +1839,7 @@ export function validateSnap(o) {
   if (o.tubs != null && !(Array.isArray(o.tubs) && o.tubs.length === SHOWER_STALLS.length && o.tubs.every((u) => u && Number.isFinite(u.water) && u.water >= 0 && u.water <= TUNE.tubL && Number.isFinite(u.open) && u.open >= 0 && u.open <= 1))) bad('tubs');
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
-  for (const k of ['roughNights', 'cabinWishes']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
+  for (const k of ['roughNights', 'cabinWishes', 'cabinMore']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
@@ -1761,7 +1848,7 @@ export function validateSnap(o) {
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
-    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length * CABINS.max && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
@@ -1773,6 +1860,7 @@ export function validateSnap(o) {
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
+  for (const x of o.sites) if (x.type === 'pondcabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < CABINS.max)) bad('cabin site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');

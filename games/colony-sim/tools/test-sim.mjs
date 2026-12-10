@@ -2742,12 +2742,16 @@ section('cabin', async () => {
     const quiet = !h2.wish && s2.roughNights.length === 1;
     h2.wished = s2.t - T.cabinDays * DAY - 1; h2.sleep = { place: 'ground', slot: 'pond', start: s2.t - 8 * 3600 }; S.FX.wake(s2, h2, { until: 'rested' });
     check('…and says it once a week at most: a night out within ' + T.cabinDays + ' days of saying it counts but leaves no new wish', quiet && !!h2.wish, JSON.stringify({ quiet, wish: h2.wish }));
-    // a stale wish is forgotten; once the cabin is built nobody wishes
+    // a stale wish is forgotten; once a cabin stands at every place the island has for one, nobody wishes
+    // (8c-ii(b): with one built and room for another, a night out there still leaves a wish, for another)
     const s3 = camp(5); fireAt(s3); const h3 = hunter(s3); h3.wish = { k: 'cabin', t: s3.t - T.cabinDays * DAY - 1 }; BR.leaderTick(s3);
-    const stale = !h3.wish;
-    const B = D.BUILDINGS.pondcabin, P = s3.lay.pondCabin; s3.sites.push({ id: s3.nextId++, type: 'pondcabin', goal: 'pondcabin', x: P.x, z: P.z, yaw: s3.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 });
+    const stale = !h3.wish, B = D.BUILDINGS.pondcabin, places = s3.lay.pondCabins;
+    const build = (k) => { const P = places[k]; s3.sites.push({ id: s3.nextId++, type: 'pondcabin', goal: BR.CABIN_GOALS[k], cabin: k, x: P.x, z: P.z, yaw: s3.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+    build(0); h3.sleep = { place: 'ground', slot: 'pond', start: s3.t - 8 * 3600 }; S.FX.wake(s3, h3, { until: 'rested' });
+    const another = !!h3.wish; delete h3.wish; delete h3.wished;
+    for (let k = 1; k < places.length; k++) build(k);
     h3.sleep = { place: 'ground', slot: 'pond', start: s3.t - 8 * 3600 }; S.FX.wake(s3, h3, { until: 'rested' });
-    check('…a wish not said within ' + T.cabinDays + ' days is forgotten, and once the cabin is built nobody wishes for one', stale && !h3.wish, JSON.stringify({ stale, wish: h3.wish }));
+    check('…a wish not said within ' + T.cabinDays + ' days is forgotten; with a cabin built and room for another a night out there still leaves one, and once a cabin stands at every place the island has (' + places.length + ') nobody wishes', stale && another && !h3.wish && places.length > 1, JSON.stringify({ stale, another, wish: h3.wish, places: places.length }));
   }
   // built by the architect; a save while it goes up plays on identically; the counts and wishes are in the
   // save, a bad one is refused, and a save from before has none
@@ -2871,7 +2875,7 @@ section('beds', async () => {
       }
       if (S.cabinRoute(o, { x: c.x + 20, z: c.z }, { x: c.x - 20, z: c.z }) !== undefined) bad.push(sd + ': a walk past the cabin routed by its door');
     }
-    check('the way into the cabin to a bed and out again goes by its door, round its corners from beside or behind it, never through a wall (' + n + ' walks on ' + SEEDS.length + ' islands, from all round); a walk past it is not routed at all', bad.length === 0 && n > 60, bad.slice(0, 6).join('; '));
+    check('the way into the cabin to a bed and out again goes by its door, round its corners from beside or behind it, never through a wall (' + n + ' walks on ' + SEEDS.length + ' islands, from all round); a walk past it is not routed by its door', bad.length === 0 && n > 60, bad.slice(0, 6).join('; '));
   }
   // a night in a bed played through: in by the door, into the bed, the bed's rest, out at dawn; the drawn body
   // lies on the mat inside the bed, and the root holds still from getting in to lying asleep (no glide)
@@ -2935,9 +2939,260 @@ section('beds', async () => {
     s.pass = { name: 'bed-out', at: { ...B.stand }, yaw: B.yaw, sc: 1, h: { ...s.bed.h }, start: P.start, end: P.end, period: P.period, t: 1 };
     const snap = JSON.parse(JSON.stringify(S.snapshot(o)));
     let ok = true; try { S.restore(JSON.parse(JSON.stringify(snap))); } catch (e) { ok = false; }
-    const bads = [(q) => { q.settlers[0].bed.i = 7; }, (q) => { q.settlers[0].bed.h.side = 0; }, (q) => { q.settlers[0].bed.at = null; }, (q) => { q.settlers[0].pass.h = { h: 'x', side: 1 }; }, (q) => { q.settlers[0].pass.h.side = 2; }];
+    const bads = [(q) => { q.settlers[0].bed.i = C.beds.length * S.CABINS.max; }, (q) => { q.settlers[0].bed.i = 1.5; }, (q) => { q.settlers[0].bed.h.side = 0; }, (q) => { q.settlers[0].bed.at = null; }, (q) => { q.settlers[0].pass.h = { h: 'x', side: 1 }; }, (q) => { q.settlers[0].pass.h.side = 2; }];
     const leaked = bads.filter((f) => { const q = JSON.parse(JSON.stringify(snap)); f(q); try { S.restore(q); return true; } catch (e) { return false; } });
-    check('a save in a bed, getting out of it, loads; one with a bed that is not one of the cabin\'s, a side that is neither, no place got in at, or a pass made for a bed with no height or a bad side is refused', ok && leaked.length === 0, leaked.length + ' of ' + bads.length + ' loaded');
+    check('a save in a bed, getting out of it, loads; one with a bed that is not one of the cabins\', a side that is neither, no place got in at, or a pass made for a bed with no height or a bad side is refused', ok && leaked.length === 0, leaked.length + ' of ' + bads.length + ' loaded');
+  }
+});
+
+/* ---------------- more cabins (phase 3, 8c-ii(b)) ---------------- */
+// Another cabin by the pond once the beds are full: each at its own place (sim.js cabinOf with the others),
+// offered by the leader on the first's need and wish rules counted since the last was finished (brain.js
+// offerCabin), the beds numbered across the cabins (sim.js cabinBed, brain.js freeBed), the way in and out by
+// each one's door and from one to another (sim.js cabinRoute).
+section('cabins', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), T = D.TUNE, DAY = 86400;
+  const C = ST.CABIN, K = S.CABINS, CG = BR.CABIN_GOALS, NB = C.beds.length;
+  const N2 = await import('../src/nav.js');
+  const camp = (seed) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * DAY });
+    o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 21 * 3600; o.water = T.caskL;
+    o.goals = ['pondcabin', 'path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.showersOffered = o.stallBucketsOffered = o.t;
+    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 }; o.pondCampOffered = o.t;
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 });
+    return o;
+  };
+  // cabin k built (its goal's site, at its place), finished at t
+  const build = (o, k, t = 0, done = true) => { const B = D.BUILDINGS.pondcabin, P = o.lay.pondCabins[k]; const x = { id: o.nextId++, type: 'pondcabin', goal: CG[k], cabin: k, x: P.x, z: P.z, yaw: o.lay.yaw, need: { ...B.cost }, have: done ? { ...B.cost } : {}, prog: done ? B.hours : 0, hours: B.hours, done }; if (done) x.doneT = t; o.sites.push(x); return x; };
+  const local = (o, c, q) => { const dx = q.x - c.x, dz = q.z - c.z; return [dx * o.lay.right.x + dz * o.lay.right.z, dx * o.lay.fwd.x + dz * o.lay.fwd.z]; };
+  // where each stands: the first where it always was; each after it by the first's rules (dry, level, trunks
+  // and rocks clear, the stalls, the fire and its sleeping places clear, its distance from the fire) and clear
+  // of the others: eaves and porches K.apart apart, and none on the walk from another's door to the fire
+  const SEEDS = [];
+  {
+    const bad = []; let two = 0, three = 0, places = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const o = S.createSim(seed), L = o.lay, cs = L.pondCabins, f = L.pondCamp && L.pondCamp.fire;
+      const first = L.pondCamp ? S.cabinOf(o.isl, L.pondCamp, L.showers, L.fwd, L.right) : null;
+      if (JSON.stringify(first) !== JSON.stringify(cs[0] || null) || L.pondCabin !== (cs[0] || null)) bad.push(seed + ': the first moved');
+      if (cs.length >= 2) { two++; if (SEEDS.length < 6) SEEDS.push(seed); }
+      if (cs.length >= 3) three++;
+      if (cs.length > K.max) bad.push(seed + ': ' + cs.length + ' places');
+      const hw = C.w / 2 + K.eave, z0 = -C.d / 2 - K.porch, z1 = C.d / 2 + K.eave;
+      const foot = (c) => { const W = (u, v) => ({ x: c.x + L.right.x * u + L.fwd.x * v, z: c.z + L.right.z * u + L.fwd.z * v }), inside = [], edge = []; for (let u = -hw; u <= hw + 1e-9; u += 0.25) for (let v = z0; v <= z1 + 1e-9; v += 0.25) inside.push(W(u, v)); for (let u = -hw; u <= hw + 1e-9; u += 0.1) edge.push(W(u, z0), W(u, z1)); for (let v = z0; v <= z1 + 1e-9; v += 0.1) edge.push(W(-hw, v), W(hw, v)); return { inside, edge }; };
+      const inFoot = (c, q, m = 0) => { const [u, v] = local(o, c, q); return Math.abs(u) < hw + m && v > z0 - m && v < z1 + m; };
+      cs.forEach((c, k) => {
+        places++;
+        if (k === 0) return;
+        const { inside, edge } = foot(c), gap = (q) => inFoot(c, q) ? 0 : Math.min(...edge.map((e) => Math.hypot(e.x - q.x, e.z - q.z)));
+        if (inside.some((q) => ![I.COVER.GRASS, I.COVER.FOREST, I.COVER.ROCKY].includes(I.coverAt(o.isl, q.x, q.z)))) bad.push(seed + '/' + k + ' wet');
+        const hs = inside.map((q) => I.heightAt(o.isl, q.x, q.z));
+        if (Math.max(...hs) - Math.min(...hs) > K.level + 0.05) bad.push(seed + '/' + k + ' level');
+        if (o.isl.trees.some((t) => Math.hypot(t.x - c.x, t.z - c.z) < 12 && gap(t) < K.clear + K.trunk * t.h - 1e-6) || o.isl.rocks.some((r) => Math.hypot(r.x - c.x, r.z - c.z) < 12 && gap(r) < K.clear + r.s - 1e-6)) bad.push(seed + '/' + k + ' trunk or rock');
+        if ([f, ...L.pondCamp.ground].some((q) => gap(q) < 1.0 - 1e-6)) bad.push(seed + '/' + k + ' on the fire or a sleeping place');
+        if (L.showers) for (const st of L.showers.stalls) for (const q of [st.stand, st.ladder]) if (inFoot(c, q, K.gap)) bad.push(seed + '/' + k + ' on the stalls');
+        const d = Math.hypot(c.x - f.x, c.z - f.z); if (d < K.from - 1e-9 || d > K.to + 1e-9) bad.push(seed + '/' + k + ' at ' + d.toFixed(1) + ' m');
+        for (let j = 0; j < k; j++) {
+          const e2 = foot(cs[j]).edge, apart = Math.min(...edge.flatMap((a) => e2.map((b) => Math.hypot(a.x - b.x, a.z - b.z))));
+          if (inFoot(c, cs[j]) || apart < K.apart - 0.1) bad.push(seed + '/' + k + ' ' + apart.toFixed(2) + ' m from ' + j);
+          // each door's walk to the fire, every 10 cm, clear of the other
+          const off = (b, q) => { const [u, v] = local(o, b, q); return Math.hypot(Math.max(0, Math.abs(u) - hw), Math.max(0, z0 - v, v - z1)); };
+          for (const [a, b] of [[c, cs[j]], [cs[j], c]]) for (let t = 0; t <= 1; t += 0.005) { const q = { x: a.door.x + (f.x - a.door.x) * t, z: a.door.z + (f.z - a.door.z) * t }; if (off(b, q) < K.lane - 0.02) { bad.push(seed + '/' + k + ' on the walk to the fire'); break; } }
+        }
+      });
+    }
+    check('another cabin\'s place by the pond on most islands (a second on ' + two + ' of 40, a third on ' + three + ', ' + places + ' in all): the first where it always was, each after it by the first\'s rules and ' + K.apart + ' m clear of the others eave to eave, none on the walk from another\'s door to the fire; ' + K.max + ' at most', bad.length === 0 && two >= 30, bad.slice(0, 8).join('; '));
+  }
+  const seed = SEEDS[0], one = (() => { for (let sd = 1; sd <= 40; sd++) { const o = S.createSim(sd); if (o.lay.pondCabins.length === 1) return sd; } return null; })();
+  const three = (() => { for (let sd = 1; sd <= 40; sd++) { const o = S.createSim(sd); if (o.lay.pondCabins.length === 3) return sd; } return null; })();
+  // the leader's offer: once the cabin before is built, at cabinNeed nights slept rough out there since it was
+  // finished (a wish said to him counting as before); the next at its own place
+  {
+    const make = (sd, before, after, opts = {}) => {
+      const o = camp(sd), t0 = o.t - 2 * DAY; o.cabinOffered = t0 - 5 * DAY;
+      const x = build(o, 0, t0, opts.built !== false);
+      for (let i = 0; i < before; i++) o.roughNights.push(t0 - 3600 - i * 60);
+      for (let i = 0; i < after; i++) o.roughNights.push(t0 + 3600 + i * 60);
+      for (let i = 0; i < (opts.wishes || 0); i++) o.cabinWishes.push(t0 + 7200 + i);
+      BR.leaderTick(o); return o;
+    };
+    const n = T.cabinNeed, at = make(seed, 0, n), below = make(seed, n, n - 1), wished = make(seed, 0, n - T.cabinWish, { wishes: 1 }), unbuilt = make(seed, 0, n + 4, { built: false }), full = make(one, 0, n + 4);
+    const said = at.bubbles.concat(at.events).some((e) => /another cabin out there|another cabin by the pond on the goals board/.test(e.text));
+    const y = at.sites.find((q) => q.goal === 'pondcabin2');
+    check('once the cabin is built, the leader puts another on the board at ' + n + ' nights slept rough out there since it was finished (the beds full), ahead of the paths, and says why; nights before it was finished not counted (' + n + ' then and ' + (n - 1) + ' since: none)', at.goals.includes('pondcabin2') && at.goals.indexOf('pondcabin2') < at.goals.indexOf('path-pond') && said && at.cabinMore.length === 1 && !below.goals.includes('pondcabin2') && BR.cabinNeed(below) === n - 1, JSON.stringify({ at: at.goals, below: below.goals, need: BR.cabinNeed(below) }));
+    check('…a wish said to him since counting ' + T.cabinWish + ' toward it; not while the cabin before is still going up, nor on an island with room for one cabin only (seed ' + one + ')', wished.goals.includes('pondcabin2') && !unbuilt.goals.includes('pondcabin2') && !full.goals.some((g) => g !== 'pondcabin' && CG.includes(g)) && full.cabinMore.length === 0, JSON.stringify({ wished: wished.goals, unbuilt: unbuilt.goals, full: full.goals }));
+    const P = at.lay.pondCabins[1];
+    check('…its site opened at its own place, not the first\'s, wanting what a cabin costs', !!y && y.cabin === 1 && Math.hypot(y.x - P.x, y.z - P.z) < 1e-9 && Math.hypot(y.x - at.lay.pondCabin.x, y.z - at.lay.pondCabin.z) > 3 && JSON.stringify(y.need) === JSON.stringify(D.BUILDINGS.pondcabin.cost), JSON.stringify(y && { cabin: y.cabin, need: y.need }));
+    at.goals = at.goals.filter((g) => g !== 'pondcabin2'); for (let i = 0; i < n; i++) at.roughNights.push(at.t); BR.leaderTick(at);
+    check('…taken off the board, it stays off', !at.goals.includes('pondcabin2') && !at.goals.includes('pondcabin3'), JSON.stringify(at.goals));
+    // a third, once the second is built, on an island with room for three
+    const o = make(three, 0, 0); o.cabinMore = [o.t - 3 * DAY]; build(o, 1, o.t - DAY);
+    for (let i = 0; i < n; i++) o.roughNights.push(o.t - 2 * DAY + i * 60);   // finished after these: not counted
+    BR.leaderTick(o); const early = o.goals.includes('pondcabin3');
+    for (let i = 0; i < n; i++) o.roughNights.push(o.t - 3600 + i * 60); BR.leaderTick(o);
+    const z = o.sites.find((q) => q.goal === 'pondcabin3');
+    check('…and a third once the second is built, on the nights since the second was finished, at the third place (seed ' + three + ')', !early && o.goals.includes('pondcabin3') && o.cabinMore.length === 2 && z && z.cabin === 2 && Math.hypot(z.x - o.lay.pondCabins[2].x, z.z - o.lay.pondCabins[2].z) < 1e-9, JSON.stringify({ early, goals: o.goals, more: o.cabinMore.length }));
+  }
+  // the wish with a cabin built: said to the leader, it moves the next cabin up the board
+  {
+    const o = camp(seed); build(o, 0, o.t - 2 * DAY); o.cabinOffered = o.t - 5 * DAY;
+    o.goals = ['pondcabin', 'path-pond', 'pondcabin2', 'path-raspberry']; o.cabinMore = [o.t - DAY];
+    const L = o.settlers.find((q) => q.role === 'leader'), h = o.settlers.find((q) => q.role === 'hunter');
+    h.sleep = { place: 'ground', slot: 'pond', start: o.t - 8 * 3600 }; S.FX.wake(o, h, { until: 'rested' });
+    const wish = !!h.wish; h.x = L.x + 1; h.z = L.z; L.act = null; S.social(o);
+    const moved = o.goals.indexOf('pondcabin2') < o.goals.indexOf('path-pond') && o.cabinWishes.length === 1 && o.bubbles.some((b) => /the cabin full/.test(b.text));
+    check('a settler who slept rough with the cabin built wishes for another, and said to the leader it moves the next cabin up the board past a goal not begun', wish && moved, JSON.stringify({ wish, goals: o.goals, w: o.cabinWishes }));
+  }
+  // the beds numbered across the cabins: the first cabin's first, then the next's (cabinBed)
+  {
+    const o = camp(seed); build(o, 0); build(o, 1);
+    const [a, b, c, d] = o.settlers, P0 = o.lay.pondCabins[0], P1 = o.lay.pondCabins[1];
+    const f0 = BR.freeBed(o, a);
+    b.plan = [{ kind: 'sleep', steps: [0, 1].map((k) => ({ do: 'pass', name: 'bed-in', bed: k })) }]; c.plan = [{ kind: 'sleep', steps: [{ do: 'pass', name: 'bed-in', bed: 2 }] }];
+    d.bed = { i: 3, at: { ...P0.beds[3].stand }, yaw: P0.beds[3].yaw, h: { h: 0.45, side: P0.beds[3].side } };
+    const f1 = BR.freeBed(o, a);
+    d.bed.i = NB + 1; const f2 = BR.freeBed(o, d);
+    const o2 = camp(seed); build(o2, 1); const only2 = BR.freeBed(o2, o2.settlers[0]);
+    check('the beds are numbered across the cabins built: a free bed in the first cabin first, the next cabin\'s once its beds are taken, a settler\'s own bed first wherever it is; a cabin built at the second place alone has its own beds', f0 && f0.i === 0 && f0.b === P0.beds[0] && f1 && f1.i === NB && f1.b === P1.beds[0] && S.cabinBed(o, NB) === P1.beds[0] && f2 && f2.i === NB + 1 && only2 && only2.i === NB && only2.b === o2.lay.pondCabins[1].beds[0],
+      JSON.stringify({ f0: f0 && f0.i, f1: f1 && f1.i, f2: f2 && f2.i, only2: only2 && only2.i }));
+  }
+  // the way in and out by each cabin's door: from all round to a bed in either, from a bed in one to a bed in
+  // the other, never through a wall of either
+  {
+    const bad = []; let n = 0, cross = 0;
+    for (const sd of SEEDS) {
+      const o = camp(sd); build(o, 0); build(o, 1);
+      const cs = o.lay.pondCabins.slice(0, 2), hd = C.d / 2, hw = C.w / 2;
+      const inWall = (q) => cs.some((c) => { const [u, v] = local(o, c, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05 && !(Math.abs(u) < C.door.w / 2 && v < -hd + 0.6) && !(Math.abs(u) < hw - 0.15 && v > -hd + 0.15 && v < hd - 0.15); });
+      const walk = (p, q, tag) => {
+        const path = S.cabinRoute(o, p, q); n++;
+        if (!path) { bad.push(sd + ' ' + tag + ': no way'); return; }
+        const pts = [p, ...path];
+        for (let i = 1; i < pts.length; i++) for (let f = 0; f <= 1; f += 0.02) { const m = { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f, z: pts[i - 1].z + (pts[i].z - pts[i - 1].z) * f }; if (inWall(m)) { bad.push(sd + ' ' + tag + ': through a wall'); return; } }
+      };
+      const mid = { x: (cs[0].x + cs[1].x) / 2, z: (cs[0].z + cs[1].z) / 2 };
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * 2 * Math.PI, from = { x: mid.x + Math.cos(a) * 14, z: mid.z + Math.sin(a) * 14 }, c = cs[k % 2], to = c.beds[k % 4].stand;
+        if (!Number.isFinite(o.nav.costAt(from.x, from.z))) continue;
+        walk(from, to, k + ' in'); walk(to, from, k + ' out');
+      }
+      for (let i = 0; i < 4; i++) { walk(cs[0].beds[i].stand, cs[1].beds[3 - i].stand, 'bed to bed'); walk(cs[1].beds[i].stand, cs[0].beds[i].stand, 'bed to bed back'); cross += 2; }
+    }
+    check('with two cabins built, the way into either to a bed and out again, and from a bed in one to a bed in the other (' + cross + '), goes by the doors and round the corners, never through a wall of either (' + n + ' walks on ' + SEEDS.length + ' islands)', bad.length === 0 && n > 100, bad.slice(0, 6).join('; '));
+  }
+  // a walk past the cabins (no building is on the walking map): by the map or a straight step, from all round
+  // them to all round them, it goes round them by their corners, never through a wall; with none built, as it was
+  {
+    const N = await import('../src/nav.js'), bad = []; let n = 0, moved = 0, same = true;
+    for (const sd of SEEDS) {
+      const o = camp(sd); build(o, 0); build(o, 1);
+      const cs = o.lay.pondCabins.slice(0, 2), hd = C.d / 2, hw = C.w / 2, mid = { x: (cs[0].x + cs[1].x) / 2, z: (cs[0].z + cs[1].z) / 2 }, r = Math.hypot(cs[0].x - cs[1].x, cs[0].z - cs[1].z) / 2 + 9;
+      const inWall = (q) => cs.some((c) => { const [u, v] = local(o, c, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05; });
+      const bare = camp(sd);
+      for (let i = 0; i < 16; i++) for (const j of [i + 5, i + 8, i + 11]) {
+        const at = (k) => ({ x: mid.x + Math.cos(k / 16 * 2 * Math.PI) * r, z: mid.z + Math.sin(k / 16 * 2 * Math.PI) * r }), p = at(i), q = at(j % 16);
+        if (!Number.isFinite(o.nav.costAt(p.x, p.z)) || !Number.isFinite(o.nav.costAt(q.x, q.z))) continue;
+        const map = N.findPath(o.nav, p, q); if (!map) continue;
+        for (const [path0, how] of [[map, 'by the map'], [[{ x: q.x, z: q.z }], 'straight']]) {
+          const path = S.roundCabins(o, p, path0.map((w) => ({ ...w }))), pts = [p, ...path]; n++;
+          if (path.length !== path0.length) moved++;
+          const last = path[path.length - 1]; if (Math.hypot(last.x - q.x, last.z - q.z) > 1e-9) bad.push(sd + ' ' + how + ': ends elsewhere');
+          for (let k = 1; k < pts.length; k++) for (let f = 0; f <= 1; f += 0.01) { const m = { x: pts[k - 1].x + (pts[k].x - pts[k - 1].x) * f, z: pts[k - 1].z + (pts[k].z - pts[k - 1].z) * f }; if (inWall(m)) { bad.push(sd + ' ' + i + '-' + (j % 16) + ' ' + how + ': through a wall'); k = pts.length; break; } }
+          if (JSON.stringify(S.roundCabins(bare, p, path0.map((w) => ({ ...w })))) !== JSON.stringify(path0)) same = false;
+        }
+      }
+    }
+    check('a walk past the cabins, by the map or a straight step, from all round them to all round them goes round them by their corners and never through a wall (' + n + ' walks on ' + SEEDS.length + ' islands, ' + moved + ' sent round); with no cabin built a path is left as it was', bad.length === 0 && moved > 50 && same, bad.slice(0, 6).join('; '));
+  }
+  // played: behind a cabin, heading back to the pond fire with the cabin between, round it (moveAlong)
+  {
+    const bad = []; let walks = 0, round = 0;
+    for (const sd of SEEDS) for (const k of [0, 1]) for (const how of ['map', 'straight', 'from inside']) {
+      const straight = how !== 'map';
+      const o = camp(sd); build(o, 0); build(o, 1);
+      const c = o.lay.pondCabins[k], f = o.lay.pondCamp.fire, d = Math.hypot(c.x - f.x, c.z - f.z), hd = C.d / 2, hw = C.w / 2;
+      const behind = { x: f.x + (c.x - f.x) * (d + 6) / d, z: f.z + (c.z - f.z) * (d + 6) / d };
+      if (!Number.isFinite(o.nav.costAt(behind.x, behind.z))) continue;
+      const s = o.settlers[1]; for (const q of o.settlers) if (q !== s) { q.x = f.x + 300; q.z = f.z; q.task = null; q.plan = []; }
+      s.x = behind.x; s.z = behind.z; s.plan = []; s.task = null; s.m.energy = 100;
+      // a straight step (to the water's edge, onto a ladder) the same way; and one from a bed's place in the
+      // cabin out to behind it (out of bed to drink at the pond)
+      if (how === 'from inside') { const st = c.beds[sd % 4].stand; s.x = st.x; s.z = st.z; }
+      S.assignTask(o, s, 'home', { pinned: true }); if (straight) s.task.steps[0].straight = true;
+      const goal = how === 'from inside' ? behind : f; if (how === 'from inside') s.task.steps[0].to = { x: behind.x, z: behind.z };
+      // in a wall: the box, less the doorway and the inside (a walk past never gets inside without a wall)
+      const cs = o.lay.pondCabins.slice(0, 2), inWall = (q) => cs.some((cc) => { const [u, v] = local(o, cc, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05 && !(Math.abs(u) < C.door.w / 2 && v < -hd + 0.6) && !(Math.abs(u) < hw - 0.15 && v > -hd + 0.15 && v < hd - 0.15); });
+      let was = { x: s.x, z: s.z }, walls = 0, n = 0, near = Infinity;
+      while (s.task && s.task.kind === 'home' && n++ < 20000) { S.step(o); for (let t = 0.1; t <= 1; t += 0.1) if (inWall({ x: was.x + (s.x - was.x) * t, z: was.z + (s.z - was.z) * t })) { walls++; break; } was = { x: s.x, z: s.z }; near = Math.min(near, Math.hypot(s.x - c.x, s.z - c.z)); }
+      walks++; if (walls) bad.push(sd + '/' + k + ' ' + how + ': ' + walls + ' ticks in a wall'); if (Math.hypot(s.x - goal.x, s.z - goal.z) > 3) bad.push(sd + '/' + k + ' ' + how + ': not there');
+      if (near < d) round++;
+    }
+    check('…and played: a settler behind a cabin heading back to the pond fire walks round it, not through it, by the map or a straight step; and a straight step from a bed\'s place inside a cabin to behind it goes out by the door and round (' + walks + ' walks)', bad.length === 0 && walks >= 18, bad.slice(0, 6).join('; '));
+  }
+  // a private spot away from camp is not in a cabin: one 7 m off that falls on the cabin is turned clear of it;
+  // with no cabin there, the same spot as before
+  {
+    const bad = [];
+    for (const sd of SEEDS) for (const k of [0, 1]) {
+      const o = camp(sd); build(o, 0); build(o, 1);
+      const s = o.settlers.find((q) => q.role === 'hunter'), c = o.lay.pondCabins[k], a = s.id * 2.1;
+      s.x = c.x - 7 * Math.cos(a); s.z = c.z - 7 * Math.sin(a);
+      const lay = o.lay; lay.fire = { x: s.x + 500, z: s.z };   // away from camp (no latrine walk)
+      const T = BR.makeTask(o, s, 'poo', {}), to = T && T.steps[0].to;
+      if (!to || S.inCabin(o, to)) bad.push(sd + '/' + k + ' in the cabin');
+      const bare = camp(sd), h = bare.settlers.find((q) => q.role === 'hunter'); h.x = s.x; h.z = s.z; bare.lay.fire = lay.fire;
+      const T2 = BR.makeTask(bare, h, 'poo', {}), was = N2.nearestPassable(bare.nav, { x: s.x + 7 * Math.cos(a), z: s.z + 7 * Math.sin(a) });
+      if (!T2 || JSON.stringify(T2.steps[0].to) !== JSON.stringify({ x: was.x, z: was.z })) bad.push(sd + '/' + k + ' moved with no cabin');
+    }
+    check('a private spot away from camp that would fall on a cabin is turned clear of it; with no cabin built it is where it was', bad.length === 0, bad.slice(0, 6).join('; '));
+  }
+  // a night in the second cabin played through, the first's beds taken: in by its door with no wall of either
+  // walked through, into a bed, asleep, out where they got in; and a save made asleep there plays on identically
+  {
+    const o = camp(seed); build(o, 0); build(o, 1);
+    const s = o.settlers[2], P = o.lay.pondCamp, others = o.settlers.filter((q) => q !== s);
+    others.forEach((q, j) => { q.plan = [{ kind: 'sleep', steps: (j === 0 ? [0, 3] : [j]).map((k) => ({ do: 'pass', name: 'bed-in', bed: k })) }]; });
+    s.x = P.fire.x + 3; s.z = P.fire.z + 1; s.m.energy = 30; s.plan = []; s.task = null;
+    S.assignTask(o, s, 'sleep', { pinned: true });
+    const bedI = s.task.steps[1] && s.task.steps[1].bed;
+    for (const q of others) { q.x = P.fire.x + 300; q.z = P.fire.z; q.task = null; q.plan = []; }
+    const cs = o.lay.pondCabins.slice(0, 2), hd = C.d / 2, hw = C.w / 2, B = S.cabinBed(o, bedI ?? 0);
+    const inWall = (q) => cs.some((c) => { const [u, v] = local(o, c, q); return Math.abs(u) < hw + 0.05 && v > -hd - 0.05 && v < hd + 0.05 && !(Math.abs(u) < C.door.w / 2 && v < -hd + 0.6) && !(Math.abs(u) < hw - 0.15 && v > -hd + 0.15 && v < hd - 0.15); });
+    let inBed = false, slept = false, out = false, walls = 0, was = { x: s.x, z: s.z }, snap = null, inside = 0;
+    for (let i = 0; i < 400000 && !out; i++) {
+      S.step(o);
+      if (!s.pass && !s.bed) { for (let f = 0.05; f <= 1; f += 0.05) if (inWall({ x: was.x + (s.x - was.x) * f, z: was.z + (s.z - was.z) * f })) { walls++; break; } }
+      was = { x: s.x, z: s.z };
+      const [u, v] = local(o, cs[1], s); if (Math.abs(u) < hw && v > -hd && v < hd) inside++;
+      if (s.bed) inBed = true;
+      if (s.act === 'sleep' && s.bed) { slept = true; if (!snap && s.sleep && o.t - s.sleep.start > 3600) snap = JSON.parse(JSON.stringify(S.snapshot(o))); }
+      if (inBed && !s.bed && !s.pass) out = true;
+    }
+    const atAisle = B && Math.hypot(s.x - B.stand.x, s.z - B.stand.z) < 0.05;
+    check('a night in the second cabin, the first\'s beds taken: in by its door (no wall of either walked through), into bed ' + bedI + ', asleep, out again where they got in', bedI >= NB && bedI < 2 * NB && inBed && slept && out && inside > 0 && walls === 0 && atAisle, JSON.stringify({ bedI, inBed, slept, out, inside, walls, atAisle }));
+    let same = false;
+    if (snap) { const r = S.restore(JSON.parse(JSON.stringify(snap))), r2 = S.restore(JSON.parse(JSON.stringify(snap))); S.runFor(r, 2 * 3600); S.runFor(r2, 2 * 3600); same = S.simHash(r) === S.simHash(r2) && r.settlers[2].bed && r.settlers[2].bed.i === bedI; }
+    check('…and a save made asleep there loads still in that bed and plays on identically', same);
+  }
+  // the save: a cabin's place and when each was offered are kept; a bad one is refused; a save from before
+  // (no cabinMore, its one cabin's site with no place) loads as the first and can be offered another
+  {
+    const o = camp(seed); build(o, 0, o.t - 2 * DAY); o.cabinOffered = o.t - 5 * DAY; o.cabinMore = [o.t - DAY]; build(o, 1, 0, false);
+    const snap = JSON.parse(JSON.stringify(S.snapshot(o)));
+    let ok = true; try { S.restore(JSON.parse(JSON.stringify(snap))); } catch (e) { ok = false; }
+    const bads = [(q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = K.max; }, (q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = 'second'; }, (q) => { q.cabinMore = [1, null]; }, (q) => { q.cabinMore = 3; }];
+    const leaked = bads.filter((f) => { const q = JSON.parse(JSON.stringify(snap)); f(q); try { S.restore(q); return true; } catch (e) { return false; } });
+    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(seed); build(q, 0, q.t - 2 * DAY); q.cabinOffered = q.t - 5 * DAY; return q; })())));
+    delete old.cabinMore; for (const x of old.sites) delete x.cabin;
+    const r = S.restore(old);
+    const firstOk = S.cabinsBuilt(r).length === 1 && S.cabinsBuilt(r)[0].k === 0 && BR.freeBed(r, r.settlers[0]).i === 0;
+    for (let i = 0; i < T.cabinNeed; i++) r.roughNights.push(r.t - 3600 + i); BR.leaderTick(r);
+    check('a save keeps each cabin\'s place and when each after the first was offered; one with a cabin at no place or offers that are not times is refused; a save from before loads its cabin as the first and offers another on the nights since', ok && leaked.length === 0 && firstOk && r.goals.includes('pondcabin2'), JSON.stringify({ ok, leaked: leaked.length, firstOk, goals: r.goals }));
   }
 });
 

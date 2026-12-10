@@ -13,8 +13,10 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **8c-ii(b), another cabin once the beds are full** (`/colony-testbed`; see § Colony Sim
-  item 8c-ii). 8c-ii(a), sleeping in the cabin, done 2026-12-09.
+- [colony-sim] **Item 9a, the beach camp's two cabins** (`/colony-testbed`; see § Colony Sim item 9). The
+  pond camp's cabins (8c) are done (8c-ii(b), another cabin, 2026-12-10); the shore's reuse the cabin, its
+  beds and the walks round it. Ask the CD first when the shore's are wanted (by need, as the pond's, or the
+  two at once once some phase is reached) and whether the lean-tos come down as they go up.
 
 ## Needs Zack
 
@@ -626,9 +628,14 @@ and every call made for them: `.claude/colony-sim.md`.
            out first when called away. Soaks to day 70 unchanged (no cabin by then); with the cabin
            finished, 16-31 nights in a bed in 20 days a seed and rough nights out there 0-3;
            `.claude/colony-sim.md` § Sleeping in the cabin.
-         - 8c-ii(b). **Another cabin** (Colony Sim only): once its beds are full and settlers still sleep
-           rough out there, the leader offers another (`offerCabin` offers once today), on the same need
-           and wish rules, at its own place by the pond.
+         - 8c-ii(b). **Another cabin** (*done 2026-12-10*, Colony Sim only): once the last cabin is built,
+           the leader offers the next on the same need and wish rules, counting only the nights slept rough
+           out there (its beds full) and the wishes since it was finished; up to three, each at its own place
+           by the pond, 2 m apart and off each other's door lanes (a second place on 36 of 40 islands); beds
+           numbered across cabins, the oldest's first; every walk now goes round a cabin by its corners or in
+           by its door, which closed a gap since 8c-i (walks passing the cabin went through its walls). With
+           one cabin the need for a second seldom arises (no offer in 30 days on seeds 1-6), and offered, it
+           took about 40 days to build; `.claude/colony-sim.md` § Another cabin.
      **Still to do, by the CD's call (from 7b):** the leader takes the stills down once he sees buckets
      doing better; the camp by the pond has no cask, so this waits on whatever brings water to camp by
      bucket in quantity.

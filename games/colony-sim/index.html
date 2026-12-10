@@ -78,7 +78,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @keyframes phone{0%{opacity:1;box-shadow:0 0 10px var(--gold)}100%{opacity:.35;box-shadow:none}}</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 01:51 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-10 03:11 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -110,7 +110,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, callMainland, pathOf, drinkFrom, step, runFor, applyInput, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4820,7 +4820,11 @@ GOALS = {
   showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
   // offered by the leader once the nights slept rough out there say a cabin is wanted (brain.js offerCabin),
   // ahead of the paths like the camp; moved up the board when a settler wishes for it aloud
-  pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], prereq: [] },
+  pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], cabin: 0, prereq: [] },
+  // another, each at its own place by the pond (sim.js cabinOf), offered once the one before is built and the
+  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); brain.js offerCabin)
+  pondcabin2: { label: 'Another cabin by the pond', builds: ['pondcabin'], cabin: 1, prereq: [] },
+  pondcabin3: { label: 'A third cabin by the pond', builds: ['pondcabin'], cabin: 2, prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
@@ -5283,9 +5287,9 @@ function ensureSites(sim) {
           const P = sim.lay.showers; if (!P) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondcabin') {
-          // the cabin by the pond fire, where the island has room (sim.js cabinOf)
-          const P = sim.lay.pondCabin; if (!P) break;
-          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+          // a cabin by the pond fire, at the goal's own place where the island has room (sim.js cabinOf)
+          const k = G.cabin ?? 0, P = (sim.lay.pondCabins || [])[k]; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -5513,22 +5517,31 @@ function offerShowers(sim) {
 // perceived priority for it"). The leader keeps count of the nights slept rough by the pond fire (sim.js
 // FX.wake: the ones he sleeps out there himself, and the beds he sees empty at home) over the last
 // TUNE.cabinDays days; each wish a settler says to him (tellLeader) counts TUNE.cabinWish nights more. At
-// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were. Once,
-// for now (8c-ii: another when its beds are full); taken off, it stays off. Assumed, not decided: the
-// numbers (data.js), the window.
+// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were; taken off,
+// it stays off. Then another (8c-ii(b)), on the same rules, once the one before is built: a night slept
+// rough out there with a cabin built means its beds were full, and only the nights and wishes since the
+// last was finished count. Each at its own place (sim.js cabinOf), as many as the island has room for, up
+// to CABINS.max. Assumed, not decided: the numbers (data.js), the window, counting from the last finished.
 const kept = (sim, t) => sim.t - t < TUNE.cabinDays * DAYS;
-cabinNeed = (sim) => sim.roughNights.filter((t) => kept(sim, t)).length + TUNE.cabinWish * sim.cabinWishes.filter((t) => kept(sim, t)).length;
+CABIN_GOALS = Object.keys(GOALS).filter((g) => GOALS[g].cabin != null).sort((a, b) => GOALS[a].cabin - GOALS[b].cabin);
+// when the last cabin was finished (-Infinity before the first)
+const cabinSince = (sim) => sim.sites.reduce((m, x) => (x.type === 'pondcabin' && x.done ? Math.max(m, x.doneT ?? 0) : m), -Infinity);
+cabinNeed = (sim) => { const t0 = cabinSince(sim), n = (a) => a.filter((t) => kept(sim, t) && t > t0).length; return n(sim.roughNights) + TUNE.cabinWish * n(sim.cabinWishes); };
 function offerCabin(sim) {
   sim.roughNights = sim.roughNights.filter((t) => kept(sim, t)); sim.cabinWishes = sim.cabinWishes.filter((t) => kept(sim, t));
   for (const s of sim.settlers) if (s.wish && !kept(sim, s.wish.t)) delete s.wish;
-  if (sim.cabinOffered || !sim.lay.pondCabin || !built(sim, 'pondfire') || sim.goals.includes('pondcabin') || goalDone(sim, 'pondcabin')) return;
+  // the next to offer: the first, and then one more for each offered after it
+  const more = sim.cabinMore || [], k = sim.cabinOffered ? 1 + more.length : 0, g = CABIN_GOALS[k];
+  if (!g || !(sim.lay.pondCabins || [])[k] || !built(sim, 'pondfire') || sim.goals.includes(g) || goalDone(sim, g)) return;
+  if (k > 0 && !goalDone(sim, CABIN_GOALS[k - 1])) return;
   if (cabinNeed(sim) < TUNE.cabinNeed) return;
-  sim.cabinOffered = sim.t;
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcabin');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0], n = sim.roughNights.length, w = sim.cabinWishes.length;
-  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (w ? ', and I keep hearing about it' : '') + '. We build a cabin out there, with beds.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
+  if (k === 0) sim.cabinOffered = sim.t; else sim.cabinMore = [...more, sim.t];
+  const at = sim.goals.findIndex((q) => q.startsWith('path-'));
+  sim.goals.splice(at < 0 ? sim.goals.length : at, 0, g);
+  const t0 = cabinSince(sim), lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  const n = sim.roughNights.filter((t) => t > t0).length, w = sim.cabinWishes.filter((t) => t > t0).length;
+  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (k ? ' with the beds full' : '') + (w ? ', and I keep hearing about it' : '') + (k ? '. We build another cabin out there.' : '. We build a cabin out there, with beds.'), 'say');
+  event(sim, lead, 'goal', lead.name + ' put ' + (k ? 'another' : 'a') + ' cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (k ? ', its beds full' : '') + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
 }
 // A settler's wish for a cabin by the pond, said to the leader when they are near each other and both awake
 // (sim.js social): it counts toward the need he sees (offerCabin), and once the cabin is on the board it
@@ -5539,14 +5552,16 @@ function offerCabin(sim) {
 const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
 tellLeader = function tellLeader(sim, s, lead) {
   const w = s.wish; delete s.wish;
-  if (!w || w.k !== 'cabin' || built(sim, 'pondcabin')) return;
+  if (!w || w.k !== 'cabin' || !cabinsLeft(sim)) return;
   s.wished = sim.t;   // said once a week at most (sim.js FX.wake)
   sim.cabinWishes.push(sim.t);
-  say(sim, s, 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
-  const i = sim.goals.indexOf('pondcabin');
+  const full = cabinsBuilt(sim).length > 0;
+  say(sim, s, full ? 'Another night on the ground by the pond, the cabin full. Another one out there would be something.' : 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
+  // the cabin on the board and not built yet, if there is one (the next is offered only once the last is built)
+  const g = CABIN_GOALS.find((q) => sim.goals.includes(q) && !goalDone(sim, q)), i = g ? sim.goals.indexOf(g) : -1;
   let j = i - 1; while (j >= 0 && goalDone(sim, sim.goals[j])) j--;
   if (i > 0 && j >= 0 && !(GOALS[sim.goals[j]] && GOALS[sim.goals[j]].food) && !begun(sim, sim.goals[j])) {
-    sim.goals.splice(i, 1); sim.goals.splice(j, 0, 'pondcabin');
+    sim.goals.splice(i, 1); sim.goals.splice(j, 0, g);
     say(sim, lead, 'You are not the first to say so. The cabin goes up the board.', 'say');
     event(sim, lead, 'goal', s.name + ' asked ' + lead.name + ' for a cabin by the pond; ' + lead.name + ' moved it up the goals board.');
   }
@@ -5719,13 +5734,15 @@ const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
 // to each small one), by the fire until it is built
-// A bed in the cabin by the pond (phase 3, item 8c-ii): first come. One is taken while a settler lies in it
+// A bed in a cabin by the pond (phase 3, item 8c-ii): first come. One is taken while a settler lies in it
 // (s.bed) or has a sleep in hand or in their plan that goes to it; a bed is only for a settler it is made
-// for (its top over the aisle floor in zmh-anim's BED.fit at their height). Null if none is free.
+// for (its top over the aisle floor in zmh-anim's BED.fit at their height). Null if none is free. Beds are
+// numbered across the cabins built (sim.js cabinBed), the first cabin's first, so a bed is taken in the
+// oldest cabin with one free (8c-ii(b)).
 const bedsOf = (T) => (T && T.steps ? T.steps.filter((st) => st.bed != null && st.do === 'pass' && st.name === 'bed-in').map((st) => st.bed) : []);
 freeBed = function freeBed(sim, s) {
-  const C = sim.lay.pondCabin;
-  if (!C || !built(sim, 'pondcabin')) return null;
+  const C = cabinsBuilt(sim);
+  if (!C.length) return null;
   const taken = new Set();
   for (const q of sim.settlers) {
     if (q === s) continue;
@@ -5735,9 +5752,9 @@ freeBed = function freeBed(sim, s) {
   const sc = (s.look && s.look.height) || 1;
   // their own bed first (still in it, or going to it)
   const own = s.bed ? s.bed.i : bedsOf(s.task)[0];
-  const order = own != null ? [own, ...C.beds.keys()] : [...C.beds.keys()];
+  const ids = C.flatMap(({ P, k }) => P.beds.map((_, i) => k * P.beds.length + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
   for (const i of order) {
-    const b = C.beds[i], h = (b.top - b.stand.y) / sc;
+    const b = cabinBed(sim, i), h = (b.top - b.stand.y) / sc;
     if (!taken.has(i) && h >= BED.fit[0] && h <= BED.fit[1]) return { i, h, b };
   }
   return null;
@@ -5805,7 +5822,10 @@ function bathroomSpot(sim, s) {
     if (lat) return lat;
     return nearestPassable(sim.nav, sim.lay.at(26 + (s.id % 2) * 4, -24 + s.id * 14));
   }
-  return nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(s.id * 2.1), z: s.z + 7 * Math.sin(s.id * 2.1) });
+  // a spot 7 m off, turned until it is clear of the cabins by the pond (one fell in a cabin's wall: 8c-ii(b))
+  let q = null;
+  for (let k = 0; k < 9 && (k === 0 || (q && inCabin(sim, q))); k++) { const a = s.id * 2.1 + k * 0.7; q = nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(a), z: s.z + 7 * Math.sin(a) }); }
+  return q;
 }
 
 /* ------------------------------ water ------------------------------ */
@@ -6757,7 +6777,11 @@ layoutOf = function layoutOf(isl) {
   }
   const pondCamp = pondCampOf(isl);
   const lay = { fwd, right, at, local, yaw, slots, beds, seats, groundSeats, ground, bath: { x: bx, z: bz }, wade, wadeFor, fishing, fire: at(0, 0), pile: at(BUILDINGS.storage.f, BUILDINGS.storage.r), food: at(BUILDINGS.foodstore.f, BUILDINGS.foodstore.r), pondCamp, showers: showersOf(isl, pondCamp, fwd, right) };
-  lay.pondCabin = cabinOf(isl, pondCamp, lay.showers, fwd, right);
+  // the cabins' places, in the order they are built (8c-ii(b): another once the beds are full); the first is
+  // where the one cabin stood before there could be more
+  lay.pondCabins = [];
+  for (let k = 0; k < CABINS.max; k++) { const c = cabinOf(isl, pondCamp, lay.showers, fwd, right, lay.pondCabins); if (!c) break; lay.pondCabins.push(c); }
+  lay.pondCabin = lay.pondCabins[0] || null;
   return lay;
 }
 // The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
@@ -6855,12 +6879,21 @@ showersOf = function showersOf(isl, pc, fwd, right) {
 // stalls by CABINS.gap, and with the sleeping places round the fire and the fire itself outside it; the
 // fire before the door rather than behind the cabin, then the nearest, breaking ties. Assumed, not decided:
 // all of it. Null if nothing will do (no cabin is offered then).
-CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5 };
-cabinOf = function cabinOf(isl, pc, sh, fwd, right) {
+// Another cabin (8c-ii(b)) goes where the first would have, and also clear of the cabins already placed
+// (`others`): their eaves and porches CABINS.apart apart, so the walk round a corner (cabinRoute) is between
+// them, and none of them on the walk from another's door to the fire, so a sleeper going in or out at one
+// does not walk into another. Up to CABINS.max of them (12 beds for 8 settlers, the beach camp its own).
+CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5, max: 3, apart: 2.0, lane: 0.4 };
+cabinOf = function cabinOf(isl, pc, sh, fwd, right, others = []) {
   if (!pc) return null;
   const f = pc.fire, dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
   const hw = CABIN.w / 2 + CABINS.eave, front = -CABIN.d / 2 - CABINS.porch, back = CABIN.d / 2 + CABINS.eave;
   const frameOf = (o, x, z) => { const dx = o.x - x, dz = o.z - z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
+  // how far a point is outside the footprint (eaves and porch) of a cabin standing at (x, z)
+  const offAt = (o, x, z) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
+  const doorOf = (x, z) => ({ x: x - fwd.x * (CABIN.d / 2 + 0.6), z: z - fwd.z * (CABIN.d / 2 + 0.6) });
+  // the walk from a door to the fire, clear of a cabin at (x, z)
+  const laneClear = (d, x, z) => { const n = Math.ceil(Math.hypot(f.x - d.x, f.z - d.z) / 0.25); for (let i = 0; i <= n; i++) if (offAt({ x: d.x + (f.x - d.x) * i / n, z: d.z + (f.z - d.z) * i / n }, x, z) < CABINS.lane) return false; return true; };
   // the stalls' footprint in the camp's frame (the same frame: both are axis-aligned in it)
   const stHalf = SHOWER_STALLS[SHOWER_STALLS.length - 1] + SHOWER.w / 2 + 0.1, stFront = -SHOWER.d / 2 - 0.3, stBack = SHOWER_LADDER_Z + 0.7;
   let best = null;
@@ -6868,6 +6901,10 @@ cabinOf = function cabinOf(isl, pc, sh, fwd, right) {
     const x = f.x + Math.cos(a / 48 * 2 * Math.PI) * d, z = f.z + Math.sin(a / 48 * 2 * Math.PI) * d;
     const off = (o) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
     if ([f, ...pc.ground].some((p) => off(p) < 1.0)) continue;
+    if (others.some((o) => {
+      const [ox, oz] = frameOf(o, x, z), gx = Math.abs(ox) - 2 * hw, gz = Math.max(oz + front - back, front - oz - back);
+      return Math.max(gx, gz) < CABINS.apart || !laneClear(o.door, x, z) || !laneClear(doorOf(x, z), o.x, o.z);
+    })) continue;
     if (sh) {
       const [sx, sz] = frameOf(sh, x, z);   // the stalls' middle, from the cabin's
       if (Math.abs(sx) < hw + stHalf + CABINS.gap && sz + stBack > front - CABINS.gap && sz + stFront < back + CABINS.gap) continue;
@@ -6903,23 +6940,28 @@ cabinOf = function cabinOf(isl, pc, sh, fwd, right) {
   });
   return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds };
 }
-// The way in and out of the cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
-// the walking map), so a walk to or from a point inside the cabin goes by its door: to just outside it by
-// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on.
-// Undefined when the cabin is not built or neither end is inside it.
+// The way in and out of a cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
+// the walking map), so a walk to or from a point inside a cabin goes by its door: to just outside it by
+// the map (round the cabin's front corners from beside or behind it), in through the doorway, and on; from
+// one cabin to another (8c-ii(b)), out of the one by its door and into the other by its; and the legs walked by
+// the map go round any cabin they would cross, by its corners (roundCabins). Undefined when no cabin is built
+// or neither end is inside one.
 const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
-cabinRoute = function cabinRoute(sim, from, to) {
-  const P = sim.lay.pondCabin;
-  if (!P || !built(sim, 'pondcabin')) return undefined;
+// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before)
+cabinsBuilt = (sim) => (sim.lay.pondCabins || []).map((P, k) => ({ P, k })).filter(({ k }) => sim.sites.some((x) => x.type === 'pondcabin' && x.done && (x.cabin ?? 0) === k));
+// A place left for another cabin
+cabinsLeft = (sim) => cabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
+// A bed by its number: the k-th cabin's beds are numbered from k times a cabin's beds (so a save from before
+// the second cabin keeps its bed)
+cabinBed = (sim, id) => { const P = (sim.lay.pondCabins || [])[Math.floor(id / CABIN.beds.length)]; return P ? P.beds[id % CABIN.beds.length] : null; };
+// A built cabin's ways: what is inside it, the corners round it to its door, whether a walk crosses its walls,
+// the way round it by its corners, and the points just outside and inside its door (cabinRoute, roundCabins)
+function cabinWay(sim, P) {
   const { right, fwd } = sim.lay, hd = CABIN.d / 2, hw = CABIN.w / 2, I = CABIN.inside;
   const loc = (q) => { const dx = q.x - P.x, dz = q.z - P.z; return [dx * right.x + dz * right.z, dx * fwd.x + dz * fwd.z]; };
   const W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
   const inside = (q) => { const [px, pz] = loc(q); return px > I.x0 && px < I.x1 && pz > I.z0 && pz < I.z1; };
-  const a = inside(from), b = inside(to);
-  if (!a && !b) return undefined;
-  if (a && b) return [{ x: to.x, z: to.z }];
-  // outside the door, and round the front corners from beside the cabin or behind it
-  const out = W(0, -hd - CABIN_WAY.outDoor), inn = W(0, -hd + CABIN_WAY.inDoor);
+  // round the front corners from beside the cabin or behind it, to outside the door
   const round = (q) => {
     const [px, pz] = loc(q), sg = px < 0 ? -1 : 1, c = hw + CABIN_WAY.corner, w = [];
     if (pz < -hd) return w;                                                             // in front: straight to the door
@@ -6927,15 +6969,76 @@ cabinRoute = function cabinRoute(sim, from, to) {
     if (Math.abs(px) > hw || pz > hd) w.push(W(sg * c, -hd - CABIN_WAY.corner));        // beside or behind: a front corner
     return w;
   };
-  if (b) {
-    // in: by the map to the first corner (or the door), round it, through the door to the point
-    const via = round(from), first = via[0] || out, head = findPath(sim.nav, from, first);
-    if (!head) return null;
-    return [...head, ...via.slice(1), ...(via.length ? [out] : []), inn, { x: to.x, z: to.z }];
+  // does the walk p-q cross its walls (a hand's breadth to spare)? (the slabs of its box in its frame)
+  const crosses = (p, q) => {
+    const [ax, az] = loc(p), [bx, bz] = loc(q), m = 0.1; let t0 = 0, t1 = 1;
+    for (const [a, d, lo, hi] of [[ax, bx - ax, -hw - m, hw + m], [az, bz - az, -hd - m, hd + m]]) {
+      if (Math.abs(d) < 1e-12) { if (a < lo || a > hi) return false; continue; }
+      let u = (lo - a) / d, v = (hi - a) / d; if (u > v) [u, v] = [v, u];
+      t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false;
+    }
+    return true;
+  };
+  const c = hw + CABIN_WAY.corner, e = hd + CABIN_WAY.corner, ring = [W(-c, -e), W(c, -e), W(c, e), W(-c, e)];
+  // round it from p to q by its corners, the shortest way that crosses no wall
+  const detour = (p, q) => {
+    let best = null, bl = Infinity;
+    for (let i = 0; i < 4; i++) for (const dir of [1, 3]) for (let n = 0; n < 4; n++) {
+      const seq = []; for (let j = 0; j <= n; j++) seq.push(ring[(i + dir * j) % 4]);
+      if (crosses(p, seq[0]) || crosses(seq[n], q)) continue;
+      let L = Math.hypot(seq[0].x - p.x, seq[0].z - p.z) + Math.hypot(q.x - seq[n].x, q.z - seq[n].z);
+      for (let j = 1; j <= n; j++) L += Math.hypot(seq[j].x - seq[j - 1].x, seq[j].z - seq[j - 1].z);
+      if (L < bl) { bl = L; best = seq; }
+    }
+    return best;
+  };
+  const inBox = (q) => { const [px, pz] = loc(q); return Math.abs(px) < hw + 0.1 && Math.abs(pz) < hd + 0.1; };
+  return { inside, inBox, round, crosses, detour, out: W(0, -hd - CABIN_WAY.outDoor), inn: W(0, -hd + CABIN_WAY.inDoor) };
+}
+// A path by the map (or a straight step) round every built cabin it would walk through, by its corners: no
+// building is on the walking map, so a walk past a cabin went through its walls (seen in play, 8c-ii(b)). A
+// step of the path inside one is dropped first (the last, where it is going, kept); a part of the walk that
+// starts or ends inside a cabin is cabinRoute's, and is left as it is.
+function roundAll(ws, p, path) {
+  if (!ws.length) return path;
+  path = path.filter((r, i) => i === path.length - 1 || !ws.some((w) => w.inBox(r)));
+  for (let i = 0, n = 0; i < path.length && n < 12; i++) {
+    const a = i ? path[i - 1] : p, w = ws.find((x) => x.crosses(a, path[i])), d = w && w.detour(a, path[i]);
+    if (d) { path.splice(i, 0, ...d.map((r) => ({ x: r.x, z: r.z }))); n++; i--; }
   }
-  const via = round(to).reverse(), last = via.length ? via[via.length - 1] : out, tail = findPath(sim.nav, last, to);
+  return path;
+}
+roundCabins = (sim, from, path) => roundAll(cabinsBuilt(sim).map(({ P }) => cabinWay(sim, P)), from, path);
+// Is q in a built cabin or within m of its walls? (a spot to go to that is not on the map's own terms)
+inCabin = (sim, q, m = 0.6) => cabinsBuilt(sim).some(({ P }) => { const dx = q.x - P.x, dz = q.z - P.z; return Math.abs(dx * sim.lay.right.x + dz * sim.lay.right.z) < CABIN.w / 2 + m && Math.abs(dx * sim.lay.fwd.x + dz * sim.lay.fwd.z) < CABIN.d / 2 + m; });
+// A straight step (to the water's edge, onto a ladder) taken from inside a cabin: out by its door and round
+// toward where it goes first, then straight on round any cabin in the way (8c-ii(b): out of bed to drink at
+// the pond, through the back wall)
+straightPath = function straightPath(sim, from, to) {
+  const ws = cabinsBuilt(sim).map(({ P }) => cabinWay(sim, P)), A = ws.find((w) => w.inside(from));
+  const pre = A ? [A.inn, A.out, ...A.round(to).reverse()].map((q) => ({ x: q.x, z: q.z })) : [];
+  return [...pre, ...roundAll(ws, pre.length ? pre[pre.length - 1] : from, [{ x: to.x, z: to.z }])];
+}
+cabinRoute = function cabinRoute(sim, from, to) {
+  const B = cabinsBuilt(sim);
+  if (!B.length) return undefined;
+  const ws = B.map(({ P }) => cabinWay(sim, P)), A = ws.find((w) => w.inside(from)), Z = ws.find((w) => w.inside(to));
+  if (!A && !Z) return undefined;
+  // a leg by the map from p, round every cabin it would walk through
+  const leg = (p, q) => { const path = findPath(sim.nav, p, q); return path && roundAll(ws, p, path); };
+  if (A && A === Z) return [{ x: to.x, z: to.z }];
+  // out: through the door, and round the corners toward where they are going
+  let start = from, pre = [];
+  if (A) { pre = [A.inn, A.out, ...A.round(Z ? Z.out : to).reverse()]; start = pre[pre.length - 1]; }
+  if (Z) {
+    // in: by the map to the first corner (or the door), round it, through the door to the point
+    const via = Z.round(start), first = via[0] || Z.out, head = leg(start, first);
+    if (!head) return null;
+    return [...pre, ...head, ...via.slice(1), ...(via.length ? [Z.out] : []), Z.inn, { x: to.x, z: to.z }];
+  }
+  const tail = leg(start, to);
   if (!tail) return null;
-  return [inn, out, ...via, ...tail];
+  return [...pre, ...tail];
 }
 
 /* ------------------------------ creation ------------------------------ */
@@ -6964,7 +7067,7 @@ createSim = function createSim(seed, opts = {}) {
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
     // the cabin by the pond (brain.js offerCabin): when each night slept rough by the pond fire ended, and
     // when each wish for a cabin was said to the leader (both kept TUNE.cabinDays)
-    roughNights: [], cabinWishes: [],
+    roughNights: [], cabinWishes: [], cabinMore: [],   // cabinMore: when each cabin after the first was offered (8c-ii(b))
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -7322,7 +7425,7 @@ function advancePass(sim, s, dt) {
   }
 }
 function moveAlong(sim, s, step, dt) {
-  if (!step.path && step.straight) { step.path = [{ x: step.to.x, z: step.to.z }]; step.pi = 0; step.cross = null; step.look = null; }
+  if (!step.path && step.straight) { step.path = straightPath(sim, s, step.to); step.pi = 0; step.cross = null; step.look = null; }
   if (!step.path && step.wade) {
     // a wade goes where the walking map cannot (the sea is not walkable): straight to its end from the
     // water or the beach spot, and by the map to the beach spot first from anywhere else (a wash taken
@@ -7335,8 +7438,11 @@ function moveAlong(sim, s, step, dt) {
   if (!step.path) {
     const to = step.toId != null ? sim.settlers[step.toId] : step.to;
     step.path = cabinRoute(sim, s, to);
-    if (step.path === undefined) step.path = pierRoute(sim, s, to, step.pier);
-    if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
+    if (step.path === undefined) {
+      step.path = pierRoute(sim, s, to, step.pier);
+      if (step.path === undefined) step.path = findPath(sim.nav, s, to) || null;
+      if (step.path) step.path = roundCabins(sim, s, step.path);   // a walk past a cabin goes round it
+    }
     step.pi = 0; step.cross = null; step.look = null;
     if (!step.path) return 'fail';
   }
@@ -7668,7 +7774,8 @@ FX = {
     // cabin out there until they have said so to the leader (social) or the wish is old (brain.js offerCabin)
     if (sl && sl.slot === 'pond' && sl.place === 'ground' && st && st.until === 'rested') {
       sim.roughNights.push(sim.t);
-      if (s.role !== 'leader' && !built(sim, 'pondcabin') && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
+      // (with a cabin built, a night out there means its beds were full: 8c-ii(b), another cabin, while there is room for one)
+      if (s.role !== 'leader' && cabinsLeft(sim) && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
@@ -8435,7 +8542,7 @@ validateSnap = function validateSnap(o) {
   if (o.tubs != null && !(Array.isArray(o.tubs) && o.tubs.length === SHOWER_STALLS.length && o.tubs.every((u) => u && Number.isFinite(u.water) && u.water >= 0 && u.water <= TUNE.tubL && Number.isFinite(u.open) && u.open >= 0 && u.open <= 1))) bad('tubs');
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
-  for (const k of ['roughNights', 'cabinWishes']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
+  for (const k of ['roughNights', 'cabinWishes', 'cabinMore']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
@@ -8444,7 +8551,7 @@ validateSnap = function validateSnap(o) {
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
-    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length * CABINS.max && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
@@ -8456,6 +8563,7 @@ validateSnap = function validateSnap(o) {
   for (const x of o.sites) if (!x || !isMap(x.need) || !isMap(x.have) || !STRUCTURES[x.type]) bad('site');
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
+  for (const x of o.sites) if (x.type === 'pondcabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < CABINS.max)) bad('cabin site');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -22256,7 +22364,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
       const F = frameOf(sim.lay, x, heightAt(isl, x.x, x.z)), n = shown(x);
       // (a pier's lashings are its own: its parts are made for its beach)
       const lt = x.type === 'pier' ? 'pier' + x.x.toFixed(2) + ',' + x.z.toFixed(2) : x.type;
-      let tubK = 0, bedK = 0;   // the shower stalls' tubs, in order (sim.tubs); the cabin's beds (lay.pondCabin.beds)
+      let tubK = 0, bedK = 0;   // the shower stalls' tubs, in order (sim.tubs); the cabin's beds (lay.pondCabins[x.cabin].beds)
       for (let i = 0; i < n; i++) {
         const p = P[i], [wx, wz] = toW(F, p.x, p.z);
         if (p.lash) {
@@ -22276,7 +22384,7 @@ makeRenderer = function makeRenderer(canvas, isl) {
           // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
           // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's), standing on
           // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
-          const B = x.type === 'pondcabin' && sim.lay.pondCabin ? sim.lay.pondCabin.beds[bedK++] : null;
+          const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
           push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });

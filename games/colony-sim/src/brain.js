@@ -3,7 +3,7 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
+import { hourOf, dayOf, event, say, site, built, cabinsBuilt, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { BATHE_FIT, BED, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
@@ -179,9 +179,9 @@ function ensureSites(sim) {
           const P = sim.lay.showers; if (!P) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondcabin') {
-          // the cabin by the pond fire, where the island has room (sim.js cabinOf)
-          const P = sim.lay.pondCabin; if (!P) break;
-          sim.sites.push({ id: sim.nextId++, type: b, goal: g, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+          // a cabin by the pond fire, at the goal's own place where the island has room (sim.js cabinOf)
+          const k = G.cabin ?? 0, P = (sim.lay.pondCabins || [])[k]; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -409,22 +409,31 @@ function offerShowers(sim) {
 // perceived priority for it"). The leader keeps count of the nights slept rough by the pond fire (sim.js
 // FX.wake: the ones he sleeps out there himself, and the beds he sees empty at home) over the last
 // TUNE.cabinDays days; each wish a settler says to him (tellLeader) counts TUNE.cabinWish nights more. At
-// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were. Once,
-// for now (8c-ii: another when its beds are full); taken off, it stays off. Assumed, not decided: the
-// numbers (data.js), the window.
+// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were; taken off,
+// it stays off. Then another (8c-ii(b)), on the same rules, once the one before is built: a night slept
+// rough out there with a cabin built means its beds were full, and only the nights and wishes since the
+// last was finished count. Each at its own place (sim.js cabinOf), as many as the island has room for, up
+// to CABINS.max. Assumed, not decided: the numbers (data.js), the window, counting from the last finished.
 const kept = (sim, t) => sim.t - t < TUNE.cabinDays * DAYS;
-export const cabinNeed = (sim) => sim.roughNights.filter((t) => kept(sim, t)).length + TUNE.cabinWish * sim.cabinWishes.filter((t) => kept(sim, t)).length;
+export const CABIN_GOALS = Object.keys(GOALS).filter((g) => GOALS[g].cabin != null).sort((a, b) => GOALS[a].cabin - GOALS[b].cabin);
+// when the last cabin was finished (-Infinity before the first)
+const cabinSince = (sim) => sim.sites.reduce((m, x) => (x.type === 'pondcabin' && x.done ? Math.max(m, x.doneT ?? 0) : m), -Infinity);
+export const cabinNeed = (sim) => { const t0 = cabinSince(sim), n = (a) => a.filter((t) => kept(sim, t) && t > t0).length; return n(sim.roughNights) + TUNE.cabinWish * n(sim.cabinWishes); };
 function offerCabin(sim) {
   sim.roughNights = sim.roughNights.filter((t) => kept(sim, t)); sim.cabinWishes = sim.cabinWishes.filter((t) => kept(sim, t));
   for (const s of sim.settlers) if (s.wish && !kept(sim, s.wish.t)) delete s.wish;
-  if (sim.cabinOffered || !sim.lay.pondCabin || !built(sim, 'pondfire') || sim.goals.includes('pondcabin') || goalDone(sim, 'pondcabin')) return;
+  // the next to offer: the first, and then one more for each offered after it
+  const more = sim.cabinMore || [], k = sim.cabinOffered ? 1 + more.length : 0, g = CABIN_GOALS[k];
+  if (!g || !(sim.lay.pondCabins || [])[k] || !built(sim, 'pondfire') || sim.goals.includes(g) || goalDone(sim, g)) return;
+  if (k > 0 && !goalDone(sim, CABIN_GOALS[k - 1])) return;
   if (cabinNeed(sim) < TUNE.cabinNeed) return;
-  sim.cabinOffered = sim.t;
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcabin');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0], n = sim.roughNights.length, w = sim.cabinWishes.length;
-  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (w ? ', and I keep hearing about it' : '') + '. We build a cabin out there, with beds.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
+  if (k === 0) sim.cabinOffered = sim.t; else sim.cabinMore = [...more, sim.t];
+  const at = sim.goals.findIndex((q) => q.startsWith('path-'));
+  sim.goals.splice(at < 0 ? sim.goals.length : at, 0, g);
+  const t0 = cabinSince(sim), lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+  const n = sim.roughNights.filter((t) => t > t0).length, w = sim.cabinWishes.filter((t) => t > t0).length;
+  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (k ? ' with the beds full' : '') + (w ? ', and I keep hearing about it' : '') + (k ? '. We build another cabin out there.' : '. We build a cabin out there, with beds.'), 'say');
+  event(sim, lead, 'goal', lead.name + ' put ' + (k ? 'another' : 'a') + ' cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (k ? ', its beds full' : '') + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
 }
 // A settler's wish for a cabin by the pond, said to the leader when they are near each other and both awake
 // (sim.js social): it counts toward the need he sees (offerCabin), and once the cabin is on the board it
@@ -435,14 +444,16 @@ function offerCabin(sim) {
 const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
 export function tellLeader(sim, s, lead) {
   const w = s.wish; delete s.wish;
-  if (!w || w.k !== 'cabin' || built(sim, 'pondcabin')) return;
+  if (!w || w.k !== 'cabin' || !cabinsLeft(sim)) return;
   s.wished = sim.t;   // said once a week at most (sim.js FX.wake)
   sim.cabinWishes.push(sim.t);
-  say(sim, s, 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
-  const i = sim.goals.indexOf('pondcabin');
+  const full = cabinsBuilt(sim).length > 0;
+  say(sim, s, full ? 'Another night on the ground by the pond, the cabin full. Another one out there would be something.' : 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
+  // the cabin on the board and not built yet, if there is one (the next is offered only once the last is built)
+  const g = CABIN_GOALS.find((q) => sim.goals.includes(q) && !goalDone(sim, q)), i = g ? sim.goals.indexOf(g) : -1;
   let j = i - 1; while (j >= 0 && goalDone(sim, sim.goals[j])) j--;
   if (i > 0 && j >= 0 && !(GOALS[sim.goals[j]] && GOALS[sim.goals[j]].food) && !begun(sim, sim.goals[j])) {
-    sim.goals.splice(i, 1); sim.goals.splice(j, 0, 'pondcabin');
+    sim.goals.splice(i, 1); sim.goals.splice(j, 0, g);
     say(sim, lead, 'You are not the first to say so. The cabin goes up the board.', 'say');
     event(sim, lead, 'goal', s.name + ' asked ' + lead.name + ' for a cabin by the pond; ' + lead.name + ' moved it up the goals board.');
   }
@@ -615,13 +626,15 @@ const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
 // to each small one), by the fire until it is built
-// A bed in the cabin by the pond (phase 3, item 8c-ii): first come. One is taken while a settler lies in it
+// A bed in a cabin by the pond (phase 3, item 8c-ii): first come. One is taken while a settler lies in it
 // (s.bed) or has a sleep in hand or in their plan that goes to it; a bed is only for a settler it is made
-// for (its top over the aisle floor in zmh-anim's BED.fit at their height). Null if none is free.
+// for (its top over the aisle floor in zmh-anim's BED.fit at their height). Null if none is free. Beds are
+// numbered across the cabins built (sim.js cabinBed), the first cabin's first, so a bed is taken in the
+// oldest cabin with one free (8c-ii(b)).
 const bedsOf = (T) => (T && T.steps ? T.steps.filter((st) => st.bed != null && st.do === 'pass' && st.name === 'bed-in').map((st) => st.bed) : []);
 export function freeBed(sim, s) {
-  const C = sim.lay.pondCabin;
-  if (!C || !built(sim, 'pondcabin')) return null;
+  const C = cabinsBuilt(sim);
+  if (!C.length) return null;
   const taken = new Set();
   for (const q of sim.settlers) {
     if (q === s) continue;
@@ -631,9 +644,9 @@ export function freeBed(sim, s) {
   const sc = (s.look && s.look.height) || 1;
   // their own bed first (still in it, or going to it)
   const own = s.bed ? s.bed.i : bedsOf(s.task)[0];
-  const order = own != null ? [own, ...C.beds.keys()] : [...C.beds.keys()];
+  const ids = C.flatMap(({ P, k }) => P.beds.map((_, i) => k * P.beds.length + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
   for (const i of order) {
-    const b = C.beds[i], h = (b.top - b.stand.y) / sc;
+    const b = cabinBed(sim, i), h = (b.top - b.stand.y) / sc;
     if (!taken.has(i) && h >= BED.fit[0] && h <= BED.fit[1]) return { i, h, b };
   }
   return null;
@@ -701,7 +714,10 @@ function bathroomSpot(sim, s) {
     if (lat) return lat;
     return nearestPassable(sim.nav, sim.lay.at(26 + (s.id % 2) * 4, -24 + s.id * 14));
   }
-  return nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(s.id * 2.1), z: s.z + 7 * Math.sin(s.id * 2.1) });
+  // a spot 7 m off, turned until it is clear of the cabins by the pond (one fell in a cabin's wall: 8c-ii(b))
+  let q = null;
+  for (let k = 0; k < 9 && (k === 0 || (q && inCabin(sim, q))); k++) { const a = s.id * 2.1 + k * 0.7; q = nearestPassable(sim.nav, { x: s.x + 7 * Math.cos(a), z: s.z + 7 * Math.sin(a) }); }
+  return q;
 }
 
 /* ------------------------------ water ------------------------------ */
