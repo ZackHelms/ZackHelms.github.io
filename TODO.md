@@ -13,17 +13,19 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, step W3b-2: the morning scrum, the leader's guidebook and the votes**
+- [colony-sim] **Item 9a, step W3b-3: the shore cabins designed at the scrum and built**
   (`/colony-testbed`; see § Colony Sim item 9a, the CD's W3b answers of 2026-12-10, and `.claude/colony-sim.md`
-  § Wet nights). W3b-1 (the wind's direction and rain blown into the lean-tos in zmh-weather; wet nights in
-  Colony Sim, always complained of) shipped 2026-12-10. Next: a daily scrum of the island's leadership (the four
-  founders and any newcomer whose trade none of them covers) after waking, eating and the bathroom, where the
-  problems are discussed and plans and tasks ironed out; the leader's guidebook (problems to ideas, and whose
-  trade to ask; "better beds" among its ideas); the complaints as votes that place a task at the bottom of the
-  list and move it up, weighted by how much sleep each cost, a want (comfort) worth less than a need (harm),
-  and every past-tolerance night complained of that morning (the CD's rule, which replaces W2's chance); tasks
-  reprioritized and adjusted by the colony's state. Built with the CD's answers in hand; ask only if a call is
-  unclear.
+  § The morning scrum, the guidebook and the votes). W3b-2 shipped 2026-12-10: the goal "Two cabins at the
+  shore" is placed and ranked on the board by votes and designed by the architect (walls and beds, with
+  windows and a ridge vent after hot nights in the lean-tos) but is an *idea* that is never built (its status
+  says so). Next: build it from that design with zmh-materials' post cabin (`windows`, `shutters`,
+  `ridgeVent`; the `ventcabin` kind), two cabins by the shore camp, their beds judged as rooms (W3a), and
+  the votes that placed it settled once they stand. Measured in W3b-2's soaks: the goal is placed on every
+  seed and by day 70 has climbed 0-3 places from the bottom, still among the unbuilt path goals, so W3b-3
+  must look at whether votes of about 1-2 a night ever lift it far enough (assumed numbers: `voteStep` 3, `voteDays` 14).
+  Also: the scrum is held on only 71-84% of mornings after phase 1, mostly "too few came", because those who
+  eat early sit out their hour's cap and leave before the leader (cooking breakfast or still at work) sits. Ask only if
+  a call is unclear.
 
 ## Needs Zack
 
@@ -723,8 +725,13 @@ and every call made for them: `.claude/colony-sim.md`.
              and rain blown in under a roof; in Colony Sim the rain that reaches a sleeper (the lean-tos'
              open front and ends, on the island's compass), resting less for it, and a night rained on always
              complained of. `.claude/colony-sim.md` § Wet nights.
-           - W3b-2. **The morning scrum, the guidebook and the votes** (see the Now entry).
-           - W3b-3. **The shore cabins designed at the scrum and built.**
+           - [x] W3b-2. **The morning scrum, the guidebook and the votes** (shipped 2026-12-10, Colony Sim
+             only): the leadership meets at the shore fire after breakfast for 15 minutes; the guidebook
+             turns a lean-to complaint into a vote for two shore cabins (wet and cold nights) or for their
+             windows and vent (hot nights); votes weigh the sleep the night cost, twice past a need; the
+             goal goes on the board at the bottom and climbs one place per 3 of weight; the architect is
+             consulted at the scrum or when next met. `.claude/colony-sim.md` § The morning scrum.
+           - W3b-3. **The shore cabins designed at the scrum and built** (see the Now entry).
          - W3c. **Sleeping in them**, with the windows opened and shut as needed.
          - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight

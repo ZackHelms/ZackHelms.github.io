@@ -92,6 +92,19 @@ export const TUNE = {
   // a haul interrupted by a need sets its load down and comes back for it (item 8c-i½), unless it is on its
   // last leg and that is this many game seconds or less at the carrying pace. Assumed, not decided.
   haulFinish: 15 * 60,
+  // the morning scrum, the guidebook and the votes (item 9a, W3b-2; scrum.js). The CD's rule: every night past
+  // a settler's tolerance that cost them sleep is complained of that morning; a night that cost gripeLost energy
+  // or more counts. A complaint the guidebook answers is a vote of weight 1 + lost / voteLost, needMult times
+  // that when the night cost needLost or more (a need, harming them, not only a want), kept voteDays; at the
+  // scrum each voteStep of weight moves the idea's goal up one place from the bottom of the board, never past
+  // a food goal, a build already begun or (before phase 1 is done) a phase 1 build, and not up at all while the
+  // food store is under scrumFoodHold of its target. The leader's own reason from the guidebook (better beds,
+  // once the camp is settled) is worth ownVote. The scrum: called from scrumFrom, the leader awake at the shore
+  // fire, not after scrumEnd, for the leadership who slept at the shore (within scrumR m of its fire); each comes
+  // once they have eaten (or from scrumLatest); it starts when everyone called is sitting there, or scrumWait
+  // hours after the leader sat with whoever is, and lasts scrumMins minutes. Assumed, not decided: every number
+  gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14, voteStep: 3, ownVote: 1, scrumFoodHold: 0.6,
+  scrumFrom: 6, scrumLatest: 8.5, scrumEnd: 10.5, scrumR: 120, scrumWait: 0.5, scrumMins: 15,
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -301,6 +314,10 @@ export const GOALS = {
   // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); brain.js offerCabin)
   pondcabin2: { label: 'Another cabin by the pond', builds: ['pondcabin'], cabin: 1, prereq: [] },
   pondcabin3: { label: 'A third cabin by the pond', builds: ['pondcabin'], cabin: 2, prereq: [] },
+  // not on the board at first: an idea from the leader's guidebook (GUIDE, scrum.js), put at the bottom of the
+  // board by the first complaint it answers and moved up by the votes at the morning scrum (item 9a, W3b-2).
+  // Designed by the architect when asked; built in W3b-3 (until then never done, and never a site)
+  shorecabins: { label: 'Two cabins at the shore', idea: 'shorecabins', prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
@@ -308,6 +325,27 @@ export const GOALS = {
 };
 export const DEFAULT_GOALS = ['campfire', 'leanto', 'food3', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3', 'dryrack'];
 // Phase 1's finish line (CD, 2026-12-05): sleeping places for eight, so four more can come
+// The leader's guidebook (item 9a, W3b-2; scrum.js): an idea, the complaints it answers (kind|side|where, as
+// comfort.js keeps them; the ground at camp is answered by the lean-tos, which are on the board from the start), the ones that only adjust its design (hot nights: the cabins' windows and ridge vent,
+// since walls alone sleep hotter than a lean-to: W3a), the trade to ask, and its own reason, which the leader
+// brings up without waiting for complaints once the camp is settled (the CD's "better beds": a bed in walls
+// rests to 100 against a lean-to's 96, TUNE.sleep). The words are the leader's and the architect's.
+export const GUIDE = {
+  shorecabins: {
+    goal: 'shorecabins', trade: 'architect',
+    answers: ['wet|wet|leanto', 'night|cold|leanto'],
+    adjust: { 'night|hot|leanto': 'vents' },
+    own: 'Beds in walls sleep better than mats under a lean-to.',
+    placed: 'Cabins at the shore go on the list, at the bottom for now.',
+    ask: (why, name) => why + ' ' + name + ', what could we build here at the shore?',
+    answer: (vents) => 'Two cabins, walls and a roof to keep the rain and the wind out, and beds off the floor.' + (vents ? ' Windows that open and a vent along the ridge, or they will sleep hotter than the lean-tos.' : '') + ' I will draw them up.',
+    vents: 'And the hot nights: windows that open, and a vent along the ridge. I will add them.',
+  },
+};
+// what a problem is called when the leader brings it up (the most voted first)
+export const GUIDE_WHY = {
+  'wet|wet|leanto': 'Rain keeps blowing into the lean-tos.', 'night|cold|leanto': 'Cold nights under the lean-tos.',
+};
 export const PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'latrine', 'toolbench', 'leanto2', 'leanto3'];
 export const PHASE1_SLEEPS = 8;
 

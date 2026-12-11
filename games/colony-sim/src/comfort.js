@@ -11,9 +11,9 @@
 // The mechanism, written for more than nights (straw hats against the sun are the CD's next example):
 //  1. a COMFORT row names a discomfort: what it is past, where, and the words for it;
 //  2. while it lasts, pastTolerance() says how far past (degrees); the effect follows from that number;
-//  3. once it is over, the chance to say so is complaintChance(the average degrees), drawn from the seed
-//     (seedDraw: no random stream moves) — a complaint is s.gripe until it is said to the leader (sim.js social)
-//     or forgotten (TUNE.gripeDays);
+//  3. once it is over, it is said if it cost them sleep (W3b-2; W2 drew a chance in proportion to the degrees)
+//     — a complaint is s.gripe until it is said to the leader (sim.js social, or at the morning scrum:
+//     scrum.js) or forgotten (TUNE.gripeDays);
 //  4. said, it joins sim.gripes, which the leader keeps (TUNE.gripeKeepDays) and reads as problems
 //     (problemsOf), the board's list; a later step's solution answers a problem.
 // Derived, never saved: tolerances and the felt temperature. Saved: s.sleep's running sums, s.night,
@@ -36,10 +36,17 @@
 // past their tolerance a millimetre an hour (at most TUNE.wetDegMax); the rain's chill joins the felt
 // temperature by the same share. A night rained on for TUNE.wetNightH or more is always complained of (the
 // 'wet' row), with how long; a night that is not is judged for heat and cold as before.
+//
+// Step W3b-2 (2026-12-10): the CD's rule replaces W2's chance in step 3: every night past the tolerance that
+// cost the sleeper rest is complained of that morning (a night of TUNE.gripeLost energy or more lost). What a
+// night cost is s.sleep.lost, summed in sim.js drain step by step (the energy an hour the place gives, less
+// what it gave past their tolerance, over the hours asleep): nightOf's `lost`, carried in the
+// complaint, from which the leader's guidebook weighs it as a vote (scrum.js). A sleep from before W3b-2 has
+// none: its lost is null, and a night past the tolerance counts.
 import { TUNE, FOUNDERS, NEWCOMERS, TOL_RANGE, SLEEP_ORDER } from './data.js';
 import { weatherAtTime, weatherOf, seedDraw } from './climate.js';
 import { weatherDay } from './weather.js';
-import { feltUnder, feltIn, pastTolerance, complaintChance, runningMean, adaptedTolerance, ADAPT, rainInside, RAIN_WETS } from './weather-comfort.js';
+import { feltUnder, feltIn, pastTolerance, runningMean, adaptedTolerance, ADAPT, rainInside, RAIN_WETS } from './weather-comfort.js';
 import { CABIN, leantoShape } from './structures.js';
 
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
@@ -164,20 +171,23 @@ export function sleepPast(sim, s) {
 export function restPast(rate, cap, deg) {
   return [rate * Math.max(TUNE.restRateFloor, 1 - TUNE.restRatePerDeg * deg), cap - TUNE.restCapPerDeg * deg];
 }
-// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, wet, wetH, at }, the
-// average degrees past on each side over the hours asleep, the rain's as degrees (wet) and the hours rained on
+// The night just slept, from its running sums (sim.js drain): { t, cold, hot, side, deg, wet, wetH, at, lost },
+// the average degrees past on each side over the hours asleep, the rain's as degrees (wet), the hours rained on,
+// and the energy the discomfort cost them against the place's own rest (null for a sleep from before W3b-2)
 export function nightOf(sim, sl) {
   const h = sl && sl.hrs > 0 ? sl.hrs : 0, cold = h ? sl.cold / h : 0, hot = h ? sl.hot / h : 0;
   const wet = h && sl.wet ? sl.wet / h : 0, wetH = (sl && sl.wetH) || 0;
-  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), wet, wetH, at: whereSlept(sl) };
+  const lost = sl && sl.lost != null ? sl.lost : null;
+  return { t: sim.t, cold, hot, side: cold > hot ? 'cold' : hot > 0 ? 'hot' : null, deg: Math.max(cold, hot), wet, wetH, at: whereSlept(sl), lost };
 }
-// What this night is complained of, or null: a night rained on for TUNE.wetNightH or more always (the CD:
-// "Each night this happens they complain on those mornings"), with the hours; else heat or cold, the chance in
-// proportion to how far past it was, drawn from the seed, the settler and the hour they woke
+// What this night is complained of, or null (the CD: "Each night this happens they complain on those mornings
+// too"): a night rained on for TUNE.wetNightH or more, with the hours; else a night past the tolerance that cost
+// them TUNE.gripeLost energy or more. Each carries what it cost (lost), which weighs it as a vote (scrum.js)
 export function complaintOf(sim, s, night) {
   if (night.at == null) return null;
-  if (night.wetH >= TUNE.wetNightH) return { k: 'wet', side: 'wet', at: night.at, deg: night.wetH, t: sim.t };
-  if (night.deg > 0 && seedDraw(sim.seed, s.id, Math.floor(sim.t / 60)) < complaintChance(night.deg)) return { k: 'night', side: night.side, at: night.at, deg: night.deg, t: sim.t };
+  const lost = night.lost == null ? 0 : night.lost;
+  if (night.wetH >= TUNE.wetNightH) return { k: 'wet', side: 'wet', at: night.at, deg: night.wetH, lost, t: sim.t };
+  if (night.deg > 0 && (night.lost == null || night.lost >= TUNE.gripeLost)) return { k: 'night', side: night.side, at: night.at, deg: night.deg, lost, t: sim.t };
   return null;
 }
 // How much lower mood aims the day after a night past it (0 once TUNE.badNightHours have gone)
@@ -201,11 +211,11 @@ export function problemsOf(sim, days = TUNE.gripeDays) {
 }
 // A save's comfort fields, checked (sim.js validateSnap): throws through `bad`
 export function checkComfort(o, bad) {
-  const isG = (g) => g && COMFORT[g.k] && COMFORT[g.k].sides[g.side] && WHERE[g.at] && Number.isFinite(g.t) && Number.isFinite(g.deg) && g.deg > 0;
+  const isG = (g) => g && COMFORT[g.k] && COMFORT[g.k].sides[g.side] && WHERE[g.at] && Number.isFinite(g.t) && Number.isFinite(g.deg) && g.deg > 0 && (g.lost == null || (Number.isFinite(g.lost) && g.lost >= 0));
   if (o.gripes != null && !(Array.isArray(o.gripes) && o.gripes.every((g) => isG(g) && Number.isInteger(g.sid)))) bad('gripes');
   for (const s of o.settlers) {
     if (s.gripe != null && !isG(s.gripe)) bad('settler gripe');
-    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && [s.night.wet, s.night.wetH].every((v) => v == null || (Number.isFinite(v) && v >= 0)) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
-    if (s.sleep && ['cold', 'hot', 'hrs', 'wet', 'wetH'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
+    if (s.night != null && !([s.night.t, s.night.cold, s.night.hot, s.night.deg].every(Number.isFinite) && [s.night.wet, s.night.wetH, s.night.lost].every((v) => v == null || (Number.isFinite(v) && v >= 0)) && (s.night.side === null || s.night.side === 'cold' || s.night.side === 'hot'))) bad('settler night');
+    if (s.sleep && ['cold', 'hot', 'hrs', 'wet', 'wetH', 'lost'].some((k) => s.sleep[k] != null && !(Number.isFinite(s.sleep[k]) && s.sleep[k] >= 0))) bad('settler sleep comfort');
   }
 }

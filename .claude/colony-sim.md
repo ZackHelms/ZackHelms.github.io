@@ -481,7 +481,8 @@ listed under § Calls made while building.
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
 | `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so; (W3a) a night in a room (`feltIn`) and getting used to a climate (`adaptedTolerance`); (W3b-1) the wind's direction (`windFromDeg`) and rain blown in under a roof (`rainInside`). Copied by `tools/vendor-weather.mjs` (2026-12-10) |
 | `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`, `weatherAtTime`), read by the HUD, the sky and `comfort.js`; `seedDraw`, a draw from the seed that moves no random stream; § Weather and seasons |
-| `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complaintOf`: a wet night always, heat or cold by chance), the rain on a sleeper (`rainOn`, through a lean-to's openings `leantoOpenings` on the island's compass `bearingOf`) and what it costs (`wetDeg`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it, § Wet nights |
+| `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complaintOf`: a wet night always, heat or cold once it cost `gripeLost` of rest), the rain on a sleeper (`rainOn`, through a lean-to's openings `leantoOpenings` on the island's compass `bearingOf`) and what it costs (`wetDeg`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it, § Wet nights |
+| `src/scrum.js` | (W3b-2) the morning scrum and the leader's guidebook: who sits in it (`leadershipOf`), calling and holding it (`scrumTick`, `scrumFor`, `scrumSit`, `scrumOver`, `holdScrum`), a complaint as a weighted vote (`voteWeight`, `heardVote`, `ideaWeight`), the guidebook's idea placed and moved on the board (`placeIdea`, `rankIdea`, `holds`), the architect consulted (`consult`, `adjust`, `meetTrade`), the board's text (`ideaStatus`, `ideaFor`) and the save's checks (`checkScrum`); § The morning scrum, the guidebook and the votes |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2383,7 +2384,8 @@ behaviour).
   - The night's average is kept (`s.night`). For `badNightHours` (12) the next day's mood aims 1.5 lower
     a degree, at most 10 (`badNightMood`).
   - The settler complains with a chance in proportion to the degrees (`complains`, drawn from the seed,
-    the settler and the minute they woke).
+    the settler and the minute they woke). **Replaced in W3b-2** by the CD's rule: every night past a
+    tolerance that cost at least `gripeLost` of rest is complained of (§ The morning scrum).
   - The leader notes her own complaint at once ("noted a night too hot in the lean-tos").
   - Anyone else keeps the complaint (`s.gripe`) until they are within `wishR` (6 m) of the leader, both
     awake (`social`): a bubble ("Too hot to sleep in the lean-tos last night.") and a line in the log.
@@ -2669,6 +2671,114 @@ get used to the heat and no cabin sleeps cooler than a lean-to (verbatim in TODO
   - the rain's chill: on a warm rainy night no one is past their cold edge, so the comparison read 0 either
     way (the row now gives the settler a cold edge far above the night);
   - the hours rained on: the row only asked for more than half an hour (it now counts the steps itself).
+
+### The morning scrum, the guidebook and the votes (2026-12-10; item 9a, step W3b-2)
+
+**The CD's answers** are in § Wet nights and TODO.md item 9a, W3b. For this step: the scrum is the **four
+founders and any newcomer whose trade none of them covers** (Woodcutter, Forager, Carpenter, Mason), at the
+shore's fire after waking, eating and the bathroom, about 15 game minutes; anyone away (exploring, at the
+pond camp) misses it. A complaint is **both** a want and a need: "The more sleep it costs them the more
+weight the complaint holds. Each night this happens they complain on those mornings too." No zmhstudio
+change: everything here is Colony Sim's own (`src/scrum.js`, new).
+
+**What was built:**
+- **What a night cost** (`sim.js drain`): the sleep sums `lost`, the rest the night fell short of its
+  place's ideal (`(TUNE.sleep[place][0] - rate) x hours`), from heat, cold and rain alike; kept in
+  `s.night.lost` and in each complaint. (Two first tries measured it wrong: energy against an ideal track
+  read near 0 after wet nights because the rest catches up, and re-counting the cap's gap every step made a
+  0.43 deg hot night cost 50.)
+- **The complaint, the CD's rule** (`complaintOf`, replacing W2's 10%-a-degree chance): a wet night is
+  always complained of; a night past a tolerance is complained of once it cost `gripeLost` (1) of rest; an
+  old save's night with no `lost` still is.
+- **The guidebook** (`data.js GUIDE`, `GUIDE_WHY`): an idea (`shorecabins`, "Two cabins at the shore", a goal
+  with `idea` that is never done and never a site until W3b-3), the complaints it answers (`wet|wet|leanto`,
+  `night|cold|leanto`), the ones that only adjust its design (`night|hot|leanto` -> windows and a ridge vent,
+  since walls alone sleep hotter than a lean-to: W3a), the trade to ask (architect), and its own reason,
+  **better beds**: "Beds in walls sleep better than mats under a lean-to." Rain on the ground at camp is not
+  mapped: the lean-tos, on the board from the start, answer it (mapping it put the cabins on the board on
+  day 1).
+- **A vote** (`heardVote`, from `heardGripe` whether told in passing or at the scrum): weight
+  `(1 + lost / voteLost) x (needMult if lost >= needLost)`, so 1 for a night that cost nothing, 1.5 for one
+  that cost 5, and twice from `needLost` (15) as a need. A vote for the idea puts it **at the bottom of the
+  board, once** ("Cabins at the shore go on the list, at the bottom for now."); taken off by the CD it stays
+  off. A design vote (hot) puts nothing on the board. Votes older than `voteDays` (14) weigh nothing. The
+  leader's own reason counts `ownVote` (1), once the camp is **settled** (phase 1 done, food at its target).
+- **The board** (`rankIdea`, at each scrum, only when the weight has changed): the idea climbs one
+  unfinished goal for each `voteStep` (3) of weight from the bottom, and sinks again as votes fade. It never
+  passes a goal that holds (`holds`: a food goal, a build begun, or one of phase 1's builds before phase 1 is
+  done), never rises while food is short (under `scrumFoodHold`, 0.6 of the target), and rests just above the
+  last unfinished goal it passed, never up among finished ones for nothing. The leader says so in the log:
+  "At the morning scrum Ada moved two cabins at the shore up 2 places, to 18 (votes weighing 6.5)."
+- **The scrum** (`scrumTick` every game minute; the task `scrum` in `brain.js`):
+  - called from `scrumFrom` (6:00) when the leader is awake within `scrumR` (120 m) of the shore fire; the
+    leadership within that reach is called, awake or not; none after `scrumEnd` (10.5);
+  - each comes once they have eaten this morning (`ateAt` since 4:00) or from `scrumLatest` (8.5), never
+    with anything in hand (a job keeping its load through a need, the buckets to the showers, is finished
+    first; otherwise the scrum, cut short by a need of its own, dropped the load the job came back for:
+    a crash on seed 1's soak);
+  - the task walks to a seat and sits until the scrum is over (`scrumSit`, `scrumOver`); it goes ahead of a
+    job of their own a need cut short, never ahead of the CD's orders or a pinned one;
+  - it starts when everyone called is sitting, or `scrumWait` (0.5 h) after the leader sat with at least two;
+    it is held after `scrumMins` (15) with those sitting (`holdScrum`); it is called off after 4 hours;
+  - held: each there tells the complaint they kept ("told Ada at the morning scrum ..."), each sets `met`;
+    the leader brings up better beds once settled, re-ranks the idea, and asks the architect if there
+    (`consult`: "Rain keeps blowing into the lean-tos. Ines, what could we build here at the shore?" /
+    "Two cabins, walls and a roof ... I will draw them up."), or adds the windows and vent to a design
+    already drawn after hot nights since (`adjust`).
+- **"Talk when they next meet"** (`meetTrade`, from `social`): the architect is also asked when the leader
+  meets them within `wishR` (6 m), both awake, with the idea on the board.
+- **The board's text** (`ideaStatus`): "2 votes, weighing 6.5 · to ask Ines", then "· designed by Ines,
+  windows and a ridge vent"; each problem names what it votes for (" · for two cabins at the shore", or
+  "windows and a vent in ...").
+- **Hunters scout until 10:00**, not 9:00 (`brain.js`): the scrum takes their morning, and the phase 2
+  exploring row (all four points of interest within 30 days) failed with only two reports.
+- **The save**: `sim.ideas`, `sim.scrum`, each settler's `met`, the sleep's and the night's `lost`, a
+  complaint's `lost`; all checked (`checkScrum`); a save from before plays on and calls its scrum.
+
+**Measured:**
+- **Attendance**, seed 5 days 2-11: a scrum held on 8 of 10 mornings, 2.9 of the 4 there on average, each
+  15 minutes, nobody sitting in it before breakfast. (Before the fixes: called after the leader's breakfast,
+  by when the rest had gone; a cut-short forage resumed ahead of it; those off to pee at the end not counted.)
+- **After phase 1**, seeds 1-6, days 13-70: a scrum held on 41-49 of 58 mornings (71-84%); 5-17 "too few
+  came", 0-4 none called before 10:30. Seed 1's misses come from the hour's cap on the scrum task: those who
+  ate early sit for their hour and leave before the leader (cooking the camp's breakfast or still at work) sits. A
+  candidate for W3b-3 (TODO.md). (The event log keeps only the latest lines; count scrums from `sim.scrum`
+  each morning, not from it.)
+- **Vote weights**, seed 5: wet nights 1.0-1.3 (light blown-in rain), hot nights 1.2-1.8. None reached a
+  need.
+- **The board by day 70**, seeds 1-6: the cabins are on every board, 0-3 places up from the bottom, still
+  among the unbuilt path goals; the architect designed them on every seed.
+- **Soaks**, seeds 1-6 to day 70, against 44771e7: all GREEN, no FAIL line.
+  - Failed tasks 110-222 (were 112-244). Hours under 10 meals: 0 on every seed (seed 5 was 38, seed 6 41).
+    Lowest hunger 0-12 (0-10).
+  - Lowest thirst 14-50 (38-49): seed 3's 14 is one 3.5-hour walk from the pond camp to the water on day
+    64 (Ines, not called to the scrum there); thirsty settler-hours otherwise as before (under 25: 4.5 h on
+    seed 3, 0 elsewhere). The skill's chaotic reshuffle; not chased.
+- `run.mjs`: 30/30, median day 14.8 (was 14.5), range 10.7-26.9 (was 9.8-19.8), collapses 5 (was 6).
+
+**Assumed, not decided:**
+- Every number: `gripeLost`, `voteLost`, `needLost`, `needMult`, `voteDays`, `voteStep`, `ownVote`,
+  `scrumFoodHold`, `scrumFrom`, `scrumLatest`, `scrumEnd`, `scrumR`, `scrumWait`, `scrumMins`.
+- The guidebook's mapping (which complaints the cabins answer, hot nights as design only, the ground at camp
+  answered by the lean-tos) and its lines.
+- What holds the idea below a goal, and that it moves only at the scrum.
+- The scrum at the shore fire only (the pond camp has none); called off after 4 hours; a scout's morning
+  window to 10:00.
+- The day stays 24 h of 30-minute real days; no longer days were needed.
+
+**Tests** (`test-sim.mjs` section `scrum`, 12 rows; `comfort` 21): the leadership; a vote's weight; the
+guidebook's votes and placing; the board's climb, holds and fall; a held scrum (told, consulted, designed,
+adjusted); the architect met in passing; better beds once settled; calling it; ten played mornings; the
+scrum before a resumed job but not before an order or with a load in hand; the board's text; the save
+(round trip, 10 refusals, an old save).
+
+**Negative tests** (51 breaks through `negtest.sh`): every break of the scrum, the votes, the guidebook, the
+board, the complaint rule and their saves is red. Four could not fail at first and now can: holding the scrum
+with those sitting at its end rather than those who sat in it, re-ranking when the weight had not changed
+(a place the CD gave it by hand would be undone), a negative `night.lost` in a save, and a restore line that
+set `ideas` and `scrum` on an old save, which was dead (`createSim` already sets them; removed). The scout
+window going back to 9:00 stays green: after the carry fix the explore row passes either way, so that change
+is a margin, not something a row can see.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

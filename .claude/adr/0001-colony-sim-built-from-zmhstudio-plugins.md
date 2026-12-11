@@ -145,6 +145,10 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   and how high and deep they are (`structures.js leantoShape`, the builder's own numbers), and what a night
   rained on costs and whether it is said. The lesson that a shelter's facing is the host's most important
   input went into the skill.
+  The morning scrum, the leader's guidebook and the complaints as votes (W3b-2, 2026-12-10) are Colony
+  Sim's own and changed no plugin: they are the colony's decisions (who meets, what a complaint is worth,
+  where a task goes on the board), not a building block. Its `src/scrum.js` reads the night's cost from
+  the comfort glue and nothing from a kit.
 
 ## Future considerations
 

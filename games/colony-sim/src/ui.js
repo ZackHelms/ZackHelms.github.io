@@ -9,6 +9,7 @@ import { DONE } from './paths.js';
 import { lessonParam, forecastNeeds, bucketsToMake } from './brain.js';
 import { weatherNow, latText } from './climate.js';
 import { problemsOf, toleranceOf } from './comfort.js';
+import { ideaStatus, ideaFor } from './scrum.js';
 import { weatherLine } from './weather.js';
 
 const $ = (s) => document.querySelector(s);
@@ -77,6 +78,7 @@ export function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
+        else if (G.idea) st = ideaStatus(sim, G.idea);   // an idea from the guidebook (W3b-2)
         else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
@@ -97,7 +99,9 @@ export function makeUI(api) {
     const sig = opts.join();
     part('goaladd', sig, $('#goal-add'), '<option value="">+ add a goal</option>' + opts.map((g) => `<option value="${g}">${esc(GOALS[g].label)}</option>`).join(''));
     // the leader's problems (item 9a, W2): the complaints said to the leader this week, by what and where
-    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · ${esc(p.worstText)}</span></li>`).join('') + '</ul>' : '';
+    // and the idea each votes for (W3b-2, the guidebook: scrum.js)
+    const toIdea = (p) => { const f = ideaFor(p.k + '|' + p.side + '|' + p.at); return !f ? '' : ' · for ' + (f.use === 'for' ? GOALS[f.id].label.toLowerCase() : 'windows and a vent in ' + GOALS[f.id].label.toLowerCase()); };
+    const P = problemsOf(sim), ph = P.length ? '<h3>Problems</h3><ul>' + P.map((p) => `<li>${esc(p.label)}<span class="gs">${p.n} this week · ${esc(p.who.map((id) => sim.settlers[id].name).join(', '))} · ${esc(p.worstText)}${esc(toIdea(p))}</span></li>`).join('') + '</ul>' : '';
     part('problems', ph, $('#problems'), ph);
   }
 

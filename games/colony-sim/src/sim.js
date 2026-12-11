@@ -17,6 +17,7 @@ import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, alo
 import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
 import { placeOf, oldPlace } from './climate.js';
 import { COMFORT, WHERE, sleepPast, restPast, nightOf, complaintOf, badNightMood, checkComfort, rainOn, wetDeg } from './comfort.js';
+import { heardVote, meetTrade, scrumTick, checkScrum, scrumOver, scrumSit } from './scrum.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -371,6 +372,9 @@ export function createSim(seed, opts = {}) {
     // the complaints said to the leader (item 9a, W2; comfort.js): each { t, sid, k, side, at, deg }, kept
     // TUNE.gripeKeepDays; the goals board lists them as problems (problemsOf)
     gripes: [],
+    // the leader's guidebook ideas and their votes (W3b-2, scrum.js): { [id]: { votes: [{ t, sid, w, use }],
+    // placed, own, asked, design, rankedW } }; and today's morning scrum (null before the first is called)
+    ideas: {}, scrum: null,
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -418,6 +422,7 @@ export function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
+  if (G.idea) return false;   // an idea from the guidebook (W3b-2): built in W3b-3
   if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
@@ -478,6 +483,10 @@ export function drain(sim, s, dt) {   // exported for test-sim (a night's rest u
     if (s.sleep) {
       s.sleep.cold = (s.sleep.cold || 0) + past.cold * h; s.sleep.hot = (s.sleep.hot || 0) + past.hot * h; s.sleep.hrs = (s.sleep.hrs || 0) + h;
       if (wd > 0) { s.sleep.wet = (s.sleep.wet || 0) + wd * h; s.sleep.wetH = (s.sleep.wetH || 0) + h; }
+      // the rest it cost them (W3b-2, comfort.js nightOf): the energy an hour the place gives, less what it gave
+      // past their tolerance, over the hours asleep (counted as it goes, so the rest caught up once the rain
+      // stops does not hide it)
+      if (s.sleep.lost != null) s.sleep.lost += (TUNE.sleep[s.sleep.place || 'ground'][0] - rate) * h;
     }
   } else m.energy -= (heavy ? TUNE.energyWork : light ? TUNE.energyLight : TUNE.energyIdle) * h * con * (act === 'run' ? 1.6 : 1);
   m.hunger -= (asleep ? TUNE.hungerSleep : TUNE.hungerAwake * (heavy ? 1.25 : 1)) * h;
@@ -1078,13 +1087,15 @@ const UNTIL = {
     if (st.part != null) return shownOf(x) > st.part;
     const q = nextPart(x); return !!(q && q.lash);
   },
+  scrumOver,   // the morning scrum (W3b-2, scrum.js): sitting at the fire until it is over
   fixed(sim, s, st) { return TOOLS.every((k) => sim.tools[k].cond >= 98 || (sim.tools[k].by != null && sim.tools[k].by !== s.id)) || st.done >= st.mins * 60; },
 };
 
 export const FX = {
+  scrumSit,
   sleepStart(sim, s, st) {
     const h = hourOf(sim);
-    s.sleep = { place: st.place, slot: st.slot, start: sim.t, lateStart: h >= 23.25 || h < 4, startEnergy: s.m.energy };
+    s.sleep = { place: st.place, slot: st.slot, start: sim.t, lateStart: h >= 23.25 || h < 4, startEnergy: s.m.energy, lost: 0 };
     if (s.sleep.lateStart) s.exp.lateStarts = (s.exp.lateStarts || 0) + 1;
   },
   wake(sim, s, st) {
@@ -1097,17 +1108,17 @@ export const FX = {
       if (s.role !== 'leader' && cabinsLeft(sim) && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
     }
     // a night past their tolerance of heat or cold (item 9a, W2: comfort.js): remembered for the next day's
-    // mood, and perhaps complained of, in proportion to how far past it was: the leader notes their own, the
-    // rest tell the leader when they are near (social)
+    // mood, and complained of if it cost them sleep (W3b-2, the CD's rule): the leader notes their own, the rest
+    // tell the leader when they are near (social) or at the morning scrum (scrum.js)
     if (sl && st && st.until === 'rested') {
       const n = nightOf(sim, sl);
-      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg, wet: n.wet, wetH: n.wetH };
+      s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg, wet: n.wet, wetH: n.wetH, lost: n.lost };
       const g = complaintOf(sim, s, n);
       if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
   },
-  collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
+  collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy, lost: 0 }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
   eat(sim, s) {
     let got = 0, hot = false;
     if (takeFood(sim, 'meal', 1)) { got = TUNE.meal; hot = true; }
@@ -1662,15 +1673,21 @@ export function social(sim) {
   // a complaint, the same way (item 9a, W2); one not said within TUNE.gripeDays is forgotten
   for (const s of S) if (s.gripe && sim.t - s.gripe.t > TUNE.gripeDays * DAY) delete s.gripe;
   if (lead && !ASLEEP.has(lead.act)) for (const s of S) if (s.gripe && s !== lead && !ASLEEP.has(s.act) && dist(s, lead) < TUNE.wishR) { heardGripe(sim, s, lead, s.gripe); delete s.gripe; }
+  // and the trade the guidebook says to ask about an idea, when the leader next meets them (W3b-2, scrum.js)
+  if (lead && !ASLEEP.has(lead.act)) meetTrade(sim, lead);
 }
-// A complaint the leader hears (or, from the leader, notes): kept as a problem (comfort.js problemsOf)
-function heardGripe(sim, s, lead, g) {
-  sim.gripes.push({ t: sim.t, sid: s.id, k: g.k, side: g.side, at: g.at, deg: g.deg });
+// A complaint the leader hears (or, from the leader, notes): kept as a problem (comfort.js problemsOf), and a
+// vote for the guidebook's idea that answers it (W3b-2, scrum.js heardVote). `scrum`: said at the morning scrum
+export function heardGripe(sim, s, lead, g, scrum = false) {
+  sim.gripes.push({ t: sim.t, sid: s.id, k: g.k, side: g.side, at: g.at, deg: g.deg, lost: g.lost || 0 });
   while (sim.gripes.length && sim.t - sim.gripes[0].t > TUNE.gripeKeepDays * DAY) sim.gripes.shift();
   const what = COMFORT[g.k].sides[g.side] + ' ' + WHERE[g.at];
-  if (s === lead) { event(sim, s, 'gripe', s.name + ' noted a night ' + what + '.'); return; }
-  say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at], g.at), 'say');
-  event(sim, s, 'gripe', s.name + ' told ' + lead.name + ' the nights are ' + what + '.');
+  if (s === lead) event(sim, s, 'gripe', s.name + ' noted a night ' + what + '.');
+  else {
+    say(sim, s, COMFORT[g.k].said[g.side](WHERE[g.at], g.at), 'say');
+    event(sim, s, 'gripe', s.name + ' told ' + lead.name + (scrum ? ' at the morning scrum' : '') + ' the nights are ' + what + '.');
+  }
+  heardVote(sim, s, lead, g);
 }
 const ASLEEP = new Set(['sleep', 'collapsed']);
 
@@ -1821,7 +1838,7 @@ export function step(sim) {
   stillTick(sim, TICK);
   for (const s of sim.settlers) drain(sim, s, TICK);
   for (const s of sim.settlers) runSettler(sim, s, TICK);
-  if (sim.tick % 6 === 0) { social(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
+  if (sim.tick % 6 === 0) { social(sim); scrumTick(sim); for (const s of sim.settlers) { markSeen(sim, s); discover(sim, s); } }
   if (sim.tick % 60 === 0) leaderTick(sim);
   if (sim.tick % 360 === 0) { worldHourly(sim); phase1Check(sim); }
   if (sim.call) arrivals(sim);
@@ -1883,7 +1900,7 @@ export function validateSnap(o) {
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
   if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
   for (const k of ['roughNights', 'cabinWishes', 'cabinMore']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
-  if (o.settlers.every((s) => s && typeof s === 'object')) checkComfort(o, bad);   // item 9a, W2 (comfort.js)
+  if (o.settlers.every((s) => s && typeof s === 'object')) { checkComfort(o, bad); checkScrum(o, bad); }   // item 9a, W2 (comfort.js), W3b-2 (scrum.js)
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');

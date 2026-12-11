@@ -10,6 +10,7 @@ import { BATHE_FIT, BED, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPl
 import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
+import { scrumFor } from './scrum.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
 
@@ -77,6 +78,8 @@ export function think(sim, s) {
   const n = needOf(sim, s);
   let T = null;
   if (n) T = makeTask(sim, s, n.kind, { need: n });
+  // the morning scrum before a job of their own that a need cut short (it resumes after); the CD's orders first
+  if (!T && scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) T = makeTask(sim, s, 'scrum');
   if (!T) {
     while (s.plan.length && !T) {
       const it = s.plan[0];
@@ -504,6 +507,9 @@ export function nextWork(sim, s, o = {}) {
   const sh = shortfall(sim), food = mealUnits(sim), target = foodTarget(sim), h = hourOf(sim), N = sim.settlers.length;
   const B = buildable(sim, s), D = deliverable(sim, s);
   const pick = (...opts) => { for (const [cond, kind] of opts) if (cond && !skip(kind)) return { kind }; return null; };
+  // the morning scrum before the day's work, once their needs are seen to (W3b-2, scrum.js: think() puts needs
+  // first, so the wake, the meal and the bathroom come before it)
+  if (!skip('scrum') && scrumFor(sim, s)) return { kind: 'scrum' };
   const foodJob = () => {
     // one round of the snares at a time: a second checker walks the same snares for nothing (seen on
     // seed 2 in phase 2, three or four at once while the store was empty)
@@ -552,8 +558,8 @@ export function nextWork(sim, s, o = {}) {
     const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
     const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
     // phase 2's exploring goal (the CD's brief): the hunters set out in the morning to look over ground
-    // nobody has seen, two at most at a time (assumed, not decided)
-    const scout = sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h >= 6 && h < 9
+    // nobody has seen, two at most at a time (assumed, not decided); until 10:00, after the morning scrum (W3b-2)
+    const scout = sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h >= 6 && h < 10
       && sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').length < 2;
     return pick(
       [explore, 'explore'],
@@ -615,7 +621,7 @@ export const LABEL = {
   bathe: 'Wash', stallBuckets: 'Take buckets to the showers', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
   deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
-  maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
+  maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', scrum: 'Morning scrum at the fire', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
 // A step keeps only the point it faces, never the thing: a live tree, rock or fire held in a step went into
@@ -1060,6 +1066,11 @@ export function makeTask(sim, s, kind, opts = {}) {
       const P = nearCamp(sim, s), st = P ? P.seats[sim.settlers.indexOf(s) % P.seats.length] : seat, on = P ? { seat: false, ground: true, face: P.fire } : sat;
       const mins = on.ground ? Math.min(45, Math.max(10, lessonParam(s, 'groundSit'))) : 45;
       S.push(go(st, 'walk to the fire'), work('sit', mins, on.ground ? 'sit on the ground and rest' : 'sit and rest', { ...on, each: 'restEach', fx: 'rest', outdoor: false, meters: [] }));
+      break;
+    }
+    case 'scrum': {
+      // the morning scrum (W3b-2, scrum.js): at the shore fire, sitting until it is over (an hour at most)
+      S.push(go(seat, 'walk to the fire for the scrum'), work('sit', 60, 'meet at the fire', { ...sat, start: 'scrumSit', until: 'scrumOver', outdoor: false, meters: [] }));
       break;
     }
     case 'idle': {

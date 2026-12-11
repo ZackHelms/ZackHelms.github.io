@@ -3404,18 +3404,21 @@ section('comfort', async () => {
     check('played: the leader asleep at 8 N with a tolerance the night is well past gets less energy than with it widened, and her sleep keeps how far past it she was, hour by hour', hot.act === 'sleep' && wide.act === 'sleep' && hot.e < wide.e - 3 && hot.sl.hot / hot.sl.hrs > 4 && hot.sl.hrs > 2 && hot.sl.hrs <= 3.01 && wide.sl.hot === 0 && hot.sl.cold === 0,
       JSON.stringify({ hot: hot.e, wide: wide.e, sums: hot.sl && [hot.sl.hot, hot.sl.hrs] }));
   }
-  // waking: the night's average remembered; a complaint in proportion to how far past it was
+  // waking: the night's average remembered; complained of if it cost them sleep (W3b-2, the CD's rule: "Each
+  // night this happens they complain on those mornings too"; W2 drew a chance of 10% a degree)
   {
     const o = S.createSim(5), s = o.settlers[2], L = o.settlers[0];
-    const wake = (who, deg, slot = 'leanto2', until = 'rested', side = 'hot') => {
+    const wake = (who, deg, slot = 'leanto2', until = 'rested', side = 'hot', lost) => {
       delete who.gripe; who.night = null;
-      who.sleep = { place: slot === 'pond' ? 'ground' : 'leanto', slot, start: o.t - 8 * HR, cold: side === 'cold' ? deg * 8 : 0, hot: side === 'hot' ? deg * 8 : 0, hrs: 8 };
+      who.sleep = { place: slot === 'pond' ? 'ground' : 'leanto', slot, start: o.t - 8 * HR, cold: side === 'cold' ? deg * 8 : 0, hot: side === 'hot' ? deg * 8 : 0, hrs: 8, lost: lost === undefined ? deg * 4 : lost };
+      if (lost === null) delete who.sleep.lost;
       S.FX.wake(o, who, { until });
       return who.gripe;
     };
-    const rate = (deg) => { let n = 0; for (let i = 0; i < 600; i++) { o.t += 61; if (wake(s, deg)) n++; } return n / 600; };
-    const r0 = rate(0), r3 = rate(3), r6 = rate(6), r20 = rate(20);
-    check('a complaint after a night past the tolerance: none within it, about 10% a degree past (3: ' + r3.toFixed(2) + ', 6: ' + r6.toFixed(2) + '), certain far past', r0 === 0 && Math.abs(r3 - 0.3) < 0.06 && Math.abs(r6 - 0.6) < 0.06 && r20 === 1, JSON.stringify({ r0, r3, r6, r20 }));
+    const rate = (deg, lost) => { let n = 0; for (let i = 0; i < 300; i++) { o.t += 61; if (wake(s, deg, 'leanto2', 'rested', 'hot', lost)) n++; } return n / 300; };
+    const r0 = rate(0, 0), r3 = rate(3, 5), r03 = rate(0.3, T.gripeLost * 0.9), r1 = rate(0.3, T.gripeLost), old = rate(0.3, null);
+    const g5 = wake(s, 3, 'leanto2', 'rested', 'hot', 5);
+    check('a complaint after a night past the tolerance that cost them sleep, every time (3 deg costing 5: ' + r3 + '); none within it, none for a night that cost under ' + T.gripeLost + ' (' + r03 + ', at it ' + r1 + '); a sleep from before W3b-2 with no cost counted, past it (' + old + '); the cost carried in the complaint', r0 === 0 && r3 === 1 && r03 === 0 && r1 === 1 && old === 1 && g5 && g5.lost === 5 && s.night.lost === 5, JSON.stringify({ r0, r3, r03, r1, old, g5 }));
     o.t += 61; const g = (() => { for (let i = 0; i < 50; i++) { o.t += 61; const q = wake(s, 9, 'pond', 'rested', 'cold'); if (q) return q; } })();
     const nap = wake(s, 30, 'leanto2', 'napped'), napNight = s.night;
     wake(s, 2.5, 'leanto', 'rested', 'hot');
@@ -3462,15 +3465,17 @@ section('comfort', async () => {
     s.night = { t: o.t - T.badNightHours * HR, cold: 0, hot: 3, side: 'hot', deg: 3 }; const later = S.moodTarget(o, s);
     check('the day after a night past the tolerance, mood aims ' + T.badNightMoodPerDeg + ' lower a degree (at most ' + T.badNightMoodMax + ') for ' + T.badNightHours + ' hours', Math.abs(base - three - 3 * T.badNightMoodPerDeg) < 1e-9 && Math.abs(base - far - T.badNightMoodMax) < 1e-9 && later === base, JSON.stringify({ base, three, far, later }));
   }
-  // a whole stretch: 20 days on a hot island (seed 5, 8 N): a hot night in the lean-tos complained of in the
-  // first days, then none once they are used to it (W3a: before acclimatizing, 9-10 a month)
+  // a whole stretch: 20 days on a hot island (seed 5, 8 N): hot nights in the lean-tos complained of, the first
+  // days' further past than the later ones once they are used to it (W3a; since W3b-2 every night that costs
+  // sleep is complained of, so the later ones are complained of too)
   {
     const o = S.createSim(5); S.runFor(o, 20 * 86400);
     const P = K.problemsOf(o, 20), fin = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite) && (!q.night || Number.isFinite(q.night.deg)));
     const g = o.gripes || [], sh = o.settlers.map((q) => K.toleranceOf(o, q).shift);
-    const gh = g.filter((x) => x.k === 'night');   // (W3b-1's wet nights are complained of whenever they come)
-    check('20 days on a hot island (8 N, July): a hot night in the lean-tos complained of and on the leader\'s list in the first days, none after day 5 once they are used to it (tolerances 2-3.3 degrees warmer), every number finite',
-      P.some((p) => p.side === 'hot' && p.at === 'leanto') && gh.length >= 1 && gh.every((x) => x.t < 5 * 86400) && sh.every((x) => x > 2 && x < 3.3) && fin, JSON.stringify({ P: P.map((p) => [p.label, p.n]), at: g.map((x) => +(x.t / 86400).toFixed(1)), sh }));
+    const gh = g.filter((x) => x.k === 'night' && x.side === 'hot'), early = gh.filter((x) => x.t < 6 * 86400), late = gh.filter((x) => x.t >= 10 * 86400);
+    const avg = (a) => a.reduce((t, x) => t + x.deg, 0) / Math.max(1, a.length);
+    check('20 days on a hot island (8 N, July): hot nights in the lean-tos complained of and on the leader\'s list, those of the first days further past (' + avg(early).toFixed(2) + ' deg) than those after day 10 (' + avg(late).toFixed(2) + ') once used to it (tolerances 2-3.3 degrees warmer), each costing them ' + T.gripeLost + ' or more, every number finite',
+      P.some((p) => p.side === 'hot' && p.at === 'leanto') && early.length >= 1 && (late.length === 0 || avg(late) < avg(early)) && gh.every((x) => x.lost >= T.gripeLost) && sh.every((x) => x > 2 && x < 3.3) && fin, JSON.stringify({ P: P.map((p) => [p.label, p.n]), at: g.map((x) => +(x.t / 86400).toFixed(1)), sh }));
   }
   // getting used to it (W3a): a settler's running mean is the island's daily means folded from the day they
   // landed (a founder day 0, a newcomer the day the boat beached, today while it has not), and the tolerance
@@ -3603,6 +3608,194 @@ section('comfort', async () => {
     const r2 = S.restore(old); S.runFor(r2, 12 * HR);
     const oldOk = Array.isArray(r2.gripes) && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
     check('saves: the complaints, the nights and the sleep\'s sums go with a save (' + sleeping + ' asleep when it was made) and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before plays on', sleeping > 0 && same && bad.every(Boolean) && oldOk, JSON.stringify({ sleeping, same, bad, oldOk }));
+  }
+});
+
+/* ---------------- the morning scrum, the guidebook and the votes (item 9a, W3b-2) ---------------- */
+section('scrum', async () => {
+  const S = await simAshore(), Q = await import('../src/scrum.js'), D = await import('../src/data.js'), BR = await import('../src/brain.js');
+  const T = D.TUNE, HR = 3600, DAY = 86400, G = 'shorecabins';
+  const hourOf = (o) => (o.t % DAY) / HR;
+  const lot = (o) => { o.food = [{ kind: 'meal', n: 999, exp: 1e12 }]; };
+  const gr = (o, k, side, at, lost = 5) => ({ k, side, at, deg: 2, lost, t: o.t });
+  // the leadership: the founders, and a newcomer whose trade none of them has (all four of the call's)
+  {
+    const o = S.createSim(5);
+    const f = Q.leadershipOf(o).map((q) => q.name).join(' ');
+    const more = { settlers: [...o.settlers, ...D.NEWCOMERS.map((n) => ({ id: n.id, founder: false, title: n.title })), { id: 99, founder: false, title: 'Hunter' }] };
+    const all = Q.leadershipOf(more).map((q) => q.id);
+    check('the leadership: the four founders (' + f + '), and every newcomer whose trade none of them has (Woodcutter, Forager, Carpenter, Mason), not one who shares a founder\'s', f === 'Ada Bram Kit Ines' && D.NEWCOMERS.every((n) => all.includes(n.id)) && !all.includes(99) && all.length === 8, JSON.stringify(all));
+  }
+  // a vote's weight: the sleep it cost (the CD: "The more sleep it costs them the more weight"), twice from needLost
+  {
+    const w = [0, 5, T.needLost - 0.01, T.needLost, 30].map(Q.voteWeight);
+    const up = [0, 1, 2, 4, 8, 12, 14.9, 15, 20, 40].map(Q.voteWeight).every((x, i, a) => !i || x > a[i - 1]);
+    check('a vote weighs 1 for a night that cost nothing, more the more sleep it cost (5: ' + w[1] + '), ' + T.needMult + ' times as much from ' + T.needLost + ' (a need, harming them: ' + w[3] + ')', w[0] === 1 && Math.abs(w[1] - (1 + 5 / T.voteLost)) < 1e-12 && Math.abs(w[3] - T.needMult * (1 + T.needLost / T.voteLost)) < 1e-12 && w[3] > w[2] * 1.5 && up, JSON.stringify(w));
+  }
+  // the guidebook: a complaint the cabins answer is a vote for them and puts them at the bottom of the board, once
+  {
+    const o = S.createSim(5), L = o.settlers[0], b = o.settlers[1], n0 = o.goals.length;
+    S.heardGripe(o, b, L, gr(o, 'night', 'hot', 'leanto', 5));
+    const hot = { goals: o.goals.includes(G), vents: Q.ideaWeight(o, G, 'vents'), for: Q.ideaWeight(o, G) };
+    S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'camp', 5));
+    const camp = o.ideas[G].votes.length;
+    S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'leanto', 5));
+    const placed = o.goals[o.goals.length - 1] === G && o.goals.length === n0 + 1 && o.ideas[G].placed === o.t;
+    S.heardGripe(o, o.settlers[3], L, gr(o, 'night', 'cold', 'leanto', 0));
+    const once = o.goals.filter((q) => q === G).length === 1, w2 = Q.ideaWeight(o, G);
+    o.goals = o.goals.filter((q) => q !== G); S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'leanto', 5));
+    const off = !o.goals.includes(G);
+    o.t += T.voteDays * DAY; const faded = Q.ideaWeight(o, G);
+    check('the guidebook: a hot night in the lean-tos votes for the cabins\' windows and vent only (' + hot.vents + ') and puts nothing on the board; rain on the ground at camp votes for nothing (the lean-tos answer it); rain in the lean-tos puts the cabins at the bottom of the board, once (a cold night adds ' + (w2 - 1.5).toFixed(1) + '); taken off, they stay off; votes older than ' + T.voteDays + ' days weigh nothing',
+      !hot.goals && hot.vents === 1.5 && hot.for === 0 && camp === 1 && placed && once && Math.abs(w2 - 2.5) < 1e-12 && off && faded === 0, JSON.stringify({ hot, camp, placed, once, w2, off, faded }));
+  }
+  // the board: up one unfinished goal a voteStep of weight, never past food, a build begun or phase 1's builds
+  {
+    const o = S.createSim(5); o.phase1 = { done: true, t: 0, day: 1 }; lot(o);
+    o.sites.push({ id: 900, type: 'latrine', goal: 'latrine', x: 0, z: 0, need: {}, have: {}, prog: 1, hours: 1, done: true });
+    const vote = (n) => { o.ideas[G] = { votes: [{ t: o.t, sid: 1, w: n * T.voteStep + 0.01, use: 'for' }], placed: 0, own: null, asked: null, design: null, rankedW: null }; };
+    const at = (n, from) => { o.goals = from.slice(); vote(n); const up = Q.rankIdea(o, G); return [up, o.goals.join(' ')]; };
+    const B = ['food3', 'pier', 'latrine', 'steps', 'showers', G];
+    const r1 = at(1, B), r2 = at(2, B), r5 = at(5, B);
+    const r0 = at(0, ['food3', G, 'pier', 'steps']);   // fading: back down to the bottom
+    o.food = []; const short = at(3, B);
+    // food under its target but not short: the food goal holds the cabins below it
+    o.food = [{ kind: 'meal', n: 1, exp: 1e12 }]; while (S.mealUnits(o) < S.foodTarget(o) * 0.8) o.food[0].n++;
+    const unfed = at(5, ['pier', 'food3', 'steps', G]);
+    lot(o); o.sites.push({ id: 901, type: 'steps', goal: 'steps', x: 0, z: 0, need: {}, have: {}, prog: 0.5, hours: 9, done: false });
+    const begun = at(5, B); o.sites.pop();
+    o.phase1 = null; const p1 = at(5, ['pier', 'leanto2', 'steps', G]);
+    check('the board: the cabins go up one unfinished goal for each ' + T.voteStep + ' of weight (1: ' + r1[1] + '; 2: ' + r2[1] + '), never up among finished goals for nothing (5: ' + r5[1] + '), back down as the votes fade (' + r0[1] + '); not up while food is short (' + short[1] + '), never past a food goal (' + unfed[1] + '), a build begun (' + begun[1] + ') or, before phase 1 is done, its builds (' + p1[1] + ')',
+      r1[0] === 1 && r1[1] === 'food3 pier latrine steps ' + G + ' showers' && r2[0] === 2 && r2[1] === 'food3 pier latrine ' + G + ' steps showers' && r5[0] === 3 && r5[1] === 'food3 ' + G + ' pier latrine steps showers' && r0[0] === -2 && r0[1] === 'food3 pier steps ' + G
+      && short[0] === 0 && short[1] === B.join(' ') && unfed[1] === 'pier food3 ' + G + ' steps' && begun[1] === 'food3 pier latrine steps ' + G + ' showers' && p1[1] === 'pier leanto2 ' + G + ' steps', JSON.stringify({ r1, r2, r5, r0, short, unfed, begun, p1 }));
+  }
+  // the scrum itself: the complaints kept are said, the cabins weighed and moved, the architect asked
+  {
+    const o = S.createSim(5); o.phase1 = null; lot(o);
+    const [L, b, k, a] = o.settlers;
+    b.gripe = gr(o, 'wet', 'wet', 'leanto', 5); a.gripe = gr(o, 'night', 'hot', 'leanto', 5); k.gripe = gr(o, 'night', 'cold', 'leanto', 5);
+    const g0 = o.gripes.length;
+    Q.holdScrum(o, [0, 1, 3]);
+    const told = !b.gripe && !a.gripe && !!k.gripe && o.gripes.length === g0 + 2 && o.events.filter((e) => /told Ada at the morning scrum/.test(e.text)).length === 2;
+    const I = o.ideas[G], asked = I && I.asked === o.t && I.design && I.design.walls && I.design.beds && I.design.vents === true;
+    const met = [L, b, a].every((q) => q.met === S.dayOf(o)) && k.met == null;
+    // the design adjusted at a later scrum by a hot night since (the CD: "adding windows to a cabin")
+    const o2 = S.createSim(5); lot(o2); S.heardGripe(o2, o2.settlers[1], o2.settlers[0], gr(o2, 'wet', 'wet', 'leanto', 5));
+    o2.settlers[3].x = 9999; Q.meetTrade(o2, o2.settlers[0]); const far = o2.ideas[G].asked;
+    Q.holdScrum(o2, [0, 3]); const plain = o2.ideas[G].design && o2.ideas[G].design.vents === false;
+    S.heardGripe(o2, o2.settlers[2], o2.settlers[0], gr(o2, 'night', 'hot', 'leanto', 5));
+    Q.holdScrum(o2, [0, 1]); const without = o2.ideas[G].design.vents;
+    Q.holdScrum(o2, [0, 3]); const adjusted = o2.ideas[G].design.vents;
+    // held with those who sat in it, not those sitting at the end (one away for a pee came back, or not)
+    const o3 = S.createSim(5); for (const q of o3.settlers) q.act = 'idle';
+    o3.scrum = { day: S.dayOf(o3), t: o3.t - HR, who: [0, 1, 3], sat: [0, 1], start: o3.t - (T.scrumMins + 1) * 60, leadAt: o3.t - HR, done: false };
+    Q.scrumTick(o3); const heldSat = o3.scrum.done && JSON.stringify(o3.scrum.held) === '[0,1]';
+    // moved only when its weight has changed: a place the CD gave it by hand is kept
+    const o4 = S.createSim(5); o4.phase1 = { done: true, t: 0, day: 1 }; lot(o4); o4.goals = ['food3', 'pier', 'steps', 'showers'];
+    for (let i = 0; i < 3; i++) S.heardGripe(o4, o4.settlers[1 + i % 2], o4.settlers[0], gr(o4, 'wet', 'wet', 'leanto', 5));
+    Q.holdScrum(o4, [0, 1]); o4.goals = o4.goals.filter((g) => g !== G); o4.goals.splice(1, 0, G); Q.holdScrum(o4, [0, 1]);
+    const kept = o4.goals.indexOf(G) === 1;
+    check('the scrum: each there says the complaint they kept (2 told, the one away keeps it), the cabins go on the board, the architect is asked and designs walls and beds, with windows and a ridge vent after hot nights; a later hot night adds them at a scrum the architect sits in, not at one without; held with those who sat in it; a place the CD gave the cabins kept until the votes change',
+      told && asked && met && far === null && plain && without === false && adjusted === true && heldSat && kept, JSON.stringify({ told, asked, met, far, plain, without, adjusted, heldSat, kept, design: I && I.design }));
+  }
+  // "Talk when they next meet": the architect asked when near the leader, awake, the cabins on the board
+  {
+    const o = S.createSim(5), L = o.settlers[0], a = o.settlers[3];
+    S.heardGripe(o, o.settlers[1], L, gr(o, 'wet', 'wet', 'leanto', 5));
+    a.x = L.x + 50; a.z = L.z; S.social(o); const far = o.ideas[G].asked;
+    a.x = L.x + 2; a.act = 'sleep'; S.social(o); const asleep = o.ideas[G].asked;
+    a.act = 'idle'; S.social(o); const near = o.ideas[G].asked;
+    const said = o.bubbles.some((x) => x.sid === a.id && /draw them up/.test(x.text));
+    check('the architect asked when the leader next meets them (within ' + T.wishR + ' m, both awake): not far off, not asleep, then yes, and answers', far === null && asleep === null && near === o.t && said, JSON.stringify({ far, asleep, near, said }));
+  }
+  // better beds: the guidebook's own reason, once the camp is settled, without waiting for complaints
+  {
+    const o = S.createSim(5); lot(o);
+    Q.holdScrum(o, [0, 1]); const before = o.goals.includes(G);
+    o.phase1 = { done: true, t: o.t, day: 1 }; Q.holdScrum(o, [0, 1]);
+    const I = o.ideas[G], own = I && I.own === o.t && o.goals.includes(G) && Q.ideaWeight(o, G) === T.ownVote;
+    const said = o.bubbles.some((x) => x.sid === 0 && /Beds in walls sleep better/.test(x.text));
+    check('better beds (the CD): the leader puts the cabins on the board from the guidebook once the camp is settled (phase 1 done, food at its target), worth ' + T.ownVote + ', not before', !before && own && said, JSON.stringify({ before, I }));
+  }
+  // calling it: from scrumFrom, the leader awake at the shore fire; the leadership who slept there; none after scrumEnd
+  {
+    const o = S.createSim(5), L = o.settlers[0], fire = o.lay.fire;
+    const to = (h) => { o.t = Math.floor(o.t / DAY) * DAY + DAY + h * HR; };
+    for (const q of o.settlers) { q.x = fire.x + 3; q.z = fire.z; q.act = 'idle'; }
+    o.settlers[2].x = fire.x + T.scrumR + 30;
+    to(T.scrumFrom - 0.2); Q.scrumTick(o); const early = o.scrum;
+    to(T.scrumFrom + 0.1); L.act = 'sleep'; Q.scrumTick(o); const asleep = o.scrum;
+    L.act = 'idle'; o.settlers[1].act = 'sleep'; Q.scrumTick(o); const S1 = o.scrum && { ...o.scrum, who: o.scrum.who.slice() };
+    const callOk = S1 && S1.day === S.dayOf(o) && S1.who.join() === '0,1,3' && !S1.done;
+    const fed = Q.scrumFor(o, o.settlers[3]); o.settlers[3].ateAt = o.t - 0.2 * HR; const ate = Q.scrumFor(o, o.settlers[3]);
+    const away = Q.scrumFor(o, o.settlers[2]);
+    to(T.scrumEnd + 0.1); o.scrum = null; Q.scrumTick(o); const late = o.scrum;
+    check('the scrum is called from ' + T.scrumFrom + ':00 with the leader awake at the shore fire (not before, not while asleep), for the leadership who slept at the shore, asleep or not (' + (S1 && S1.who) + '), each coming once they have eaten; one away is not called; none after ' + T.scrumEnd,
+      early === null && asleep === null && callOk && !fed && ate && !away && late && late.done && late.who.length === 0, JSON.stringify({ early, asleep, S1, fed, ate, away, late }));
+  }
+  // played: mornings on seed 5 (days 2-11): held most days, at the fire, after breakfast, for 15 minutes
+  {
+    const o = S.createSim(5); let held = 0, sat = 0, early = 0, scrumAte = 0, len = [], days = 0, prevDay = 0;
+    while (S.dayOf(o) < 12) {
+      S.step(o);
+      const h = hourOf(o), d = S.dayOf(o);
+      for (const q of o.settlers) if (q.task && q.task.kind === 'scrum' && q.act === 'sit' && !(q.ateAt >= o.t - (h - 4) * HR) && h < T.scrumLatest) early++;
+      const C = o.scrum;
+      if (C && C.done && C.held && C.day === d && prevDay !== d && d >= 2) { prevDay = d; held++; sat += C.held.length; len.push((o.t - C.start) / 60); }
+    }
+    const meanSat = sat / Math.max(1, held), lenOk = len.every((m) => Math.abs(m - T.scrumMins) <= 1);
+    const L = o.settlers[0], ok = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
+    check('played, seed 5 days 2-11: a scrum held on ' + held + ' of 10 mornings with ' + meanSat.toFixed(1) + ' of the 4 there on average, each ' + T.scrumMins + ' minutes, nobody sitting in it before breakfast, every number finite',
+      held >= 8 && meanSat >= 2.5 && lenOk && early === 0 && ok, JSON.stringify({ held, meanSat, len, early }));
+  }
+  // the scrum before a job of their own that a need cut short, not before the CD's orders
+  {
+    const o = S.createSim(5), q = o.settlers[1];
+    o.scrum = { day: S.dayOf(o), t: o.t, who: [1], sat: [], start: null, leadAt: null, done: false };
+    q.ateAt = o.t; q.m.hunger = 90; q.m.thirst = 90; q.m.bladder = 90; q.m.bowel = 90; q.m.energy = 90; q.m.clean = 90; q.m.mood = 80;
+    const job = BR.makeTask(o, q, 'gather'); job.i = 0; q.plan = [job]; BR.think(o, q); const mine = q.task.kind;
+    q.plan = [{ id: 1, kind: 'gather', owner: 'player' }]; BR.think(o, q); const player = q.task.kind;
+    // not with the buckets still in hand from a job a need cut short (it would drop them: soak, seed 1)
+    const hold = BR.makeTask(o, q, 'gather'); q.plan = [hold]; q.carry = { buckets: [1] }; BR.think(o, q); const carrying = q.task.kind; q.carry = null;
+    const T1 = BR.makeTask(o, q, 'scrum'), st = T1.steps[1];
+    check('the scrum before a job of their own that a need cut short (' + mine + '), not before the CD\'s order (' + player + ') or with a load still in hand (' + carrying + '); its task sits at the fire until the scrum is over', mine === 'scrum' && player !== 'scrum' && carrying !== 'scrum' && T1.steps[0].do === 'go' && st.act === 'sit' && st.until === 'scrumOver' && st.start === 'scrumSit', JSON.stringify({ mine, player, st }));
+  }
+  // what the board and the problems say
+  {
+    const o = S.createSim(5), L = o.settlers[0];
+    S.heardGripe(o, o.settlers[1], L, gr(o, 'wet', 'wet', 'leanto', 5)); S.heardGripe(o, o.settlers[2], L, gr(o, 'wet', 'wet', 'leanto', 15));
+    const before = Q.ideaStatus(o, G);
+    S.heardGripe(o, o.settlers[2], L, gr(o, 'night', 'hot', 'leanto', 5)); o.settlers[3].x = L.x + 1; o.settlers[3].z = L.z; o.settlers[3].act = 'idle'; Q.meetTrade(o, L);
+    const after = Q.ideaStatus(o, G);
+    const f = [Q.ideaFor('wet|wet|leanto'), Q.ideaFor('night|hot|leanto'), Q.ideaFor('wet|wet|camp')];
+    check('the board says the cabins\' votes and weight and who designs them ("' + before + '"; "' + after + '"); a problem names what it votes for', before === '2 votes, weighing ' + (1.5 + 5).toFixed(1) + ' · to ask Ines' && after === '2 votes, weighing 6.5 · designed by Ines, windows and a ridge vent' && f[0].use === 'for' && f[1].use === 'vents' && f[2] === null, JSON.stringify({ before, after, f }));
+  }
+  // saves: the ideas and the scrum go with a save and play on the same; bad ones refused; a save from before plays on
+  {
+    const o = S.createSim(5); S.runFor(o, 2 * DAY + 7.5 * HR);
+    S.heardGripe(o, o.settlers[1], o.settlers[0], gr(o, 'wet', 'wet', 'leanto', 5));
+    const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, 6 * HR); S.runFor(r, 6 * HR);
+    const same = S.simHash(o) === S.simHash(r) && !!o.scrum;
+    const snap = () => JSON.parse(JSON.stringify(S.snapshot(o)));
+    const refused = (f) => { const x = snap(); f(x); try { S.validateSnap(x); return false; } catch { return true; } };
+    const bad = [
+      refused((x) => { x.ideas = { attic: { votes: [] } }; }),
+      refused((x) => { x.ideas[G].votes.push({ t: 0, sid: 1, w: -1, use: 'for' }); }),
+      refused((x) => { x.ideas[G].votes.push({ t: 0, sid: 1, w: 1, use: 'maybe' }); }),
+      refused((x) => { x.ideas[G].design = { walls: true, beds: 'yes', vents: false }; }),
+      refused((x) => { x.ideas[G].asked = 'soon'; }),
+      refused((x) => { x.scrum = { day: 2, t: 0, who: [1.5], sat: [], start: null, done: false }; }),
+      refused((x) => { x.scrum = { day: 2, t: 0, who: [], sat: [], start: null, done: 'no' }; }),
+      refused((x) => { x.settlers[1].met = 'today'; }),
+      refused((x) => { x.gripes.push({ t: 0, sid: 1, k: 'wet', side: 'wet', at: 'leanto', deg: 1, lost: -2 }); }),
+      refused((x) => { x.settlers[1].sleep = { place: 'leanto', lost: NaN }; }),
+      refused((x) => { x.settlers[1].night = { t: 0, cold: 0, hot: 0, deg: 0, side: null, lost: -1 }; }),
+    ];
+    const old = snap(); delete old.ideas; delete old.scrum; for (const q of old.settlers) { delete q.met; if (q.sleep) delete q.sleep.lost; }
+    const r2 = S.restore(old); S.runFor(r2, DAY);
+    const oldOk = r2.ideas && typeof r2.ideas === 'object' && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite)) && !!r2.scrum;
+    check('saves: the ideas, the votes and the scrum go with a save and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before plays on and calls its scrum', same && bad.every(Boolean) && oldOk, JSON.stringify({ same, bad, oldOk }));
   }
 });
 
