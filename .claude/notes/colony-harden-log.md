@@ -32,6 +32,21 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   day. The largest kinds: `deliver/pick` 14-64, `fish/fish-deck` 23-40, `build/mine`, `gather/mine`,
   `build/till`, `chop/buck`. Trace each with a failure tracer (run 1's scratch `failwhy.mjs` prints
   the step, its tool and who held it). (interest: medium; cost: a session)
+- **Done 2026-12-11 (step E2), the next item kept for its history:** a paused task whose tool another settler
+  holds or is out with now gives way when it would resume (`brain.js jobTask`, a `giveway` message: 18-31 a
+  game), and a path job is planned only with a free tool (`pathWork`, `toolFree`). Tool-held failures are
+  gone from seeds 1-6 by day 70; failed tasks 24-85 a game (115-262 on 845584c). Not measured: whether
+  claiming the tool from the plan would do better.
+- **Done 2026-12-11 (step E2), a check that counted too little:** `drive-colony-sim.cjs`'s "every standing
+  tree is a plant" counted only the base plants, so a standing tree with limbs cut off (drawn as its extra
+  plant grown without them, tag `kind:v:cK`) read as missing (4,635 of 4,636) once E2's faster start had one
+  at the moment of the check. The row now counts those too and reports them as `cut`.
+- **Bugs: two deliveries race for the last pieces in the stack** (found by step E2's soaks, 2026-12-11).
+  `deliver/pick` is now the largest failure (20-52 a game, seeds 1-6; 7-23 before, with less building): two
+  settlers plan a delivery to the same site from what the stack holds, and the second finds it taken at the
+  stack (`FX.takeStock` returns false). Count what is on its way in the plan (`deliver`'s `est`), or let the
+  second take what is left for another wanted thing. (interest: medium, the largest failure left; cost: an
+  hour)
 - **Bugs: a paused task claims no tool** (found by `/colony-testbed` 8c-i½'s soak, 2026-12-09). `brain.js
   claimed()` reads only the task in hand, so while a chop, path or fishing task waits in its settler's plan
   (a meal, a night, a load set down) another settler takes its axe, tiller or spear, and the task fails

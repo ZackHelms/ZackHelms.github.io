@@ -398,7 +398,9 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     G.sim.t = Math.floor(G.sim.t / 86400) * 86400 + 12 * 3600;
     const draw = (v) => { Object.assign(k, { fly: null }, v); return R.frame(sim, G.rigs, () => [], 1, { colors: G.colors, selected: null, skins: [] }); };
     const def = draw({ tx: isl.camp.x, tz: isl.camp.z, dist: 70, pitch: 0.6 });
-    const ids = (key) => F.plants[key].filter(Boolean).map((p) => p.id), count = (key) => ids(key).reduce((n, id) => n + (F.inst[id] || []).length, 0);
+    const ids = (key) => F.plants[key].filter(Boolean).map((p) => p.id), count = (key) => ids(key).reduce((n, id) => n + (F.inst[id] || []).length, 0) + cutCount(key);
+    // a standing tree with limbs cut off is drawn as its plant grown without them (an extra plant, tag kind:v:cK)
+    const cutCount = (key) => [...F.extra.values()].filter((e) => e.id != null && e.tag.startsWith(key + ':') && /:c\d+$/.test(e.tag)).reduce((n, e) => n + (F.inst[e.id] || []).length, 0);
     const standing = isl.trees.filter((t) => !sim.world.felled[t.id]).length;
     const rocksLeft = isl.rocks.filter((r) => (sim.world.rocks[r.id] ?? r.n) > 0).length, stumps = isl.trees.length - standing;
     const far = draw({ dist: 400, pitch: 0.7 });
@@ -455,7 +457,7 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     c2.getContext('2d').drawImage(cv, cv.width * 0.35, cv.height * 0.35, cv.width * 0.3, cv.height * 0.3, 0, 0, 48, 48);
     const px = c2.getContext('2d').getImageData(0, 0, 48, 48).data; let m = 0, m2 = 0; for (let i = 0; i < px.length; i += 4) { const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; m += l; m2 += l * l; }
     m /= px.length / 4; const sandStd = Math.sqrt(Math.max(0, m2 / (px.length / 4) - m * m));
-    return { trees: count('oak') + count('pine') + count('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, ledges: isl.ledges.length, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
+    return { trees: count('oak') + count('pine') + count('palm'), cut: cutCount('oak') + cutCount('pine') + cutCount('palm'), standing, bushes: count('currant'), bushTotal: isl.bushes.length, boxes: def.staticBoxes, rocksLeft, stumps, ledges: isl.ledges.length, mat: def.mat, hutHalf, hutFull, sandStd: +sandStd.toFixed(2), sandAt: [sx, sz],
       defLod: def.flora.instances, farLod: far.flora.instances, bare, half, patchFull: [patchFull.filter(Boolean).length, patchFull.length], patchBare, patchBad, patchKinds: P.map((p) => p.kind + ':' + p.plants.length), blades: close.flora.grassBlades, cells: cells.length, onSite, notGrass, farGrass, sites: sim.sites.length, pathRow };
   });
   { const r = plants.pathRow;
@@ -463,7 +465,7 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
       r.tris0 === 0 && r.ribbon > 0 && r.parts === r.want && r.cellsOn === 0 && r.bushBefore && !r.bushAfter, JSON.stringify(r), true); }
   check('once grown, every standing tree and every bush is a plant, and no static boxes are left: the rocks, stumps and rock ledges are zmh-materials meshes',
     plants.trees === plants.standing && plants.bushes === plants.bushTotal && plants.boxes === 0 && plants.mat && plants.mat.rocks === plants.rocksLeft && plants.mat.stumps === plants.stumps && plants.ledges > 0 && plants.mat.ledges === plants.ledges && plants.mat.ledgesUp === plants.ledges && plants.mat.failed.length === 0,
-    JSON.stringify({ trees: plants.trees, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, ledges: plants.ledges, mat: plants.mat }), true);
+    JSON.stringify({ trees: plants.trees, cut: plants.cut, standing: plants.standing, bushes: plants.bushes, boxes: plants.boxes, rocksLeft: plants.rocksLeft, stumps: plants.stumps, ledges: plants.ledges, mat: plants.mat }), true);
   check('a building goes up part by part: a lean-to half built draws some of its parts, built all of them',
     plants.hutHalf >= 8 && plants.hutFull > plants.hutHalf * 1.3, JSON.stringify({ half: plants.hutHalf, full: plants.hutFull }), true);
   // the steps up the scarp (steps.js) at half and at full progress: a hewn basalt mesh a tread laid so

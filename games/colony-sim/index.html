@@ -90,7 +90,7 @@ ul.chron li { margin: 2px 0; }
 ul.chron li.nudge { font-style: italic; }</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-11 03:56 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-11 15:03 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -127,7 +127,7 @@ ul.chron li.nudge { font-style: italic; }</style>
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, rankIdea, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, foodShort, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, lessonParam, learnChance, learnEvent, needOf, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, seatOf, pondSwim, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, rankIdea, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, foodShort, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -5327,8 +5327,10 @@ TUNE = {
   // per game hour
   energyWork: 3.6, energyLight: 2.6, energyIdle: 1.7,
   hungerAwake: 3.6, hungerSleep: 1.4,
-  bladderAwake: 6.2, bladderSleep: 1.6,
-  bowelAwake: 3.3, bowelSleep: 1.2,
+  // (bladder and bowel slowed for step E2, 2026-12-11: a settler now goes between jobs, at about 60-70%, not at
+  // the line, and the CD's two pees and one poo a day are kept by the rate; were 6.2/1.6 and 3.3/1.2)
+  bladderAwake: 4.1, bladderSleep: 1.05,
+  bowelAwake: 2.0, bowelSleep: 0.72,
   cleanAwake: 0.32, cleanDirty: 0.62, cleanSleep: 0.15,
   moodRate: 3,
   healIdle: 0.8, healSleep: 1.6, healWork: 0.25,
@@ -5426,6 +5428,12 @@ TUNE = {
   // hours after the leader sat with whoever is, and lasts scrumMins minutes. Assumed, not decided: every number
   gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14, voteStep: 3, ownVote: 1, scrumFoodHold: 0.6,
   scrumFrom: 6, scrumLatest: 8.5, scrumEnd: 10.5, scrumR: 120, scrumWait: 0.5, scrumMins: 15,
+  // the utility AI (utility.js; ADR 0002, step E2): the job's flat duty score; idling's; how much a game hour
+  // of walking takes off a score; a gain of gainUnit points is a full answer to a need; the schedule's
+  // multipliers (a mealtime, another settler eating at the fire, the night and the day for sleep) and the
+  // least a critical need's schedule can be; the noise (+/-) and the pick among the top pickTop within
+  // pickNear of the best; the lines where mood and health want a rest. Assumed, not decided: every number
+  u: { duty: 0.15, idle: 0.02, travel: 0.03, gainUnit: 25, mealtime: 3, company: 1.3, night: 4, day: 0.25, critFloor: 0.25, noise: 0.02, pickTop: 3, pickNear: 0.8, restMood: 32, restHealth: 35 },
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -6475,10 +6483,197 @@ pathJobs = function pathJobs(sim, x, s) {
 }
 
 }
+/* ===== utility.js ===== */
+{
+// utility.js — how a settler decides what to do next: the utility AI of the CD's design (ADR 0002, step
+// E2; `.claude/colony-sim-2-design.md` §§ 5.4 and 6). Colony Sim's own simulation, not a zmhstudio block.
+//
+// Each need turns its meter into an URGENCY through a curve (the design's default shape, moved by the
+// lesson that covers the need). Each action ADVERTISES what it gives (the meters it fills, and where it
+// is done). A decision, made when an action ends, SCORES every action:
+//
+//   score = sum over needs of urgency(need) x gain(action, need)
+//           x confidence x traits x schedule  -  travel  -  risk  +  seeded noise
+//
+// and picks among the top few, weighted by score. The settler's job (the leader's assignment, or what is
+// on their plan) is one more action with a flat duty score. Only a CRITICAL need (past the line its
+// lesson sets) interrupts what a settler is doing (brain.js checkInterrupts); any other need waits for the
+// next decision. The CD's four answers (2026-12-11): the design's curve with the lesson moving its knee;
+// critical below the lesson's line; work a scored option; mealtimes and bedtime schedule modifiers.
+
+
+
+
+
+const HOUR = 3600;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// The design's default urgency curve (§ 5.4), on a meter where 100 is fully met: near 0 from 100 to 70,
+// rising gradually from 70 to 30, steeply from 30 to 10, and overriding (past 1) below 10.
+CURVE = [[100, 0], [70, 0.05], [30, 0.3], [10, 1], [0, 1.5]];
+// The needs a decision weighs. `lesson`: the lesson whose number is the need's line (lessonParam); `line`:
+// a fixed line where no lesson covers it. A `critical` need past its line interrupts work (the CD, 2026-12-
+// 11: "below the lesson's line"); the others never do (cleanliness, mood and health never end in a
+// collapse: § Meters). Assumed, not decided: the mood and health lines (where the old rules rested).
+NEEDS = {
+  hunger: { label: 'hunger', lesson: 'skipMeal', critical: true },
+  thirst: { label: 'thirst', lesson: 'thirst', critical: true },
+  energy: { label: 'energy', lesson: 'overwork', critical: true },
+  bladder: { label: 'bladder', line: () => TUNE.peeAt, critical: true },
+  bowel: { label: 'bowel', line: () => TUNE.pooAt, critical: true },
+  clean: { label: 'cleanliness', lesson: 'hygiene' },
+  mood: { label: 'mood', line: () => TUNE.u.restMood },
+  health: { label: 'health', line: () => TUNE.u.restHealth },
+};
+lineOf = (s, k) => (NEEDS[k].lesson ? lessonParam(s, NEEDS[k].lesson) : NEEDS[k].line());
+
+// The need's urgency at meter value v, for a settler whose line for it is c. The lesson moves the curve's
+// knee (the CD's answer, 2026-12-11): the meter from c to 100 is laid over the default curve's 10 to 100,
+// and 0 to c over its 0 to 10, so the curve keeps its shape and turns overriding exactly at the line. With
+// c at 10 it is the design's curve unchanged.
+urgency = function urgency(v, c) {
+  const x = v >= c ? 10 + (v - c) * 90 / Math.max(1e-6, 100 - c) : c > 0 ? v * 10 / c : 0;
+  for (let i = 1; i < CURVE.length; i++) {
+    const [x0, u0] = CURVE[i - 1], [x1, u1] = CURVE[i];
+    if (x >= x1) return u0 + (u1 - u0) * (x0 - x) / (x0 - x1);
+  }
+  return CURVE[CURVE.length - 1][1];
+}
+// A gain counts in quarter-meters: 25 points of a need is a full answer to it (assumed, not decided), so a
+// meal (36) answers hunger whatever the meter reads and a cup of water at 90% answers little.
+gainOf = (pts) => Math.max(0, Math.min(1, pts / TUNE.u.gainUnit));
+
+// What makes a need critical now: its meter past its line (thirst only with water to be had), or, for
+// sleep, the hour past the bedtime the "Bed at a sane hour" lesson sets (or before 04:30), which is that
+// lesson's line. A need put off with Later is not critical while the Later runs, except a meter past its
+// line. Returns [{ need, kind, lesson, why }], the most pressing first.
+const ACT = { hunger: 'eat', thirst: 'drink', energy: 'sleep', bladder: 'pee', bowel: 'poo' };
+// With o.later false a Later is not looked at (a refusal is judged on the need itself: brain.js learnedNeed).
+criticalNeeds = function criticalNeeds(sim, s, o = {}) {
+  const out = [], m = s.m, h = hourOf(sim), delayed = (k) => o.later !== false && s.delay && s.delay[k] > sim.t;
+  for (const k of ['bladder', 'bowel', 'energy', 'hunger', 'thirst']) {
+    if (m[k] >= lineOf(s, k)) continue;
+    if (k === 'thirst' && !waterFor(sim, s)) continue;
+    out.push({ need: k, kind: ACT[k], lesson: NEEDS[k].lesson || null, why: k });
+  }
+  if ((h >= lessonParam(s, 'lateNight') || h < 4.5) && !delayed('sleep') && !out.some((c) => c.kind === 'sleep')) out.push({ need: 'energy', kind: 'sleep', lesson: 'lateNight', why: 'bedtime' });
+  return out;
+}
+
+// What each personal action gives (in meter points) and where it is done, for this settler now: the same
+// choices makeTask makes, so the advertisement is what the task will do. An action with nothing to offer
+// (no water to be had, no food anywhere) is not advertised.
+advertise = function advertise(sim, s) {
+  const m = s.m, lay = sim.lay, fire = lay.fire, out = [];
+  const ad = (kind, gains, at, extra = {}) => out.push({ kind, gains, at, ...extra });
+  const bath = bathroomSpot(sim, s);
+  ad('pee', { bladder: 100 - m.bladder }, bath || s);
+  ad('poo', { bowel: 100 - m.bowel }, bath || s);
+  // sleep: up to what the place allows (a nap by day: two hours or to 70%)
+  const sp = sleepSpot(sim, s), h = hourOf(sim), cap = (TUNE.sleep[sp.place === 'bed' ? 'bed' : sp.place === 'leanto' ? 'leanto' : 'ground'] || [0, 72])[1];
+  const nap = h >= TUNE.latestWake && h < 18;
+  ad('sleep', { energy: Math.max(0, (nap ? Math.min(70, cap) : cap) - m.energy), health: nap ? 2 : 10 }, sp.at, { nap });
+  // eat: what they carry, a packed lunch, the camp's store at the fire, or a bush
+  const far = dist(s, fire) >= 60, ready = foodCount(sim, 'meal') + foodCount(sim, 'dried') + foodCount(sim, 'fish') + foodCount(sim, 'berries') / 4;
+  if (s.carry && s.carry.food && s.carry.item !== 'meat' && far && !(s.packed > 0)) ad('eat', { hunger: (s.carry.item === 'fish' ? TUNE.rawFish : 4 * TUNE.berry) }, s, { src: 'carry' });
+  else if (s.packed > 0 && far) ad('eat', { hunger: TUNE.meal }, s, { src: 'packed' });
+  else if ((ready >= 0.25 || foodCount(sim, 'meat') > 0) && dist(s, fire) < 150) ad('eat', { hunger: TUNE.meal, mood: 2 }, seatOf(sim, s), { src: 'fire' });
+  else { const b = nearestBush(sim, s); if (b) ad('eat', { hunger: 4 * TUNE.berry }, b, { src: 'bush' }); }
+  // drink: the cask or the pond's bank (waterFor)
+  const w = waterFor(sim, s);
+  if (w === 'cask') ad('drink', { thirst: Math.min(100 - m.thirst, (sim.water || 0) / TUNE.litrePerThirst) }, caskAt(sim));
+  else if (w === 'pond') { const E = pondEdge(sim, s); if (E) ad('drink', { thirst: 100 - m.thirst }, E.edge); }
+  // a wash: a shower where the stalls are worth the walk, else the sea (to 70% at most)
+  const sh = showerPlan(sim, s);
+  ad('bathe', sh ? { clean: 100 - m.clean, mood: 6 } : { clean: Math.max(0, 70 - m.clean), mood: 3 }, sh ? lay.showers : lay.bath);
+  // rest by the fire: a little mood, a little energy (to 85%), and time to heal
+  const P = nearCamp(sim, s);
+  ad('rest', { mood: 8, energy: Math.max(0, Math.min(85, m.energy + 2.25) - m.energy), health: 4 }, P ? P.fire : fire);
+  return out;
+}
+
+// The schedule modifier (the CD's answer, 2026-12-11): mealtimes, and another settler already eating at
+// the fire, make eating at the fire likelier; the hour before bedtime makes sleep likelier, and the day
+// makes it less likely (a nap only when worn out); washing is a daytime thing (assumed, not decided, as
+// the old rule had it). Assumed, not decided: every number (TUNE.u).
+scheduleOf = function scheduleOf(sim, s, a) {
+  const h = hourOf(sim), U = TUNE.u;
+  if (a.kind === 'eat') {
+    let k = isMealtime(h) ? U.mealtime : 1;
+    if (a.src === 'fire' && sim.settlers.some((o) => o !== s && o.act === 'eat' && dist(o, sim.lay.fire) < 15)) k *= U.company;
+    return k;
+  }
+  if (a.kind === 'sleep') {
+    const bed = lessonParam(s, 'lateNight');
+    if (h >= bed || h < 4.5) return U.night;
+    if (h >= bed - 1) return 1 + (U.night - 1) * (h - (bed - 1));
+    return U.day;
+  }
+  if (a.kind === 'bathe') return h > 6.5 && h < 20 ? 1 : 0;
+  return 1;
+}
+// Trait modifiers come with traits as data (step E5); confidence and risk with beliefs (step E4). Until
+// then each is neutral, and the inspector says so.
+const traitOf = () => 1, confidenceOf = () => 1, riskOf = () => 0;
+// The cost of the walk: U.travel a game hour of walking (WALK metres a game second).
+travelOf = (s, at) => (at ? TUNE.u.travel * dist(s, at) / WALK / HOUR : 0);
+
+// Score every option for settler s now. `crit`: the critical needs (criticalNeeds), whose urgency is held
+// at 1 at least (a bedtime past makes sleep overriding whatever the energy meter reads). Options: the
+// advertised actions, the job (when `job` is given: its label), and idling. Returns them highest first,
+// each { kind, score, label, why: [[need, urgency, gain]], parts: { sched, travel, noise } }.
+scoreOptions = function scoreOptions(sim, s, o = {}) {
+  const crit = o.crit || criticalNeeds(sim, s, o), U = TUNE.u, delayed = (k) => o.later !== false && s.delay && s.delay[k] > sim.t;
+  const critKinds = new Set(crit.map((c) => c.kind)), critNeed = new Set(crit.map((c) => c.need));
+  const R = o.noise === false ? null : rnd(sim, 'decide/' + s.id), noise = () => (R ? (R.next() - 0.5) * 2 * U.noise : 0);
+  const res = [];
+  for (const a of advertise(sim, s)) {
+    if (delayed(a.kind) && !critKinds.has(a.kind)) continue;
+    let sum = 0; const why = [];
+    for (const k in a.gains) {
+      // the action that answers a critical need answers it in full (a bedtime's sleep, whatever the meter)
+      const cr = critNeed.has(k) && critKinds.has(a.kind) && ACT[k] === a.kind;
+      if (!NEEDS[k] || (a.gains[k] <= 0 && !cr)) continue;
+      const u = cr ? Math.max(1, urgency(s.m[k], lineOf(s, k))) : urgency(s.m[k], lineOf(s, k));
+      const g = cr ? 1 : gainOf(a.gains[k]); if (u * g < 1e-4) continue;
+      sum += u * g; why.push([k, u, g]);
+    }
+    const sched = critKinds.has(a.kind) ? Math.max(scheduleOf(sim, s, a), U.critFloor) : scheduleOf(sim, s, a);
+    const travel = travelOf(s, a.at), n = noise();
+    const score = sum * confidenceOf(sim, s, a) * traitOf(sim, s, a) * sched - travel - riskOf(sim, s, a) + n;
+    res.push({ kind: a.kind, score, why, parts: { sched, travel, noise: n }, nap: a.nap, src: a.src });
+  }
+  if (o.job) { const n = noise(); res.push({ kind: 'job', score: U.duty + n, label: o.job, why: [], parts: { sched: 1, travel: 0, noise: n } }); }
+  res.push({ kind: 'idle', score: U.idle, why: [], parts: { sched: 1, travel: 0, noise: 0 } });
+  return res.sort((a, b) => b.score - a.score);
+}
+
+// The pick: a weighted draw among the top few (at most U.pickTop, each within U.pickNear of the best's
+// score), from the settler's own decide stream, so they are not perfectly robotic and yet never far from
+// their best. Returns the options in the order to try them: the pick first, then the rest by score.
+pickOrder = function pickOrder(sim, s, opts) {
+  const U = TUNE.u, best = opts[0];
+  if (!best || best.score <= 0) return opts;
+  const pool = opts.filter((x, i) => i < U.pickTop && x.score > 0 && x.score >= best.score * U.pickNear);
+  if (pool.length < 2) return opts;
+  const tot = pool.reduce((a, x) => a + x.score, 0);
+  let r = rnd(sim, 'decide/' + s.id).next() * tot, k = 0;
+  while (k < pool.length - 1 && r >= pool[k].score) { r -= pool[k].score; k++; }
+  return [pool[k], ...opts.filter((x) => x !== pool[k])];
+}
+
+// The words for an option, for the settler panel's "Thinking" list.
+optionLabel = function optionLabel(x) {
+  const L = { pee: 'Find a private spot', poo: 'Go to the latrine', sleep: x.nap ? 'Nap' : 'Sleep', eat: x.src === 'bush' ? 'Eat berries off a bush' : x.src === 'packed' ? 'Eat the packed lunch' : x.src === 'carry' ? 'Eat what they gathered' : 'Eat at the fire', drink: 'Drink', bathe: 'Wash', rest: 'Rest by the fire', idle: 'Idle' };
+  return x.kind === 'job' ? x.label : L[x.kind] || x.kind;
+}
+
+}
 /* ===== brain.js ===== */
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
 
 
 
@@ -6530,46 +6725,57 @@ learnEvent = function learnEvent(sim, s, key) {
   return true;
 }
 
-/* ------------------------------ needs ------------------------------ */
-// Returns the most pressing need: {kind, urgent, lesson}. Urgent needs interrupt work.
-needOf = function needOf(sim, s, softToo = true) {
-  const m = s.m, h = hourOf(sim), delayed = (k) => s.delay && s.delay[k] > sim.t;
-  if (m.bladder < TUNE.peeAt) return { kind: 'pee', urgent: true };
-  if (m.bowel < TUNE.pooAt) return { kind: 'poo', urgent: true };
-  if (m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
-  if (m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
-  if (m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
-  if (!softToo) return null;
-  const bed = lessonParam(s, 'lateNight');
-  if ((h >= bed || h < 4.5) && !delayed('sleep')) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
-  if (isMealtime(h) && m.hunger < 80 && ((mealUnits(sim) >= 1 && dist(s, sim.lay.fire) < 120) || s.packed > 0 || (s.carry && s.carry.food && s.carry.item !== 'meat')) && !delayed('eat') && !(s.ateAt > sim.t - 2 * HOUR)) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
-  if (m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20 && !delayed('bathe')) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
-  // a drink between jobs: thirsty, wherever the water is; a drink in passing, with water close by (the
-  // cask, or the pond's bank)
-  if ((m.thirst < 58 || (m.thirst < 75 && waterNear(sim, s))) && !delayed('drink') && waterFor(sim, s)) return { kind: 'drink', urgent: false, lesson: 'thirst' };
-  if ((m.mood < 32 || m.health < 35) && !delayed('rest')) return { kind: 'rest', urgent: false };
-  return null;
-}
+/* ------------------------------ deciding ------------------------------ */
+// A settler decides what to do next when what they were doing ends (think), and is interrupted only by a
+// critical need (checkInterrupts): the utility AI of ADR 0002's step E2 (utility.js). The leader's job and
+// the player's orders come in through the job option (jobTask); a need past its lesson's line that the
+// settler has learned to look after is refused to be put off (learnedNeed).
 isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
 const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
 
-think = function think(sim, s) {
-  const n = needOf(sim, s);
-  let T = null;
-  if (n) T = makeTask(sim, s, n.kind, { need: n });
-  // the morning scrum before a job of their own that a need cut short (it resumes after); the CD's orders first
-  if (!T && scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) T = makeTask(sim, s, 'scrum');
-  if (!T) {
-    while (s.plan.length && !T) {
-      const it = s.plan[0];
-      if (it.steps) { T = s.plan.shift(); break; }                       // a preempted task resumes
-      if (it.owner === 'player' || it.pinned) { s.plan.shift(); T = makeTask(sim, s, it.kind, it.opts || {}); if (T) { T.pinned = !!it.pinned; T.owner = 'player'; } continue; }
-      break;
+// The job, as think() used to take it after the needs: the morning scrum (before a job of their own a need cut
+// short, which resumes after; the CD's orders first), a paused task resumed, an order of the CD's, or the
+// leader's next work (a job whose task cannot be made, no tree in reach or nothing to carry, is skipped for
+// the next best). Null when there is nothing to do.
+function jobTask(sim, s) {
+  if (scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) { const T = makeTask(sim, s, 'scrum'); if (T) return T; }
+  while (s.plan.length) {
+    const it = s.plan[0];
+    if (it.steps) {                                                    // a preempted task resumes,
+      // unless a tool it still needs is held by another settler or out with one (a paused task claims no
+      // tool): then it gives way, rather than being walked back to and failed on. Its site, tree or log keeps
+      // what was done, for whoever comes next. Found by step E2's soaks: with the camp fed the paths are on,
+      // and "tool held" on resumed path and chop work went from 22 to 205 failures on seed 1 by day 70
+      const T = s.plan.shift();
+      if (T.steps.some((st, j) => j >= T.i && st.do === 'work' && st.tool && !st.optTool && sim.tools[st.tool] && !toolFree(sim, st.tool, s))) { event(sim, s, 'giveway', null); continue; }
+      return T;
     }
+    if (it.owner === 'player' || it.pinned) { s.plan.shift(); const T = makeTask(sim, s, it.kind, it.opts || {}); if (T) { T.pinned = !!it.pinned; T.owner = 'player'; return T; } continue; }
+    break;
   }
-  // a job whose task cannot be made (no tree in reach, nothing to carry) is skipped for the next best
-  if (!T) { const o = {}; for (let i = 0; i < 3 && !T; i++) { const k = nextWork(sim, s, o); if (!k) break; T = makeTask(sim, s, k.kind, k.opts || {}); if (!T) { if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; } } }
+  const o = {};
+  for (let i = 0; i < 3; i++) { const k = nextWork(sim, s, o); if (!k) break; const T = makeTask(sim, s, k.kind, k.opts || {}); if (T) return T; if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; }
+  return null;
+}
+const jobLabel = (sim, s) => { const it = s.plan[0]; return it ? it.label || LABEL[it.kind] || it.kind : scrumFor(sim, s) ? LABEL.scrum : 'Their job'; };
+// The task for a scored option, or null when it cannot be made now
+function optionTask(sim, s, x, crit) {
+  if (x.kind === 'job') return jobTask(sim, s);
+  if (x.kind === 'idle') return makeTask(sim, s, 'idle');
+  const c = crit.find((q) => q.kind === x.kind);
+  return makeTask(sim, s, x.kind, { need: { kind: x.kind, why: c ? c.why : null, lesson: c ? c.lesson : null } });
+}
+// What the settler panel shows of the last decision: the top five options and their scores
+function remember(sim, s, opts, chose) {
+  s.mind = { t: sim.t, chose: chose ? chose.kind : null, top: opts.slice(0, 5).map((x) => ({ kind: x.kind, label: optionLabel(x), score: Math.round(x.score * 1000) / 1000, why: x.why.map(([k, u, g]) => [k, Math.round(u * 100) / 100, Math.round(g * 100) / 100]), sched: Math.round(x.parts.sched * 100) / 100, travel: Math.round(x.parts.travel * 1000) / 1000 })) };
+}
+
+think = function think(sim, s) {
+  const crit = criticalNeeds(sim, s), opts = scoreOptions(sim, s, { crit, job: jobLabel(sim, s) });
+  let T = null, chose = null;
+  for (const x of pickOrder(sim, s, opts)) { T = optionTask(sim, s, x, crit); if (T) { chose = x; break; } }
   if (!T) T = makeTask(sim, s, 'idle');
+  remember(sim, s, opts, chose);
   T.started = sim.t; s.task = T;
   forecast(sim, s);
 }
@@ -6584,7 +6790,9 @@ function forecast(sim, s) {
   if (s.plan.length > 8) s.plan.length = 8;
 }
 
-// Called every 5 game minutes: urgent needs interrupt work, unless the player pinned it.
+// Called every 5 game minutes: a critical need interrupts work, unless the player pinned it. Which need
+// it answers first is scored among the critical ones (a meal and a drink both due: the nearer, the more
+// urgent). A bedtime does not cut an exploring trip short (it has its own way home).
 checkInterrupts = function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
@@ -6593,28 +6801,32 @@ checkInterrupts = function checkInterrupts(sim, s) {
   if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
   }
-  let n = needOf(sim, s, false);
-  if (!n) { const soft = needOf(sim, s, true); if (soft && (soft.meal || soft.why === 'bedtime') && !T.pinned && T.kind !== 'explore') n = soft; }
-  if (!n) return;
+  const crit = criticalNeeds(sim, s).filter((c) => !(c.why === 'bedtime' && (T.pinned || T.kind === 'explore')));
+  if (!crit.length) return;
   if (T.pinned) {
     const L = learnedNeed(sim, s, true);
     if (L) { refuse(sim, s, L.lesson); T.pinned = false; preempt(sim, s, makeTask(sim, s, L.kind, { need: L })); }
     return;                                                    // obeying the player: pushing through
   }
-  preempt(sim, s, makeTask(sim, s, n.kind, { need: n }));
+  const kinds = new Set(crit.map((c) => c.kind)), opts = scoreOptions(sim, s, { crit }).filter((x) => kinds.has(x.kind));
+  for (const x of opts) { const N = optionTask(sim, s, x, crit); if (N) { remember(sim, s, opts, x); preempt(sim, s, N); return; } }
 }
 
-// The first need that a lesson this settler has learned says to look after, whatever is more
-// urgent and whatever the player has put off. urgentOnly: just the ones that interrupt work.
+// The first need that a lesson this settler has learned says to look after now, whatever is more urgent
+// and whatever the player has put off: a critical one (past its line; with urgentOnly, only those past a
+// meter's line, not a bedtime), or, without urgentOnly, one they have learned whose action they would
+// choose over their job now (it outscores the job's duty, with no noise).
 learnedNeed = function learnedNeed(sim, s, urgentOnly) {
-  const m = s.m, h = hourOf(sim);
-  if (learned(s, 'overwork') && m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
-  if (learned(s, 'skipMeal') && m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
-  if (learned(s, 'thirst') && m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
+  const crit = criticalNeeds(sim, s, { later: false }).filter((c) => c.lesson && learned(s, c.lesson) && (!urgentOnly || c.why !== 'bedtime'));
+  if (crit.length) return { kind: crit[0].kind, urgent: true, lesson: crit[0].lesson, why: crit[0].why };
   if (urgentOnly) return null;
-  if (learned(s, 'lateNight') && (h >= lessonParam(s, 'lateNight') || h < 4.5)) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
-  if (learned(s, 'skipMeal') && isMealtime(h) && m.hunger < 72 && mealUnits(sim) >= 1) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
-  if (learned(s, 'hygiene') && m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
+  // (sleep's lesson line is the bedtime, a critical line, above; drinking has no soft one)
+  const LES = { eat: 'skipMeal', bathe: 'hygiene' };
+  const opts = scoreOptions(sim, s, { crit: [], noise: false, later: false });
+  for (const x of opts) {
+    if (x.score <= TUNE.u.duty) break;
+    if (LES[x.kind] && learned(s, LES[x.kind])) return { kind: x.kind, urgent: false, lesson: LES[x.kind] };
+  }
   return null;
 }
 const planIndex = (s, rec, idx) => {
@@ -7108,6 +7320,8 @@ const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, .
 // 2026-12-08). A settler to face is named by id (faceSid) and looked up when it is used, since they move.
 const work = (act, mins, label, extra) => { const w = { do: 'work', act, mins, label, ...extra }; if (w.face) w.face = { x: w.face.x, z: w.face.z }; return w; };
 const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr) { if (!ok(o)) continue; const d = dist(o, p); if (d < bd) { bd = d; best = o; } } return best; };
+// the nearest bush with a few berries on it that nobody has claimed (the eat task's last resort)
+nearestBush = (sim, s) => nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
 // to each small one), by the fire until it is built
@@ -7136,7 +7350,7 @@ freeBed = function freeBed(sim, s) {
   }
   return null;
 }
-function sleepSpot(sim, s) {
+sleepSpot = function sleepSpot(sim, s) {
   const lay = sim.lay, i = sim.settlers.indexOf(s);
   const P = nightCamp(sim, s);
   const B = P && freeBed(sim, s);
@@ -7193,7 +7407,7 @@ pondSwim = function pondSwim(sim, s, from) {
   return steps;
 }
 
-function bathroomSpot(sim, s) {
+bathroomSpot = function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
   if (dist(s, sim.lay.fire) < 70) {
     if (lat) return lat;
@@ -7355,7 +7569,6 @@ function showerSteps(sim, s, T, S, sh) {
     work('lever', 3, 'shut the valve', { fx: 'valve', tub: sh.i, open: 0, back: true, h: grip, floor, face: ahead, outdoor: false, meters: [] }),
     go(q.front, 'step out', { straight: true }));
 }
-const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
 // The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
 // still kept four in water, and eight ran the cask dry for most of the game), derived from the crate's
 // tools. The pond is a long walk until a path is built, so the stills are the camp's water until 7b's
@@ -7431,7 +7644,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
         T.label = 'Cook something and eat';
         S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [], face: fire }), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else {
-        const bush = nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
+        const bush = nearestBush(sim, s);
         if (!bush) return null;
         T.label = 'Eat berries off a bush';
         S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 15, 'eat berries', { fx: 'eatBerries', bush: bush.id, face: bush, meters: [] }));
@@ -7792,8 +8005,12 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
 // stretch and work its stage there, the stretch held for this worker. A limb is cut from beside its
 // trunk as the woodcutter does it, a bush grubbed out from the path's side of it, the block broken
 // where it was set down, and the rest done standing on the stretch facing out along it.
+// The tool a path job is done with: a bush grubbed out with the pick, the first look over the way with none
+const pathTool = (J) => (J.item && J.item.bush != null ? 'pick' : J.stage === 'clear' && !(J.item && J.item.tree != null) ? null : STAGE[J.stage].tool);
 function pathWork(sim, s, x) {
-  const J = pathJobs(sim, x, s)[0]; if (!J) return null;
+  // the first job whose tool is free (or needs none): a job whose tool another settler holds or is out with
+  // was planned anyway and failed at the work step ("tool held"; step E2's soaks, 2026-12-11)
+  const J = pathJobs(sim, x, s).find((q) => { const k = pathTool(q); return !k || !sim.tools[k] || toolFree(sim, k, s); }); if (!J) return null;
   const g = x.path.segs[J.i], f = segFrame(g), S = STAGE[J.stage], it = J.item;
   const remain = J.stage === 'clear' ? g.ch : S.h - g.w;
   let at = { x: f.mx - f.ux * 0.6, z: f.mz - f.uz * 0.6 }, face = { x: f.mx + f.ux * 3, z: f.mz + f.uz * 3 }, act = S.act, tool = S.tool, label = S.label;
@@ -24496,9 +24713,9 @@ makeUI = function makeUI(api) {
     const s = sim.settlers[sid], F = [...FOUNDERS, ...NEWCOMERS][sid];
     const body = $('#settler-body');
     if (!body.querySelector('#s-head') || ui.parts.sId !== sid) {
-      ui.parts.sId = sid; ui.parts.sMeters = ui.parts.sMind = ui.parts.sPlan = null;
+      ui.parts.sId = sid; ui.parts.sMeters = ui.parts.sMind = ui.parts.sPlan = ui.parts.sThink = null;
       const L = s.look;
-      body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
+      body.innerHTML = `<div id="s-head"></div><h3>Now</h3><div id="s-now"></div><h3>Next</h3><div id="s-next"></div><h3>Thinking</h3><div id="s-think"></div><h3>Needs</h3><div id="s-meters"></div><div id="s-mind"></div>`;
       $('#s-head').innerHTML = `<div class="who"><div class="swatch" style="background:linear-gradient(${L.hair} 0 18%,${L.skin} 18% 34%,${L.shirt} 34% 66%,${L.pants} 66% 92%,${L.boots} 92%)"></div><div><h2 style="margin:0">${esc(s.name)}</h2><div class="role">${esc(s.title)} · ${s.founder ? 'founder' : 'newcomer'} · perseverance</div></div></div>` +
         `<h3>Attributes</h3><div class="attrs">${Object.entries(s.attrs).map(([k, v]) => `<div>${v}<small>${k}</small></div>`).join('')}</div>` +
         `<h3>Character</h3><div class="tags"><em>Strengths:</em> ${esc(F.strengths.join(', '))}<br><em>Weaknesses:</em> ${esc(F.weaknesses.join(', '))}<br><em>Likes:</em> ${esc(F.prefs.join(', '))}<br><em>Goals:</em> ${esc(F.goals.join(', '))}<br><em>Fears:</em> ${esc(F.fears.join(', '))}<br><em>Nights:</em> ${(() => { const T = toleranceOf(sim, s), f = (x) => Math.round(x * 10) / 10, sh = f(T.shift); return 'comfortable from ' + f(T.cold) + '° to ' + f(T.hot) + '° felt' + (T.note ? ' (' + esc(T.note) + ')' : '') + (sh !== 0 ? ', used to the ' + (sh > 0 ? 'warmth' : 'cool') + ' here: ' + (sh > 0 ? '+' : '') + sh + '°' : ''); })()}</div>`;
@@ -24520,6 +24737,12 @@ makeUI = function makeUI(api) {
     const planSig = s.plan.map((it) => it.id + it.kind + (it.owner || '')).join() + '|' + fc.map((f) => f.label).join() + '|' + (s.delay ? JSON.stringify(s.delay) : '');
     part('sPlan', planSig, $('#s-next'), s.plan.map((it, i) => `<div class="task"><span class="tl">${esc(it.label || it.kind)}${it.owner === 'player' ? ' <span class="role">(moved by you)</span>' : it.steps ? ' <span class="role">(paused)</span>' : ''}</span><button class="mini" data-a="up" data-i="${i}" data-id="${it.id}" ${i ? '' : 'disabled'} aria-label="Earlier">▲</button><button class="mini" data-a="now" data-i="${i}" data-id="${it.id}">Do now</button></div>`).join('') +
       fc.map((f) => `<div class="task"><span class="tl" style="color:var(--dim)">${esc(f.label)}</span><button class="mini" data-a="later" data-n="${f.kind}">Later</button></div>`).join(''));
+    // the last decision (utility.js, ADR 0002 step E2): its top five options, the one taken marked, each with
+    // its score and what made it: a need's urgency x the gain (in quarter-meters, at most 1), the schedule's
+    // multiplier, the walk's cost
+    const M = s.mind, NW = { hunger: 'hunger', thirst: 'thirst', energy: 'energy', bladder: 'bladder', bowel: 'bowel', clean: 'clean', mood: 'mood', health: 'health' };
+    const thinkHtml = !M ? '<div class="log">—</div>' : `<div class="log">decided ${(() => { const c = clockOf({ t: M.t }); return 'D' + c.day + ' ' + String(c.hour).padStart(2, '0') + ':' + String(c.minute).padStart(2, '0'); })()}</div>` + M.top.map((x) => `<div class="task"><span class="tl">${x.kind === M.chose ? '▸ <b>' + esc(x.label) + '</b>' : esc(x.label)} <span class="role">${x.score.toFixed(2)}${x.why.length ? ' · ' + x.why.map(([k, u, g]) => NW[k] + ' ' + u.toFixed(2) + '×' + g.toFixed(2)).join(' + ') : ''}${x.sched !== 1 ? ' · ×' + x.sched : ''}${x.travel > 0.0005 ? ' · walk −' + x.travel.toFixed(3) : ''}</span></span></div>`).join('');
+    part('sThink', M ? M.t + M.chose : '', $('#s-think'), thinkHtml);
     // the mind: lessons, friends, recent log
     const lessons = Object.entries(s.lessons).map(([k, l]) => `<li>✦ ${esc(LESSONS[k].label)} <span class="role">— ${esc(LESSONS[k].fmt(l.v))} (day ${l.day})</span></li>`).join('') || '<li class="role">none yet</li>';
     const friends = Object.entries(s.rel).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${esc(sim.settlers[id].name)} ${Math.round(v)}`).join(' · ');
@@ -24598,7 +24821,7 @@ makeUI = function makeUI(api) {
 <h3>Camera</h3><p>Drag to orbit · right-drag or shift-drag to pan · wheel to zoom · WASD / arrows to move · Q / E to turn · click a settler to follow them · pick one from <em>follow</em> to fly to them.</p>
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
-<h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
+<h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why. <b>Thinking</b> is how they chose what they are doing: when a job ends they score everything they could do next, each need's urgency (low until the meter nears the line a lesson sets, then steep) times what the action would give it, times the hour's fit (meals at mealtimes, sleep near bedtime, washing by day), less the walk, and their job at a fixed duty, and take one of the best few. Only a need past its line stops them mid-job.</p>
 <h3>Chronicle (📜)</h3><p>The notable moments of the whole game, a day at a time: buildings finished, places found, lessons learned, hurts, the leader's changes to the board, and your own nudges in italics. Every control you use is recorded with the moment it came, so a game replays exactly from its seed and those nudges.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>
 <h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky from the XHIP star catalogue, the IAU constellation figures and JPL's planet elements.</p>

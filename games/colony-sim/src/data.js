@@ -6,8 +6,10 @@ export const TUNE = {
   // per game hour
   energyWork: 3.6, energyLight: 2.6, energyIdle: 1.7,
   hungerAwake: 3.6, hungerSleep: 1.4,
-  bladderAwake: 6.2, bladderSleep: 1.6,
-  bowelAwake: 3.3, bowelSleep: 1.2,
+  // (bladder and bowel slowed for step E2, 2026-12-11: a settler now goes between jobs, at about 60-70%, not at
+  // the line, and the CD's two pees and one poo a day are kept by the rate; were 6.2/1.6 and 3.3/1.2)
+  bladderAwake: 4.1, bladderSleep: 1.05,
+  bowelAwake: 2.0, bowelSleep: 0.72,
   cleanAwake: 0.32, cleanDirty: 0.62, cleanSleep: 0.15,
   moodRate: 3,
   healIdle: 0.8, healSleep: 1.6, healWork: 0.25,
@@ -105,6 +107,12 @@ export const TUNE = {
   // hours after the leader sat with whoever is, and lasts scrumMins minutes. Assumed, not decided: every number
   gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14, voteStep: 3, ownVote: 1, scrumFoodHold: 0.6,
   scrumFrom: 6, scrumLatest: 8.5, scrumEnd: 10.5, scrumR: 120, scrumWait: 0.5, scrumMins: 15,
+  // the utility AI (utility.js; ADR 0002, step E2): the job's flat duty score; idling's; how much a game hour
+  // of walking takes off a score; a gain of gainUnit points is a full answer to a need; the schedule's
+  // multipliers (a mealtime, another settler eating at the fire, the night and the day for sleep) and the
+  // least a critical need's schedule can be; the noise (+/-) and the pick among the top pickTop within
+  // pickNear of the best; the lines where mood and health want a rest. Assumed, not decided: every number
+  u: { duty: 0.15, idle: 0.02, travel: 0.03, gainUnit: 25, mealtime: 3, company: 1.3, night: 4, day: 0.25, critFloor: 0.25, noise: 0.02, pickTop: 3, pickNear: 0.8, restMood: 32, restHealth: 35 },
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the

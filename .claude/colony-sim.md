@@ -153,7 +153,7 @@ Each activity reads the meters related to it (chopping: energy, health, hunger;
 teaching: mood, energy) and takes the product or the minimum (builder's call,
 measured).
 
-**Bathroom (CD):** two pees and one poo a day. **call:** before a latrine exists
+**Bathroom (CD):** two pees and one poo a day (kept since step E2 by slower bladder and bowel rates: § Deciding). **call:** before a latrine exists
 they go off into the bushes out of view, at a small mood cost; the latrine is an
 early architect project. At 0% bladder/bowel they **have an accident**: a big
 cleanliness and mood drop, the meter resets; never a collapse (CD agreed).
@@ -177,6 +177,9 @@ the gear they now know they need.
 - **Superseded 2026-12-10 (ADR 0002, step E4):** lessons become beliefs with a confidence, updated by
   expected against actual outcome; refusals stay, when a belief is confident enough. Until E4 lands the
   game works as described here.
+- **Since step E2 (2026-12-11)** a lesson's number is the **line** of the need it covers in the utility AI's
+  urgency curve (§ Deciding): learning moves the whole curve, so the settler acts earlier, and the line is
+  where the need turns critical and interrupts work.
 - **call, the data model:** a **written catalogue of lesson types** (trigger,
   remembered cause, effect on planning), as the CD's examples suggest, with the
   **numbers inside each lesson learned from the settler's own outcomes** (how late is
@@ -492,7 +495,8 @@ listed under § Calls made while building.
 | `src/pier.js` | the pier off the landing beach: where it goes on this island (`pierPlan`), its parts in the order they go up (`pierParts`, `partsOf` and `shownOf` for every site), its deck as far as the planks are laid (`deckEnd`, `deckTop`) and its ladder as zmh-anim's passes see it (`ladderOf`) (§ The pier) |
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
-| `src/brain.js` | decisions: `needOf` (urgent vs soft needs), `think`, `checkInterrupts`, the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
+| `src/utility.js` | (E2) the utility AI: the urgency curve (`CURVE`, `urgency`, a need's line `lineOf`), the needs it weighs (`NEEDS`), what makes one critical (`criticalNeeds`), what each personal action gives (`advertise`), the schedule (`scheduleOf`), the walk (`travelOf`), the score (`scoreOptions`) and the pick (`pickOrder`); § Deciding |
+| `src/brain.js` | decisions: `think` (the scored pick, `jobTask` for the job option), `checkInterrupts` (critical needs only), `learnedNeed` (refusals), the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
@@ -1717,8 +1721,9 @@ for fresh water"; at 0, a collapse (the default); "full to empty in 2 days".
   mood; under 20 (with hunger) health heals at a fifth the rate. At 0 a collapse that drags them back
   to camp and drinks there (`persevere`), "So dry... Water. Back to camp.", and the lesson "drink
   before going out" (`LESSONS.thirst`, `drinkAt` 12 to 45; refusal and learned lines in `data.js`).
-- **Drinking** (`brain.js needOf`): urgent under the learned `drinkAt`; otherwise under 58, or under
-  75 with water near (the cask within 25 m, the pond within 45). At meals a settler drinks too
+- **Drinking** (since step E2, `utility.js`; § Deciding): critical under the learned `drinkAt`; otherwise
+  when the drink outscores the job, about 55% beside the cask and lower the further the water (the old
+  rule: under 58, or 75 with water near). At meals a settler drinks too
   (`FX.eat`). `drinkFrom` drinks up to a full meter as far as the cask goes, at 0.05 L a point (about
   2.4 L a day). The cask (`waterFor`) unless the pond is known and nearer, and either within 150 m or
   the cask dry; at the pond a settler kneels on the bank where the water is at `EDGE_FIT` against the
@@ -2844,7 +2849,117 @@ reshuffle new dice make; measured below.
   170-190 failed meals, the same shape on both builds. Phase 1 days 12.8-28.7 against 11.8-26.9. Building it
   found an old failure storm on 83186d5's seed 11 (13,714 failures of a settler with no task): harden log.
 
+### Deciding: the utility AI (2026-12-11; step E2 of the course correction)
+
+The second step of ADR 0002: the design's § 6 for personal needs. `src/utility.js` is new; `brain.js needOf`,
+the soft mealtime and bedtime interrupts and the old order in `think()` (needs by a fixed list, then the
+scrum, the plan, the leader's work) are gone. Nothing of zmhstudio changed.
+
+**The CD's four answers (2026-12-11),** each the recommended option:
+1. **Curves: the design's default, a lesson moving its knee.** One shape for every need (`CURVE`: about 0 from
+   100 to 70, gradual to 30, steep to 10, overriding below), read through the need's **line**: the lesson's
+   number where a lesson covers the need (`lineOf`: hunger `skipMeal`, thirst `thirst`, energy `overwork`,
+   cleanliness `hygiene`), a fixed number where none does (bladder `peeAt`, bowel `pooAt`, mood and health
+   `TUNE.u.restMood/restHealth`). `urgency(v, c)` lays the meter from c to 100 over the curve's 10 to 100 and
+   0 to c over 0 to 10, so the curve keeps its shape and turns overriding exactly at the line; with c at 10
+   it is the design's curve unchanged. A learned lesson moves the line, so the whole curve moves with it.
+2. **Critical: below the lesson's line.** `criticalNeeds` lists the needs past their line (hunger, thirst
+   with water to be had, energy, bladder, bowel) and **the bedtime past the "Bed at a sane hour" lesson's
+   hour** (or before 04:30), that lesson's line. Only these interrupt work (`checkInterrupts`, every 5 game
+   minutes), and which of them goes first is scored among them. Cleanliness, mood and health are never
+   critical (they never end in a collapse). A bedtime does not cut an exploring trip short, nor a task the
+   CD pinned (as before); a Later holds a need back unless a meter is past its line.
+3. **Work is a scored option.** "Their job" is one more option at a flat duty (`TUNE.u.duty`, 0.15); when
+   it is picked, `jobTask` does what `think()` used to after the needs: the morning scrum, a paused task
+   resumed, an order of the CD's, or the leader's `nextWork` (three tries). Idling scores 0.02. The CD's Do
+   now and pinned orders stay overrides (nudges).
+4. **The schedule modifies, it does not force.** Eating at the fire scores x3 at a mealtime and x1.3 while
+   another settler eats there; sleep x4 past bedtime, rising from x1 over the hour before it, and x0.25 by
+   day (a nap only when worn out: a critical need's schedule is never under `critFloor`, 0.25); washing
+   only by day (x0 otherwise, as the old rule had it). A well-fed settler may skip a meal.
+
+**The score** (`scoreOptions`): for each action `advertise` offers (pee, poo, sleep or a nap, eat from what
+they carry, a packed lunch, the store at the fire or a bush, drink at the cask or the pond, wash in a shower
+or the sea, rest by the nearer fire), the sum over the needs it fills of urgency x gain, where a gain counts
+in quarter-meters (`gainUnit` 25 points is a full answer, at most 1); x confidence x traits (both 1 until E4
+and E5) x the schedule; less the walk (`travel` 0.03 a game hour of walking, at `nav.js WALK`); less risk (0
+until E4); plus noise (+/- 0.02 from the settler's own `decide/<sid>` stream). A critical need's own action
+counts its urgency as at least 1 and its gain as 1 (a bedtime's sleep, whatever the energy meter reads).
+**The pick** (`pickOrder`): a draw weighted by score among the top three within 80% of the best, from the
+same stream; the rest follow by score, in case the pick's task cannot be made (no bush in reach, the cask
+dry). Over two days of seed 8, 39 of 197 decisions took an option other than the best.
+
+**Where the needs now act** (no Later, no lesson, the job at 0.15, beside the water or the fire): thirst
+from about 55% (72% learned; the old rule drank at 58%); hunger about 55% off a mealtime and 70% at one
+(learned 75% and 84%; the old rule ate at a mealtime under 80%); a wash about 56% (64% learned; the old 42%
+and 62%); a rest under about 43% mood (the old 32%); a pee about 69% bladder, so the bladder and bowel were
+slowed by a third to keep the CD's **two pees and one poo a day** (`TUNE.bladderAwake` 6.2 to 4.1, its
+sleep rate 1.6 to 1.05, `bowelAwake` 3.3 to 2.0, 1.2 to 0.72). These are where the curve and the numbers
+put them, not targets: a walk, a mealtime or the noise moves each.
+
+**Refusals** (`learnedNeed`): a learned need past its line (a meter's, or the bedtime's), judged with no
+Later (a refusal is judged on the need itself), or, without `urgentOnly`, eating or washing once learned
+whenever its action now outscores the job (no noise). Do now and Later refuse on these as before.
+
+**The settler panel** shows **Thinking**: the last decision's time and its top five options, the one taken
+marked, each with its score, each need's urgency x gain, the schedule's multiplier and the walk's cost
+(`s.mind`, kept in the save). The ⓘ panel says how a settler chooses.
+
+**Two tool fixes the soaks asked for.** With the camp fed, the paths stay on, and path hours after phase 1
+went from 225 to 1,197 on seed 1. The old "a paused task claims no tool" failures came with them: build/chop
+and build/till "tool held" 4 and 9 times on seed 1 before, 96 and 59 now. Two causes, both fixed:
+`pathWork` planned a job whatever its tool (`pathJobs` skips a tool someone *holds*, not one another
+settler's task will need: it now takes the first job whose tool is `toolFree`), and a paused task resumed
+whatever had become of its tool (`jobTask`: it now **gives way**, dropped with a `giveway` message on the
+bus, if a tool a later step needs is held by another settler or out with one; its site, tree or log keeps
+what was done). Failures on seeds 1/2/3 by day 70: 262 / 118 / 115 before E2 (2.56 / 1.12 / 1.12% of tasks
+started), 85 / 41 / 78 after (1.02 / 0.48 / 0.93%), with 25 / 18 / 31 give-ways.
+
+**Tests** (`test-sim.mjs` § utility, 10 rows, and § paths, 2 rows; each negative-tested through
+`negtest.sh`): the curve is the design's with the line at 10 and keeps its shape moved; a hungry settler
+works on above the line and stops under it, and earlier once learned; the bedtime is sleep's line; the job
+wins with every need met and a drink beats it thirsty by the cask, the panel's five with what made them;
+the schedule's three effects; the walk's cost; Later in and out of the decision; the same seed decides the
+same and the pick is live and near the best; the path tool and the give-way. Rows rewritten: the nap row
+asks `criticalNeeds` in place of `needOf`; the whole-game row for loads set down makes one hauler a day
+thirsty past every line (only a critical need interrupts now, and none caught a hauler in 30 days).
+
+**Assumed, not decided** (the CD's to overrule; all in `TUNE.u` but the shapes):
+| What | Value |
+|---|---|
+| The job's duty, idling's score | 0.15, 0.02 |
+| A full answer to a need | 25 points (`gainUnit`) |
+| The walk | 0.03 off a score a game hour of walking |
+| Mealtime, company at the fire | x3, x1.3 |
+| Sleep past bedtime, the hour before, by day | x4, x1 rising to x4, x0.25 |
+| The least a critical need's schedule can be | 0.25 |
+| Washing at night | never (x0) |
+| Noise, the pick | +/- 0.02; the top 3 within 80% of the best |
+| Mood's and health's lines (never critical) | 32, 35 |
+| What each action advertises | a meal 36, a bush's berries 20, rest mood 8 and health 4, a sea wash to 70% and mood 3, a shower to 100% and mood 6, a night's sleep to the place's cap and health 10 |
+| Bladder and bowel rates | slowed a third (above) |
+| A paused task whose tool is taken | gives way |
+
+**Measured against 845584c** (the E1 build; `run.mjs`, and the soaks to day 70): see § Measured below.
+
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
+**Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:
+| Set | E2: finished, median day (range), collapses, median lessons | 845584c |
+|---|---|---|
+| seeds 1-30 | 30/30, 11.4 (6.5-16.8), 0, 11 | 30/30, 16.7 (8.2-28.8), 7, 16 |
+| seeds 31-60 (held out) | 30/30, 11.3 (6.9-14.9), 0, 10 | 29/30, 15.8 (9.9-22.3), 57, 16 |
+| seeds 31-60, bad player | 30/30, 11.8 (8.5-25.8), 1, 10 | 30/30, 16.7 (10.9-22.5), 17, 16 |
+| seeds 1-30, bad player | 30/30, 11.8 (6.8-17.9), 3, 12 | not run |
+
+Soaks to day 70 (`soak.mjs`, seeds 1-6, all GREEN on both): phase 1 on days 10.3-16.8 (12.8-28.7 before);
+failed tasks 24-85 a game (115-262), now mostly `deliver/pick` (two deliveries planned from the same last
+pieces in the stack; 20-52, 7-23 before) and `eat/eat`; the food store never under 10 meals (439 and 54 hours
+on seeds 1 and 5 before); the lowest hunger meter 1-33 (0-9), the lowest thirst meter 20-33 (32-45: the
+unlearned drink at about 55% now, and nothing drinks "in passing" under 75%). The camp does more work: on seed
+1, chop 1,493 and build 1,197 hours after phase 1 (191 and 225), forage 709 (1,779). Faster and gentler: a
+settler looks after a need between jobs as soon as it outscores the job, rather than at fixed lines, so the
+finish window (every meter over 50 for two days) holds sooner, and with fewer mistakes they learn fewer lessons.
+
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |
 |---|---|---|---|---|---|---|
 | seeds 1-30 (tuned on) | 30/30 | 12.4 | 9.4-23 | 30/30 | 15 | 1 |
@@ -2885,6 +3000,10 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 - **A job**: a `case` in `makeTask` (`brain.js`) made of `go`/`work` steps; any effect as an
   `FX` entry in `sim.js`; a label in `LABEL`; a pose in `workPose` (`rig.js`) if it needs one;
   then let a role pick it in `nextWork`.
+- **A need or a personal action** (since E2): a row in `utility.js NEEDS` (its lesson or fixed line, and
+  whether it is critical) and the meter in the settler's `m`; an action as an entry in `advertise` (the meter
+  points it gives and where it is done, mirroring the choice its `makeTask` case makes), a word in
+  `optionLabel`, and a schedule in `scheduleOf` if the hour matters. A new number goes in `TUNE.u`.
 - **A lesson**: a row in `LESSONS` (param, start, target, fmt) plus lines in `REFUSALS` and
   `LEARNED`; read it with `lessonParam(s, key)` where it matters; call
   `learnEvent(sim, s, key)` where the mistake shows (or map a meter to it in `REVIEW`).

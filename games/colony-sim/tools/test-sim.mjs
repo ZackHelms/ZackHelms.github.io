@@ -267,6 +267,72 @@ section('minds', async () => {
   check('replaying seed + nudges reproduces the run', S.simHash(again) === S.simHash(live), live.nudges.length + ' nudges');
 });
 
+/* ---------------- utility AI (ADR 0002, step E2) ---------------- */
+section('utility', async () => {
+  const S = await simAshore(), B = await import('../src/brain.js'), U = await import('../src/utility.js');
+  const { TUNE } = await import('../src/data.js');
+  const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
+  const full = (s) => { for (const k in s.m) s.m[k] = 90; };
+  const clock = (sim, h) => { sim.t = Math.floor(sim.t / 86400) * 86400 + h * 3600; };   // for a scoring-only call
+  const opt = (sim, s, kind, o = {}) => U.scoreOptions(sim, s, { noise: false, ...o }).find((x) => x.kind === kind);
+  // the curve (the CD, 2026-12-11: the design's default, the lesson moving its knee)
+  const pts = [[100, 0], [70, 0.05], [30, 0.3], [10, 1], [0, 1.5]];
+  check('urgency: with the line at 10 the curve is the design\'s default (§ 5.4): 0.05 at 70, 0.3 at 30, 1 at 10, 1.5 at 0',
+    pts.every(([v, u]) => near(U.urgency(v, 10), u)) && near(U.urgency(50, 10), 0.175), pts.map(([v]) => U.urgency(v, 10)).join());
+  const mono = (c) => { let p = -1; for (let v = 100; v >= 0; v -= 0.5) { const u = U.urgency(v, c); if (u < p - 1e-12) return false; p = u; } return true; };
+  check('…and a lesson moves its knee: overriding (1) exactly at the line, 0 when full, never falling as the meter falls (lines 12, 32, 52)',
+    [12, 32, 52].every((c) => near(U.urgency(c, c), 1) && near(U.urgency(100, c), 0) && mono(c) && U.urgency(c + 1, c) < 1 && U.urgency(c - 1, c) > 1));
+
+  // only a need past its lesson's line interrupts work (the CD's answer: critical below the lesson's line)
+  const a = S.createSim(5); S.runFor(a, 4 * 3600);
+  const g = a.settlers[1], job = () => { a.settlers.forEach(full); S.assignTask(a, g, 'gather'); g.task.pinned = false; return g.task; };
+  job(); g.m.hunger = 30; B.checkInterrupts(a, g); const k30 = g.task.kind;
+  job(); g.m.hunger = 10; B.checkInterrupts(a, g); const k10 = g.task.kind;
+  g.lessons.skipMeal = { v: 52, times: 1, day: 1 };
+  job(); g.m.hunger = 45; B.checkInterrupts(a, g); const k45 = g.task.kind; delete g.lessons.skipMeal;
+  check('a hungry settler keeps working above the line (30% against an unlearned 12), stops to eat under it (10%), and with the lesson learned stops at 45% (line 52)',
+    k30 === 'gather' && k10 === 'eat' && k45 === 'eat', [k30, k10, k45].join());
+  job(); clock(a, 23.9); B.checkInterrupts(a, g); const kbed = g.task.kind;
+  job(); clock(a, 22.5); B.checkInterrupts(a, g); const k225 = g.task.kind;
+  check('…and the bedtime the "Bed at a sane hour" lesson sets is sleep\'s line: past it (23:54 against 23:36) work stops for bed, before it (22:30) it does not',
+    kbed === 'sleep' && k225 === 'gather', [kbed, k225].join());
+
+  // work is an option like any other (the CD's answer): the job wins until a need outscores its duty
+  const b = S.createSim(6); S.runFor(b, 4 * 3600); clock(b, 10);
+  const w = b.settlers[2]; b.settlers.forEach(full); w.task = null; B.think(b, w); const fed = w.mind;
+  full(w); w.m.thirst = 30; const c = B.caskAt(b); w.x = c.x + 3; w.z = c.z; w.task = null; B.think(b, w); const dry = w.mind;
+  const top = (M) => M.top.map((x) => x.kind + ' ' + x.score).join(', ');
+  check('with every need met the job wins the decision (its duty against small needs)', fed.chose === 'job' && fed.top[0].kind === 'job', top(fed));
+  check('…and thirsty (30%) beside the cask, a drink outscores it, with the job next at its duty; the panel keeps at most five options with what made each',
+    dry.chose === 'drink' && dry.top.length <= 5 && dry.top.some((x) => x.kind === 'job' && near(x.score, TUNE.u.duty, TUNE.u.noise + 1e-9)) && dry.top[0].why.some(([k]) => k === 'thirst') && w.task.kind === 'drink', top(dry));
+
+  // the schedule (the CD's answer): mealtimes, the hour before bed, washing by day
+  full(w); w.m.hunger = 60; w.m.energy = 60; const f = b.lay.fire; w.x = f.x + 4; w.z = f.z;
+  clock(b, 7.5); const meal = opt(b, w, 'eat').score; clock(b, 10); const off = opt(b, w, 'eat').score;
+  const bed = B.lessonParam(w, 'lateNight'); clock(b, bed - 0.25); const late = opt(b, w, 'sleep').score; clock(b, 14); const day = opt(b, w, 'sleep').score;
+  w.m.clean = 30; clock(b, 22); const nightWash = opt(b, w, 'bathe').score; clock(b, 10); const dayWash = opt(b, w, 'bathe').score;
+  check('the schedule: eating at the fire scores ' + (meal / off).toFixed(2) + 'x at a mealtime, sleep ' + (late / day).toFixed(1) + 'x in the hour before bed than at 14:00, and a wash at 22:00 does not score above zero',
+    near(meal / off, TUNE.u.mealtime, 0.05) && late > 6 * day && nightWash <= 0 && dayWash > TUNE.u.duty, [meal, off, late, day, nightWash, dayWash].join());
+
+  // the walk is a cost
+  full(w); w.m.thirst = 40; w.x = c.x + 3; w.z = c.z; const here = opt(b, w, 'drink');
+  w.x = c.x + 300; const there = opt(b, w, 'drink');
+  check('the walk costs: the same drink 300 m from the cask scores ' + (here.score - there.score).toFixed(3) + ' less (2.5 game hours at ' + TUNE.u.travel + ' an hour)',
+    near(here.score - there.score, TUNE.u.travel * 297 * 30 / 3600, 0.01) && there.parts.travel > here.parts.travel);
+
+  // Later takes a need out of the decision, unless it is critical
+  full(w); w.m.thirst = 30; w.x = c.x + 3; w.z = c.z; S.nudge(b, { type: 'later', sid: w.id, need: 'drink', hours: 2 });
+  const put = !!opt(b, w, 'drink'); w.m.thirst = 5; const crit = !!opt(b, w, 'drink');
+  check('Later on a drink takes it out of the decision at 30% and leaves it in at 5% (critical)', !put && crit, [put, crit].join());
+
+  // the noise and the pick: deterministic, from each settler's own stream, and live
+  const run = () => { const o = S.createSim(8); const minds = []; for (let i = 0; i < 2 * 8640; i++) { S.step(o); for (const s of o.settlers) if (s.mind && (!minds.length || minds[minds.length - 1] !== s.mind)) minds.push(s.mind); } return { o, minds }; };
+  const r1 = run(), r2 = run(), uniq = [...new Set(r1.minds)];
+  const notBest = uniq.filter((M) => M.chose && M.chose !== M.top[0].kind && M.top[0].score > 0), farOff = notBest.filter((M) => { const x = M.top.find((y) => y.kind === M.chose); return x && x.score < M.top[0].score * TUNE.u.pickNear && !['eat', 'drink', 'job', 'bathe'].includes(M.top[0].kind); });
+  check('two days of the same seed decide the same (' + uniq.length + ' decisions); ' + notBest.length + ' took an option other than the best (the weighted pick among the top few), none far below it but where the best could not be made',
+    JSON.stringify(r1.o.settlers.map((s) => s.mind)) === JSON.stringify(r2.o.settlers.map((s) => s.mind)) && notBest.length > 0 && farOff.length === 0 && Object.keys(r1.o.R).some((k) => k.startsWith('decide/')), farOff.length + ' far off');
+});
+
 /* ---------------- review fixes (2026-11-26 final review) ---------------- */
 section('review', async () => {
   const S = await simAshore(), B = await import('../src/brain.js');
@@ -613,7 +679,8 @@ section('crossings', async () => {
   const send = (o) => {
     const t = o.settlers[0]; t.x = mx - nx * 7; t.z = mz - nz * 7; t.carry = null; t.pass = null; t.plan = [];
     const to = { x: mx + nx * 7, z: mz + nz * 7 };
-    t.task = { kind: 'wander', label: 'cross', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t };
+    // pinned: an order a bedtime does not cut short (since step E2 the first tree on seed 3 falls at 23:34)
+    t.task = { kind: 'wander', label: 'cross', steps: [{ do: 'go', to, path: [to], pi: 0 }], i: 0, started: o.t, pinned: true };
   };
   send(sim);
   const side = (o) => (o.x - mx) * nx + (o.z - mz) * nz;
@@ -1923,6 +1990,34 @@ section('paths', async () => {
       check('…and a save restores the path and its quick ground', r.nav.base[cell] === o.nav.base[cell] && S.simHash(r) === S.simHash(o));
     } else check('a whole path to the raspberries on seed 1', ok0, 'no site');
   }
+  // a path job is planned only with a tool nobody else is out with (step E2's soaks: planned anyway, it
+  // failed at the work step, "tool held", 96 times on seed 1 by day 70)
+  {
+    const plan = (claim) => {
+      const o = phase2(1); o.known.raspberry = 1; BR.leaderTick(o);
+      const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
+      x.path.segs.forEach((g, i) => { g.st = i === 4 ? PA.ST.rake : PA.ST.till; g.w = 0; });
+      const arch = o.settlers.find((q) => q.role === 'architect'), other = o.settlers.find((q) => q !== arch);
+      if (claim) other.task = { id: o.nextId++, kind: 'build', label: 'x', i: 0, started: o.t, owner: 'self', steps: [{ do: 'go', to: { x: other.x, z: other.z } }, { do: 'work', act: 'till', mins: 30, tool: 'tiller', outdoor: true }] };
+      const T = BR.makeTask(o, arch, 'build', { site: x.id }); return T && T.steps.filter((st) => st.do === 'work').map((st) => st.tool).join();
+    };
+    const free = plan(false), out = plan(true);
+    check('a path job is planned with a tool nobody is out with: the tiller when free, the rake job instead while another settler\'s task will need the tiller', free === 'tiller' && out === 'rake', JSON.stringify({ free, out }));
+  }
+  // a paused task whose tool another settler is out with gives way at the next decision, not walked back to
+  // and failed on
+  {
+    const pick = (held) => {
+      const o = phase2(1), q = o.settlers.find((x) => x.role === 'gatherer'), other = o.settlers.find((x) => x !== q);
+      for (const s2 of o.settlers) for (const k in s2.m) s2.m[k] = 90;
+      const P = { id: o.nextId++, kind: 'chop', label: 'Chop a tree', i: 0, started: o.t, owner: 'self', steps: [{ do: 'go', to: { x: q.x + 30, z: q.z } }, { do: 'work', act: 'chop', mins: 30, tool: 'axe', outdoor: true }] };
+      if (held) o.tools.axe.by = other.id; else o.tools.axe.by = null;
+      q.plan = [P]; q.task = null; const n0 = o.events.filter((e) => e.type === 'giveway').length; BR.think(o, q);
+      return { resumed: q.task === P, kept: q.plan.includes(P), gave: o.events.filter((e) => e.type === 'giveway').length - n0 };
+    };
+    const a = pick(false), b = pick(true);
+    check('a paused chop resumes while its axe is free, and gives way (dropped, said on the bus) while another settler holds it', a.resumed && !b.resumed && !b.kept && b.gave === 1, JSON.stringify({ a, b }));
+  }
   // the hold: under 80% of the food target the paths wait (no hauling or supply for them); the architect
   // goes on with what is there while the store is at 70% or more, and forages first under it
   {
@@ -2353,7 +2448,7 @@ section('pondcamp', async () => {
   {
     const o = camp(4); fireAt(o); const pc = o.lay.pondCamp, s = o.settlers[1];
     at(o, s, pc.ground[1], 14); s.m.energy = 3;
-    const need = BR.needOf(o, s, false);
+    const need = (await import('../src/utility.js')).criticalNeeds(o, s).find((c) => c.kind === 'sleep');   // the critical need (step E2)
     S.assignTask(o, s, 'sleep', { need, pinned: true });
     const T0 = s.task; let starts = new Set(), n = 0;
     while (s.task === T0 && n++ < 2000) { S.step(o); if (s.sleep && s.act === 'sleep') starts.add(s.sleep.start); }
@@ -3297,20 +3392,24 @@ section('haul', async () => {
     const piles = o.piles.length; BR.checkInterrupts(o, h);
     check('…food carried home stays in hand (no pile)', h.carry && h.carry.item === 'berries' && o.piles.length === piles && h.task.kind === 'drink');
   }
-  // whole games: nobody carries a haul's load through a need, and loads are set down and come back for
+  // whole games: nobody carries a haul's load through a need, and loads are set down and come back for.
+  // Since step E2 only a critical need interrupts work, and in these games none caught a settler mid-haul,
+  // so once a game day (days 2-30) the first settler seen on a haul is made thirsty past every line (5%)
   {
-    let onNeed = 0, setDown = 0, back = 0; const seen = new Set();
+    let onNeed = 0, setDown = 0, back = 0, forced = 0; const seen = new Set();
     for (const seed of [1, 2]) {
-      const o = S.createSim(seed);
+      const o = S.createSim(seed); let lastDay = 1;
       for (let i = 0; i < 30 * 86400 / S.TICK; i++) {
         S.step(o);
         if (i % 3) continue;
+        const day = Math.floor(o.t / 86400);
+        if (day > lastDay) { const q = o.settlers.find((x) => x.task && x.task.keepCarry && x.carry && x.carry.load && !NEEDS.has(x.task.kind) && x.task.steps[x.task.i] && x.task.steps[x.task.i].do === 'go'); if (q) { q.m.thirst = 5; lastDay = day; forced++; } }
         for (const q of o.settlers) if (q.task && NEEDS.has(q.task.kind) && q.carry && q.carry.load) onNeed++;
         for (const p of o.piles) if (p.by != null && !seen.has(seed + ':' + p.id)) { seen.add(seed + ':' + p.id); setDown++; }
       }
       for (const k of seen) if (k.startsWith(seed + ':') && !o.piles.some((p) => seed + ':' + p.id === k)) back++;
     }
-    check('thirty days on seeds 1 and 2: no settler carries a load through a need, and loads were set down (' + setDown + ') and picked up again (' + back + ')', onNeed === 0 && setDown > 0 && back >= setDown - 4, JSON.stringify({ onNeed, setDown, back }));
+    check('thirty days on seeds 1 and 2, a settler on a haul made thirsty once a day (' + forced + '): no settler carries a load through a need, and loads were set down (' + setDown + ') and picked up again (' + back + ')', onNeed === 0 && setDown > 0 && back >= setDown - 4, JSON.stringify({ onNeed, setDown, back, forced }));
   }
 });
 

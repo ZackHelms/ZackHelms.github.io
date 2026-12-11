@@ -13,18 +13,20 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Step E2 of the course correction: utility AI for personal needs** (`/colony-testbed`). The CD
-  pivoted Colony Sim on 2026-12-10 toward their design document (`.claude/colony-sim-2-design.md`, verbatim;
-  ADR `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; roadmap § Colony Sim, "Course
-  correction", E1-E6). E1 (foundations) shipped 2026-12-10. E2: actions advertise what they give; a decision
-  scores them per the design's § 6.2 (urgency curves per need, expected gain, confidence, traits, schedule,
-  travel, risk, seeded noise from each settler's own `decide/<sid>` stream, a weighted pick among the top
-  few), when an action ends or a need goes critical; the settler panel shows the top five and their scores.
-  Replaces `brain.js needOf` and the interrupt thresholds (lessons' numbers feed the scores until E4). Phase
-  1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E1 build and say what moved.
-  Large: may take more than one run (for example, the scorer and the inspector first with the old rules
-  still deciding is NOT done, per ADR 0002; split by need instead). Ask if a call is unclear (urgency curve
-  shapes, which needs are "critical" when). W3b-3 (the shore cabins built) waits for E3.
+- [colony-sim] **Step E3 of the course correction: the colony brain** (`/colony-testbed`). ADR
+  `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; design `.claude/colony-sim-2-design.md` § 7;
+  roadmap § Colony Sim, "Course correction". E1 (foundations) shipped 2026-12-10, E2 (utility AI for needs)
+  2026-12-11. E3: the leader watches colony statistics (hours walked to water, the routes walked, sleep lost,
+  nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes **projects**
+  when one crosses a threshold; the architect breaks a project into a plan from recipes; plans become **jobs
+  on a job board**, each scored in every settler's utility (E2's job option becomes many: priority x skill fit
+  x traits x how well their own needs are met). Need-based priority: a path only for a route walked a lot,
+  the pond-to-beach one first; a begun build passed by a higher one and resumed later. Replaces the `offerX`
+  functions, `ensureSites`' two-at-a-time and the fixed board order after phase 1. **The shore cabins (W3b-3)
+  are built here**, as the first project the new leader proposes from the wet nights. Large: split it (for
+  example the statistics and projects first, the job board second), each step replacing what it covers. Ask
+  the CD before code: the thresholds, what the board shows, phase 1's builds (still fixed order? asked, not
+  answered). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E2 build.
 
 ## Needs Zack
 
@@ -833,10 +835,11 @@ and every call made for them: `.claude/colony-sim.md`.
     chronicle the page lists under 📜), and the CD's controls as nudges through it (`sim.js nudge`, kept in
     the save as `sim.nudges`; `replay` plays a save again from its seed and nudges). `.claude/colony-sim.md`
     § Foundations.
-  - E2. **Utility AI for personal needs**: actions advertise; scored per the design's section 6.2 (see Now; urgency
-    curves, expected gain, confidence, traits, schedule, travel, risk, seeded noise, a weighted pick of the
-    top few) when an action ends or a need goes critical; the inspector shows the top five. Replaces
-    `needOf` and the interrupt thresholds; lessons' numbers feed the scores until E4.
+  - [x] E2. **Utility AI for personal needs** (*done 2026-12-11*; the CD's four answers: the design's curve
+    with each lesson moving its knee, critical below the lesson's line, the job a scored option, mealtimes and
+    bedtime as schedule modifiers): `src/utility.js`, `brain.js think`/`checkInterrupts`/`learnedNeed`; the
+    settler panel's Thinking shows the top five. Phase 1 30/30 on every set, medians about 11.5 days (16-17
+    before). `.claude/colony-sim.md` § Deciding.
   - E3. **The colony brain**: the leader watches statistics (hours walked to water, routes walked, sleep
     lost, nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes
     projects; the architect plans them from recipes; jobs on a job board scored in each settler's utility.

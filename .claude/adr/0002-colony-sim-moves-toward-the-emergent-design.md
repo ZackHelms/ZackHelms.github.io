@@ -96,7 +96,19 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   chronicle, `listen` for later readers), the CD's controls as nudges (`sim.js nudge`, `sim.nudges` in the
   save, `replay`). Measured: no shift in phase 1 (seeds 31-60, held out: 29/30 and a median of 15.8 days on
   both builds) or in the soaks beyond chaos (seeds 1-12 against 83186d5). `.claude/colony-sim.md`
-  § Foundations. Next: E2.
+  § Foundations.
+- **E2, utility AI for personal needs: done 2026-12-11.** The CD's four answers (2026-12-11): the design's
+  default curve with each lesson moving its knee; critical below the lesson's line (the bedtime is sleep's);
+  the job a scored option at a flat duty; mealtimes and bedtime schedule modifiers. `src/utility.js` (curves,
+  `criticalNeeds`, `advertise`, `scoreOptions`, `pickOrder`), `brain.js think`, `checkInterrupts` (critical
+  only), `learnedNeed`; `needOf` and the soft interrupts are gone. The settler panel's **Thinking** shows the
+  top five. The soaks found two tool faults the new routine met far more often (a path job planned with a
+  tool another settler was out with, a paused task resumed with its tool gone), both fixed. Measured against
+  845584c: phase 1 30/30 on all four `run.mjs` sets (seeds 1-30, 31-60, and the bad player on each: medians
+  11.4, 11.3, 11.8 and 11.8 days; before, 16.7 on 1-30, 15.8 and 29/30 on 31-60, 16.7 for the bad player on
+  31-60), no collapses for the good player (7 and 57 before); soaks to day 70, seeds 1-6,
+  all GREEN, failed tasks 24-85 a game (115-262), the store never under 10 meals (439 and 54 hours on two
+  seeds before). `.claude/colony-sim.md` § Deciding. Next: E3.
 
 ## Consequences
 

@@ -11,6 +11,7 @@ import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { scrumFor } from './scrum.js';
+import { criticalNeeds, scoreOptions, pickOrder, optionLabel } from './utility.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
 
@@ -51,46 +52,57 @@ export function learnEvent(sim, s, key) {
   return true;
 }
 
-/* ------------------------------ needs ------------------------------ */
-// Returns the most pressing need: {kind, urgent, lesson}. Urgent needs interrupt work.
-export function needOf(sim, s, softToo = true) {
-  const m = s.m, h = hourOf(sim), delayed = (k) => s.delay && s.delay[k] > sim.t;
-  if (m.bladder < TUNE.peeAt) return { kind: 'pee', urgent: true };
-  if (m.bowel < TUNE.pooAt) return { kind: 'poo', urgent: true };
-  if (m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
-  if (m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
-  if (m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
-  if (!softToo) return null;
-  const bed = lessonParam(s, 'lateNight');
-  if ((h >= bed || h < 4.5) && !delayed('sleep')) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
-  if (isMealtime(h) && m.hunger < 80 && ((mealUnits(sim) >= 1 && dist(s, sim.lay.fire) < 120) || s.packed > 0 || (s.carry && s.carry.food && s.carry.item !== 'meat')) && !delayed('eat') && !(s.ateAt > sim.t - 2 * HOUR)) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
-  if (m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20 && !delayed('bathe')) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
-  // a drink between jobs: thirsty, wherever the water is; a drink in passing, with water close by (the
-  // cask, or the pond's bank)
-  if ((m.thirst < 58 || (m.thirst < 75 && waterNear(sim, s))) && !delayed('drink') && waterFor(sim, s)) return { kind: 'drink', urgent: false, lesson: 'thirst' };
-  if ((m.mood < 32 || m.health < 35) && !delayed('rest')) return { kind: 'rest', urgent: false };
-  return null;
-}
+/* ------------------------------ deciding ------------------------------ */
+// A settler decides what to do next when what they were doing ends (think), and is interrupted only by a
+// critical need (checkInterrupts): the utility AI of ADR 0002's step E2 (utility.js). The leader's job and
+// the player's orders come in through the job option (jobTask); a need past its lesson's line that the
+// settler has learned to look after is refused to be put off (learnedNeed).
 export const isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
 const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
 
-export function think(sim, s) {
-  const n = needOf(sim, s);
-  let T = null;
-  if (n) T = makeTask(sim, s, n.kind, { need: n });
-  // the morning scrum before a job of their own that a need cut short (it resumes after); the CD's orders first
-  if (!T && scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) T = makeTask(sim, s, 'scrum');
-  if (!T) {
-    while (s.plan.length && !T) {
-      const it = s.plan[0];
-      if (it.steps) { T = s.plan.shift(); break; }                       // a preempted task resumes
-      if (it.owner === 'player' || it.pinned) { s.plan.shift(); T = makeTask(sim, s, it.kind, it.opts || {}); if (T) { T.pinned = !!it.pinned; T.owner = 'player'; } continue; }
-      break;
+// The job, as think() used to take it after the needs: the morning scrum (before a job of their own a need cut
+// short, which resumes after; the CD's orders first), a paused task resumed, an order of the CD's, or the
+// leader's next work (a job whose task cannot be made, no tree in reach or nothing to carry, is skipped for
+// the next best). Null when there is nothing to do.
+function jobTask(sim, s) {
+  if (scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) { const T = makeTask(sim, s, 'scrum'); if (T) return T; }
+  while (s.plan.length) {
+    const it = s.plan[0];
+    if (it.steps) {                                                    // a preempted task resumes,
+      // unless a tool it still needs is held by another settler or out with one (a paused task claims no
+      // tool): then it gives way, rather than being walked back to and failed on. Its site, tree or log keeps
+      // what was done, for whoever comes next. Found by step E2's soaks: with the camp fed the paths are on,
+      // and "tool held" on resumed path and chop work went from 22 to 205 failures on seed 1 by day 70
+      const T = s.plan.shift();
+      if (T.steps.some((st, j) => j >= T.i && st.do === 'work' && st.tool && !st.optTool && sim.tools[st.tool] && !toolFree(sim, st.tool, s))) { event(sim, s, 'giveway', null); continue; }
+      return T;
     }
+    if (it.owner === 'player' || it.pinned) { s.plan.shift(); const T = makeTask(sim, s, it.kind, it.opts || {}); if (T) { T.pinned = !!it.pinned; T.owner = 'player'; return T; } continue; }
+    break;
   }
-  // a job whose task cannot be made (no tree in reach, nothing to carry) is skipped for the next best
-  if (!T) { const o = {}; for (let i = 0; i < 3 && !T; i++) { const k = nextWork(sim, s, o); if (!k) break; T = makeTask(sim, s, k.kind, k.opts || {}); if (!T) { if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; } } }
+  const o = {};
+  for (let i = 0; i < 3; i++) { const k = nextWork(sim, s, o); if (!k) break; const T = makeTask(sim, s, k.kind, k.opts || {}); if (T) return T; if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; }
+  return null;
+}
+const jobLabel = (sim, s) => { const it = s.plan[0]; return it ? it.label || LABEL[it.kind] || it.kind : scrumFor(sim, s) ? LABEL.scrum : 'Their job'; };
+// The task for a scored option, or null when it cannot be made now
+function optionTask(sim, s, x, crit) {
+  if (x.kind === 'job') return jobTask(sim, s);
+  if (x.kind === 'idle') return makeTask(sim, s, 'idle');
+  const c = crit.find((q) => q.kind === x.kind);
+  return makeTask(sim, s, x.kind, { need: { kind: x.kind, why: c ? c.why : null, lesson: c ? c.lesson : null } });
+}
+// What the settler panel shows of the last decision: the top five options and their scores
+function remember(sim, s, opts, chose) {
+  s.mind = { t: sim.t, chose: chose ? chose.kind : null, top: opts.slice(0, 5).map((x) => ({ kind: x.kind, label: optionLabel(x), score: Math.round(x.score * 1000) / 1000, why: x.why.map(([k, u, g]) => [k, Math.round(u * 100) / 100, Math.round(g * 100) / 100]), sched: Math.round(x.parts.sched * 100) / 100, travel: Math.round(x.parts.travel * 1000) / 1000 })) };
+}
+
+export function think(sim, s) {
+  const crit = criticalNeeds(sim, s), opts = scoreOptions(sim, s, { crit, job: jobLabel(sim, s) });
+  let T = null, chose = null;
+  for (const x of pickOrder(sim, s, opts)) { T = optionTask(sim, s, x, crit); if (T) { chose = x; break; } }
   if (!T) T = makeTask(sim, s, 'idle');
+  remember(sim, s, opts, chose);
   T.started = sim.t; s.task = T;
   forecast(sim, s);
 }
@@ -105,7 +117,9 @@ function forecast(sim, s) {
   if (s.plan.length > 8) s.plan.length = 8;
 }
 
-// Called every 5 game minutes: urgent needs interrupt work, unless the player pinned it.
+// Called every 5 game minutes: a critical need interrupts work, unless the player pinned it. Which need
+// it answers first is scored among the critical ones (a meal and a drink both due: the nearer, the more
+// urgent). A bedtime does not cut an exploring trip short (it has its own way home).
 export function checkInterrupts(sim, s) {
   const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
@@ -114,28 +128,32 @@ export function checkInterrupts(sim, s) {
   if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
   }
-  let n = needOf(sim, s, false);
-  if (!n) { const soft = needOf(sim, s, true); if (soft && (soft.meal || soft.why === 'bedtime') && !T.pinned && T.kind !== 'explore') n = soft; }
-  if (!n) return;
+  const crit = criticalNeeds(sim, s).filter((c) => !(c.why === 'bedtime' && (T.pinned || T.kind === 'explore')));
+  if (!crit.length) return;
   if (T.pinned) {
     const L = learnedNeed(sim, s, true);
     if (L) { refuse(sim, s, L.lesson); T.pinned = false; preempt(sim, s, makeTask(sim, s, L.kind, { need: L })); }
     return;                                                    // obeying the player: pushing through
   }
-  preempt(sim, s, makeTask(sim, s, n.kind, { need: n }));
+  const kinds = new Set(crit.map((c) => c.kind)), opts = scoreOptions(sim, s, { crit }).filter((x) => kinds.has(x.kind));
+  for (const x of opts) { const N = optionTask(sim, s, x, crit); if (N) { remember(sim, s, opts, x); preempt(sim, s, N); return; } }
 }
 
-// The first need that a lesson this settler has learned says to look after, whatever is more
-// urgent and whatever the player has put off. urgentOnly: just the ones that interrupt work.
+// The first need that a lesson this settler has learned says to look after now, whatever is more urgent
+// and whatever the player has put off: a critical one (past its line; with urgentOnly, only those past a
+// meter's line, not a bedtime), or, without urgentOnly, one they have learned whose action they would
+// choose over their job now (it outscores the job's duty, with no noise).
 export function learnedNeed(sim, s, urgentOnly) {
-  const m = s.m, h = hourOf(sim);
-  if (learned(s, 'overwork') && m.energy < lessonParam(s, 'overwork')) return { kind: 'sleep', urgent: true, lesson: 'overwork', why: 'energy' };
-  if (learned(s, 'skipMeal') && m.hunger < lessonParam(s, 'skipMeal')) return { kind: 'eat', urgent: true, lesson: 'skipMeal' };
-  if (learned(s, 'thirst') && m.thirst < lessonParam(s, 'thirst') && waterFor(sim, s)) return { kind: 'drink', urgent: true, lesson: 'thirst' };
+  const crit = criticalNeeds(sim, s, { later: false }).filter((c) => c.lesson && learned(s, c.lesson) && (!urgentOnly || c.why !== 'bedtime'));
+  if (crit.length) return { kind: crit[0].kind, urgent: true, lesson: crit[0].lesson, why: crit[0].why };
   if (urgentOnly) return null;
-  if (learned(s, 'lateNight') && (h >= lessonParam(s, 'lateNight') || h < 4.5)) return { kind: 'sleep', urgent: false, lesson: 'lateNight', why: 'bedtime' };
-  if (learned(s, 'skipMeal') && isMealtime(h) && m.hunger < 72 && mealUnits(sim) >= 1) return { kind: 'eat', urgent: false, lesson: 'skipMeal', meal: true };
-  if (learned(s, 'hygiene') && m.clean < lessonParam(s, 'hygiene') && h > 6.5 && h < 20) return { kind: 'bathe', urgent: false, lesson: 'hygiene' };
+  // (sleep's lesson line is the bedtime, a critical line, above; drinking has no soft one)
+  const LES = { eat: 'skipMeal', bathe: 'hygiene' };
+  const opts = scoreOptions(sim, s, { crit: [], noise: false, later: false });
+  for (const x of opts) {
+    if (x.score <= TUNE.u.duty) break;
+    if (LES[x.kind] && learned(s, LES[x.kind])) return { kind: x.kind, urgent: false, lesson: LES[x.kind] };
+  }
   return null;
 }
 const planIndex = (s, rec, idx) => {
@@ -629,6 +647,8 @@ const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, .
 // 2026-12-08). A settler to face is named by id (faceSid) and looked up when it is used, since they move.
 const work = (act, mins, label, extra) => { const w = { do: 'work', act, mins, label, ...extra }; if (w.face) w.face = { x: w.face.x, z: w.face.z }; return w; };
 const nearest = (arr, p, ok) => { let best = null, bd = 1e9; for (const o of arr) { if (!ok(o)) continue; const d = dist(o, p); if (d < bd) { bd = d; best = o; } } return best; };
+// the nearest bush with a few berries on it that nobody has claimed (the eat task's last resort)
+export const nearestBush = (sim, s) => nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
 
 // Settler i sleeps under the lean-to SLEEP_ORDER gives them (the founders the big one, newcomers two
 // to each small one), by the fire until it is built
@@ -657,7 +677,7 @@ export function freeBed(sim, s) {
   }
   return null;
 }
-function sleepSpot(sim, s) {
+export function sleepSpot(sim, s) {
   const lay = sim.lay, i = sim.settlers.indexOf(s);
   const P = nightCamp(sim, s);
   const B = P && freeBed(sim, s);
@@ -714,7 +734,7 @@ export function pondSwim(sim, s, from) {
   return steps;
 }
 
-function bathroomSpot(sim, s) {
+export function bathroomSpot(sim, s) {
   const lat = sim.sites.find((x) => x.type === 'latrine' && x.done);
   if (dist(s, sim.lay.fire) < 70) {
     if (lat) return lat;
@@ -876,7 +896,6 @@ function showerSteps(sim, s, T, S, sh) {
     work('lever', 3, 'shut the valve', { fx: 'valve', tub: sh.i, open: 0, back: true, h: grip, floor, face: ahead, outdoor: false, meters: [] }),
     go(q.front, 'step out', { straight: true }));
 }
-const waterNear = (sim, s) => { const w = waterFor(sim, s); return w === 'cask' ? dist(s, caskAt(sim)) < 25 : w === 'pond' && dist(s, sim.isl.pond) < 45; };
 // The stills (assumed, not decided). One to begin with; a second pot comes in the call's crate (one
 // still kept four in water, and eight ran the cask dry for most of the game), derived from the crate's
 // tools. The pond is a long walk until a path is built, so the stills are the camp's water until 7b's
@@ -952,7 +971,7 @@ export function makeTask(sim, s, kind, opts = {}) {
         T.label = 'Cook something and eat';
         S.push(go(seat, 'walk to the fire'), work('cook', 20, 'cook', { fx: 'cook', outdoor: false, meters: [], face: fire }), work('eat', 25, 'eat', { ...sat, fx: 'eat', outdoor: false, meters: [] }));
       } else {
-        const bush = nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.id] ?? b.berries) >= 2 && !sim.world.reserved['b' + b.id]);
+        const bush = nearestBush(sim, s);
         if (!bush) return null;
         T.label = 'Eat berries off a bush';
         S.push(go(nearestPassable(sim.nav, bush), 'walk to a berry bush'), work('forage', 15, 'eat berries', { fx: 'eatBerries', bush: bush.id, face: bush, meters: [] }));
@@ -1313,8 +1332,12 @@ export function makeTask(sim, s, kind, opts = {}) {
 // stretch and work its stage there, the stretch held for this worker. A limb is cut from beside its
 // trunk as the woodcutter does it, a bush grubbed out from the path's side of it, the block broken
 // where it was set down, and the rest done standing on the stretch facing out along it.
+// The tool a path job is done with: a bush grubbed out with the pick, the first look over the way with none
+const pathTool = (J) => (J.item && J.item.bush != null ? 'pick' : J.stage === 'clear' && !(J.item && J.item.tree != null) ? null : STAGE[J.stage].tool);
 function pathWork(sim, s, x) {
-  const J = pathJobs(sim, x, s)[0]; if (!J) return null;
+  // the first job whose tool is free (or needs none): a job whose tool another settler holds or is out with
+  // was planned anyway and failed at the work step ("tool held"; step E2's soaks, 2026-12-11)
+  const J = pathJobs(sim, x, s).find((q) => { const k = pathTool(q); return !k || !sim.tools[k] || toolFree(sim, k, s); }); if (!J) return null;
   const g = x.path.segs[J.i], f = segFrame(g), S = STAGE[J.stage], it = J.item;
   const remain = J.stage === 'clear' ? g.ch : S.h - g.w;
   let at = { x: f.mx - f.ux * 0.6, z: f.mz - f.uz * 0.6 }, face = { x: f.mx + f.ux * 3, z: f.mz + f.uz * 3 }, act = S.act, tool = S.tool, label = S.label;
