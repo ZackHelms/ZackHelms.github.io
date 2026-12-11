@@ -9,24 +9,22 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## In progress
 
-- (none)
-
 ## Now
 
-- [colony-sim] **Step E3 of the course correction: the colony brain** (`/colony-testbed`). ADR
+- [colony-sim] **Step E3b of the course correction: the job board** (`/colony-testbed`). ADR
   `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; design `.claude/colony-sim-2-design.md` § 7;
-  roadmap § Colony Sim, "Course correction". E1 (foundations) shipped 2026-12-10, E2 (utility AI for needs)
-  2026-12-11. E3: the leader watches colony statistics (hours walked to water, the routes walked, sleep lost,
-  nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes **projects**
-  when one crosses a threshold; the architect breaks a project into a plan from recipes; plans become **jobs
-  on a job board**, each scored in every settler's utility (E2's job option becomes many: priority x skill fit
-  x traits x how well their own needs are met). Need-based priority: a path only for a route walked a lot,
-  the pond-to-beach one first; a begun build passed by a higher one and resumed later. Replaces the `offerX`
-  functions, `ensureSites`' two-at-a-time and the fixed board order after phase 1. **The shore cabins (W3b-3)
-  are built here**, as the first project the new leader proposes from the wet nights. Large: split it (for
-  example the statistics and projects first, the job board second), each step replacing what it covers. Ask
-  the CD before code: the thresholds, what the board shows, phase 1's builds (still fixed order? asked, not
-  answered). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E2 build.
+  `.claude/colony-sim.md` § The leader's projects (E3a, shipped 2026-12-11, which this builds on). The CD's
+  answers of 2026-12-11 split E3 in two; this is the second half: the architect breaks a project into a plan
+  from recipes, the plans become **jobs on a job board**, each scored in every settler's utility (E2's single
+  job option becomes many: the project's hours a week x skill fit x traits x how well their own needs are
+  met), in place of `nextWork`'s role ladders and `ensureSites`' two sites at a time (so a passed build is
+  worked when someone scores it highest, not only once the higher one is done). Ask the CD before code: how a
+  job's score weighs the project's hours against the settler's fit, whether roles still limit who takes what,
+  and what the board shows of the jobs. What E3a left for it (its § Known limits): sites two at a time; the
+  delivery rule is the old ladder's; planks are slow enough that a cabin's beds wait weeks (about half a
+  plank a day, a cabin takes 32: worth a look while the jobs are scored, or a harden item); `deliver/pick`
+  failures (two carriers planned from the same last pieces, 26-90 a game). Then W3c (sleeping in the shore
+  cabins). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E3a build.
 
 ## Needs Zack
 
@@ -732,7 +730,10 @@ and every call made for them: `.claude/colony-sim.md`.
              windows and vent (hot nights); votes weigh the sleep the night cost, twice past a need; the
              goal goes on the board at the bottom and climbs one place per 3 of weight; the architect is
              consulted at the scrum or when next met. `.claude/colony-sim.md` § The morning scrum.
-           - W3b-3. **The shore cabins designed at the scrum and built**: waits for the course correction's
+           - [x] W3b-3. **The shore cabins designed at the scrum and built** (*done 2026-12-11 in step E3a*:
+             the leader's review proposes them on the shore's sleep lost, one site at a time; the first is
+             98-99% built by day 70 on four of six soaks, waiting on planks for its beds;
+             `.claude/colony-sim.md` § The leader's projects). It had waited for the course correction's
              step E3 (below; ADR 0002). Planned 2026-12-10 and stopped before code: votes of 1-2 a night lift
              the cabins only 0-3 places by day 70 behind the hard-coded offers (four paths, the pond cabin), and
              the CD answered "Lets move away from hard coded goals towards need based prioritized
@@ -840,7 +841,13 @@ and every call made for them: `.claude/colony-sim.md`.
     bedtime as schedule modifiers): `src/utility.js`, `brain.js think`/`checkInterrupts`/`learnedNeed`; the
     settler panel's Thinking shows the top five. Phase 1 30/30 on every set, medians about 11.5 days (16-17
     before). `.claude/colony-sim.md` § Deciding.
-  - E3. **The colony brain**: the leader watches statistics (hours walked to water, routes walked, sleep
+  - [x] E3a. **The leader's projects** (*done 2026-12-11*; the CD's four answers: split E3 with projects first,
+    priority in settler-hours lost a week proposed past 4 h, the board showing each project's hours and reason
+    with the CD's drag pinning, phase 1's builds in their fixed order): `src/colony.js` (the leader's
+    statistics, `PROJECTS` in place of the nine `offerX` functions, the daily review, the board ranked after
+    phase 1), the shore cabins built (W3b-3), delivery to the site whose next part it is.
+    `.claude/colony-sim.md` § The leader's projects.
+  - E3b. **The job board** (in Now above). The rest of E3 as first written: the leader watches statistics (hours walked to water, routes walked, sleep
     lost, nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes
     projects; the architect plans them from recipes; jobs on a job board scored in each settler's utility.
     Need-based priority (a path only for a route walked a lot, the pond-to-beach one first; a begun build
@@ -854,8 +861,8 @@ and every call made for them: `.claude/colony-sim.md`.
     traits as data (afraid of water, loves staying active, nocturnal, social or loner); skills by practice.
   - E6. **Nudge tools**, then a storyteller.
   - Open, not blocking E1: whether the utility scorer or the belief store becomes a zmhstudio plugin; Safety
-    as a need (assumed in the design, waits); phase 1's builds keep their fixed order unless the CD says
-    otherwise (asked, not answered).
+    as a need (assumed in the design, waits); phase 1's builds keep their fixed order (the CD,
+    2026-12-11, answered for E3a).
 
 ## Icebox
 

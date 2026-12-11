@@ -11,6 +11,7 @@ import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { scrumFor } from './scrum.js';
+import { colonyTick, noteShort, isProject } from './colony.js';
 import { criticalNeeds, scoreOptions, pickOrder, optionLabel } from './utility.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
@@ -203,6 +204,10 @@ function ensureSites(sim) {
           // a cabin by the pond fire, at the goal's own place where the island has room (sim.js cabinOf)
           const k = G.cabin ?? 0, P = (sim.lay.pondCabins || [])[k]; if (!P) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        } else if (b === 'shorecabin') {
+          // a cabin at the shore camp, at the goal's own place where the island has room (sim.js shoreCabinsOf; E3a)
+          const k = G.shore ?? 0, P = (sim.lay.shoreCabins || [])[k]; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -296,188 +301,26 @@ function woodWanted(sim, sh) {
   return w;
 }
 const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
+// The leader's part each tick: the colony's daily review and the plans' follow-ups (colony.js: the projects that
+// replaced the leader's hard-coded offers in E3a), the sites for the first open builds, and the CD's "Later"s
+// that have run out
 export function leaderTick(sim) {
-  offerSteps(sim);
-  offerPier(sim);
-  offerExplore(sim);
-  offerBuckets(sim);
-  offerPondCamp(sim);
-  offerShowers(sim);
-  offerStallBuckets(sim);
-  offerCabin(sim);
-  offerPaths(sim);
+  colonyTick(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
-
-// Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
-// once (taken off, it stays off; the CD can put it back), if this island has a flight there.
-// Once the call's crate has landed, the leader puts exploring the island on the goals board, once
-// (the CD's phase 2 brief: "others can explore for... POIs"), unless all four are known already.
-function offerExplore(sim) {
-  if (sim.exploreOffered || !sim.tools.sledge || sim.goals.includes('explore') || goalDone(sim, 'explore')) return;
-  sim.exploreOffered = sim.t;
-  sim.goals.push('explore');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
-}
-// Once a point of interest is known and the crate has brought the tiller, the rake and the tamper, the
-// leader puts a path to it on the goals board (the CD's phase 2 brief), in the order they became known.
-// A place there is no way to yet (the pond above the scarp before the steps) is tried again a day on.
-function offerPaths(sim) {
-  if (!sim.tools.tiller) return;
-  sim.pathOffered ??= {};
-  const when = (k) => (k === 'pond' ? sim.discovered.pond : sim.known[k]);
-  for (const k of POIS.filter((q) => known(sim, q)).sort((a, b) => when(a) - when(b))) {
-    const g = 'path-' + k, o = sim.pathOffered[k];
-    if (o === true || sim.goals.includes(g) || goalDone(sim, g)) continue;
-    if (o != null && sim.t - o < 24 * HOUR) continue;
-    if (!pathPlan(sim, k)) { sim.pathOffered[k] = sim.t; continue; }
-    sim.pathOffered[k] = true;
-    sim.goals.push(g);
-    const lead = sim.settlers.find((q) => q.role === 'leader') || sim.settlers[0];
-    say(sim, lead, 'We will be going to the ' + poiLabel(k) + ' a lot. Let us make a proper path there.', 'say');
-    event(sim, lead, 'goal', lead.name + ' put a path to the ' + poiLabel(k) + ' on the goals board.');
-  }
-}
-function offerSteps(sim) {
-  if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
-  sim.stepsOffered = sim.t;
-  if (!scarpStairs(sim.isl, sim.nav)) return;
-  sim.goals.push('steps');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put steps up the scarp on the goals board.');
-}
-// Once the call's crate has landed (its sledgehammer, saws and planer) and the tool bench stands, the
-// leader puts a pier with a ladder on the goals board, once (the CD's phase 2 brief), if this beach
-// has a place for one (pier.js).
-function offerPier(sim) {
-  if (sim.pierOffered || !sim.tools.sledge || !built(sim, 'toolbench') || sim.goals.includes('pier') || goalDone(sim, 'pier')) return;
-  sim.pierOffered = sim.t;
-  if (!pierPlan(sim.isl, sim.lay)) return;
-  sim.goals.push('pier');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a pier with a ladder on the goals board.');
-}
-// Once the pond is known and the tool bench and the crate's saws and planer are there, the leader puts a
-// pair of buckets on the goals board (the CD's phase 2 brief: "Once they find freshwater source, they will
-// build buckets using planks and rope"; the CD, 2026-12-08: "One pair of buckets initially"). Another
-// pair, to TUNE.bucketsMax, once settlers have gone to the pond for water with none to carry it in
-// TUNE.bucketShortN times in TUNE.bucketShortDays days ("if they learn of any reasons they might need
-// more buckets, then the leader might identify this high-level need and add the task").
-// Once the shower stalls are built, the leader asks for one more pair of buckets, to be kept at the
-// stalls (the CD's answers, 2026-12-08: the bather fills the tub with a pair from the pond; assumed, not
-// decided: a pair kept there, so a bather by the pond need not fetch the camp's from the beach)
-function offerStallBuckets(sim) {
-  if (sim.stallBucketsOffered || !built(sim, 'showers')) return;
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  sim.stallBucketsOffered = sim.t; sim.bucketsWanted = Math.min(TUNE.bucketsMax, bucketsWant(sim) + 2);
-  if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-  say(sim, lead, 'The showers want a pair of buckets of their own, kept out there by the pond.', 'say');
-  event(sim, lead, 'goal', lead.name + ' asked for a pair of buckets for the showers (' + sim.bucketsWanted + ' in all).');
-}
-function offerBuckets(sim) {
-  const lead = () => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  if (!sim.bucketsOffered && known(sim, 'pond') && built(sim, 'toolbench') && sim.tools.planer) {
-    sim.bucketsOffered = sim.t; sim.bucketsWanted = Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
-    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-    say(sim, lead(), 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.', 'say');
-    event(sim, lead(), 'goal', lead().name + ' put a pair of buckets on the goals board.');
-  }
-  sim.bucketShort = (sim.bucketShort || []).filter((t) => sim.t - t < TUNE.bucketShortDays * DAYS);
-  if (sim.bucketShort.length >= TUNE.bucketShortN && sim.bucketsWanted < TUNE.bucketsMax && sim.buckets.length >= sim.bucketsWanted) {
-    sim.bucketsWanted = Math.min(TUNE.bucketsMax, sim.bucketsWanted + 2); sim.bucketShort = [];
-    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-    say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
-    event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
-  }
-}
-// Once the pond is known and the first pair of buckets is made, the leader puts a camp by the pond on the
-// goals board, once (phase 3; the CD's answers, 2026-12-08: "Pond known + buckets", "Whoever works there",
-// cabins at both camps, the fire and sleeping rough first). Taken off, it stays off; the CD can put it back.
-function offerPondCamp(sim) {
-  if (sim.pondCampOffered || !known(sim, 'pond') || (sim.buckets || []).length < TUNE.bucketsFirst || sim.goals.includes('pondcamp') || goalDone(sim, 'pondcamp')) return;
-  sim.pondCampOffered = sim.t;
-  if (!sim.lay.pondCamp) return;
-  // ahead of the paths, which come after every other build (§ paths): the leader opens two builds at a
-  // time in board order, and behind four paths it was never begun (seeds 1-6, 2026-12-08)
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcamp');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a camp by the pond on the goals board.');
-}
-// Once the pond fire is built, the leader puts three shower stalls on the board, once, ahead of the paths
-// as the camp was (phase 3, item 8b; the CD's answers, 2026-12-08: the bather fills the tub, a shower
-// cleans to 100% and is quick, everyone uses them by choice). Taken off, it stays off.
-function offerShowers(sim) {
-  if (sim.showersOffered || !built(sim, 'pondfire') || sim.goals.includes('showers') || goalDone(sim, 'showers')) return;
-  sim.showersOffered = sim.t;
-  if (!sim.lay.showers) return;
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'showers');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'Three stalls by the pond fire, each with a tub over it. Fill it from the pond, pull the lever, and wash in fresh water.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put three shower stalls on the goals board.');
-}
-// The cabin by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09: "Demand based, like how many
-// settlers are working near enough to there regularly, leader observes and identifies the need for new
-// lodgings and adds it to the task board. Also other settlers might wish they had a cabin there and mention
-// it to the leader which either gets it on the leaders radar (if not already there) or increases the
-// perceived priority for it"). The leader keeps count of the nights slept rough by the pond fire (sim.js
-// FX.wake: the ones he sleeps out there himself, and the beds he sees empty at home) over the last
-// TUNE.cabinDays days; each wish a settler says to him (tellLeader) counts TUNE.cabinWish nights more. At
-// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were; taken off,
-// it stays off. Then another (8c-ii(b)), on the same rules, once the one before is built: a night slept
-// rough out there with a cabin built means its beds were full, and only the nights and wishes since the
-// last was finished count. Each at its own place (sim.js cabinOf), as many as the island has room for, up
-// to CABINS.max. Assumed, not decided: the numbers (data.js), the window, counting from the last finished.
-const kept = (sim, t) => sim.t - t < TUNE.cabinDays * DAYS;
-export const CABIN_GOALS = Object.keys(GOALS).filter((g) => GOALS[g].cabin != null).sort((a, b) => GOALS[a].cabin - GOALS[b].cabin);
-// when the last cabin was finished (-Infinity before the first)
-const cabinSince = (sim) => sim.sites.reduce((m, x) => (x.type === 'pondcabin' && x.done ? Math.max(m, x.doneT ?? 0) : m), -Infinity);
-export const cabinNeed = (sim) => { const t0 = cabinSince(sim), n = (a) => a.filter((t) => kept(sim, t) && t > t0).length; return n(sim.roughNights) + TUNE.cabinWish * n(sim.cabinWishes); };
-function offerCabin(sim) {
-  sim.roughNights = sim.roughNights.filter((t) => kept(sim, t)); sim.cabinWishes = sim.cabinWishes.filter((t) => kept(sim, t));
-  for (const s of sim.settlers) if (s.wish && !kept(sim, s.wish.t)) delete s.wish;
-  // the next to offer: the first, and then one more for each offered after it
-  const more = sim.cabinMore || [], k = sim.cabinOffered ? 1 + more.length : 0, g = CABIN_GOALS[k];
-  if (!g || !(sim.lay.pondCabins || [])[k] || !built(sim, 'pondfire') || sim.goals.includes(g) || goalDone(sim, g)) return;
-  if (k > 0 && !goalDone(sim, CABIN_GOALS[k - 1])) return;
-  if (cabinNeed(sim) < TUNE.cabinNeed) return;
-  if (k === 0) sim.cabinOffered = sim.t; else sim.cabinMore = [...more, sim.t];
-  const at = sim.goals.findIndex((q) => q.startsWith('path-'));
-  sim.goals.splice(at < 0 ? sim.goals.length : at, 0, g);
-  const t0 = cabinSince(sim), lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  const n = sim.roughNights.filter((t) => t > t0).length, w = sim.cabinWishes.filter((t) => t > t0).length;
-  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (k ? ' with the beds full' : '') + (w ? ', and I keep hearing about it' : '') + (k ? '. We build another cabin out there.' : '. We build a cabin out there, with beds.'), 'say');
-  event(sim, lead, 'goal', lead.name + ' put ' + (k ? 'another' : 'a') + ' cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (k ? ', its beds full' : '') + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
-}
 // A settler's wish for a cabin by the pond, said to the leader when they are near each other and both awake
-// (sim.js social): it counts toward the need he sees (offerCabin), and once the cabin is on the board it
-// moves it up a place, past the next goal ahead of it that is not done yet (the CD's "increases the
-// perceived priority for it"), but never past a food goal or one already begun: moved past the shower
-// stalls while they were going up, the cabin took every delivery and no stalls were built by day 70 on six
-// seeds (2026-12-09). Assumed, not decided.
-const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
+// (sim.js social): it counts toward the hours the cabin is worth to him (colony.js, TUNE.c.wishH a wish: the CD's
+// "increases the perceived priority for it", 2026-12-09), and with them its place on the board at the next review
 export function tellLeader(sim, s, lead) {
   const w = s.wish; delete s.wish;
   if (!w || w.k !== 'cabin' || !cabinsLeft(sim)) return;
   s.wished = sim.t;   // said once a week at most (sim.js FX.wake)
+  sim.cabinWishes = (sim.cabinWishes || []).filter((t) => sim.t - t < TUNE.c.days * DAYS);
   sim.cabinWishes.push(sim.t);
   const full = cabinsBuilt(sim).length > 0;
   say(sim, s, full ? 'Another night on the ground by the pond, the cabin full. Another one out there would be something.' : 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
-  // the cabin on the board and not built yet, if there is one (the next is offered only once the last is built)
-  const g = CABIN_GOALS.find((q) => sim.goals.includes(q) && !goalDone(sim, q)), i = g ? sim.goals.indexOf(g) : -1;
-  let j = i - 1; while (j >= 0 && goalDone(sim, sim.goals[j])) j--;
-  if (i > 0 && j >= 0 && !(GOALS[sim.goals[j]] && GOALS[sim.goals[j]].food) && !begun(sim, sim.goals[j])) {
-    sim.goals.splice(i, 1); sim.goals.splice(j, 0, g);
-    say(sim, lead, 'You are not the first to say so. The cabin goes up the board.', 'say');
-    event(sim, lead, 'goal', s.name + ' asked ' + lead.name + ' for a cabin by the pond; ' + lead.name + ' moved it up the goals board.');
-  }
+  event(sim, s, 'wish', s.name + ' told ' + lead.name + ' a cabin by the pond would be something.');
 }
 // The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
 // out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
@@ -505,7 +348,14 @@ const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const notPathFirst = (xs) => xs.filter((x) => x.type !== 'path').concat(xs.filter((x) => x.type === 'path'));
-const deliverable = (sim, s) => notPathFirst(activeSites(sim, archOn(sim, s))).find((x) => wanted(x).some((k) => canSupply(sim, k)));
+// The site to carry to: the first, in board order (paths last), whose next missing part the stack can supply, so it
+// can go on being built; else the first that wants anything the stack has. Without the first rule a site high on
+// the board took the planks it would not use for weeks (a cabin's come after its hundred logs) while one passed by
+// it waited a plank short of done: the showers sat at 98% for 8-20 days on three of six soaks (E3a, 2026-12-11).
+const deliverable = (sim, s) => {
+  const xs = notPathFirst(activeSites(sim, archOn(sim, s)));
+  return xs.find((x) => { const w = wanted(x); return w.length > 0 && canSupply(sim, w[0]); }) || xs.find((x) => wanted(x).some((k) => canSupply(sim, k)));
+};
 // A tool is free if nobody holds it and no one else's task still has a step that needs it. A step takes its
 // tool only when it starts, so without the second half two settlers both set off to fish with the one spear
 // and the second gave up at the shore: 100-140 failed fishing trips a game (found by /colony-harden,
@@ -548,7 +398,7 @@ export function nextWork(sim, s, o = {}) {
   if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
   // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
   if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
-  // and a pair of buckets out to the shower stalls, once the camp has made them (offerStallBuckets)
+  // and a pair of buckets out to the shower stalls, once the camp has made them (colony.js colonyTick asks for them)
   if (s.role !== 'leader' && s.role !== 'hunter' && !skip('stallBuckets') && stallBucketsWanted(sim, s)) return { kind: 'stallBuckets' };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
@@ -777,7 +627,7 @@ export function waterFor(sim, s) {
   return wet ? 'cask' : null;
 }
 /* ------------------------------ buckets ------------------------------ */
-// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (offerBuckets); pond
+// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (colony.js: the buckets project and moreBuckets); pond
 // water is fetched in them only when the camp's state calls for it, "it should be easy enough in general
 // to distill their own water from the beach, so they won't really be fetching fresh water and hauling it
 // back to the beach camp": a thirsty settler at camp whose cask is dry takes them along to the pond (the
@@ -833,7 +683,7 @@ function fetchSteps(sim, s, T, S, ids, E, drink) {
 // fill-tub, a bucket at a time); one fill is one shower; a shower is quick, 100% clean and +5 mood (the
 // swim stays the fun one); everyone uses them by choice: a settler due a wash walks there from anywhere
 // they think it worth the walk (the lesson showerWalk, learned from the showers taken). A pair of buckets
-// is kept at the stalls (offerStallBuckets, stallBucketsWanted).
+// is kept at the stalls (colony.js colonyTick, stallBucketsWanted).
 export const atStalls = (sim, b) => b.x != null && !!sim.lay.showers && built(sim, 'showers') && Math.hypot(b.x - sim.lay.showers.x, b.z - sim.lay.showers.z) <= TUNE.stallNear;
 // whether s should take a pair of the camp's buckets out to the stalls: the stalls built, every bucket
 // the leader wants made, fewer than two kept there, and nobody else on the way with some
@@ -988,11 +838,11 @@ export function makeTask(sim, s, kind, opts = {}) {
         const E = pondEdge(sim, s);
         if (!E) return null;
         // the cask dry and the pond the only water: from camp, take the buckets and bring some home (or,
-        // with none free, note it for the leader: bucketShort)
+        // with none free, note it for the leader: colony.js noteShort)
         if ((sim.water || 0) < 0.2 && dist(s, caskAt(sim)) < 40) {
           const ids = bucketsFor(sim, s);
           if (ids.length) { fetchSteps(sim, s, T, S, ids, E, true); break; }
-          if (sim.buckets.length) sim.bucketShort.push(sim.t);
+          if (sim.buckets.length) noteShort(sim);
         }
         T.label = 'Drink at the pond';
         if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
@@ -1207,7 +1057,7 @@ export function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = notPathFirst(activeSites(sim, archOn(sim, s))).find((q) => wanted(q).some((k) => canSupply(sim, k)));
+      const x = deliverable(sim, s);
       if (!x) return null;
       // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
       const est = { ...sim.stock }, load = {}, splits = [];
@@ -1570,15 +1420,21 @@ function limbGroundTask(sim, s, T) {
 export function applyPlayerInput(sim, rec) {
   const s = rec.sid != null ? sim.settlers[rec.sid] : null;
   switch (rec.type) {
+    // the CD's move pins a project where it was put (the CD's answer, 2026-12-11): the leader's ranking by need
+    // leaves it there until it is unpinned (colony.js rankBoard)
     case 'goalMove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
-      sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id); return true;
+      sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id);
+      if (isProject(rec.id)) sim.colony.pins[rec.id] = sim.t;
+      return true;
     }
+    case 'goalUnpin': if (sim.colony.pins[rec.id] == null) return false; delete sim.colony.pins[rec.id]; return true;
     case 'call': return callMainland(sim);
-    case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); return true;
+    // a project the CD adds is ranked with the rest, and the leader never proposes it again once it is off
+    case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); if (isProject(rec.id)) sim.colony.proposed[rec.id] ??= sim.t; return true;
     case 'goalRemove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
-      sim.goals.splice(i, 1);
+      sim.goals.splice(i, 1); delete sim.colony.pins[rec.id];
       // its unfinished sites go; what was delivered to them goes back to storage
       for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) addAll(sim.stock, x.have);
       sim.sites = sim.sites.filter((q) => q.goal !== rec.id || q.done);

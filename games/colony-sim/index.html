@@ -90,7 +90,7 @@ ul.chron li { margin: 2px 0; }
 ul.chron li.nudge { font-style: italic; }</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-11 15:03 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-11 22:31 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -127,7 +127,7 @@ ul.chron li.nudge { font-style: italic; }</style>
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, rankIdea, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, foodShort, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, CABIN_GOALS, cabinNeed, buildable, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, placeAt, sideOf, noteLeg, noteNight, noteTask, noteShort, weekly, checkColony, oldColony, stepsSave, rankBoard, review, propose, colonyTick, projectLine, newColony, PROJECT_OF, isProject, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, buildable, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SHORE_CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -4333,6 +4333,8 @@ STRUCTURES = {
   showers: showers(),
   // the camp by the pond's cabin (phase 3, item 8c-i)
   pondcabin: pondcabin(),
+  // the cabins at the shore (item 9a, W3b-3): the same cabin
+  shorecabin: pondcabin(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
@@ -5396,7 +5398,7 @@ TUNE = {
   // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
   // not decided: a bucket of one plank and one length of rope, filled to 10 L (12.7 to the rim), more
   // buckets a pair at a time to 8 when two trips to the pond in 3 days had none to carry.
-  bucketL: 10, bucketsFirst: 2, bucketsMax: 8, bucketShortN: 2, bucketShortDays: 3,
+  bucketL: 10, bucketsFirst: 2, bucketsMax: 8,
   // the shower stalls (phase 3, item 8b-ii; the CD's answers, 2026-12-08: the bather fills the tub with a
   // pair of buckets from the pond, one fill is one shower, quick, 100% clean and +5 mood): a tub holds
   // two buckets (zmh-materials' tub is of two buckets), the water runs showerMins game minutes; a pair of
@@ -5407,26 +5409,23 @@ TUNE = {
   // observes and identifies the need for new lodgings and adds it to the task board. Also other settlers
   // might wish they had a cabin there and mention it to the leader which either gets it on the leaders radar
   // (if not already there) or increases the perceived priority for it"): the leader counts the nights slept
-  // rough by the pond fire in the last cabinDays days, each wish said to the leader counting cabinWish
-  // nights more, and puts a cabin on the board at cabinNeed; a settler waking from a night out there makes
-  // the wish, and says it to the leader within wishR metres while it is fresh (cabinDays). Assumed, not
-  // decided: all four numbers.
-  cabinDays: 7, cabinNeed: 8, cabinWish: 1, wishR: 6,
+  // rough by the pond fire: since E3a, the sleep they lost (colony.js), each wish said to the leader counting
+  // TUNE.c.wishH hours more; a settler waking from a night out there makes the wish, at most once in cabinDays,
+  // and says it to the leader within wishR metres while it is fresh (TUNE.c.days). Assumed, not decided.
+  cabinDays: 7, wishR: 6,
   // a haul interrupted by a need sets its load down and comes back for it (item 8c-i½), unless it is on its
   // last leg and that is this many game seconds or less at the carrying pace. Assumed, not decided.
   haulFinish: 15 * 60,
   // the morning scrum, the guidebook and the votes (item 9a, W3b-2; scrum.js). The CD's rule: every night past
   // a settler's tolerance that cost them sleep is complained of that morning; a night that cost gripeLost energy
   // or more counts. A complaint the guidebook answers is a vote of weight 1 + lost / voteLost, needMult times
-  // that when the night cost needLost or more (a need, harming them, not only a want), kept voteDays; at the
-  // scrum each voteStep of weight moves the idea's goal up one place from the bottom of the board, never past
-  // a food goal, a build already begun or (before phase 1 is done) a phase 1 build, and not up at all while the
-  // food store is under scrumFoodHold of its target. The leader's own reason from the guidebook (better beds,
-  // once the camp is settled) is worth ownVote. The scrum: called from scrumFrom, the leader awake at the shore
+  // that when the night cost needLost or more (a need, harming them, not only a want), kept voteDays (since E3a
+  // they shape the design and the board's text; the hours of sleep lost rank the cabins: colony.js).
+  // The scrum: called from scrumFrom, the leader awake at the shore
   // fire, not after scrumEnd, for the leadership who slept at the shore (within scrumR m of its fire); each comes
   // once they have eaten (or from scrumLatest); it starts when everyone called is sitting there, or scrumWait
   // hours after the leader sat with whoever is, and lasts scrumMins minutes. Assumed, not decided: every number
-  gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14, voteStep: 3, ownVote: 1, scrumFoodHold: 0.6,
+  gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14,
   scrumFrom: 6, scrumLatest: 8.5, scrumEnd: 10.5, scrumR: 120, scrumWait: 0.5, scrumMins: 15,
   // the utility AI (utility.js; ADR 0002, step E2): the job's flat duty score; idling's; how much a game hour
   // of walking takes off a score; a gain of gainUnit points is a full answer to a need; the schedule's
@@ -5434,6 +5433,17 @@ TUNE = {
   // least a critical need's schedule can be; the noise (+/-) and the pick among the top pickTop within
   // pickNear of the best; the lines where mood and health want a rest. Assumed, not decided: every number
   u: { duty: 0.15, idle: 0.02, travel: 0.03, gainUnit: 25, mealtime: 3, company: 1.3, night: 4, day: 0.25, critFloor: 0.25, noise: 0.02, pickTop: 3, pickNear: 0.8, restMood: 32, restHealth: 35 },
+  // the colony brain's first tier (E3a, colony.js): the leader's statistics and projects. Places: the camp within
+  // campR of the fire, the pond or a fruit patch within poiR of it (the pond's edge); a walk home counts toward a
+  // camp by the pond when it began within outR of the pond's edge; the statistics kept `days` days; a project
+  // proposed at `propose` settler-hours a week. Assumed, not decided: all of it.
+  // explore: the hours a week the leader gives exploring (the island past the beach unknown: a reason from the leader's
+  // guidebook, not a statistic); bucketsOwn the first pair's (fresh water found, the CD's brief); stepsOwn the
+  // steps' (the land above the falls only the long way round), pondCampOwn the camp by the pond's (the best water
+  // on the island half a day's walk away), each with the hours it is measured to win back on top; a wish for a
+  // cabin by the pond wishH hours; a shower saves showerSave of the time a wash takes; a trip to the pond for
+  // water with no bucket shortH; the review at reviewAt when no scrum held it.
+  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11 },
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -5592,6 +5602,9 @@ BUILDINGS = {
   // the camp by the pond's cabin (phase 3, item 8c-i): where sim.js cabinOf finds room, no slot; fed, as
   // the stalls are (work far out, held while the food store is low). Assumed, not decided: its hours
   pondcabin: B({ label: 'Cabin by the pond', hours: 20, size: [3.05, 4.88, 3.3], fed: true }, 'pondcabin'),
+  // a cabin at the shore camp (item 9a, W3b-3; E3a): the pond's cabin, where sim.js shoreCabinsOf finds room; fed,
+  // as the pond's is (assumed, not decided: a comfort build waits for a fed camp; slept in from W3c)
+  shorecabin: B({ label: 'Cabin at the shore', hours: 20, size: [3.05, 4.88, 3.3], fed: true }, 'shorecabin'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -5634,19 +5647,21 @@ GOALS = {
   // buckets is made (phase 3, the CD's answers of 2026-12-08: "Pond known + buckets"); a fire by the pond,
   // and whoever works out there sleeps on the ground by it rather than walking back (brain.js nearCamp)
   pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
-  // offered by the leader once the pond fire is lit (brain.js offerShowers), ahead of the paths like the camp
+  // proposed by the leader once the pond fire is lit and the washing says so (colony.js PROJECTS), ranked by its hours
   showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
-  // offered by the leader once the nights slept rough out there say a cabin is wanted (brain.js offerCabin),
-  // ahead of the paths like the camp; moved up the board when a settler wishes for it aloud
+  // proposed by the leader once the nights slept rough out there say a cabin is wanted (colony.js PROJECTS), a
+  // settler's wish said aloud counting toward its hours
   pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], cabin: 0, prereq: [] },
   // another, each at its own place by the pond (sim.js cabinOf), offered once the one before is built and the
-  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); brain.js offerCabin)
+  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); colony.js PROJECTS)
   pondcabin2: { label: 'Another cabin by the pond', builds: ['pondcabin'], cabin: 1, prereq: [] },
   pondcabin3: { label: 'A third cabin by the pond', builds: ['pondcabin'], cabin: 2, prereq: [] },
-  // not on the board at first: an idea from the leader's guidebook (GUIDE, scrum.js), put at the bottom of the
-  // board by the first complaint it answers and moved up by the votes at the morning scrum (item 9a, W3b-2).
-  // Designed by the architect when asked; built in W3b-3 (until then never done, and never a site)
-  shorecabins: { label: 'Two cabins at the shore', idea: 'shorecabins', prereq: [] },
+  // the shore cabins (item 9a, W3b-3; built since E3a): an idea from the leader's guidebook (GUIDE, scrum.js),
+  // designed by the architect when asked at the scrum, and put on the board by the sleep lost under the lean-tos
+  // (colony.js); the second once the first is built and the lean-tos still lose sleep. Each at its own place
+  // (sim.js shoreCabinsOf)
+  shorecabins: { label: 'A cabin at the shore', builds: ['shorecabin'], shore: 0, prereq: [] },
+  shorecabins2: { label: 'Another cabin at the shore', builds: ['shorecabin'], shore: 1, prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
@@ -6022,20 +6037,20 @@ checkComfort = function checkComfort(o, bad) {
 //    for it, weighed by the sleep the night cost (heardVote: 1 + lost / TUNE.voteLost, TUNE.needMult times that
 //    from TUNE.needLost: a need), kept TUNE.voteDays. One that only adjusts it (hot nights: windows and a ridge
 //    vent) is a vote for that adjustment, which never puts the idea on the board.
-//  - **The board.** The first vote puts the idea's goal at the bottom of the board, once (taken off, it stays
-//    off; the CD can put it back). The idea's own reason (the CD's "better beds") puts it there without waiting
-//    for complaints once the camp is settled (phase 1 done and the food store at its target), worth
-//    TUNE.ownVote.
+//  - **The board** (since E3a, colony.js): the votes no longer place or move the idea. The leader puts its goal (a
+//    cabin at the shore) on the board when the sleep the lean-tos lose comes to TUNE.c.propose hours a week, and
+//    ranks it with every other project by those hours: the same nights the votes are about, measured rather
+//    than counted. (Before E3a, W3b-2: the first vote put it at the bottom and it climbed a place each
+//    TUNE.voteStep of weight; the guidebook's own reason, "better beds", is now the lean-to's own lost sleep.)
 //  - **The scrum** (scrumTick, every game minute): called once a day from TUNE.scrumFrom, once the leader is at
 //    the shore fire and has eaten (or from TUNE.scrumLatest), for the leadership (leadershipOf) awake within
 //    TUNE.scrumR of it; each comes when their own needs are seen to (brain.js nextWork's first job), sits at the
 //    fire, and it begins once all have come or TUNE.scrumWait hours after the call; TUNE.scrumMins later it is
-//    held (holdScrum): each says the complaint they have kept, the leader moves each idea to the place its
-//    votes earn (rankIdea: up a place each TUNE.voteStep of weight from the bottom, never past food, a build
-//    begun or phase 1's builds, and not up while food is short) and asks the trade about it, and it is over.
+//    held (holdScrum): each says the complaint they have kept, the leader reviews the colony (colony.js review:
+//    the projects proposed and the board ranked) and asks the trade about the idea, and it is over.
 //  - **Consulting**: at the scrum, or when the leader next meets the trade (meetTrade, from sim.js social); the
 //    architect's answer is the design (walls, beds, and windows and a vent if there were hot-night votes), and a
-//    later hot-night vote adjusts it at a scrum. W3b-3 builds it.
+//    later hot-night vote adjusts it at a scrum. Built since E3a (W3b-3); the windows and the vent with W3c.
 // Saved: sim.ideas, sim.scrum, s.met (the day a settler last sat in a scrum); checked by checkScrum.
 
 
@@ -6059,11 +6074,10 @@ leadershipOf = function leadershipOf(sim) {
 voteWeight = (lost) => (1 + (lost || 0) / TUNE.voteLost) * ((lost || 0) >= TUNE.needLost ? TUNE.needMult : 1);
 const ideaOf = (sim, id) => (sim.ideas[id] ??= { votes: [], placed: null, own: null, asked: null, design: null, rankedW: null });
 const live = (sim, v) => sim.t - v.t < TUNE.voteDays * DAY;
-// what an idea's votes weigh now (`use` 'for' puts it up the board; 'vents' adjusts its design), its own reason
-// included
+// what an idea's votes weigh now (`use` 'for': the complaints it answers; 'vents': those that adjust its design)
 ideaWeight = function ideaWeight(sim, id, use = 'for') {
   const I = sim.ideas[id]; if (!I) return 0;
-  let w = use === 'for' && I.own != null ? TUNE.ownVote : 0;
+  let w = 0;
   for (const v of I.votes) if (v.use === use && live(sim, v)) w += v.w;
   return w;
 }
@@ -6076,57 +6090,20 @@ heardVote = function heardVote(sim, s, lead, g) {
     const I = ideaOf(sim, id);
     I.votes = I.votes.filter((v) => live(sim, v));
     I.votes.push({ t: sim.t, sid: s.id, w: voteWeight(g.lost), use });
-    if (use === 'for') placeIdea(sim, id, lead, B.placed);
   }
 }
-// The idea's goal at the bottom of the board, the first time (taken off, it stays off)
-function placeIdea(sim, id, lead, words) {
-  const I = ideaOf(sim, id), g = GUIDE[id].goal;
-  if (I.placed != null || sim.goals.includes(g) || goalDone(sim, g)) return false;
-  I.placed = sim.t; sim.goals.push(g);
-  say(sim, lead, words, 'say');
-  event(sim, lead, 'goal', lead.name + ' put ' + GOALS[g].label.toLowerCase() + ' at the bottom of the goals board.');
-  return true;
-}
-
 // The idea a problem (kind|side|where) votes for, and how ('for' or the adjustment's name), or null (ui.js)
 ideaFor = function ideaFor(key) {
   for (const id in GUIDE) { const B = GUIDE[id]; if (B.answers.includes(key)) return { id, use: 'for' }; if (B.adjust[key]) return { id, use: B.adjust[key] }; }
   return null;
 }
-// An idea's line on the goals board: its votes, its own reason, and its design (ui.js)
+// An idea's line on the goals board: the complaints voting for it, and its design (ui.js). Since E3a the votes no
+// longer move it: the sleep the lean-tos lose, in hours a week, ranks it (colony.js)
 ideaStatus = function ideaStatus(sim, id) {
-  const I = sim.ideas[id] || { votes: [] }, n = I.votes.filter((v) => v.use === 'for' && live(sim, v)).length, w = ideaWeight(sim, id);
+  const I = sim.ideas[id] || { votes: [] }, n = I.votes.filter((v) => v.use === 'for' && live(sim, v)).length;
   const who = tradeOf(sim, id), D = I.design;
-  return n + ' vote' + (n === 1 ? '' : 's') + (I.own != null ? ' and beds that sleep better' : '') + ', weighing ' + w.toFixed(1) + ' · ' +
+  return (n ? n + ' complaint' + (n === 1 ? '' : 's') + ' at the scrum · ' : '') +
     (D ? 'designed by ' + (who ? who.name : 'the ' + GUIDE[id].trade) + (D.vents ? ', windows and a ridge vent' : '') : 'to ask ' + (who ? who.name : 'the ' + GUIDE[id].trade));
-}
-
-/* ------------------------------ the board ------------------------------ */
-// a build already under way (the same rule as a wish moving the pond cabin up: brain.js tellLeader)
-const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
-// a goal an idea is never moved past (the colony's state first: food, what is being built, phase 1's camp)
-const holds = (sim, g) => {
-  const G = GOALS[g]; if (!G || goalDone(sim, g)) return false;
-  return !!G.food || begun(sim, g) || (!sim.phase1 && !!G.builds && G.builds.some((b) => PHASE1_BUILDS.includes(b)));
-};
-foodShort = (sim) => mealUnits(sim) < foodTarget(sim) * TUNE.scrumFoodHold;
-// The place an idea's votes earn: from the bottom of the board, up one unfinished goal for each TUNE.voteStep of
-// weight, stopping below anything it is never moved past; not above where it is while food is short. Moves it
-// there and returns how many places it went up (down if negative), or null if it is not on the board
-rankIdea = function rankIdea(sim, id) {
-  const g = GUIDE[id].goal, at = sim.goals.indexOf(g);
-  if (at < 0 || goalDone(sim, g)) return null;
-  const L = sim.goals.filter((q) => q !== g);
-  // (just above the last unfinished goal it passes: never up among finished ones for nothing)
-  let j = L.length, k = L.length, n = Math.floor(ideaWeight(sim, id) / TUNE.voteStep);
-  while (j > 0 && n > 0) { const q = L[j - 1]; if (!goalDone(sim, q)) { if (holds(sim, q)) break; n--; k = j - 1; } j--; }
-  if (foodShort(sim) && k < at) k = at;
-  if (k === at) return 0;
-  L.splice(k, 0, g); sim.goals = L;
-  // places counted in unfinished goals passed
-  const pass = (a, b) => sim.goals.slice(a, b).filter((q) => q !== g && !goalDone(sim, q)).length;
-  return k < at ? pass(k, at + 1) : -pass(at, k + 1);
 }
 
 /* ------------------------------ consulting ------------------------------ */
@@ -6163,7 +6140,6 @@ meetTrade = function meetTrade(sim, lead) {
 }
 
 /* ------------------------------ the scrum ------------------------------ */
-const settled = (sim) => !!sim.phase1 && mealUnits(sim) >= foodTarget(sim);
 // Whether s is called to today's scrum and has not sat in it yet (brain.js nextWork: their first job). Not with
 // anything in hand: a job that keeps its load through a need (the buckets to the showers) is finished first,
 // or the scrum, cut short by a need of its own, would drop the load the job comes back for (soak, seed 1)
@@ -6213,29 +6189,15 @@ holdScrum = function holdScrum(sim, ids) {
   for (const s of there) s.met = sim.scrum ? sim.scrum.day : dayOf(sim);
   event(sim, lead, 'scrum', 'Morning scrum at the fire: ' + there.map((s) => s.name).join(', ') + '.');
   for (const s of there) if (s.gripe && s !== lead) { heardGripe(sim, s, lead, s.gripe, true); delete s.gripe; }
+  // the leader's review of the colony (colony.js): projects put on the board and the board ranked by need
+  if (sim.phase1 && sim.colony.review !== dayOf(sim)) review(sim, true);
   for (const id in GUIDE) {
-    const B = GUIDE[id], I = ideaOf(sim, id), g = B.goal;
-    // the guidebook's own reason, once the camp is settled (the CD's "better beds")
-    if (I.own == null && settled(sim) && I.placed == null && !sim.goals.includes(g) && !goalDone(sim, g)) {
-      I.own = sim.t; placeIdea(sim, id, lead, B.own + ' ' + B.placed);
-    } else if (I.own == null && settled(sim)) I.own = sim.t;
+    const I = ideaOf(sim, id), g = GUIDE[id].goal;
     if (!sim.goals.includes(g) || goalDone(sim, g)) continue;
-    // moved only when its weight has changed since the last time (the CD may have placed it by hand)
-    const w = ideaWeight(sim, id);
-    if (I.rankedW == null || Math.abs(w - I.rankedW) > 1e-9) {
-      const before = sim.goals.indexOf(g), up = rankIdea(sim, id);
-      I.rankedW = w;
-      if (up > 0) {
-        say(sim, lead, (GUIDE_WHY[topKey(sim, B)] || B.own) + ' ' + GOALS[g].label + ' go up the board.', 'say');
-        event(sim, lead, 'goal', 'At the morning scrum ' + lead.name + ' moved ' + GOALS[g].label.toLowerCase() + ' up ' + up + ' place' + (up === 1 ? '' : 's') + ', to ' + (sim.goals.indexOf(g) + 1) + ' (votes weighing ' + w.toFixed(1) + ').');
-      } else if (up < 0) event(sim, lead, 'goal', 'At the morning scrum ' + lead.name + ' moved ' + GOALS[g].label.toLowerCase() + ' down ' + -up + ', its votes fading (' + w.toFixed(1) + ').');
-      else if (foodShort(sim) && Math.floor(w / TUNE.voteStep) > 0 && before >= 0) say(sim, lead, 'Food first. ' + GOALS[g].label + ' wait.', 'say');
-    }
     const who = tradeOf(sim, id);
     if (who && who !== lead && there.includes(who)) { if (I.asked == null) consult(sim, id, lead, who, true); else adjust(sim, id, lead, who); }
   }
 }
-const topKey = (sim, B) => { const by = {}; for (const g of sim.gripes) if (sim.t - g.t < TUNE.voteDays * DAY && B.answers.includes(keyOf(g))) by[keyOf(g)] = (by[keyOf(g)] || 0) + 1; return Object.keys(by).sort((a, b) => by[b] - by[a])[0]; };
 
 /* ------------------------------ saves ------------------------------ */
 checkScrum = function checkScrum(o, bad) {
@@ -6254,6 +6216,364 @@ checkScrum = function checkScrum(o, bad) {
     if (!(Number.isInteger(S.day) && num(S.t) && ints(S.who) && ints(S.sat) && opt(S.start) && opt(S.leadAt) && typeof S.done === 'boolean' && (S.held == null || ints(S.held)))) bad('scrum');
   }
   for (const s of o.settlers) if (s.met != null && !Number.isInteger(s.met)) bad('settler met');
+}
+
+}
+/* ===== colony.js ===== */
+{
+// colony.js — the colony brain's first tier: the leader's statistics and projects (step E3a of the course
+// correction, ADR 0002; the design's § 7.1, `.claude/colony-sim-2-design.md`).
+//
+// The CD's four answers (2026-12-11; TODO.md § Colony Sim, step E3):
+//  - E3 split, projects first: the leader keeps colony statistics, a table of projects replaces the leader's
+//    hard-coded offers (brain.js offerX before E3a), the goals board after phase 1 is ranked by need, and the
+//    shore cabins are the first project the wet nights raise. The job board (E3b) comes next.
+//  - Priority in one currency: **settler-hours a week** a project would win back. A path is the walking it saves
+//    on its route, a cabin the sleep lost and the nights rained on, buckets the water trips with none. The leader
+//    proposes a project past a threshold (TUNE.c.propose) and the board is sorted by it; a begun build passed by a
+//    higher one is put aside and picked up again later.
+//  - The board shows each project's hours and the statistic behind them; the CD's move pins it at that place
+//    until unpinned (sim.colony.pins).
+//  - Phase 1's builds keep their fixed order (the leader's starting list); the ranking takes over after phase 1.
+//
+// What the leader watches (`sim.colony.days`, a record a day, the last TUNE.c.days kept, in the save):
+//  - walk: hours walked a day on each route between two places (placeAt: the camp, the pond, a fruit patch),
+//    by its key 'a|b' (the two names sorted), a leg at a time (sim.js execStep's go steps: noteLeg);
+//  - home: hours walked home from out by the pond to sleep at the beach (a leg ending at camp in a task to sleep
+//    or to head home, begun within TUNE.c.outR of the pond): what a camp out there would save;
+//  - climb: hours walked between the foot of the scarp and the land above it (a leg from one side to the other,
+//    sideOf): what the steps up it would save;
+//  - sleep: the hours of sleep a night lost against a bed in walls (TUNE.sleep.bed), by where it was slept
+//    ('shore', under the lean-tos or by the fire at the beach; 'pond', on the ground by the pond fire): a night
+//    under a lean-to rests at 11.5 an hour against a bed's 12, so 8 hours there lose a third of an hour, more
+//    with the rain and the cold the night cost (sim.js nightOf `lost`);
+//  - fish: hours spent fishing from the shore (a fish task's whole length, the walk included);
+//  - wash: hours spent washing (a wash task's whole length);
+//  - short: trips to the pond for water with no bucket free (brain.js, the cask dry).
+// Each project's hours a week are worked out from the completed days (weekly: the last TUNE.c.days, scaled to a
+// week while there are fewer).
+//
+// Saved: sim.colony; checked by checkColony.
+
+
+
+
+
+
+
+
+
+const HOUR = 3600;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const round1 = (v) => Math.round(v * 10) / 10;
+
+newColony = () => ({ days: [], proposed: {}, scores: {}, pins: {}, review: 0 });
+
+/* ------------------------------ the statistics ------------------------------ */
+// The named place a point is at, or null: the camp at the beach, the pond, or a fruit patch (by its kind)
+placeAt = function placeAt(sim, p) {
+  if (dist(p, sim.lay.fire) < TUNE.c.campR) return 'camp';
+  const P = sim.isl.pond;
+  if (P && Math.hypot(p.x - P.x, p.z - P.z) < P.r + TUNE.c.poiR) return 'pond';
+  for (const q of patchesOf(sim.isl, sim.nav)) if (dist(p, q) < TUNE.c.poiR) return q.kind;
+  return null;
+}
+// Which side of the scarp a point is on: 'up' within the top quarter of the falls' drop or above it, 'down'
+// within the bottom quarter or below it, null on the face
+sideOf = function sideOf(sim, p) {
+  const f = sim.isl.falls; if (!f) return null;
+  const y = heightAt(sim.isl, p.x, p.z), drop = f.top.y - f.bottom.y;
+  return y > f.top.y - 0.25 * drop ? 'up' : y < f.bottom.y + 0.25 * drop ? 'down' : null;
+}
+const routeKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+// today's record, begun when first written to
+function today(sim) {
+  const C = sim.colony, d = dayOf(sim);
+  let R = C.days[C.days.length - 1];
+  if (!R || R.d !== d) {
+    R = { d, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: 0, short: 0 };
+    C.days.push(R);
+    while (C.days.length > TUNE.c.days + 1) C.days.shift();
+  }
+  return R;
+}
+const HOME_TASKS = new Set(['sleep', 'home']);
+// A go step walked to its end (sim.js execStep): st.w0 is where it began, [x, z], and st.wt the seconds walked
+noteLeg = function noteLeg(sim, s, st, T) {
+  const w = st.w0; if (!w) return;
+  const h = (st.wt || 0) / HOUR; if (!(h > 0)) return;
+  const from = { x: w[0], z: w[1] }, a = placeAt(sim, from), b = placeAt(sim, s);
+  if (a && b && a !== b) { const R = today(sim), k = routeKey(a, b); R.walk[k] = (R.walk[k] || 0) + h; }
+  const u = sideOf(sim, from), v = sideOf(sim, s);
+  if (u && v && u !== v) today(sim).climb += h;
+  const P = sim.isl.pond;
+  if (b === 'camp' && T && HOME_TASKS.has(T.kind) && P && Math.hypot(from.x - P.x, from.z - P.z) < P.r + TUNE.c.outR) today(sim).home += h;
+}
+// A night slept (sim.js FX.wake, a whole night, not a nap): the hours of sleep it lost against a bed in walls
+noteNight = function noteNight(sim, s, sl, n) {
+  const where = sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? null : 'shore';
+  if (!where) return;
+  const bed = TUNE.sleep.bed[0], rate = (TUNE.sleep[sl.place] || TUNE.sleep.ground)[0], h = (sim.t - sl.start) / HOUR;
+  if (!(h > 0)) return;
+  const R = today(sim);
+  R.sleep[where] += Math.max(0, h * (1 - rate / bed) + (n && n.lost > 0 ? n.lost : 0) / bed);
+  if (where === 'shore' && n && n.wetH >= TUNE.wetNightH) R.wet++;   // a night rained on, as a complaint counts it (comfort.js)
+}
+// A task ended (sim.js finishTask): the hours spent fishing from the shore or washing
+noteTask = function noteTask(sim, s, T) {
+  if (!T || !(sim.t > T.started)) return;
+  const h = (sim.t - T.started) / HOUR;
+  if (T.kind === 'fish' && !T.steps.some((q) => q.deep)) today(sim).fish += h;
+  else if (T.kind === 'bathe') today(sim).wash += h;
+}
+// A trip to the pond for water with no bucket free (brain.js: the cask dry)
+noteShort = function noteShort(sim) { today(sim).short++; }
+
+// The completed days' records within the last week (today's is not complete)
+const doneDays = (sim) => { const d = dayOf(sim); return sim.colony.days.filter((R) => R.d < d && R.d >= d - TUNE.c.days); };
+// A statistic a week: summed over the completed days, scaled to a week while there are fewer
+weekly = function weekly(sim, f) {
+  const D = doneDays(sim); if (!D.length) return 0;
+  return D.reduce((a, R) => a + f(R), 0) * TUNE.c.days / D.length;
+}
+const walkWeek = (sim, a, b) => weekly(sim, (R) => R.walk[routeKey(a, b)] || 0);
+
+/* ------------------------------ the save ------------------------------ */
+checkColony = function checkColony(o, bad) {
+  const C = o.colony; if (C == null) return;   // a save from before E3a: made new on restore
+  if (typeof C !== 'object' || !Array.isArray(C.days) || typeof C.proposed !== 'object' || typeof C.pins !== 'object' || typeof C.scores !== 'object') return bad('colony');
+  const fin = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  for (const R of C.days) {
+    if (!R || !Number.isInteger(R.d) || typeof R.walk !== 'object' || !R.sleep) return bad('colony day');
+    if (![R.home, R.climb ?? 0, R.sleep.shore, R.sleep.pond, R.wet ?? 0, R.fish, R.wash, R.short, ...Object.values(R.walk)].every(fin)) return bad('colony day');
+  }
+  for (const k in C.pins) if (!GOALS[k] || !(typeof C.pins[k] === 'number' && Number.isFinite(C.pins[k]))) return bad('colony pin');
+  for (const k in C.proposed) if (!GOALS[k] || !(typeof C.proposed[k] === 'number' && Number.isFinite(C.proposed[k]))) return bad('colony proposed');
+  for (const k in C.scores) { const S = C.scores[k]; if (!GOALS[k] || !S || !(typeof S.h === 'number' && Number.isFinite(S.h) && S.h >= 0) || typeof S.why !== 'string') return bad('colony score'); }
+  if (!Number.isInteger(C.review) || C.review < 0) bad('colony review');
+  if (C.measure != null && (typeof C.measure !== 'object' || !Object.values(C.measure).every(fin))) bad('colony measure');
+}
+// A save from before E3a: the projects already on the board, or offered and taken off by the CD (each kept off),
+// counted as proposed, so none is proposed again
+oldColony = function oldColony(sim, snap) {
+  const C = newColony(), off = {
+    explore: snap.exploreOffered, steps: snap.stepsOffered, pier: snap.pierOffered, buckets: snap.bucketsOffered,
+    pondcamp: snap.pondCampOffered, showers: snap.showersOffered, pondcabin: snap.cabinOffered,
+    pondcabin2: (snap.cabinMore || [])[0], pondcabin3: (snap.cabinMore || [])[1],
+  };
+  for (const k of POIS) if (snap.pathOffered && snap.pathOffered[k] === true) off['path-' + k] = 0;
+  for (const P of PROJECTS) if (sim.goals.includes(P.goal) || off[P.goal] != null || goalDone(sim, P.goal)) C.proposed[P.goal] = 0;
+  return C;
+}
+
+/* ------------------------------ the projects ------------------------------ */
+// What each project would win back, in settler-hours a week, and the statistic behind it (the board's text).
+// `can`: what it takes before the leader thinks of it at all (a tool, a place known, room on the island: the
+// conditions of the leader's offers before E3a); `say`: the leader's words when it goes on the board.
+const leaderOf = (sim) => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
+const DAY = 24 * HOUR;
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// a statistic a week counting only the days after t0 (a cabin's need counts the nights since the last was built)
+function weeklySince(sim, f, t0) {
+  const d0 = t0 > -Infinity ? Math.floor(t0 / DAY) : -Infinity, D = doneDays(sim).filter((R) => R.d > d0);   // the whole days after t0's
+  return D.length ? D.reduce((a, R) => a + f(R), 0) * TUNE.c.days / D.length : 0;
+}
+// when the last cabin of a kind was finished (-Infinity before the first)
+const lastBuilt = (sim, type) => sim.sites.reduce((m, x) => (x.type === type && x.done ? Math.max(m, x.doneT ?? 0) : m), -Infinity);
+// How much of a climb from the foot of the scarp to the land above it the steps would save: the flight's own time
+// against the way round from its foot to its top by the walking map (0 if no flight). Measured the first time it
+// is asked for and kept in the save (`colony.measure`): the walking map changes as paths and buildings go up, so a
+// value worked out again after a load would differ from the one the game had been using.
+function measured(sim, k, f) {
+  const C = sim.colony, M = C.measure || (C.measure = {});
+  if (M[k] == null) M[k] = f();
+  return M[k];
+}
+stepsSave = function stepsSave(sim) {
+  return measured(sim, 'steps', () => {
+    const F = scarpStairs(sim.isl, sim.nav);
+    if (!F) return 0;
+    const up = stairLinks(F)[0], P = findPath(sim.nav, up.from, up.to);
+    const round = P ? pathTime(sim.nav, [up.from, ...P.filter((q) => q.link == null && q.linkEnd == null)]) : 0;
+    return round > 0 ? Math.max(0, Math.min(0.95, 1 - up.g / WALK / round)) : 0;
+  });
+}
+// The camp to the pond, one way, by the walking map, in hours (measured once and saved, as above)
+function pondWalk(sim) {
+  return measured(sim, 'pond', () => {
+    const P = sim.isl.pond, fire = sim.lay.fire, Q = P && findPath(sim.nav, fire, P);
+    return Q ? pathTime(sim.nav, [fire, ...Q]) / HOUR : 0;
+  });
+}
+const cabin = (k, type, goals, label) => ({
+  goal: goals[k], k, type,
+  can: (sim) => (type === 'pondcabin' ? built(sim, 'pondfire') && !!(sim.lay.pondCabins || [])[k] : !!sim.phase1 && !!(sim.lay.shoreCabins || [])[k]) && (k === 0 || goalDone(sim, goals[k - 1])),
+  score(sim) {
+    const since = k ? lastBuilt(sim, type) : -Infinity, where = type === 'pondcabin' ? 'pond' : 'shore';
+    const lost = weeklySince(sim, (R) => R.sleep[where], since);
+    if (where === 'pond') {
+      const w = (sim.cabinWishes || []).filter((t) => t > since && sim.t - t < TUNE.c.days * DAY).length;
+      return { h: lost + w * TUNE.c.wishH, why: round1(lost) + ' h of sleep lost on the ground by the pond fire' + (k ? ', the beds full' : '') + (w ? ', ' + plural(w, 'wish') + ' for a cabin' : '') };
+    }
+    const wet = Math.round(weeklySince(sim, (R) => R.wet || 0, since));
+    return { h: lost, why: round1(lost) + ' h of sleep lost under the lean-tos' + (wet ? ', ' + plural(wet, 'night') + ' rained on' : '') };
+  },
+  say(sim) {
+    if (type === 'pondcabin') return k ? 'The beds out by the pond are full and the rest sleep on the ground. We build another cabin out there.' : 'Nights on the ground by the pond fire. We build a cabin out there, with beds.';
+    const B = GUIDE.shorecabins, by = {};
+    for (const g of sim.gripes) { const key = g.k + '|' + g.side + '|' + g.at; if (B.answers.includes(key)) by[key] = (by[key] || 0) + 1; }
+    const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+    return k ? 'The lean-tos still lose us sleep. Another cabin at the shore.' : (top ? GUIDE_WHY[top] : B.own) + ' A cabin at the shore goes on the list.';
+  },
+});
+const path = (k) => ({
+  goal: 'path-' + k, path: k,
+  can: (sim) => !!sim.tools.tiller && known(sim, k),
+  // checked last, once the hours say it is wanted (it plans the whole path): a place with no way to it yet
+  // (the pond above the scarp before the steps) is tried again at the next review
+  ready: (sim) => !!pathPlan(sim, k),
+  score(sim) {
+    const w = walkWeek(sim, 'camp', k);
+    return { h: w * (1 - PATH.cost), why: round1(w) + ' h walked between the camp and the ' + poiLabel(k) };
+  },
+  say: () => 'We will be going to the ' + poiLabel(k) + ' a lot. Let us make a proper path there.',
+});
+const PROJECTS = [
+  {
+    goal: 'explore',
+    can: (sim) => !!sim.tools.sledge && !goalDone(sim, 'explore'),
+    score: () => ({ h: TUNE.c.explore, why: 'the island past the beach unknown' }),
+    say: () => 'There is more to this island than our beach. Fresh water, fruit. Let us find it.',
+  },
+  {
+    // the leader's own idea once the pond below the falls is seen (the land above them only the long way round),
+    // and the climbs it would save on top
+    goal: 'steps',
+    can: (sim) => !!sim.discovered.pond && !!scarpStairs(sim.isl, sim.nav),
+    score(sim) {
+      const w = weekly(sim, (R) => R.climb || 0), f = stepsSave(sim);
+      return { h: TUNE.c.stepsOwn + w * f, why: w ? round1(w) + ' h climbing the scarp the long way round, ' + Math.round(f * 100) + '% of it saved by steps' : 'the land above the falls only the long way round the scarp' };
+    },
+    say: () => 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.',
+  },
+  {
+    goal: 'pier',
+    can: (sim) => !!sim.tools.sledge && built(sim, 'toolbench'),
+    ready: (sim) => !!pierPlan(sim.isl, sim.lay),
+    score(sim) {
+      const f = weekly(sim, (R) => R.fish);
+      return { h: f * (1 - 1 / TUNE.pierFish), why: round1(f) + ' h fishing from the shore, where the fish are smaller' };
+    },
+    say: () => 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.',
+  },
+  {
+    // the first pair: the CD's brief, "once they find freshwater source, they will build buckets" (2026-12-07),
+    // a reason from the leader's guidebook rather than a statistic; more pairs: buckets (below)
+    goal: 'buckets',
+    can: (sim) => known(sim, 'pond') && built(sim, 'toolbench') && !!sim.tools.planer,
+    score: () => ({ h: TUNE.c.bucketsOwn, why: 'fresh water at the pond and nothing to carry it in' }),
+    say: () => 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.',
+  },
+  {
+    // the leader's own idea once the first pair of buckets is made (the best water on the island, half a day
+    // away: before E3a, the CD's answers of 2026-12-08, "Pond known + buckets"), and the walks home from work out
+    // there on top
+    goal: 'pondcamp',
+    can: (sim) => known(sim, 'pond') && (sim.buckets || []).length >= TUNE.bucketsFirst && !!sim.lay.pondCamp,
+    score(sim) {
+      const w = weekly(sim, (R) => R.home);
+      return { h: TUNE.c.pondCampOwn + 2 * w, why: w ? round1(w) + ' h walking home from work by the pond to sleep, and as long back out' : 'the best water on the island, ' + round1(pondWalk(sim)) + ' h walk from the camp' };
+    },
+    say: () => 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.',
+  },
+  {
+    goal: 'showers',
+    can: (sim) => built(sim, 'pondfire') && !!sim.lay.showers,
+    score(sim) {
+      const w = weekly(sim, (R) => R.wash);
+      return { h: w * TUNE.c.showerSave, why: round1(w) + ' h washing in the sea and the pond' };
+    },
+    say: () => 'Three stalls by the pond fire, each with a tub over it. Fill it from the pond, pull the lever, and wash in fresh water.',
+  },
+  ...[0, 1, 2].map((k) => cabin(k, 'pondcabin', ['pondcabin', 'pondcabin2', 'pondcabin3'])),
+  ...[0, 1].map((k) => cabin(k, 'shorecabin', ['shorecabins', 'shorecabins2'])),
+  ...POIS.map(path),
+];
+PROJECT_OF = Object.fromEntries(PROJECTS.map((P) => [P.goal, P]));
+isProject = (g) => !!PROJECT_OF[g];
+
+// Each project's hours a week and why, now (sim.colony.scores: the board's text between reviews)
+function scoreAll(sim) {
+  const C = sim.colony;
+  for (const P of PROJECTS) { const S = P.score(sim); C.scores[P.goal] = { h: round1(Math.max(0, S.h)), why: S.why }; }
+}
+// The unfinished projects on the board in the order of their hours, each where one of them was; those the CD
+// pinned stay where they are. True if the order changed.
+rankBoard = function rankBoard(sim) {
+  const C = sim.colony, at = [], gs = [];
+  sim.goals.forEach((g, i) => { if (isProject(g) && !goalDone(sim, g) && C.pins[g] == null) { at.push(i); gs.push(g); } });
+  const h = (g) => (C.scores[g] ? C.scores[g].h : 0);
+  const order = gs.map((g, j) => [g, j]).sort((a, b) => h(b[0]) - h(a[0]) || a[1] - b[1]).map((x) => x[0]);
+  let moved = false;
+  order.forEach((g, j) => { if (sim.goals[at[j]] !== g) { moved = true; sim.goals[at[j]] = g; } });
+  return moved;
+}
+// The leader's review (once a day after phase 1: at the morning scrum, or alone at TUNE.c.reviewAt): every
+// project scored, those past TUNE.c.propose put on the board with the leader's reason (once: taken off by the
+// CD, one stays off), more buckets if they are wanted, and the board ranked.
+review = function review(sim, atScrum = false) {
+  const C = sim.colony, lead = leaderOf(sim);
+  C.review = dayOf(sim);
+  scoreAll(sim);
+  for (const P of PROJECTS) {
+    const g = P.goal, S = C.scores[g];
+    if (C.proposed[g] != null || sim.goals.includes(g) || goalDone(sim, g)) continue;
+    if (S.h < TUNE.c.propose || !P.can(sim) || (P.ready && !P.ready(sim))) continue;
+    propose(sim, g, atScrum);
+  }
+  moreBuckets(sim, lead);
+  if (rankBoard(sim)) {
+    const top = sim.goals.filter((g) => isProject(g) && !goalDone(sim, g)).slice(0, 3);
+    event(sim, lead, 'goal', lead.name + ' ranked the goals board by need' + (atScrum ? ' at the morning scrum' : '') + ': ' + top.map((g) => GOALS[g].label.toLowerCase() + ' (' + C.scores[g].h + ' h)').join(', ') + (top.length ? ' first.' : '.'));
+  }
+}
+// The leader puts a project on the goals board (at the bottom: the ranking moves it), with the leader's reason
+propose = function propose(sim, g, atScrum = false) {
+  const C = sim.colony, lead = leaderOf(sim), P = PROJECT_OF[g], S = C.scores[g] || (C.scores[g] = (() => { const v = P.score(sim); return { h: round1(Math.max(0, v.h)), why: v.why }; })());
+  C.proposed[g] = sim.t; sim.goals.push(g);
+  say(sim, lead, P.say(sim), 'say');
+  event(sim, lead, 'goal', lead.name + ' put ' + GOALS[g].label.toLowerCase() + ' on the goals board' + (atScrum ? ' at the morning scrum' : '') + ' (' + S.h + ' h a week: ' + S.why + ').');
+}
+// Another pair of buckets once the camp's are made and the trips to the pond with none to carry water in
+// (noteShort) come to TUNE.c.propose hours a week, TUNE.c.shortH each (there and back for nothing), to TUNE.bucketsMax
+// (the trips counted again from nothing once asked)
+function moreBuckets(sim, lead) {
+  const h = weekly(sim, (R) => R.short) * TUNE.c.shortH;
+  if (h < TUNE.c.propose || (sim.buckets || []).length < bucketsWant(sim) || sim.bucketsWanted >= TUNE.bucketsMax) return;
+  sim.bucketsWanted = Math.min(TUNE.bucketsMax, bucketsWant(sim) + 2);
+  if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+  for (const R of sim.colony.days) R.short = 0;
+  say(sim, lead, 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
+  event(sim, lead, 'goal', lead.name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all; ' + round1(h) + ' h a week walked for water with none).');
+}
+// Every tick (brain.js leaderTick): the daily review once phase 1 is done, at TUNE.c.reviewAt if no scrum held it;
+// and the shower stalls' own pair of buckets once they are built (their plan: the bather fills the tub with a pair
+// kept out there, the CD's answers of 2026-12-08)
+colonyTick = function colonyTick(sim) {
+  for (const s of sim.settlers) if (s.wish && !(sim.t - s.wish.t < TUNE.c.days * DAY)) delete s.wish;
+  if (sim.phase1 && sim.colony.review !== dayOf(sim) && hourOf(sim) >= TUNE.c.reviewAt) review(sim);
+  if (!sim.stallBucketsOffered && built(sim, 'showers')) {
+    const lead = leaderOf(sim);
+    sim.stallBucketsOffered = sim.t; sim.bucketsWanted = Math.min(TUNE.bucketsMax, bucketsWant(sim) + 2);
+    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
+    say(sim, lead, 'The showers want a pair of buckets of their own, kept out there by the pond.', 'say');
+    event(sim, lead, 'goal', lead.name + ' asked for a pair of buckets for the showers (' + sim.bucketsWanted + ' in all).');
+  }
+}
+// The board's text for a project: its hours a week and why, and whether the CD pinned it (ui.js)
+projectLine = function projectLine(sim, g) {
+  const S = sim.colony.scores[g]; if (!S) return '';
+  return S.h + ' h a week: ' + S.why;
 }
 
 }
@@ -6688,6 +7008,7 @@ optionLabel = function optionLabel(x) {
 
 
 
+
 const HOUR = 3600, DAYS = 86400;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -6876,6 +7197,10 @@ function ensureSites(sim) {
           // a cabin by the pond fire, at the goal's own place where the island has room (sim.js cabinOf)
           const k = G.cabin ?? 0, P = (sim.lay.pondCabins || [])[k]; if (!P) break;
           sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
+        } else if (b === 'shorecabin') {
+          // a cabin at the shore camp, at the goal's own place where the island has room (sim.js shoreCabinsOf; E3a)
+          const k = G.shore ?? 0, P = (sim.lay.shoreCabins || [])[k]; if (!P) break;
+          sim.sites.push({ id: sim.nextId++, type: b, goal: g, cabin: k, x: P.x, z: P.z, yaw: sim.lay.yaw, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false });
         } else if (b === 'pondfire') {
           // the camp by the pond's fire, where the island has room for it (sim.js pondCampOf)
           const P = sim.lay.pondCamp; if (!P) break;
@@ -6969,188 +7294,26 @@ function woodWanted(sim, sh) {
   return w;
 }
 const anyWanted = (w) => LOG_CLASSES.some((c) => w[c] > 0);
+// The leader's part each tick: the colony's daily review and the plans' follow-ups (colony.js: the projects that
+// replaced the leader's hard-coded offers in E3a), the sites for the first open builds, and the CD's "Later"s
+// that have run out
 leaderTick = function leaderTick(sim) {
-  offerSteps(sim);
-  offerPier(sim);
-  offerExplore(sim);
-  offerBuckets(sim);
-  offerPondCamp(sim);
-  offerShowers(sim);
-  offerStallBuckets(sim);
-  offerCabin(sim);
-  offerPaths(sim);
+  colonyTick(sim);
   ensureSites(sim);
   for (const s of sim.settlers) if (s.delay) for (const k in s.delay) if (s.delay[k] <= sim.t) delete s.delay[k];
 }
-
-// Once phase 1 is done and the scarp has been seen, the leader puts steps up it on the goals board,
-// once (taken off, it stays off; the CD can put it back), if this island has a flight there.
-// Once the call's crate has landed, the leader puts exploring the island on the goals board, once
-// (the CD's phase 2 brief: "others can explore for... POIs"), unless all four are known already.
-function offerExplore(sim) {
-  if (sim.exploreOffered || !sim.tools.sledge || sim.goals.includes('explore') || goalDone(sim, 'explore')) return;
-  sim.exploreOffered = sim.t;
-  sim.goals.push('explore');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'There is more to this island than our beach. Fresh water, fruit. Let us find it.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put exploring the island on the goals board.');
-}
-// Once a point of interest is known and the crate has brought the tiller, the rake and the tamper, the
-// leader puts a path to it on the goals board (the CD's phase 2 brief), in the order they became known.
-// A place there is no way to yet (the pond above the scarp before the steps) is tried again a day on.
-function offerPaths(sim) {
-  if (!sim.tools.tiller) return;
-  sim.pathOffered ??= {};
-  const when = (k) => (k === 'pond' ? sim.discovered.pond : sim.known[k]);
-  for (const k of POIS.filter((q) => known(sim, q)).sort((a, b) => when(a) - when(b))) {
-    const g = 'path-' + k, o = sim.pathOffered[k];
-    if (o === true || sim.goals.includes(g) || goalDone(sim, g)) continue;
-    if (o != null && sim.t - o < 24 * HOUR) continue;
-    if (!pathPlan(sim, k)) { sim.pathOffered[k] = sim.t; continue; }
-    sim.pathOffered[k] = true;
-    sim.goals.push(g);
-    const lead = sim.settlers.find((q) => q.role === 'leader') || sim.settlers[0];
-    say(sim, lead, 'We will be going to the ' + poiLabel(k) + ' a lot. Let us make a proper path there.', 'say');
-    event(sim, lead, 'goal', lead.name + ' put a path to the ' + poiLabel(k) + ' on the goals board.');
-  }
-}
-function offerSteps(sim) {
-  if (sim.stepsOffered || !sim.phase1 || !sim.discovered.pond || sim.goals.includes('steps') || goalDone(sim, 'steps')) return;
-  sim.stepsOffered = sim.t;
-  if (!scarpStairs(sim.isl, sim.nav)) return;
-  sim.goals.push('steps');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'The long way round the scarp takes half a day. Let us cut steps up it, by the falls.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put steps up the scarp on the goals board.');
-}
-// Once the call's crate has landed (its sledgehammer, saws and planer) and the tool bench stands, the
-// leader puts a pier with a ladder on the goals board, once (the CD's phase 2 brief), if this beach
-// has a place for one (pier.js).
-function offerPier(sim) {
-  if (sim.pierOffered || !sim.tools.sledge || !built(sim, 'toolbench') || sim.goals.includes('pier') || goalDone(sim, 'pier')) return;
-  sim.pierOffered = sim.t;
-  if (!pierPlan(sim.isl, sim.lay)) return;
-  sim.goals.push('pier');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'With the sledgehammer and the saws we can build a pier, out to where the fish are bigger.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a pier with a ladder on the goals board.');
-}
-// Once the pond is known and the tool bench and the crate's saws and planer are there, the leader puts a
-// pair of buckets on the goals board (the CD's phase 2 brief: "Once they find freshwater source, they will
-// build buckets using planks and rope"; the CD, 2026-12-08: "One pair of buckets initially"). Another
-// pair, to TUNE.bucketsMax, once settlers have gone to the pond for water with none to carry it in
-// TUNE.bucketShortN times in TUNE.bucketShortDays days ("if they learn of any reasons they might need
-// more buckets, then the leader might identify this high-level need and add the task").
-// Once the shower stalls are built, the leader asks for one more pair of buckets, to be kept at the
-// stalls (the CD's answers, 2026-12-08: the bather fills the tub with a pair from the pond; assumed, not
-// decided: a pair kept there, so a bather by the pond need not fetch the camp's from the beach)
-function offerStallBuckets(sim) {
-  if (sim.stallBucketsOffered || !built(sim, 'showers')) return;
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  sim.stallBucketsOffered = sim.t; sim.bucketsWanted = Math.min(TUNE.bucketsMax, bucketsWant(sim) + 2);
-  if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-  say(sim, lead, 'The showers want a pair of buckets of their own, kept out there by the pond.', 'say');
-  event(sim, lead, 'goal', lead.name + ' asked for a pair of buckets for the showers (' + sim.bucketsWanted + ' in all).');
-}
-function offerBuckets(sim) {
-  const lead = () => sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  if (!sim.bucketsOffered && known(sim, 'pond') && built(sim, 'toolbench') && sim.tools.planer) {
-    sim.bucketsOffered = sim.t; sim.bucketsWanted = Math.max(sim.bucketsWanted || 0, TUNE.bucketsFirst);
-    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-    say(sim, lead(), 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.', 'say');
-    event(sim, lead(), 'goal', lead().name + ' put a pair of buckets on the goals board.');
-  }
-  sim.bucketShort = (sim.bucketShort || []).filter((t) => sim.t - t < TUNE.bucketShortDays * DAYS);
-  if (sim.bucketShort.length >= TUNE.bucketShortN && sim.bucketsWanted < TUNE.bucketsMax && sim.buckets.length >= sim.bucketsWanted) {
-    sim.bucketsWanted = Math.min(TUNE.bucketsMax, sim.bucketsWanted + 2); sim.bucketShort = [];
-    if (!sim.goals.includes('buckets')) sim.goals.push('buckets');
-    say(sim, lead(), 'We keep walking to the pond for water with nothing to carry it home in. Another pair of buckets.', 'say');
-    event(sim, lead(), 'goal', lead().name + ' asked for another pair of buckets (' + sim.bucketsWanted + ' in all).');
-  }
-}
-// Once the pond is known and the first pair of buckets is made, the leader puts a camp by the pond on the
-// goals board, once (phase 3; the CD's answers, 2026-12-08: "Pond known + buckets", "Whoever works there",
-// cabins at both camps, the fire and sleeping rough first). Taken off, it stays off; the CD can put it back.
-function offerPondCamp(sim) {
-  if (sim.pondCampOffered || !known(sim, 'pond') || (sim.buckets || []).length < TUNE.bucketsFirst || sim.goals.includes('pondcamp') || goalDone(sim, 'pondcamp')) return;
-  sim.pondCampOffered = sim.t;
-  if (!sim.lay.pondCamp) return;
-  // ahead of the paths, which come after every other build (§ paths): the leader opens two builds at a
-  // time in board order, and behind four paths it was never begun (seeds 1-6, 2026-12-08)
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'pondcamp');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'The pond has the best water on the island. A fire there, and whoever works out that way can sleep by it instead of walking home.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put a camp by the pond on the goals board.');
-}
-// Once the pond fire is built, the leader puts three shower stalls on the board, once, ahead of the paths
-// as the camp was (phase 3, item 8b; the CD's answers, 2026-12-08: the bather fills the tub, a shower
-// cleans to 100% and is quick, everyone uses them by choice). Taken off, it stays off.
-function offerShowers(sim) {
-  if (sim.showersOffered || !built(sim, 'pondfire') || sim.goals.includes('showers') || goalDone(sim, 'showers')) return;
-  sim.showersOffered = sim.t;
-  if (!sim.lay.showers) return;
-  const k = sim.goals.findIndex((g) => g.startsWith('path-'));
-  sim.goals.splice(k < 0 ? sim.goals.length : k, 0, 'showers');
-  const lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  say(sim, lead, 'Three stalls by the pond fire, each with a tub over it. Fill it from the pond, pull the lever, and wash in fresh water.', 'say');
-  event(sim, lead, 'goal', lead.name + ' put three shower stalls on the goals board.');
-}
-// The cabin by the pond (phase 3, item 8c-i; the CD's answers, 2026-12-09: "Demand based, like how many
-// settlers are working near enough to there regularly, leader observes and identifies the need for new
-// lodgings and adds it to the task board. Also other settlers might wish they had a cabin there and mention
-// it to the leader which either gets it on the leaders radar (if not already there) or increases the
-// perceived priority for it"). The leader keeps count of the nights slept rough by the pond fire (sim.js
-// FX.wake: the ones he sleeps out there himself, and the beds he sees empty at home) over the last
-// TUNE.cabinDays days; each wish a settler says to him (tellLeader) counts TUNE.cabinWish nights more. At
-// TUNE.cabinNeed he puts a cabin on the board, ahead of the paths as the camp and the stalls were; taken off,
-// it stays off. Then another (8c-ii(b)), on the same rules, once the one before is built: a night slept
-// rough out there with a cabin built means its beds were full, and only the nights and wishes since the
-// last was finished count. Each at its own place (sim.js cabinOf), as many as the island has room for, up
-// to CABINS.max. Assumed, not decided: the numbers (data.js), the window, counting from the last finished.
-const kept = (sim, t) => sim.t - t < TUNE.cabinDays * DAYS;
-CABIN_GOALS = Object.keys(GOALS).filter((g) => GOALS[g].cabin != null).sort((a, b) => GOALS[a].cabin - GOALS[b].cabin);
-// when the last cabin was finished (-Infinity before the first)
-const cabinSince = (sim) => sim.sites.reduce((m, x) => (x.type === 'pondcabin' && x.done ? Math.max(m, x.doneT ?? 0) : m), -Infinity);
-cabinNeed = (sim) => { const t0 = cabinSince(sim), n = (a) => a.filter((t) => kept(sim, t) && t > t0).length; return n(sim.roughNights) + TUNE.cabinWish * n(sim.cabinWishes); };
-function offerCabin(sim) {
-  sim.roughNights = sim.roughNights.filter((t) => kept(sim, t)); sim.cabinWishes = sim.cabinWishes.filter((t) => kept(sim, t));
-  for (const s of sim.settlers) if (s.wish && !kept(sim, s.wish.t)) delete s.wish;
-  // the next to offer: the first, and then one more for each offered after it
-  const more = sim.cabinMore || [], k = sim.cabinOffered ? 1 + more.length : 0, g = CABIN_GOALS[k];
-  if (!g || !(sim.lay.pondCabins || [])[k] || !built(sim, 'pondfire') || sim.goals.includes(g) || goalDone(sim, g)) return;
-  if (k > 0 && !goalDone(sim, CABIN_GOALS[k - 1])) return;
-  if (cabinNeed(sim) < TUNE.cabinNeed) return;
-  if (k === 0) sim.cabinOffered = sim.t; else sim.cabinMore = [...more, sim.t];
-  const at = sim.goals.findIndex((q) => q.startsWith('path-'));
-  sim.goals.splice(at < 0 ? sim.goals.length : at, 0, g);
-  const t0 = cabinSince(sim), lead = sim.settlers.find((o) => o.role === 'leader') || sim.settlers[0];
-  const n = sim.roughNights.filter((t) => t > t0).length, w = sim.cabinWishes.filter((t) => t > t0).length;
-  say(sim, lead, (n === 1 ? 'A night' : n + ' nights') + ' on the ground by the pond this week' + (k ? ' with the beds full' : '') + (w ? ', and I keep hearing about it' : '') + (k ? '. We build another cabin out there.' : '. We build a cabin out there, with beds.'), 'say');
-  event(sim, lead, 'goal', lead.name + ' put ' + (k ? 'another' : 'a') + ' cabin by the pond on the goals board (' + n + ' night' + (n === 1 ? '' : 's') + ' slept rough out there in ' + TUNE.cabinDays + ' days' + (k ? ', its beds full' : '') + (w ? ', ' + w + ' wish' + (w === 1 ? '' : 'es') + ' for one' : '') + ').');
-}
 // A settler's wish for a cabin by the pond, said to the leader when they are near each other and both awake
-// (sim.js social): it counts toward the need he sees (offerCabin), and once the cabin is on the board it
-// moves it up a place, past the next goal ahead of it that is not done yet (the CD's "increases the
-// perceived priority for it"), but never past a food goal or one already begun: moved past the shower
-// stalls while they were going up, the cabin took every delivery and no stalls were built by day 70 on six
-// seeds (2026-12-09). Assumed, not decided.
-const begun = (sim, g) => sim.sites.some((x) => x.goal === g && !x.done && (x.prog > 0 || countOf(x.have) > 0));
+// (sim.js social): it counts toward the hours the cabin is worth to him (colony.js, TUNE.c.wishH a wish: the CD's
+// "increases the perceived priority for it", 2026-12-09), and with them its place on the board at the next review
 tellLeader = function tellLeader(sim, s, lead) {
   const w = s.wish; delete s.wish;
   if (!w || w.k !== 'cabin' || !cabinsLeft(sim)) return;
   s.wished = sim.t;   // said once a week at most (sim.js FX.wake)
+  sim.cabinWishes = (sim.cabinWishes || []).filter((t) => sim.t - t < TUNE.c.days * DAYS);
   sim.cabinWishes.push(sim.t);
   const full = cabinsBuilt(sim).length > 0;
   say(sim, s, full ? 'Another night on the ground by the pond, the cabin full. Another one out there would be something.' : 'Another night on the ground by the pond. A cabin out there would be something.', 'say');
-  // the cabin on the board and not built yet, if there is one (the next is offered only once the last is built)
-  const g = CABIN_GOALS.find((q) => sim.goals.includes(q) && !goalDone(sim, q)), i = g ? sim.goals.indexOf(g) : -1;
-  let j = i - 1; while (j >= 0 && goalDone(sim, sim.goals[j])) j--;
-  if (i > 0 && j >= 0 && !(GOALS[sim.goals[j]] && GOALS[sim.goals[j]].food) && !begun(sim, sim.goals[j])) {
-    sim.goals.splice(i, 1); sim.goals.splice(j, 0, g);
-    say(sim, lead, 'You are not the first to say so. The cabin goes up the board.', 'say');
-    event(sim, lead, 'goal', s.name + ' asked ' + lead.name + ' for a cabin by the pond; ' + lead.name + ' moved it up the goals board.');
-  }
+  event(sim, s, 'wish', s.name + ' told ' + lead.name + ' a cabin by the pond would be something.');
 }
 // The camp s is nearer, the pond's once its fire is built: where they sleep, rest and head back to when
 // out late (the CD, 2026-12-08: each settler sleeps at the camp nearer their day's work, on the ground by
@@ -7178,7 +7341,14 @@ const readyFrac = (x) => readyParts(x) / partCount(x);
 // Can something the site wants be taken from the stack, as it is or split / cut down?
 const canSupply = (sim, k) => !!sourceOf(sim.stock, k) || (k === 'sM' && sim.stock.sL > 0) || (k === 'sS' && (sim.stock.sM > 0 || sim.stock.sL > 0));
 const notPathFirst = (xs) => xs.filter((x) => x.type !== 'path').concat(xs.filter((x) => x.type === 'path'));
-const deliverable = (sim, s) => notPathFirst(activeSites(sim, archOn(sim, s))).find((x) => wanted(x).some((k) => canSupply(sim, k)));
+// The site to carry to: the first, in board order (paths last), whose next missing part the stack can supply, so it
+// can go on being built; else the first that wants anything the stack has. Without the first rule a site high on
+// the board took the planks it would not use for weeks (a cabin's come after its hundred logs) while one passed by
+// it waited a plank short of done: the showers sat at 98% for 8-20 days on three of six soaks (E3a, 2026-12-11).
+const deliverable = (sim, s) => {
+  const xs = notPathFirst(activeSites(sim, archOn(sim, s)));
+  return xs.find((x) => { const w = wanted(x); return w.length > 0 && canSupply(sim, w[0]); }) || xs.find((x) => wanted(x).some((k) => canSupply(sim, k)));
+};
 // A tool is free if nobody holds it and no one else's task still has a step that needs it. A step takes its
 // tool only when it starts, so without the second half two settlers both set off to fish with the one spear
 // and the second gave up at the shore: 100-140 failed fishing trips a game (found by /colony-harden,
@@ -7221,7 +7391,7 @@ nextWork = function nextWork(sim, s, o = {}) {
   if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
   // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
   if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
-  // and a pair of buckets out to the shower stalls, once the camp has made them (offerStallBuckets)
+  // and a pair of buckets out to the shower stalls, once the camp has made them (colony.js colonyTick asks for them)
   if (s.role !== 'leader' && s.role !== 'hunter' && !skip('stallBuckets') && stallBucketsWanted(sim, s)) return { kind: 'stallBuckets' };
   if (s.role === 'leader') {
     const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
@@ -7450,7 +7620,7 @@ waterFor = function waterFor(sim, s) {
   return wet ? 'cask' : null;
 }
 /* ------------------------------ buckets ------------------------------ */
-// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (offerBuckets); pond
+// (the CD's answers, 2026-12-08) The architect coopers the buckets the leader wants (colony.js: the buckets project and moreBuckets); pond
 // water is fetched in them only when the camp's state calls for it, "it should be easy enough in general
 // to distill their own water from the beach, so they won't really be fetching fresh water and hauling it
 // back to the beach camp": a thirsty settler at camp whose cask is dry takes them along to the pond (the
@@ -7506,7 +7676,7 @@ function fetchSteps(sim, s, T, S, ids, E, drink) {
 // fill-tub, a bucket at a time); one fill is one shower; a shower is quick, 100% clean and +5 mood (the
 // swim stays the fun one); everyone uses them by choice: a settler due a wash walks there from anywhere
 // they think it worth the walk (the lesson showerWalk, learned from the showers taken). A pair of buckets
-// is kept at the stalls (offerStallBuckets, stallBucketsWanted).
+// is kept at the stalls (colony.js colonyTick, stallBucketsWanted).
 atStalls = (sim, b) => b.x != null && !!sim.lay.showers && built(sim, 'showers') && Math.hypot(b.x - sim.lay.showers.x, b.z - sim.lay.showers.z) <= TUNE.stallNear;
 // whether s should take a pair of the camp's buckets out to the stalls: the stalls built, every bucket
 // the leader wants made, fewer than two kept there, and nobody else on the way with some
@@ -7661,11 +7831,11 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
         const E = pondEdge(sim, s);
         if (!E) return null;
         // the cask dry and the pond the only water: from camp, take the buckets and bring some home (or,
-        // with none free, note it for the leader: bucketShort)
+        // with none free, note it for the leader: colony.js noteShort)
         if ((sim.water || 0) < 0.2 && dist(s, caskAt(sim)) < 40) {
           const ids = bucketsFor(sim, s);
           if (ids.length) { fetchSteps(sim, s, T, S, ids, E, true); break; }
-          if (sim.buckets.length) sim.bucketShort.push(sim.t);
+          if (sim.buckets.length) noteShort(sim);
         }
         T.label = 'Drink at the pond';
         if (dist(s, E.edge) > 30) S.push(go(E.toward, 'walk to the pond'));
@@ -7880,7 +8050,7 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       break;
     }
     case 'deliver': {
-      const x = notPathFirst(activeSites(sim, archOn(sim, s))).find((q) => wanted(q).some((k) => canSupply(sim, k)));
+      const x = deliverable(sim, s);
       if (!x) return null;
       // what it will carry (a plan; takeStock decides at the stack), and any stone to split first
       const est = { ...sim.stock }, load = {}, splits = [];
@@ -8243,15 +8413,21 @@ function limbGroundTask(sim, s, T) {
 applyPlayerInput = function applyPlayerInput(sim, rec) {
   const s = rec.sid != null ? sim.settlers[rec.sid] : null;
   switch (rec.type) {
+    // the CD's move pins a project where it was put (the CD's answer, 2026-12-11): the leader's ranking by need
+    // leaves it there until it is unpinned (colony.js rankBoard)
     case 'goalMove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
-      sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id); return true;
+      sim.goals.splice(i, 1); sim.goals.splice(clamp(rec.to, 0, sim.goals.length), 0, rec.id);
+      if (isProject(rec.id)) sim.colony.pins[rec.id] = sim.t;
+      return true;
     }
+    case 'goalUnpin': if (sim.colony.pins[rec.id] == null) return false; delete sim.colony.pins[rec.id]; return true;
     case 'call': return callMainland(sim);
-    case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); return true;
+    // a project the CD adds is ranked with the rest, and the leader never proposes it again once it is off
+    case 'goalAdd': if (!GOALS[rec.id] || sim.goals.includes(rec.id)) return false; sim.goals.push(rec.id); if (isProject(rec.id)) sim.colony.proposed[rec.id] ??= sim.t; return true;
     case 'goalRemove': {
       const i = sim.goals.indexOf(rec.id); if (i < 0) return false;
-      sim.goals.splice(i, 1);
+      sim.goals.splice(i, 1); delete sim.colony.pins[rec.id];
       // its unfinished sites go; what was delivered to them goes back to storage
       for (const x of sim.sites.filter((q) => q.goal === rec.id && !q.done)) addAll(sim.stock, x.have);
       sim.sites = sim.sites.filter((q) => q.goal !== rec.id || q.done);
@@ -8303,6 +8479,7 @@ forecastNeeds = function forecastNeeds(sim, s) {
 // sim.js — the colony simulation. DOM-free, render-free, seeded: the same seed and the
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
+
 
 
 
@@ -8385,6 +8562,7 @@ layoutOf = function layoutOf(isl) {
   lay.pondCabins = [];
   for (let k = 0; k < CABINS.max; k++) { const c = cabinOf(isl, pondCamp, lay.showers, fwd, right, lay.pondCabins); if (!c) break; lay.pondCabins.push(c); }
   lay.pondCabin = lay.pondCabins[0] || null;
+  lay.shoreCabins = shoreCabinsOf(isl, lay);
   return lay;
 }
 // The camp by the pond (phase 3, item 8a; the CD's answers, 2026-12-08): where its fire goes and where
@@ -8487,7 +8665,7 @@ showersOf = function showersOf(isl, pc, fwd, right) {
 // them, and none of them on the walk from another's door to the fire, so a sleeper going in or out at one
 // does not walk into another. Up to CABINS.max of them (12 beds for 8 settlers, the beach camp its own).
 CABINS = { from: 8, to: 30, level: 0.6, clear: 0.6, trunk: 0.1, gap: 1.5, porch: 1.5, eave: 0.5, max: 3, apart: 2.0, lane: 0.4 };
-cabinOf = function cabinOf(isl, pc, sh, fwd, right, others = []) {
+cabinOf = function cabinOf(isl, pc, sh, fwd, right, others = [], keep = []) {
   if (!pc) return null;
   const f = pc.fire, dry = (x, z) => { const k = coverAt(isl, x, z); return k === COVER.GRASS || k === COVER.FOREST || k === COVER.ROCKY; };
   const hw = CABIN.w / 2 + CABINS.eave, front = -CABIN.d / 2 - CABINS.porch, back = CABIN.d / 2 + CABINS.eave;
@@ -8504,6 +8682,8 @@ cabinOf = function cabinOf(isl, pc, sh, fwd, right, others = []) {
     const x = f.x + Math.cos(a / 48 * 2 * Math.PI) * d, z = f.z + Math.sin(a / 48 * 2 * Math.PI) * d;
     const off = (o) => { const [px, pz] = frameOf(o, x, z); return Math.hypot(Math.max(0, Math.abs(px) - hw), Math.max(0, front - pz, pz - back)); };
     if ([f, ...pc.ground].some((p) => off(p) < 1.0)) continue;
+    // (the camp's buildings, as points over their ground: shoreCabinsOf)
+    if (keep.some((p) => Math.abs(p.x - x) < 9 && Math.abs(p.z - z) < 9 && off(p) < 0.5)) continue;
     if (others.some((o) => {
       const [ox, oz] = frameOf(o, x, z), gx = Math.abs(ox) - 2 * hw, gz = Math.max(oz + front - back, front - oz - back);
       return Math.max(gx, gz) < CABINS.apart || !laneClear(o.door, x, z) || !laneClear(doorOf(x, z), o.x, o.z);
@@ -8542,6 +8722,22 @@ cabinOf = function cabinOf(isl, pc, sh, fwd, right, others = []) {
     return { ...c, gy, top: gy + b.h, stand: { ...stand, y: heightAt(isl, stand.x, stand.z) }, yaw, side };
   });
   return { x: best.x, z: best.z, level: best.level, door: W(0, -CABIN.d / 2 - 0.6), beds };
+}
+// The cabins at the shore (item 9a, W3b-3; built since E3a): where the pond's are placed (cabinOf), round the shore
+// camp's fire, clear of its sleeping places and seats and of every building with a place in the camp (lean-tos,
+// storage, food store, latrine, tool bench, drying rack: points over each one's ground and a margin), up to
+// SHORE_CABINS of them. Assumed, not decided: all of it. Derived from the island, never saved.
+SHORE_CABINS = 2;
+function shoreCabinsOf(isl, lay) {
+  const keep = [];
+  for (const k in lay.slots) {
+    if (k === 'campfire' || k === 'seats') continue;
+    const [w, d] = BUILDINGS[k].size, m = 0.5;
+    for (let x = -w / 2 - m; x <= w / 2 + m + 1e-6; x += 0.5) for (let z = -d / 2 - m; z <= d / 2 + m + 1e-6; z += 0.5) keep.push(lay.local(k, x, z));
+  }
+  const pc = { fire: lay.fire, ground: [...lay.ground, ...lay.groundSeats, ...lay.seats] }, out = [];
+  for (let k = 0; k < SHORE_CABINS; k++) { const c = cabinOf(isl, pc, null, lay.fwd, lay.right, out, keep); if (!c) break; out.push(c); }
+  return out;
 }
 // The way in and out of a cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
 // the walking map), so a walk to or from a point inside a cabin goes by its door: to just outside it by
@@ -8665,19 +8861,20 @@ createSim = function createSim(seed, opts = {}) {
     // the buckets the architect has made (brain.js § buckets): each { id, water (litres), x, z } (x and z
     // null: at home by the cask; a bucket carried is in its carrier's carry.buckets); how many the camp
     // wants (the leader's goal); and when someone went to the pond for water with none to carry it in
-    buckets: [], bucketsWanted: 0, bucketShort: [],
+    buckets: [], bucketsWanted: 0,
     // the shower stalls' tubs (brain.js § showers): the litres in each and how far open its valve is
     // (0 shut, 1 open: drawn so while the water runs)
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
-    // the cabin by the pond (brain.js offerCabin): when each night slept rough by the pond fire ended, and
-    // when each wish for a cabin was said to the leader (both kept TUNE.cabinDays)
-    roughNights: [], cabinWishes: [], cabinMore: [],   // cabinMore: when each cabin after the first was offered (8c-ii(b))
+    // the wishes for a cabin by the pond said to the leader (brain.js tellLeader), kept TUNE.c.days (colony.js)
+    cabinWishes: [],
     // the complaints said to the leader (item 9a, W2; comfort.js): each { t, sid, k, side, at, deg }, kept
     // TUNE.gripeKeepDays; the goals board lists them as problems (problemsOf)
     gripes: [],
     // the leader's guidebook ideas and their votes (W3b-2, scrum.js): { [id]: { votes: [{ t, sid, w, use }],
     // placed, own, asked, design, rankedW } }; and today's morning scrum (null before the first is called)
     ideas: {}, scrum: null,
+    // the leader's statistics and projects (E3a, colony.js)
+    colony: newColony(),
   };
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
@@ -8741,7 +8938,6 @@ goalDone = function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
-  if (G.idea) return false;   // an idea from the guidebook (W3b-2): built in W3b-3
   if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
@@ -9201,8 +9397,13 @@ function execStep(sim, s, dt) {
   // first, the way they got in backwards
   if (s.bed && !st.inBed) { bedOut(sim, s); return 'busy'; }
   if (st.do === 'go') {
+    // where the walk began and the time spent on it (a walk put aside for a need and resumed later counts
+    // only its walking), for the leader's statistics (colony.js noteLeg)
+    if (!st.w0) { st.w0 = [s.x, s.z]; st.wt = 0; }
+    st.wt += dt;
     const r = moveAlong(sim, s, st, dt);
     if (r === 'fail') return 'fail';
+    if (r === 'done') noteLeg(sim, s, st, T);
     return r === 'done' ? 'next' : 'busy';
   }
   if (st.do === 'climb') {
@@ -9333,6 +9534,7 @@ function runSettler(sim, s, dt) {
 function finishTask(sim, s, ok) {
   const T = s.task;
   releaseTask(sim, s, T);
+  noteTask(sim, s, T);
   if (!ok) { dropCarry(sim, s); if (T) event(sim, s, 'fail', null); }
   if (T && T.kind === 'sleep' || T && T.kind === 'collapse') { s.sleep = s.sleep ? { ...s.sleep, end: sim.t } : null; }
   if (T && T.kind === 'persevere') s.persevere = false;
@@ -9420,10 +9622,10 @@ FX = {
   },
   wake(sim, s, st) {
     const sl = s.sleep;
-    // a night slept rough by the pond fire (not a nap): the leader counts them, and the sleeper wishes for a
-    // cabin out there until they have said so to the leader (social) or the wish is old (brain.js offerCabin)
+    // a night slept rough by the pond fire (not a nap; the leader counts what it cost, colony.js noteNight below):
+    // the sleeper wishes for a cabin out there until they have said so to the leader (social) or the wish is old
+    // (colony.js colonyTick)
     if (sl && sl.slot === 'pond' && sl.place === 'ground' && st && st.until === 'rested') {
-      sim.roughNights.push(sim.t);
       // (with a cabin built, a night out there means its beds were full: 8c-ii(b), another cabin, while there is room for one)
       if (s.role !== 'leader' && cabinsLeft(sim) && !(sim.t - (s.wished ?? -Infinity) < TUNE.cabinDays * DAY)) s.wish = { k: 'cabin', t: sim.t };
     }
@@ -9432,6 +9634,7 @@ FX = {
     // tell the leader when they are near (social) or at the morning scrum (scrum.js)
     if (sl && st && st.until === 'rested') {
       const n = nightOf(sim, sl);
+      noteNight(sim, s, sl, n);
       s.night = { t: n.t, cold: n.cold, hot: n.hot, side: n.side, deg: n.deg, wet: n.wet, wetH: n.wetH, lost: n.lost };
       const g = complaintOf(sim, s, n);
       if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
@@ -10183,6 +10386,7 @@ function nudgeText(sim, rec) {
     case 'goalMove': return who + ' moved ' + g(rec.id) + ' to place ' + (rec.to + 1) + ' on the goals board.';
     case 'goalAdd': return who + ' put ' + g(rec.id) + ' on the goals board.';
     case 'goalRemove': return who + ' took ' + g(rec.id) + ' off the goals board.';
+    case 'goalUnpin': return who + ' unpinned ' + g(rec.id) + ': the leader ranks it again.';
     case 'call': return who + ' called the mainland.';
     case 'reorder': return s && who + ' moved a job up ' + s.name + "'s plan.";
     case 'doNow': return s && who + ' asked ' + s.name + ' to do a job now.';
@@ -10241,9 +10445,9 @@ validateSnap = function validateSnap(o) {
   if (o.buckets != null && !(Array.isArray(o.buckets) && o.buckets.every((b) => b && Number.isInteger(b.id) && Number.isFinite(b.water) && b.water >= 0 && b.water <= TUNE.bucketL && (b.x === null ? b.z === null : Number.isFinite(b.x) && Number.isFinite(b.z))))) bad('buckets');
   if (o.tubs != null && !(Array.isArray(o.tubs) && o.tubs.length === SHOWER_STALLS.length && o.tubs.every((u) => u && Number.isFinite(u.water) && u.water >= 0 && u.water <= TUNE.tubL && Number.isFinite(u.open) && u.open >= 0 && u.open <= 1))) bad('tubs');
   if (o.bucketsWanted != null && !(Number.isInteger(o.bucketsWanted) && o.bucketsWanted >= 0 && o.bucketsWanted <= TUNE.bucketsMax)) bad('buckets wanted');
-  if (o.bucketShort != null && !(Array.isArray(o.bucketShort) && o.bucketShort.every(Number.isFinite))) bad('bucket short');
-  for (const k of ['roughNights', 'cabinWishes', 'cabinMore']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
+  for (const k of ['cabinWishes']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(Number.isFinite))) bad(k);
   if (o.settlers.every((s) => s && typeof s === 'object')) { checkComfort(o, bad); checkScrum(o, bad); }   // item 9a, W2 (comfort.js), W3b-2 (scrum.js)
+  checkColony(o, bad);   // E3a (colony.js); a save from before has none, and restore keeps createSim's
   if (o.still != null && !(o.still && Array.isArray(o.still.sea) && o.still.sea.length === 2 && o.still.sea.every((v) => Number.isFinite(v) && v >= 0))) bad('still');
   if (o.crates != null && (!Array.isArray(o.crates) || o.crates.some((c) => !c || ![c.x, c.z, c.yaw].every(Number.isFinite)))) bad('crates');
   if (o.settlers.length !== FOUNDERS.length && o.settlers.length !== FOUNDERS.length + NEWCOMERS.length) bad('settler count');
@@ -10284,6 +10488,8 @@ restore = function restore(snap) {
   // a save from before E1: its inputs are the nudges; no chronicle yet
   if (!('nudges' in snap)) sim.nudges = (snap.inputs || []).map((r) => ({ by: 'player', ...r }));
   sim.chronicle ??= [];
+  // a save from before E3a: the projects on its board counted as proposed (colony.js oldColony)
+  if (!('colony' in snap)) sim.colony = oldColony(sim, snap);
   const defs = [...FOUNDERS, ...NEWCOMERS];
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet
@@ -24091,7 +24297,7 @@ makeRenderer = function makeRenderer(canvas, isl, place) {
           // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
           // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's), standing on
           // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
-          const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
+          const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : x.type === 'shorecabin' ? (sim.lay.shoreCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
           push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
@@ -24612,6 +24818,7 @@ makeAudio = function makeAudio() {
 
 
 
+
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 SPEEDS = [0, 1, 10, 100, 1000];   // x game time; 1x is a 30-minute day (CD, 2026-12-05: 10x, 100x, 1000x)
@@ -24644,6 +24851,7 @@ makeUI = function makeUI(api) {
     if (b.dataset.a === 'up') api.input({ type: 'goalMove', id, to: i - 1 });
     if (b.dataset.a === 'down') api.input({ type: 'goalMove', id, to: i + 1 });
     if (b.dataset.a === 'rm') api.input({ type: 'goalRemove', id });
+    if (b.dataset.a === 'unpin') api.input({ type: 'goalUnpin', id });
   });
   $('#settler-body').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -24679,7 +24887,6 @@ makeUI = function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
-        else if (G.idea) st = ideaStatus(sim, G.idea);   // an idea from the guidebook (W3b-2)
         else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
@@ -24692,7 +24899,15 @@ makeUI = function makeUI(api) {
           else { const need = xs.reduce((a, x) => a + countOf(x.need), 0), have = xs.reduce((a, x) => a + countOf(x.have), 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
         }
       }
-      return `<li class="${done ? 'done' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
+      // a project (E3a, colony.js): what it is worth a week and why, the idea's complaints and design (W3b-2), and
+      // whether the CD pinned it where it is (the leader's ranking leaves it there)
+      if (!done && isProject(g)) {
+        const why = projectLine(sim, g), idea = Object.keys(GUIDE).find((k) => GUIDE[k].goal === g);
+        st += (why ? (st ? ' · ' : '') + why : '') + (idea ? ' · ' + ideaStatus(sim, idea) : '');
+      }
+      const pin = !done && sim.colony.pins[g] != null;
+      return `<li class="${done ? 'done' : ''}${pin ? ' pinned' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
+        (pin ? `<button class="mini" data-a="unpin" data-g="${g}" aria-label="Unpin: let the leader rank it">📌</button>` : '') +
         `<button class="mini" data-a="up" data-g="${g}" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="mini" data-a="down" data-g="${g}" aria-label="Move down">▼</button><button class="mini" data-a="rm" data-g="${g}" aria-label="Remove">✕</button></li>`;
     }).join('');
     part('goals', rows, $('#goal-list'), rows);
@@ -24820,7 +25035,7 @@ makeUI = function makeUI(api) {
 <p>Four settlers, chosen by the people paying for their expedition, have landed on an island with one set of tools and a crate of rations. Watch them make a camp, learn from their mistakes and get ready for a fifth.</p>
 <h3>Camera</h3><p>Drag to orbit · right-drag or shift-drag to pan · wheel to zoom · WASD / arrows to move · Q / E to turn · click a settler to follow them · pick one from <em>follow</em> to fly to them.</p>
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
-<h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
+<h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Phase 1's camp is a fixed starting list. After it, the leader watches how the colony spends its time (hours walked on each route, sleep lost under the lean-tos and on the ground by the pond, hours fishing and washing) and each morning puts a project on the board once it would win back ${TUNE.c.propose} settler-hours a week, then ranks the projects by those hours: each shows them and the reason. A build begun can be passed by a higher one and is picked up again later. Reorder with ▲▼: a project you move is pinned there (📌, tap to let the leader rank it again). Remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why. <b>Thinking</b> is how they chose what they are doing: when a job ends they score everything they could do next, each need's urgency (low until the meter nears the line a lesson sets, then steep) times what the action would give it, times the hour's fit (meals at mealtimes, sleep near bedtime, washing by day), less the walk, and their job at a fixed duty, and take one of the best few. Only a need past its line stops them mid-job.</p>
 <h3>Chronicle (📜)</h3><p>The notable moments of the whole game, a day at a time: buildings finished, places found, lessons learned, hurts, the leader's changes to the board, and your own nudges in italics. Every control you use is recorded with the moment it came, so a game replays exactly from its seed and those nudges.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>

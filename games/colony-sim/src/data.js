@@ -75,7 +75,7 @@ export const TUNE = {
   // water fetched only when the camp's state calls for it, the stills being the usual way). Assumed,
   // not decided: a bucket of one plank and one length of rope, filled to 10 L (12.7 to the rim), more
   // buckets a pair at a time to 8 when two trips to the pond in 3 days had none to carry.
-  bucketL: 10, bucketsFirst: 2, bucketsMax: 8, bucketShortN: 2, bucketShortDays: 3,
+  bucketL: 10, bucketsFirst: 2, bucketsMax: 8,
   // the shower stalls (phase 3, item 8b-ii; the CD's answers, 2026-12-08: the bather fills the tub with a
   // pair of buckets from the pond, one fill is one shower, quick, 100% clean and +5 mood): a tub holds
   // two buckets (zmh-materials' tub is of two buckets), the water runs showerMins game minutes; a pair of
@@ -86,26 +86,23 @@ export const TUNE = {
   // observes and identifies the need for new lodgings and adds it to the task board. Also other settlers
   // might wish they had a cabin there and mention it to the leader which either gets it on the leaders radar
   // (if not already there) or increases the perceived priority for it"): the leader counts the nights slept
-  // rough by the pond fire in the last cabinDays days, each wish said to the leader counting cabinWish
-  // nights more, and puts a cabin on the board at cabinNeed; a settler waking from a night out there makes
-  // the wish, and says it to the leader within wishR metres while it is fresh (cabinDays). Assumed, not
-  // decided: all four numbers.
-  cabinDays: 7, cabinNeed: 8, cabinWish: 1, wishR: 6,
+  // rough by the pond fire: since E3a, the sleep they lost (colony.js), each wish said to the leader counting
+  // TUNE.c.wishH hours more; a settler waking from a night out there makes the wish, at most once in cabinDays,
+  // and says it to the leader within wishR metres while it is fresh (TUNE.c.days). Assumed, not decided.
+  cabinDays: 7, wishR: 6,
   // a haul interrupted by a need sets its load down and comes back for it (item 8c-i½), unless it is on its
   // last leg and that is this many game seconds or less at the carrying pace. Assumed, not decided.
   haulFinish: 15 * 60,
   // the morning scrum, the guidebook and the votes (item 9a, W3b-2; scrum.js). The CD's rule: every night past
   // a settler's tolerance that cost them sleep is complained of that morning; a night that cost gripeLost energy
   // or more counts. A complaint the guidebook answers is a vote of weight 1 + lost / voteLost, needMult times
-  // that when the night cost needLost or more (a need, harming them, not only a want), kept voteDays; at the
-  // scrum each voteStep of weight moves the idea's goal up one place from the bottom of the board, never past
-  // a food goal, a build already begun or (before phase 1 is done) a phase 1 build, and not up at all while the
-  // food store is under scrumFoodHold of its target. The leader's own reason from the guidebook (better beds,
-  // once the camp is settled) is worth ownVote. The scrum: called from scrumFrom, the leader awake at the shore
+  // that when the night cost needLost or more (a need, harming them, not only a want), kept voteDays (since E3a
+  // they shape the design and the board's text; the hours of sleep lost rank the cabins: colony.js).
+  // The scrum: called from scrumFrom, the leader awake at the shore
   // fire, not after scrumEnd, for the leadership who slept at the shore (within scrumR m of its fire); each comes
   // once they have eaten (or from scrumLatest); it starts when everyone called is sitting there, or scrumWait
   // hours after the leader sat with whoever is, and lasts scrumMins minutes. Assumed, not decided: every number
-  gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14, voteStep: 3, ownVote: 1, scrumFoodHold: 0.6,
+  gripeLost: 1, voteLost: 10, needLost: 15, needMult: 2, voteDays: 14,
   scrumFrom: 6, scrumLatest: 8.5, scrumEnd: 10.5, scrumR: 120, scrumWait: 0.5, scrumMins: 15,
   // the utility AI (utility.js; ADR 0002, step E2): the job's flat duty score; idling's; how much a game hour
   // of walking takes off a score; a gain of gainUnit points is a full answer to a need; the schedule's
@@ -113,6 +110,17 @@ export const TUNE = {
   // least a critical need's schedule can be; the noise (+/-) and the pick among the top pickTop within
   // pickNear of the best; the lines where mood and health want a rest. Assumed, not decided: every number
   u: { duty: 0.15, idle: 0.02, travel: 0.03, gainUnit: 25, mealtime: 3, company: 1.3, night: 4, day: 0.25, critFloor: 0.25, noise: 0.02, pickTop: 3, pickNear: 0.8, restMood: 32, restHealth: 35 },
+  // the colony brain's first tier (E3a, colony.js): the leader's statistics and projects. Places: the camp within
+  // campR of the fire, the pond or a fruit patch within poiR of it (the pond's edge); a walk home counts toward a
+  // camp by the pond when it began within outR of the pond's edge; the statistics kept `days` days; a project
+  // proposed at `propose` settler-hours a week. Assumed, not decided: all of it.
+  // explore: the hours a week the leader gives exploring (the island past the beach unknown: a reason from the leader's
+  // guidebook, not a statistic); bucketsOwn the first pair's (fresh water found, the CD's brief); stepsOwn the
+  // steps' (the land above the falls only the long way round), pondCampOwn the camp by the pond's (the best water
+  // on the island half a day's walk away), each with the hours it is measured to win back on top; a wish for a
+  // cabin by the pond wishH hours; a shower saves showerSave of the time a wash takes; a trip to the pond for
+  // water with no bucket shortH; the review at reviewAt when no scrum held it.
+  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11 },
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
@@ -271,6 +279,9 @@ export const BUILDINGS = {
   // the camp by the pond's cabin (phase 3, item 8c-i): where sim.js cabinOf finds room, no slot; fed, as
   // the stalls are (work far out, held while the food store is low). Assumed, not decided: its hours
   pondcabin: B({ label: 'Cabin by the pond', hours: 20, size: [3.05, 4.88, 3.3], fed: true }, 'pondcabin'),
+  // a cabin at the shore camp (item 9a, W3b-3; E3a): the pond's cabin, where sim.js shoreCabinsOf finds room; fed,
+  // as the pond's is (assumed, not decided: a comfort build waits for a fed camp; slept in from W3c)
+  shorecabin: B({ label: 'Cabin at the shore', hours: 20, size: [3.05, 4.88, 3.3], fed: true }, 'shorecabin'),
 };
 // Where people sleep, in order: settler i sleeps in the first building of this list with room
 // for them counting from the first settler (the founders in the big lean-to, the newcomers two to
@@ -313,19 +324,21 @@ export const GOALS = {
   // buckets is made (phase 3, the CD's answers of 2026-12-08: "Pond known + buckets"); a fire by the pond,
   // and whoever works out there sleeps on the ground by it rather than walking back (brain.js nearCamp)
   pondcamp: { label: 'A camp by the pond', builds: ['pondfire'], prereq: [] },
-  // offered by the leader once the pond fire is lit (brain.js offerShowers), ahead of the paths like the camp
+  // proposed by the leader once the pond fire is lit and the washing says so (colony.js PROJECTS), ranked by its hours
   showers: { label: 'Three shower stalls', builds: ['showers'], prereq: [] },
-  // offered by the leader once the nights slept rough out there say a cabin is wanted (brain.js offerCabin),
-  // ahead of the paths like the camp; moved up the board when a settler wishes for it aloud
+  // proposed by the leader once the nights slept rough out there say a cabin is wanted (colony.js PROJECTS), a
+  // settler's wish said aloud counting toward its hours
   pondcabin: { label: 'A cabin by the pond', builds: ['pondcabin'], cabin: 0, prereq: [] },
   // another, each at its own place by the pond (sim.js cabinOf), offered once the one before is built and the
-  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); brain.js offerCabin)
+  // nights slept rough out there since say its beds are full (phase 3, item 8c-ii(b); colony.js PROJECTS)
   pondcabin2: { label: 'Another cabin by the pond', builds: ['pondcabin'], cabin: 1, prereq: [] },
   pondcabin3: { label: 'A third cabin by the pond', builds: ['pondcabin'], cabin: 2, prereq: [] },
-  // not on the board at first: an idea from the leader's guidebook (GUIDE, scrum.js), put at the bottom of the
-  // board by the first complaint it answers and moved up by the votes at the morning scrum (item 9a, W3b-2).
-  // Designed by the architect when asked; built in W3b-3 (until then never done, and never a site)
-  shorecabins: { label: 'Two cabins at the shore', idea: 'shorecabins', prereq: [] },
+  // the shore cabins (item 9a, W3b-3; built since E3a): an idea from the leader's guidebook (GUIDE, scrum.js),
+  // designed by the architect when asked at the scrum, and put on the board by the sleep lost under the lean-tos
+  // (colony.js); the second once the first is built and the lean-tos still lose sleep. Each at its own place
+  // (sim.js shoreCabinsOf)
+  shorecabins: { label: 'A cabin at the shore', builds: ['shorecabin'], shore: 0, prereq: [] },
+  shorecabins2: { label: 'Another cabin at the shore', builds: ['shorecabin'], shore: 1, prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },

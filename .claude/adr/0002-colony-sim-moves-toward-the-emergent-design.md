@@ -109,10 +109,24 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   31-60), no collapses for the good player (7 and 57 before); soaks to day 70, seeds 1-6,
   all GREEN, failed tasks 24-85 a game (115-262), the store never under 10 meals (439 and 54 hours on two
   seeds before). `.claude/colony-sim.md` § Deciding. Next: E3.
+- **E3a, the leader's projects: done 2026-12-11.** E3 split in two by the CD's answers (2026-12-11): projects
+  first, the job board (E3b) next. Priority is one currency, **settler-hours lost a week** that a project would
+  win back, proposed past 4 h; the board after phase 1 is ranked by it and shows each project's hours and
+  reason, and the CD's drag pins a goal; phase 1's builds keep their fixed order. `src/colony.js`: the leader's
+  statistics (routes walked, climbs of the scarp, walks home from the pond, sleep lost at each camp, wet nights,
+  fishing from the shore, washing, trips short of buckets), `PROJECTS` in place of the nine `offerX`
+  functions and the scrum's ranking, a daily review. The shore cabins (item 9a W3b-3) are built as the first
+  project the shore's lost sleep raises. The soaks found two faults, both fixed: two island measures that
+  read the live walking map made a restored save play differently (now kept in the save), and a site high on
+  the board took materials it would not use for weeks while a passed one waited a plank short (a carrier now
+  serves first the site whose next part it is). Measured against 406f1b1: phase 1 30/30 on seeds 1-30 and
+  31-60 (medians 10.3 and 11.0 days); soaks to day 70, seeds 1-6, all GREEN, failed tasks 36-110 (24-85),
+  the store under 10 meals 0-2 hours; the first shore cabin 98-99% built on four seeds, waiting on planks for
+  its beds. `.claude/colony-sim.md` § The leader's projects. Next: E3b.
 
 ## Consequences
 
-- W3b-3 (the shore cabins built) waits for E3; W3b-2's scrum, guidebook and votes carry into E3 as the
+- W3b-3 (the shore cabins built) waited for E3 and was built in E3a; W3b-2's scrum, guidebook and votes carry into E3 as the
   leader's inputs. W3c (sleeping in the cabins) and W3d (the lean-tos reclaimed) follow it.
 - Each step replaces old rules rather than adding a second system beside them: a step that leaves both
   running is not done. The suites' rows for the replaced rules are rewritten to the new behaviour, not

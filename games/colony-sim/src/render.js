@@ -1091,7 +1091,7 @@ export function makeRenderer(canvas, isl, place) {
           // a bed in the cabin by the pond: zmh-materials' bed drawn whole (structureMesh), its length along
           // the site's z (yaw from fwd, as the tub's: the site frame is a mirror of the world's), standing on
           // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
-          const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
+          const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : x.type === 'shorecabin' ? (sim.lay.shoreCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
           push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });

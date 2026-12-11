@@ -1,7 +1,7 @@
 // ui.js — the DOM around the canvas: control panel (clock, speed, follow), the goals board
 // (control A), the settler panel with their plan (control B), speech bubbles, overlays.
 // Panels are rebuilt from signatures, in parts, never while a pointer is down in them.
-import { GOALS, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LIST, hhmm } from './data.js';
+import { TUNE, GOALS, GUIDE, LESSONS, FOUNDERS, NEWCOMERS, BUILDINGS, PHASE1_SLEEPS, CRATE_LIST, hhmm } from './data.js';
 import { countOf, describe, isLog, LOGS } from './materials.js';
 import { clockOf, mealUnits, foodTarget, goalDone, goalOpen, hourOf, known, bucketsWant } from './sim.js';
 import { POIS, PATCH } from './patches.js';
@@ -10,6 +10,7 @@ import { lessonParam, forecastNeeds, bucketsToMake } from './brain.js';
 import { weatherNow, latText } from './climate.js';
 import { problemsOf, toleranceOf } from './comfort.js';
 import { ideaStatus, ideaFor } from './scrum.js';
+import { isProject, projectLine } from './colony.js';
 import { weatherLine } from './weather.js';
 
 const $ = (s) => document.querySelector(s);
@@ -44,6 +45,7 @@ export function makeUI(api) {
     if (b.dataset.a === 'up') api.input({ type: 'goalMove', id, to: i - 1 });
     if (b.dataset.a === 'down') api.input({ type: 'goalMove', id, to: i + 1 });
     if (b.dataset.a === 'rm') api.input({ type: 'goalRemove', id });
+    if (b.dataset.a === 'unpin') api.input({ type: 'goalUnpin', id });
   });
   $('#settler-body').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -79,7 +81,6 @@ export function makeUI(api) {
       if (!done && open) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
-        else if (G.idea) st = ideaStatus(sim, G.idea);   // an idea from the guidebook (W3b-2)
         else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
@@ -92,7 +93,15 @@ export function makeUI(api) {
           else { const need = xs.reduce((a, x) => a + countOf(x.need), 0), have = xs.reduce((a, x) => a + countOf(x.have), 0), prog = xs.reduce((a, x) => a + x.prog, 0) / xs.reduce((a, x) => a + x.hours, 0); st = prog > 0 ? 'building ' + Math.round(prog * 100) + '%' : 'materials ' + have + ' / ' + need; }
         }
       }
-      return `<li class="${done ? 'done' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
+      // a project (E3a, colony.js): what it is worth a week and why, the idea's complaints and design (W3b-2), and
+      // whether the CD pinned it where it is (the leader's ranking leaves it there)
+      if (!done && isProject(g)) {
+        const why = projectLine(sim, g), idea = Object.keys(GUIDE).find((k) => GUIDE[k].goal === g);
+        st += (why ? (st ? ' · ' : '') + why : '') + (idea ? ' · ' + ideaStatus(sim, idea) : '');
+      }
+      const pin = !done && sim.colony.pins[g] != null;
+      return `<li class="${done ? 'done' : ''}${pin ? ' pinned' : ''}"><span class="gl">${i + 1}. ${esc(G.label)}<span class="gs">${esc(st)}</span></span>` +
+        (pin ? `<button class="mini" data-a="unpin" data-g="${g}" aria-label="Unpin: let the leader rank it">📌</button>` : '') +
         `<button class="mini" data-a="up" data-g="${g}" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="mini" data-a="down" data-g="${g}" aria-label="Move down">▼</button><button class="mini" data-a="rm" data-g="${g}" aria-label="Remove">✕</button></li>`;
     }).join('');
     part('goals', rows, $('#goal-list'), rows);
@@ -220,7 +229,7 @@ export function makeUI(api) {
 <p>Four settlers, chosen by the people paying for their expedition, have landed on an island with one set of tools and a crate of rations. Watch them make a camp, learn from their mistakes and get ready for a fifth.</p>
 <h3>Camera</h3><p>Drag to orbit · right-drag or shift-drag to pan · wheel to zoom · WASD / arrows to move · Q / E to turn · click a settler to follow them · pick one from <em>follow</em> to fly to them.</p>
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
-<h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
+<h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Phase 1's camp is a fixed starting list. After it, the leader watches how the colony spends its time (hours walked on each route, sleep lost under the lean-tos and on the ground by the pond, hours fishing and washing) and each morning puts a project on the board once it would win back ${TUNE.c.propose} settler-hours a week, then ranks the projects by those hours: each shows them and the reason. A build begun can be passed by a higher one and is picked up again later. Reorder with ▲▼: a project you move is pinned there (📌, tap to let the leader rank it again). Remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why. <b>Thinking</b> is how they chose what they are doing: when a job ends they score everything they could do next, each need's urgency (low until the meter nears the line a lesson sets, then steep) times what the action would give it, times the hour's fit (meals at mealtimes, sleep near bedtime, washing by day), less the walk, and their job at a fixed duty, and take one of the best few. Only a need past its line stops them mid-job.</p>
 <h3>Chronicle (📜)</h3><p>The notable moments of the whole game, a day at a time: buildings finished, places found, lessons learned, hurts, the leader's changes to the board, and your own nudges in italics. Every control you use is recorded with the moment it came, so a game replays exactly from its seed and those nudges.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>

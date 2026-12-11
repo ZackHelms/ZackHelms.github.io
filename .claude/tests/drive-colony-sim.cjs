@@ -53,6 +53,10 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
   const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 } });
   const page = await ctx.newPage();
+  // a real click waits for the element to hold still over two frames, and under software GL a frame here takes 1.6 s:
+  // the ⚙ click after a new island took 21 s on a fresh page on both the E2 and the E3a builds (2026-12-11), and past
+  // Playwright's 30 s default late in a full run, which crashed the suite. Wait as long as the frames need.
+  page.setDefaultTimeout(120000);
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });

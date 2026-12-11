@@ -917,11 +917,13 @@ section('steps', async () => {
   check('a flight up the scarp on seeds 1-10: rises zmh-anim makes stairs for (at scale 0.95-1.06), every tread over the ground, climbing most of the falls\' drop', !bad.length, bad.join('; '));
   check('…found in under 3 s an island', worstMs < 3000, worstMs + ' ms');
 
-  // the leader offers it once phase 1 is done and the pond seen, and the site keeps its flight
+  // the leader proposes it at the review once phase 1 is done and the pond seen (his own idea, TUNE.c.stepsOwn
+  // hours a week, the climbs it would save on top), and the site keeps its flight
   {
-    // a camp whose fire is built and whose other goals are met (the goals board holds only what is left)
+    const CO = await import('../src/colony.js'), T = (await import('../src/data.js')).TUNE;
+    // a camp whose fire is built and whose other goals are met (the goals board holds only what is left), at noon
     const camp = () => {
-      const o = S.createSim(1); o.goals = [];
+      const o = S.createSim(1); o.goals = []; o.t = Math.floor(o.t / 86400) * 86400 + 86400 + 12 * 3600;
       o.sites.push({ id: o.nextId++, type: 'campfire', goal: 'campfire', x: o.isl.camp.x, z: o.isl.camp.z, yaw: 0, need: {}, have: {}, prog: 1, hours: 1, done: true });
       return o;
     };
@@ -931,10 +933,21 @@ section('steps', async () => {
     const n3 = camp(); n3.phase1 = p1; B.leaderTick(n3); const noPond = n3.goals.includes('steps');
     const o = camp(); o.phase1 = p1; o.discovered.pond = 1; B.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'steps');
-    check('the leader puts steps up the scarp on the goals board once phase 1 is done and the pond seen (neither alone), and its site holds the flight', !before && !noPhase && !noPond && o.goals.includes('steps') && x && JSON.stringify(x.stair) === JSON.stringify(found[1]) && x.hours > 0,
+    check('the leader puts steps up the scarp on the goals board at the day\'s review once phase 1 is done and the pond seen (neither alone), and its site holds the flight', !before && !noPhase && !noPond && o.goals.includes('steps') && x && JSON.stringify(x.stair) === JSON.stringify(found[1]) && x.hours > 0,
       JSON.stringify({ before, noPhase, noPond, after: o.goals.includes('steps'), site: !!x }));
-    o.goals = o.goals.filter((g) => g !== 'steps'); B.leaderTick(o);
+    o.goals = o.goals.filter((g) => g !== 'steps'); o.colony.review = 0; B.leaderTick(o);
     check('…once: taken off the board it stays off', !o.goals.includes('steps'));
+    // its hours: the leader's own TUNE.c.stepsOwn, and the climbs between the foot of the scarp and the land above
+    // it (a leg from one side to the other) times the share of a climb the flight saves (its time against the
+    // way round from its foot to its top, 0.4-0.8 on seeds 1-6)
+    const F1 = found[1], L1 = St.stairLinks(F1)[0], c = camp(), save = CO.stepsSave(c);
+    const sides = [CO.sideOf(c, L1.from), CO.sideOf(c, L1.to), CO.sideOf(c, c.lay.fire)];
+    const v = c.settlers[0], leg = (a, b, h) => { v.x = b.x; v.z = b.z; CO.noteLeg(c, v, { w0: [a.x, a.z], wt: h * 3600 }, { kind: 'gather' }); };
+    leg(c.lay.fire, L1.to, 2); leg(L1.to, L1.from, 1); leg(c.lay.fire, L1.from, 5);   // up, down, and a walk below
+    const R = c.colony.days.find((q) => q.d === S.dayOf(c)), climb = R && R.climb;
+    c.t += 86400; const sc = CO.PROJECT_OF.steps.score(c);
+    check('…worth ' + T.c.stepsOwn + ' h a week of the leader\'s own, and the climbs up and down the scarp times the share the flight saves (' + save.toFixed(2) + '); a walk below it is no climb', sides.join() === 'down,up,down' && save > 0.4 && save < 0.8 && climb === 3 && Math.abs(sc.h - (T.c.stepsOwn + 3 * T.c.days * save)) < 1e-9 && /climbing the scarp/.test(sc.why),
+      JSON.stringify({ sides, save, climb, sc }));
     check('…built with labour only: nothing to bring, every tread ready', S.wanted(x).length === 0 && S.readyParts(x) === x.stair.rises.length && S.partCount(x) === x.stair.rises.length);
   }
 
@@ -1629,6 +1642,7 @@ section('rope', async () => {
 section('pier', async () => {
   const S = await simAshore(), PR = await import('../src/pier.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
   const M = await import('../src/materials.js'), AM = await import('../src/anim-moves.js'), TR = await import('../src/trees.js'), BR = await import('../src/brain.js');
+  const CO = await import('../src/colony.js');
   // where: on most islands a pier off the landing beach, from sand at the deck's underside out to where
   // the sea is PIER.depth deep, its ladder made for a height zmh-anim's ladder passes fit
   const plans = {}, miss = [];
@@ -1668,7 +1682,8 @@ section('pier', async () => {
       JSON.stringify({ on, past, ramp, surf }));
   }
   // a camp in phase 2 (the crate landed, the camp built) with the makings of a pier in storage but its
-  // planks, to be ripped from large logs: the leader puts the pier on the board and it is built
+  // planks, to be ripped from large logs: the pier on the board (put there by the leader: colony.js propose;
+  // when he does, section 'colony') is built
   const phase2 = (seed) => {
     const o = S.createSim(seed);
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
@@ -1701,7 +1716,8 @@ section('pier', async () => {
       broke.ripping && broke.left === 1 && whole.ripping && whole.left === 0 && whole.planks === D.TUNE.planksPerLog, JSON.stringify({ broke, whole }));
   }
   {
-    const { o } = phase2(1), seen = { drive: 0, driveFar: 0, driveDry: 0, plank: 0, plankOff: 0, drill: 0, drillOff: 0, rip: 0, plane: 0, benchFar: 0, made: 0, order: 0 };
+    const { o } = phase2(1); CO.propose(o, 'pier');
+    const seen = { drive: 0, driveFar: 0, driveDry: 0, plank: 0, plankOff: 0, drill: 0, drillOff: 0, rip: 0, plane: 0, benchFar: 0, made: 0, order: 0 };
     let last = 0, x = null;
     for (let i = 0; i < 12 * 86400 / S.TICK && !(x && x.done); i++) {
       S.step(o);
@@ -1720,7 +1736,7 @@ section('pier', async () => {
     }
     seen.made = o.settlers.reduce((a, s) => a + (s.stats.planks || 0), 0);
     seen.logs = o.events.filter((e) => e.type === 'planks').length;
-    check('in phase 2 the leader puts a pier on the goals board and it is built, its parts going up in order', o.goals.includes('pier') && x && x.done && !seen.order, JSON.stringify({ goals: o.goals.slice(-2), done: x && x.done, shown: x && PR.shownOf(x) }));
+    check('in phase 2 a pier the leader puts on the goals board is built, its parts going up in order', o.goals.includes('pier') && x && x.done && !seen.order, JSON.stringify({ goals: o.goals.slice(-2), done: x && x.done, shown: x && PR.shownOf(x) }));
     check('…its planks ripped from large logs on sawhorses beside the tool bench and planed on it, by the crate’s saw and planer', seen.rip > 10 && seen.plane > 10 && !seen.benchFar && seen.made >= PR.pierCost(x.pier).plank && seen.made === seen.logs * D.TUNE.planksPerLog, JSON.stringify(seen));
     check('…its posts driven with the sledgehammer by a builder wading a stride (their own height) landward of each', seen.drive > 10 && !seen.driveFar && !seen.driveDry, JSON.stringify(seen));
     check('…its planks nailed and its ladder bored standing on the deck already laid', seen.plank > 10 && !seen.plankOff && seen.drill > 3 && !seen.drillOff, JSON.stringify(seen));
@@ -1768,7 +1784,7 @@ section('pier', async () => {
     check('…off the pier, the way goes back along it to its root first (never off its side into the sea)', p0 && Math.hypot(p0.x - x.x, p0.z - x.z) < 1e-6, JSON.stringify(p0));
     // a save mid-build plays on as the unbroken game does
     // saved once a third of it stands (a fixed day went stale when the builders got quicker: 2026-12-08)
-    const { o: m } = phase2(3); let mx = null;
+    const { o: m } = phase2(3); CO.propose(m, 'pier'); let mx = null;
     for (let h = 0; h < 6 * 24 && !(mx && PR.shownOf(mx) >= PR.partsOf(mx).length / 3); h++) { S.runFor(m, 3600); mx = m.sites.find((q) => q.type === 'pier'); }
     const midway = !!mx && !mx.done;   // under way when saved (it may finish in the day after)
     const snap = JSON.parse(JSON.stringify(S.snapshot(m))), r = S.restore(snap);
@@ -1821,17 +1837,14 @@ section('explore', async () => {
     k3.x = gx; k3.z = gz; k3.task = { kind: 'scout', steps: [], i: 0 }; S.discover(sc, k3);
     check('…but a scout finds one in any cell they look over, ' + Math.round(Math.hypot(gx - P.x, gz - P.z)) + ' m off', Math.hypot(gx - P.x, gz - P.z) > PA.SEE_PATCH && !!sc.discovered[P.kind]);
   }
-  // the goal: on the board once the crate has landed, done when all four are known
+  // the goal (on the board once the crate has landed: section 'colony'), done when all four are known
   {
-    const o = S.createSim(1);
-    BR.leaderTick(o); const before = o.goals.includes('explore');
-    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
-    BR.leaderTick(o); BR.leaderTick(o);
-    const n = o.goals.filter((g) => g === 'explore').length, open = !S.goalDone(o, 'explore');
+    const o = S.createSim(1); o.goals.push('explore');
+    const open = !S.goalDone(o, 'explore');
     for (const k of PA.PATCH_KINDS) o.known[k] = 1;
     const noWater = !S.goalDone(o, 'explore');
     o.discovered.pond = 1;
-    check('the leader puts exploring the island on the goals board once the crate has landed, once; it is done when fresh water and the three patches are known (not without the water)', !before && n === 1 && open && noWater && S.goalDone(o, 'explore'), JSON.stringify({ before, n, open, noWater }));
+    check('exploring the island is done when fresh water and the three patches are known (not without the water)', open && noWater && S.goalDone(o, 'explore'), JSON.stringify({ open, noWater }));
   }
   // a camp in phase 2 with food in hand: the hunter scouts ground nobody has seen and finds them all
   const phase2 = (seed) => {
@@ -1899,13 +1912,14 @@ section('explore', async () => {
 section('paths', async () => {
   const S = await simAshore(), PA = await import('../src/paths.js'), D = await import('../src/data.js'), I = await import('../src/island-terrain.js');
   const BR = await import('../src/brain.js'), TR = await import('../src/trees.js'), PT = await import('../src/patches.js'), M2 = await import('../src/materials.js');
+  const CO = await import('../src/colony.js');
   const phase2 = (seed) => {
     const o = S.createSim(seed);
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (const b of D.PHASE1_BUILDS.concat(['dryrack'])) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
     for (let i = 0; i < 4; i++) o.food.push({ kind: 'meal', n: 20, exp: 60 * 86400 });
     o.goals = o.goals.filter((g) => g !== 'food3');
-    o.goals.push('explore'); o.exploreOffered = 0;   // the explore goal is not what is under test
+    o.goals.push('explore');   // the explore goal is not what is under test
     return o;
   };
   // the plan: 8 ft stretches from the yard's edge toward the place, all on dry walkable ground, off the
@@ -1937,25 +1951,19 @@ section('paths', async () => {
     }
     check('a path to the pond and each patch on seeds 1-6 (' + n + ' plans): 8 ft stretches outside the yard on dry, walkable ground, off the buildings, plants and trunks, ending near the place, a slab and two small logs a stretch', n === 24 && bad.length === 0, bad.slice(0, 6).join('; '));
   }
-  // the offer: once the crate's tiller is in, the leader puts up a path to each place, in the order the
-  // camp learned of them, once; not before the tiller
+  // on the board (when the leader puts a path there: section 'colony'), a path's site holds its plan
   {
-    const o = phase2(1); delete o.tools.tiller;
-    o.known.raspberry = 1; o.t += 3600; o.discovered.pond = o.t;
-    BR.leaderTick(o);
-    const before = o.goals.filter((g) => g.startsWith('path-')).length;
-    o.tools.tiller = { cond: 100, by: null };
-    BR.leaderTick(o); BR.leaderTick(o);
-    const G = o.goals.filter((g) => g.startsWith('path-'));
+    const o = phase2(1); o.known.raspberry = 1; o.discovered.pond = o.t; o.known.pond = 1;
+    CO.propose(o, 'path-raspberry'); CO.propose(o, 'path-pond'); BR.leaderTick(o);
     const sites = o.sites.filter((x) => x.type === 'path');
-    check('the leader puts a path on the goals board for each place the camp knows once the tiller has come, in the order they were learned of, once each; a site with its plan, priced in slabs and logs', before === 0 && G.join() === 'path-raspberry,path-pond' && sites.length >= 1 && sites.every((x) => x.path && x.need[PA.PATH.block] === x.path.segs.length && x.hours === PA.pathHours(x.path)),
-      JSON.stringify({ before, G, sites: sites.length }));
+    check('a path on the goals board opens a site with its plan, priced in slabs and logs', sites.length === 2 && sites.every((x) => x.path && x.need[PA.PATH.block] === x.path.segs.length && x.hours === PA.pathHours(x.path)),
+      JSON.stringify({ G: o.goals, sites: sites.length }));
   }
   // a whole path, fed and stocked: every stretch cleared, tilled, raked, gravelled, tamped and edged, in
   // order and with the right tool; the brush grubbed and the limbs cut; walking on it quicker
   {
     const o = phase2(1); o.known.raspberry = 1;
-    BR.leaderTick(o);
+    CO.propose(o, 'path-raspberry'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'path'), P = x && x.path;
     const ok0 = !!P;
     if (P) {
@@ -1994,7 +2002,7 @@ section('paths', async () => {
   // failed at the work step, "tool held", 96 times on seed 1 by day 70)
   {
     const plan = (claim) => {
-      const o = phase2(1); o.known.raspberry = 1; BR.leaderTick(o);
+      const o = phase2(1); o.known.raspberry = 1; CO.propose(o, 'path-raspberry'); BR.leaderTick(o);
       const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
       x.path.segs.forEach((g, i) => { g.st = i === 4 ? PA.ST.rake : PA.ST.till; g.w = 0; });
       const arch = o.settlers.find((q) => q.role === 'architect'), other = o.settlers.find((q) => q !== arch);
@@ -2021,7 +2029,7 @@ section('paths', async () => {
   // the hold: under 80% of the food target the paths wait (no hauling or supply for them); the architect
   // goes on with what is there while the store is at 70% or more, and forages first under it
   {
-    const o = phase2(1); o.known.raspberry = 1; o.pierOffered = 1; BR.leaderTick(o);   // the path alone on the board
+    const o = phase2(1); o.known.raspberry = 1; CO.propose(o, 'path-raspberry'); BR.leaderTick(o);   // the path alone on the board
     o.water = D.TUNE.caskL;   // the cask full: water is not what these rows are about (the still comes first)
     const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
     const arch = o.settlers.find((q) => q.role === 'architect'), gat = o.settlers.find((q) => q.role === 'gatherer');
@@ -2062,7 +2070,7 @@ section('paths', async () => {
   }
   // a save from before the paths restores with none
   {
-    const old = JSON.parse(JSON.stringify(S.snapshot(phase2(3)))); delete old.pathOffered; delete old.pathsHeld;
+    const old = JSON.parse(JSON.stringify(S.snapshot(phase2(3)))); delete old.pathsHeld; delete old.colony;
     const r = S.restore(old);
     check('a save from before the paths restores with no path offered or held', !r.sites.some((x) => x.type === 'path') && !r.pathsHeld);
   }
@@ -2205,6 +2213,7 @@ section('water', async () => {
 });
 section('buckets', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), R = await import('../src/rig.js'), T = D.TUNE;
+  const CO = await import('../src/colony.js');
   // a camp with its fire and tool bench built, the crate's tools ashore, food in store, everyone content
   const camp = (seed, o2 = {}) => {
     const o = S.createSim(seed);
@@ -2218,16 +2227,8 @@ section('buckets', async () => {
     return o;
   };
   const home = (o, n) => { for (let i = 0; i < n; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null }); };
-  // the leader's offer: a pair once the pond is known and the bench and the crate's tools are there
-  {
-    const o = camp(1), n = camp(1, { pond: false });
-    BR.leaderTick(o); BR.leaderTick(n);
-    const said = o.bubbles.concat(o.events).some((e) => /pair of buckets/.test(e.text));
-    check('the leader puts a pair of buckets on the goals board once the pond is known and the tool bench and the crate are there (and not before the pond is found)',
-      o.goals.includes('buckets') && o.bucketsWanted === T.bucketsFirst && said && !n.goals.includes('buckets') && n.bucketsWanted === 0, JSON.stringify({ g: o.goals, w: o.bucketsWanted, ng: n.goals }));
-    const w = camp(1); delete w.tools.planer; BR.leaderTick(w);
-    check('…and not before the crate has brought the planer', !w.goals.includes('buckets'));
-  }
+  // (the leader puts the first pair on the goals board once the pond is known and the bench and the crate's
+  // tools are there: section 'colony')
   // the architect coopers one at the bench, from one plank and one length of rope off the stack
   {
     const o = camp(2); o.goals.push('buckets'); o.bucketsWanted = 2; o.stock.plank = 3; o.stock.rope = 3;
@@ -2319,26 +2320,30 @@ section('buckets', async () => {
     S.assignTask(o, s, 'drink', { pinned: true });
     check('a thirsty settler at camp whose cask is dry goes to the pond with the buckets and brings water home (the CD: "they might each carry buckets to bring freshwater back")',
       s.task && s.task.buckets && s.task.buckets.length === 2 && s.task.steps.some((q) => q.fx === 'pourBucket'), JSON.stringify(s.task && s.task.steps.map((q) => q.fx || q.do)));
-    const n = camp(5); n.water = 0; home(n, 2); n.bucketsWanted = 2; n.goals.push('buckets'); n.bucketsOffered = n.t;
+    const n = camp(5); n.water = 0; home(n, 2); n.bucketsWanted = 2; n.goals.push('buckets');
     const [a, b, c] = n.settlers.filter((q) => q.role !== 'hunter');
     for (const q of [a, b, c]) { q.m.thirst = 30; q.x = cask.x + 2; q.z = cask.z; }
-    S.assignTask(n, a, 'drink', { pinned: true });
-    S.assignTask(n, b, 'drink', { pinned: true });
-    const before = n.bucketShort.length;
-    S.assignTask(n, c, 'drink', { pinned: true });
-    BR.leaderTick(n);
-    check('…and two who go to the pond for water with no bucket to carry it in, within ' + T.bucketShortDays + ' days, make the leader ask for another pair',
-      before === 1 && n.bucketsWanted === 4 && n.bucketShort.length === 0 && n.goals.includes('buckets') && n.bubbles.concat(n.events).some((e) => /another pair/i.test(e.text)), JSON.stringify({ before, w: n.bucketsWanted, short: n.bucketShort }));
-    const m = camp(5); m.water = 0; home(m, 2); m.bucketsWanted = 2; m.bucketsOffered = m.t; m.bucketShort = [m.t - (T.bucketShortDays + 1) * 86400, m.t];
-    BR.leaderTick(m);
-    check('…but not two a week apart, nor past ' + T.bucketsMax, m.bucketsWanted === 2 && (() => { const x = camp(5); home(x, T.bucketsMax); x.bucketsWanted = T.bucketsMax; x.bucketsOffered = x.t; x.bucketShort = [x.t, x.t]; BR.leaderTick(x); return x.bucketsWanted === T.bucketsMax; })(), m.bucketsWanted);
+    const short = () => { const R = n.colony.days.find((q) => q.d === S.dayOf(n)); return R ? R.short : 0; };
+    const counts = [];
+    for (const q of [a, b, c]) { S.assignTask(n, q, 'drink', { pinned: true }); counts.push(short()); }   // a takes the pair
+    check('…and each who goes to the pond for water with no bucket left to carry it in is counted in the leader\'s statistics (the first takes the pair)', counts.join() === '0,1,2', JSON.stringify({ counts, a: a.task && a.task.buckets }));
+    // the review: trips with none, TUNE.c.shortH hours each, at TUNE.c.propose hours a week ask for another pair
+    const ask = (trips, made = 2, wanted = 2) => {
+      const x = camp(5); x.water = 0; home(x, made); x.bucketsWanted = wanted;
+      for (let k = T.c.days; k >= 1; k--) x.colony.days.push({ d: S.dayOf(x) - k, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: 0, short: k === 1 ? trips : 0 });   // a week's records
+      x.phase1 = { done: true, t: 0, day: 1 }; CO.review(x); return x;
+    };
+    const need = Math.ceil(T.c.propose / T.c.shortH), at = ask(need), under = ask(need - 1), unmade = ask(need, 1), full = ask(need, T.bucketsMax, T.bucketsMax);
+    check('…and trips like that coming to ' + T.c.propose + ' h a week (' + T.c.shortH + ' h each) make the leader ask for another pair at the review, the trips counted afresh; not under it, nor before the pair wanted is made, nor past ' + T.bucketsMax,
+      at.bucketsWanted === 4 && at.goals.includes('buckets') && at.colony.days.every((q) => q.short === 0) && at.bubbles.concat(at.events).some((e) => /another pair/i.test(e.text)) && under.bucketsWanted === 2 && unmade.bucketsWanted === 2 && full.bucketsWanted === T.bucketsMax,
+      JSON.stringify({ need, at: at.bucketsWanted, under: under.bucketsWanted, unmade: unmade.bucketsWanted, full: full.bucketsWanted }));
   }
   // saves
   {
     const o = camp(6); home(o, 2); o.water = 0; o.goals.push('buckets'); o.bucketsWanted = 2;
     const s = o.settlers.find((q) => q.role === 'gatherer'); S.assignTask(o, s, 'fetch', { pinned: true });
     let i = 0; while (!(s.carry && s.carry.buckets) && i++ < 200000) S.step(o); S.runFor(o, 300);
-    const old = JSON.parse(JSON.stringify(S.snapshot(camp(6)))); delete old.buckets; delete old.bucketsWanted; delete old.bucketShort;
+    const old = JSON.parse(JSON.stringify(S.snapshot(camp(6)))); delete old.buckets; delete old.bucketsWanted; delete old.colony;
     const r = S.restore(old);
     check('a save from before buckets restores with none made and none wanted', Array.isArray(r.buckets) && r.buckets.length === 0 && r.bucketsWanted === 0);
     const bad = (patch) => { const x = JSON.parse(JSON.stringify(S.snapshot(o))); patch(x); try { S.validateSnap(x); return false; } catch (e) { return true; } };
@@ -2352,6 +2357,9 @@ section('buckets', async () => {
 /* ---------------- the camp by the pond (phase 3, 8a) ---------------- */
 section('pondcamp', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), T = D.TUNE;
+  const CO = await import('../src/colony.js');
+  // proposed by the leader and ranked first on the board (the review ranks it by its hours; here it is the next build)
+  const ahead = (o, g) => { CO.propose(o, g); o.goals = [g, ...o.goals.filter((q) => q !== g)]; };
   const P = S.PONDCAMP;
   // where it goes: every island has a place, on dry land on the camp's side, clear of trunks and rocks
   {
@@ -2385,8 +2393,8 @@ section('pondcamp', async () => {
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
     o.t = Math.floor(o.t / 86400) * 86400 + 7 * 3600; o.water = T.caskL;
-    o.goals = ['path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.t;
-    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    o.goals = ['path-pond', 'path-raspberry']; o.bucketsWanted = 2;
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'path-pond', 'path-raspberry', 'path-blueberry', 'path-banana']) o.colony.proposed[g] = o.t;   // the leader's earlier projects
     if (o2.pond !== false) o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
     for (let i = 0; i < (o2.buckets ?? 2); i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null });
     for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
@@ -2394,15 +2402,17 @@ section('pondcamp', async () => {
   };
   const fireAt = (o) => { const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
   const at = (o, s, q, h) => { s.x = q.x; s.z = q.z; o.t = Math.floor(o.t / 86400) * 86400 + h * 3600; };
-  // the leader's offer: once the pond is known and the first pair of buckets is made, ahead of the paths
+  // the leader's project: at the review after phase 1, once the pond is known and the first pair of buckets is
+  // made (his own idea, TUNE.c.pondCampOwn hours a week, the walks home from work out there on top), ranked
+  // ahead of paths nobody walks yet
   {
-    const o = camp(1), one = camp(1, { buckets: 1 }), nop = camp(1, { pond: false });
-    BR.leaderTick(o); BR.leaderTick(one); BR.leaderTick(nop);
+    const review = (o) => { o.phase1 = { done: true, t: 0, day: 1 }; CO.review(o); BR.leaderTick(o); return o; };
+    const o = review(camp(1)), one = review(camp(1, { buckets: 1 })), nop = review(camp(1, { pond: false }));
     const said = o.bubbles.concat(o.events).some((e) => /sleep by it/.test(e.text));
-    check('the leader puts a camp by the pond on the goals board once the pond is known and the first pair of buckets is made, ahead of the paths, and says why',
-      o.goals.indexOf('pondcamp') === 0 && o.goals.includes('path-pond') && said && !!o.pondCampOffered, JSON.stringify(o.goals));
+    check('the leader puts a camp by the pond on the goals board at the review once the pond is known and the first pair of buckets is made, ranked ahead of paths nobody walks, and says why',
+      o.goals.indexOf('pondcamp') === 0 && o.goals.includes('path-pond') && said && o.colony.proposed.pondcamp === o.t && o.colony.scores.pondcamp.h >= T.c.propose, JSON.stringify({ goals: o.goals, h: o.colony.scores.pondcamp }));
     check('…and not with one bucket made, nor before the pond is found', !one.goals.includes('pondcamp') && !nop.goals.includes('pondcamp'), JSON.stringify([one.goals, nop.goals]));
-    const off = camp(1); BR.leaderTick(off); off.goals = off.goals.filter((g) => g !== 'pondcamp'); BR.leaderTick(off);
+    const off = review(camp(1)); off.goals = off.goals.filter((g) => g !== 'pondcamp'); off.colony.review = 0; review(off);
     check('…and taken off the board, it stays off', !off.goals.includes('pondcamp'));
     const x = o.sites.find((q) => q.type === 'pondfire'), f = o.lay.pondCamp.fire;
     check('…and its site is opened where the island has room for it, costing what the campfire does',
@@ -2410,7 +2420,7 @@ section('pondcamp', async () => {
   }
   // built: the stones and firewood there, the architect builds it, and it is the pond's fire, not the camp's
   {
-    const o = camp(2); BR.leaderTick(o);
+    const o = camp(2); ahead(o, 'pondcamp'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'pondfire'); x.have = { ...x.need };
     const a = o.settlers.find((q) => q.role === 'architect'); at(o, a, { x: x.x + 2, z: x.z + 2 }, 8);
     S.assignTask(o, a, 'build', { pinned: true, site: x.id });
@@ -2458,20 +2468,22 @@ section('pondcamp', async () => {
   }
   // saves
   {
-    const o = camp(5); fireAt(o); o.pondCampOffered = o.t; o.goals.unshift('pondcamp');
+    const o = camp(5); fireAt(o); o.colony.proposed.pondcamp = o.t; o.goals.unshift('pondcamp');
     const pc = o.lay.pondCamp, s = o.settlers[1]; at(o, s, { x: pc.fire.x + 5, z: pc.fire.z }, 22);
     S.assignTask(o, s, 'sleep', { pinned: true }); S.runFor(o, 1800);
     const a = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
     S.runFor(o, 10 * 3600); S.runFor(a, 10 * 3600);
-    check('a save with a settler asleep by the pond fire plays on identically', S.simHash(a) === S.simHash(o) && a.pondCampOffered === o.pondCampOffered && a.sites.some((q) => q.type === 'pondfire' && q.done));
-    const old = JSON.parse(JSON.stringify(S.snapshot(camp(5)))); delete old.pondCampOffered;
-    const r = S.restore(old); BR.leaderTick(r);
-    check('…and a save from before the camp by the pond has it offered when its time has come', r.goals.includes('pondcamp'));
+    check('a save with a settler asleep by the pond fire plays on identically', S.simHash(a) === S.simHash(o) && a.colony.proposed.pondcamp === o.colony.proposed.pondcamp && a.sites.some((q) => q.type === 'pondfire' && q.done));
+    const old = JSON.parse(JSON.stringify(S.snapshot(camp(5)))); delete old.colony;
+    const r = S.restore(old); r.phase1 = { done: true, t: 0, day: 1 }; CO.review(r);
+    check('…and a save from before the camp by the pond (and before the colony brain) has it proposed when its time has come', r.goals.includes('pondcamp'));
   }
 });
 section('showers', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), MV = await import('../src/mat-vessels.js'), MS = await import('../src/mat-structures.js'), M = await import('../src/materials.js'), T = D.TUNE;
-  const SH = ST.SHOWER, P = S.SHOWERS, PC = S.PONDCAMP;
+  const SH = ST.SHOWER, P = S.SHOWERS, PC = S.PONDCAMP, CO = await import('../src/colony.js');
+  // proposed by the leader and ranked first on the board (the review ranks it by its hours; here it is the next build)
+  const ahead = (o, g) => { CO.propose(o, g); o.goals = [g, ...o.goals.filter((q) => q !== g)]; };
   // where they stand: every island has room by the pond fire, every stall and the ground behind its
   // ladder dry, clear of trunks and rocks, outside the sleeping ring, near level
   {
@@ -2550,23 +2562,27 @@ section('showers', async () => {
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
     o.t = Math.floor(o.t / 86400) * 86400 + 7 * 3600; o.water = T.caskL;
-    o.goals = ['path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.t;
-    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
+    o.goals = ['path-pond', 'path-raspberry']; o.bucketsWanted = 2;
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'pondcamp', 'path-pond', 'path-raspberry', 'path-blueberry', 'path-banana']) o.colony.proposed[g] = o.t;   // the leader's earlier projects
     o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
     for (let i = 0; i < 2; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null });
-    o.pondCampOffered = o.t;
     for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
     return o;
   };
   const fireAt = (o) => { const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
-  // the leader's offer: once the pond fire is built, ahead of the paths
+  // the leader's project: at the review once the pond fire is built, on the hours a week spent washing (a
+  // shower saving TUNE.c.showerSave of them), ranked ahead of paths nobody walks yet
   {
-    const o = camp(1), before = camp(1);
-    fireAt(o); BR.leaderTick(o); BR.leaderTick(before);
+    const review = (o, wash) => {
+      for (let k = T.c.days; k >= 1; k--) o.colony.days.push({ d: S.dayOf(o) - k, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: wash / T.c.days, short: 0 });
+      o.phase1 = { done: true, t: 0, day: 1 }; CO.review(o); BR.leaderTick(o); return o;
+    };
+    const need = T.c.propose / T.c.showerSave, lit = () => { const q = camp(1); fireAt(q); return q; };
+    const o = review(lit(), need + 1), before = review(camp(1), need + 1), few = review(lit(), need - 1);
     const said = o.bubbles.concat(o.events).some((e) => /pull the lever/.test(e.text));
-    check('the leader puts three shower stalls on the goals board once the pond fire is built, ahead of the paths, and says why', o.goals.indexOf('showers') === 0 && o.goals.includes('path-pond') && said && !!o.showersOffered, JSON.stringify(o.goals));
-    check('…and not before the pond fire is built', !before.goals.includes('showers'), JSON.stringify(before.goals));
-    const off = camp(1); fireAt(off); BR.leaderTick(off); off.goals = off.goals.filter((g) => g !== 'showers'); BR.leaderTick(off);
+    check('the leader puts three shower stalls on the goals board at the review once the pond fire is built and the camp washes ' + need + ' h a week or more, ranked ahead of paths nobody walks, and says why', o.goals.indexOf('showers') === 0 && o.goals.includes('path-pond') && said && o.colony.proposed.showers === o.t && /washing/.test(o.colony.scores.showers.why), JSON.stringify({ goals: o.goals, h: o.colony.scores.showers }));
+    check('…and not before the pond fire is built, nor at less washing', !before.goals.includes('showers') && !few.goals.includes('showers'), JSON.stringify([before.goals, few.goals]));
+    const off = review(lit(), need + 1); off.goals = off.goals.filter((g) => g !== 'showers'); off.colony.review = 0; CO.review(off);
     check('…and taken off the board, it stays off', !off.goals.includes('showers'));
     const x = o.sites.find((q) => q.type === 'showers'), L = o.lay.showers, c = D.BUILDINGS.showers.cost;
     check('…and its site is opened where the island has room, costing its logs and slabs, and two planks and a rope for each tub', !!x && Math.hypot(x.x - L.x, x.z - L.z) < 1e-9 && JSON.stringify(x.need) === JSON.stringify(c) && c.plank === 6 && c.rope === 3, JSON.stringify(x && x.need));
@@ -2580,7 +2596,7 @@ section('showers', async () => {
   // work for a fed camp: held with the paths while the food store is low (a soak took food to nothing on
   // every seed without it), its logs out of the gatherers' shortfall and its carrying off the board
   {
-    const o = camp(3); fireAt(o); BR.leaderTick(o);
+    const o = camp(3); fireAt(o); ahead(o, 'showers'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'showers'), meals = (n) => { o.food = [{ kind: 'meal', n, exp: 60 * 86400 }]; };
     meals(1000); const fed = BR.activeSites(o).includes(x);
     meals(0); const hungry = BR.activeSites(o).includes(x);
@@ -2590,7 +2606,7 @@ section('showers', async () => {
   // the stalls' wants come ahead of the paths': with the other builds lacking nothing, the woodcutters are
   // asked for the tubs' large log alone, not for it among the paths' hundreds of small ones
   {
-    const o = camp(3); fireAt(o); BR.leaderTick(o);
+    const o = camp(3); fireAt(o); ahead(o, 'showers'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need }; delete x.have.plank;
     o.food = [{ kind: 'meal', n: 1000, exp: 60 * 86400 }];
     const sh = BR.shortfall(o);
@@ -2599,7 +2615,7 @@ section('showers', async () => {
   // the leader stays at camp to cook: not out to the stalls to carry or build (out there the mealtimes went
   // by and the catch spoiled); the others carry to them
   {
-    const o = camp(4); fireAt(o); BR.leaderTick(o);
+    const o = camp(4); fireAt(o); ahead(o, 'showers'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'showers');
     o.food = [{ kind: 'meal', n: 1000, exp: 60 * 86400 }]; o.t = Math.floor(o.t / 86400) * 86400 + 10 * 3600;
     for (const k of ['S8', 'K6', 'K4', 'K2', 'S4']) o.stock[k] = 40; o.stock.sM = 20;
@@ -2620,7 +2636,7 @@ section('showers', async () => {
   }
   // built by the architect, and a save mid-build plays on identically
   {
-    const o = camp(2); fireAt(o); BR.leaderTick(o);
+    const o = camp(2); fireAt(o); ahead(o, 'showers'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need };
     const a = o.settlers.find((q) => q.role === 'architect'); a.x = x.x + 2; a.z = x.z + 2;
     S.assignTask(o, a, 'build', { pinned: true, site: x.id });
@@ -2630,16 +2646,16 @@ section('showers', async () => {
     check('the architect builds the three stalls (' + (x.prog || x.hours) + ' of ' + x.hours + ' h), and the goal is done', x.done && S.goalDone(o, 'showers'), JSON.stringify({ done: x.done, prog: x.prog, n }));
     const m2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(mid))));
     S.runFor(mid, 3600); S.runFor(m2, 3600);
-    check('…and a save made while they go up plays on identically', p0 > 0 && S.simHash(mid) === S.simHash(m2) && mid.showersOffered === m2.showersOffered, JSON.stringify({ p0 }));
-    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(5); fireAt(q); return q; })()))); delete old.showersOffered;
-    const r = S.restore(old); BR.leaderTick(r);
-    check('…and a save from before the stalls has them offered once its pond fire is built', r.goals.includes('showers'));
+    check('…and a save made while they go up plays on identically', p0 > 0 && S.simHash(mid) === S.simHash(m2) && mid.colony.proposed.showers === m2.colony.proposed.showers, JSON.stringify({ p0 }));
+    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(5); fireAt(q); q.goals.push('showers'); return q; })()))); delete old.colony;
+    const r = S.restore(old); r.phase1 = { done: true, t: 0, day: 1 }; CO.review(r);
+    check('…and a save from before the colony brain with the stalls on its board keeps them there once (counted as proposed)', r.goals.filter((g) => g === 'showers').length === 1 && r.colony.proposed.showers != null, JSON.stringify(r.goals));
   }
   // the shower itself (8b-ii; the CD's answers, 2026-12-08): a pair of buckets kept at the stalls, and a
   // settler due a wash fills a stall's tub from the pond with them (zmh-anim's fill-tub, a bucket at a
   // time), opens the valve (lever), showers and shuts it: clean to 100%, +5 mood, the tub empty again
   const R = await import('../src/rig.js'), A = await import('../src/anim-moves.js');
-  const stallsDone = (o) => { fireAt(o); BR.leaderTick(o); const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need }; x.prog = x.hours; x.done = true; x.doneT = o.t; return x; };
+  const stallsDone = (o) => { fireAt(o); ahead(o, 'showers'); BR.leaderTick(o); const x = o.sites.find((q) => q.type === 'showers'); x.have = { ...x.need }; x.prog = x.hours; x.done = true; x.doneT = o.t; return x; };
   const up = (o, keep) => { for (const q of o.settlers) if (q !== keep) for (const k in q.m) q.m[k] = 100; };
   {
     const o = camp(1), x = stallsDone(o); BR.leaderTick(o);
@@ -2702,7 +2718,9 @@ let HT = null;
 /* ---------------- the cabin by the pond (phase 3, 8c-i) ---------------- */
 section('cabin', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), M = await import('../src/materials.js'), T = D.TUNE;
-  const C = ST.CABIN, K = S.CABINS, PC = S.PONDCAMP, DAY = 86400;
+  const C = ST.CABIN, K = S.CABINS, PC = S.PONDCAMP, DAY = 86400, CO = await import('../src/colony.js'), CABIN_GOALS = ['pondcabin', 'pondcabin2', 'pondcabin3'];
+  // proposed by the leader and ranked first on the board (the review ranks it by its hours; here it is the next build)
+  const ahead = (o, g) => { CO.propose(o, g); o.goals = [g, ...o.goals.filter((q) => q !== g)]; };
   // where it stands (sim.js cabinOf): on most islands, every corner of it and the ground before its door dry,
   // within K.level of level, clear of trunks and rocks, clear of the stalls, the fire and its sleeping places
   {
@@ -2799,48 +2817,59 @@ section('cabin', async () => {
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * DAY });
     o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 7 * 3600; o.water = T.caskL;
-    o.goals = ['showers', 'path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.showersOffered = o.stallBucketsOffered = o.t;
-    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
-    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 }; o.pondCampOffered = o.t;
+    o.goals = ['showers', 'path-pond', 'path-raspberry']; o.bucketsWanted = 2; o.stallBucketsOffered = o.t;
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'pondcamp', 'showers', 'path-pond', 'path-raspberry', 'path-blueberry', 'path-banana']) o.colony.proposed[g] = o.t;   // the leader's earlier projects
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
     for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
     return o;
   };
   const fireAt = (o) => { const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
   const lead = (o) => o.settlers.find((q) => q.role === 'leader'), hunter = (o) => o.settlers.find((q) => q.role === 'hunter');
-  // a night slept rough by the pond fire is counted when the sleeper wakes, and leaves them wishing for a cabin;
-  // a nap out there, a night in a bed at home, and the leader's own night leave no wish (his is counted)
+  // a night slept rough by the pond fire adds the sleep it lost (against a bed in walls) to the leader's
+  // statistics when the sleeper wakes, and leaves them wishing for a cabin; a nap out there adds nothing, a night
+  // under a lean-to is the shore's, and the leader's own night counts with no wish
   {
     const o = camp(1); fireAt(o);
+    const R = () => o.colony.days.find((q) => q.d === S.dayOf(o)) || { sleep: { pond: 0, shore: 0 } }, pond = () => R().sleep.pond, shore = () => R().sleep.shore;
     const wake = (s, sl, until) => { s.sleep = { start: o.t - 8 * 3600, ...sl }; S.FX.wake(o, s, { until }); };
     const h = hunter(o), g = o.settlers.find((q) => q.role === 'gatherer');
-    wake(h, { place: 'ground', slot: 'pond' }, 'rested');
-    const a = o.roughNights.length === 1 && h.wish && h.wish.k === 'cabin' && h.wish.t === o.t;
+    wake(h, { place: 'ground', slot: 'pond' }, 'rested'); const p1 = pond();
+    const a = p1 > 0 && h.wish && h.wish.k === 'cabin' && h.wish.t === o.t;
     wake(g, { place: 'ground', slot: 'pond' }, 'napped');
-    const nap = o.roughNights.length === 1 && !g.wish;
+    const nap = pond() === p1 && !g.wish;
     wake(g, { place: 'leanto', slot: 0 }, 'rested');
-    const bed = o.roughNights.length === 1 && !g.wish;
+    const bed = pond() === p1 && shore() > 0 && !g.wish;
+    const wet = () => R().wet || 0, w0 = wet();
+    wake(g, { place: 'leanto', slot: 0, hrs: 8, wet: 1, wetH: T.wetNightH / 2 }, 'rested'); const shower = wet() === w0;
+    wake(g, { place: 'leanto', slot: 0, hrs: 8, wet: 8, wetH: T.wetNightH }, 'rested'); const rained = wet() === w0 + 1;
     wake(lead(o), { place: 'ground', slot: 'pond' }, 'rested');
-    const ld = o.roughNights.length === 2 && !lead(o).wish;
-    check('a night slept rough by the pond fire is counted when the sleeper wakes and leaves them wishing for a cabin; a nap out there and a night at home are not counted, and the leader\'s own night is counted with no wish', a && nap && bed && ld, JSON.stringify({ a, nap, bed, ld, n: o.roughNights }));
+    const ld = pond() > p1 && !lead(o).wish;
+    check('a night slept rough by the pond fire adds the sleep it lost to the leader\'s statistics when the sleeper wakes, and leaves them wishing for a cabin; a nap out there adds nothing, a night under a lean-to counts as the shore\'s (and as rained on when it was for ' + T.wetNightH + ' h, as a complaint counts it), and the leader\'s own night counts with no wish', a && nap && bed && ld && shower && rained, JSON.stringify({ a, nap, bed, ld, shower, rained, R: R() }));
   }
-  // the leader's offer: at cabinNeed rough nights in cabinDays (each wish said to him counting cabinWish more),
-  // ahead of the paths, once; not before the pond fire; old nights forgotten
+  // the leader's project: at the review once the pond fire is built, on the hours of sleep a week lost out there
+  // (each wish said to him in the week TUNE.c.wishH more), ranked ahead of paths nobody walks; once; not before
+  // the pond fire; a week's statistics only
   {
-    const make = (nights, wishes, fire = true, age = 0) => { const o = camp(2); if (fire) fireAt(o); for (let i = 0; i < nights; i++) o.roughNights.push(o.t - age - i * 3600); for (let i = 0; i < wishes; i++) o.cabinWishes.push(o.t - i * 60); BR.leaderTick(o); return o; };
-    const n = T.cabinNeed, below = make(n - 1, 0), at = make(n, 0), wished = make(n - T.cabinWish, 1), noFire = make(n + 4, 0, false), old = make(n + 4, 0, true, T.cabinDays * DAY + 60);
+    const make = (lost, wishes, fire = true, age = 0) => {
+      const o = camp(2); if (fire) fireAt(o);
+      for (let k = T.c.days; k >= 1; k--) o.colony.days.push({ d: S.dayOf(o) - k - age, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: lost / T.c.days }, wet: 0, fish: 0, wash: 0, short: 0 });
+      for (let i = 0; i < wishes; i++) o.cabinWishes.push(o.t - i * 60);
+      o.phase1 = { done: true, t: 0, day: 1 }; CO.review(o); BR.leaderTick(o); return o;
+    };
+    const n = T.c.propose, below = make(n - 0.5, 0), at = make(n, 0), wished = make(n - T.c.wishH, 1), noFire = make(n + 4, 0, false), old = make(n + 4, 0, true, T.c.days);
     const said = at.bubbles.concat(at.events).some((e) => /cabin out there|cabin by the pond on the goals board/.test(e.text));
-    check('the leader puts a cabin by the pond on the goals board at ' + n + ' nights slept rough out there in ' + T.cabinDays + ' days, ahead of the paths, and says why; not at ' + (n - 1), at.goals.includes('pondcabin') && at.goals.indexOf('pondcabin') < at.goals.indexOf('path-pond') && said && !!at.cabinOffered && !below.goals.includes('pondcabin'), JSON.stringify({ at: at.goals, below: below.goals }));
-    check('…a wish said to him counting ' + T.cabinWish + ' night' + (T.cabinWish === 1 ? '' : 's') + ' toward it', wished.goals.includes('pondcabin') && BR.cabinNeed(wished) === n, JSON.stringify(wished.goals));
-    check('…not before the pond fire is built, and nights older than ' + T.cabinDays + ' days forgotten', !noFire.goals.includes('pondcabin') && !old.goals.includes('pondcabin') && old.roughNights.length === 0, JSON.stringify({ noFire: noFire.goals, old: old.roughNights.length }));
-    at.goals = at.goals.filter((g) => g !== 'pondcabin'); for (let i = 0; i < n; i++) at.roughNights.push(at.t); BR.leaderTick(at);
+    check('the leader puts a cabin by the pond on the goals board at the review once its nights lose ' + n + ' h of sleep a week, ranked ahead of paths nobody walks, and says why; not at ' + (n - 0.5), at.goals.includes('pondcabin') && at.goals.indexOf('pondcabin') < at.goals.indexOf('path-pond') && said && at.colony.proposed.pondcabin === at.t && /sleep lost/.test(at.colony.scores.pondcabin.why) && !below.goals.includes('pondcabin'), JSON.stringify({ at: at.goals, below: below.goals }));
+    check('…a wish said to him counting ' + T.c.wishH + ' h toward it', wished.goals.includes('pondcabin') && /wish/.test(wished.colony.scores.pondcabin.why), JSON.stringify({ goals: wished.goals, h: wished.colony.scores.pondcabin }));
+    check('…not before the pond fire is built, and nights older than a week not counted', !noFire.goals.includes('pondcabin') && !old.goals.includes('pondcabin'), JSON.stringify({ noFire: noFire.goals, old: old.goals }));
+    at.goals = at.goals.filter((g) => g !== 'pondcabin'); at.colony.review = 0; CO.review(at);
     check('…and taken off the board, it stays off', !at.goals.includes('pondcabin'));
     const x = make(n, 0).sites.find((q) => q.type === 'pondcabin'), o2 = make(n, 0), y = o2.sites.find((q) => q.type === 'pondcabin'), P = o2.lay.pondCabin;
     check('…and its site is opened where the island has room, wanting what the cabin costs', !!x && !!y && Math.hypot(y.x - P.x, y.z - P.z) < 1e-9 && JSON.stringify(y.need) === JSON.stringify(D.BUILDINGS.pondcabin.cost) && BR.waitsFed(y), JSON.stringify(y && y.need));
   }
-  // the wish said to the leader in passing (sim.js social): near and both awake; it moves the cabin up the board
-  // past a goal not begun, never past one already going up or a food goal; one wish a settler a week
+  // the wish said to the leader in passing (sim.js social): near and both awake; it counts toward the cabin's
+  // hours at the next review (above); one wish a settler a week
   {
-    const o = camp(3); fireAt(o); for (let i = 0; i < T.cabinNeed; i++) o.roughNights.push(o.t); BR.leaderTick(o);
+    const o = camp(3); fireAt(o); ahead(o, 'pondcabin'); BR.leaderTick(o);
     o.goals = ['path-pond', 'pondcabin', 'path-raspberry'];
     const L = lead(o), h = hunter(o), others = o.settlers.filter((q) => q !== L && q !== h);
     for (const q of others) { q.x = L.x + 300; q.z = L.z; }
@@ -2848,26 +2877,19 @@ section('cabin', async () => {
     h.x = L.x + T.wishR + 1; h.z = L.z; say();
     const far = !!h.wish && o.cabinWishes.length === 0;
     h.x = L.x + T.wishR - 1; L.act = 'sleep'; say(); const asleep = !!h.wish && o.cabinWishes.length === 0; L.act = null;
-    say(); const near = !h.wish && o.cabinWishes.length === 1 && h.wished === o.t && o.goals[0] === 'pondcabin' && o.events.some((e) => /moved it up the goals board/.test(e.text));
-    check('a settler wishing for a cabin says so to the leader when within ' + T.wishR + ' m of him and both awake (not further, not while he sleeps); the wish counts, and moves the cabin up the board past a goal not begun', far && asleep && near, JSON.stringify({ far, asleep, near, goals: o.goals, w: o.cabinWishes }));
-    // not past a goal going up
-    o.goals = ['path-pond', 'pondcabin']; const ps = o.sites.find((q) => q.goal === 'path-pond') || (o.sites.push({ id: o.nextId++, type: 'path', goal: 'path-pond', x: 0, z: 0, need: { K2: 4 }, have: { K2: 1 }, prog: 0, hours: 1, done: false }), o.sites[o.sites.length - 1]);
-    ps.have = { K2: 1 }; say(); const begun = o.goals[0] === 'path-pond' && o.cabinWishes.length === 2;
-    // the food goal not yet met (with the store full it counts as done and is passed over anyway)
-    const meals = o.food; o.food = []; const open = !S.goalDone(o, 'food3');
-    o.goals = ['food3', 'pondcabin']; say(); const food = open && o.goals[0] === 'food3' && o.cabinWishes.length === 3; o.food = meals;
-    check('…but never past a goal already going up (the stalls waited 70 days behind it without that), nor a food goal; the wish still counts', begun && food, JSON.stringify({ begun, food, goals: o.goals }));
+    say(); const near = !h.wish && o.cabinWishes.length === 1 && h.wished === o.t && o.goals.join() === 'path-pond,pondcabin,path-raspberry' && o.events.some((e) => e.type === 'wish');
+    check('a settler wishing for a cabin says so to the leader when within ' + T.wishR + ' m of him and both awake (not further, not while he sleeps); the wish counts, the board left to the review', far && asleep && near, JSON.stringify({ far, asleep, near, goals: o.goals, w: o.cabinWishes }));
     // once a week: a second night out within the week leaves no new wish
     const s2 = camp(4); fireAt(s2); const h2 = hunter(s2); h2.wished = s2.t - DAY;
     h2.sleep = { place: 'ground', slot: 'pond', start: s2.t - 8 * 3600 }; S.FX.wake(s2, h2, { until: 'rested' });
-    const quiet = !h2.wish && s2.roughNights.length === 1;
+    const quiet = !h2.wish && s2.colony.days.some((q) => q.sleep.pond > 0);
     h2.wished = s2.t - T.cabinDays * DAY - 1; h2.sleep = { place: 'ground', slot: 'pond', start: s2.t - 8 * 3600 }; S.FX.wake(s2, h2, { until: 'rested' });
     check('…and says it once a week at most: a night out within ' + T.cabinDays + ' days of saying it counts but leaves no new wish', quiet && !!h2.wish, JSON.stringify({ quiet, wish: h2.wish }));
     // a stale wish is forgotten; once a cabin stands at every place the island has for one, nobody wishes
     // (8c-ii(b): with one built and room for another, a night out there still leaves a wish, for another)
     const s3 = camp(5); fireAt(s3); const h3 = hunter(s3); h3.wish = { k: 'cabin', t: s3.t - T.cabinDays * DAY - 1 }; BR.leaderTick(s3);
     const stale = !h3.wish, B = D.BUILDINGS.pondcabin, places = s3.lay.pondCabins;
-    const build = (k) => { const P = places[k]; s3.sites.push({ id: s3.nextId++, type: 'pondcabin', goal: BR.CABIN_GOALS[k], cabin: k, x: P.x, z: P.z, yaw: s3.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+    const build = (k) => { const P = places[k]; s3.sites.push({ id: s3.nextId++, type: 'pondcabin', goal: CABIN_GOALS[k], cabin: k, x: P.x, z: P.z, yaw: s3.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
     build(0); h3.sleep = { place: 'ground', slot: 'pond', start: s3.t - 8 * 3600 }; S.FX.wake(s3, h3, { until: 'rested' });
     const another = !!h3.wish; delete h3.wish; delete h3.wished;
     for (let k = 1; k < places.length; k++) build(k);
@@ -2877,25 +2899,26 @@ section('cabin', async () => {
   // built by the architect; a save while it goes up plays on identically; the counts and wishes are in the
   // save, a bad one is refused, and a save from before has none
   {
-    const o = camp(2); fireAt(o); for (let i = 0; i < T.cabinNeed; i++) o.roughNights.push(o.t); BR.leaderTick(o);
+    const o = camp(2); fireAt(o); ahead(o, 'pondcabin'); BR.leaderTick(o);
+    o.colony.days.push({ d: S.dayOf(o) - 1, walk: { 'camp|pond': 3 }, home: 1, climb: 0, sleep: { shore: 1, pond: 2 }, wet: 1, fish: 2, wash: 1, short: 0 });   // statistics to keep
     const x = o.sites.find((q) => q.type === 'pondcabin'); x.have = { ...x.need };
     hunter(o).wish = { k: 'cabin', t: o.t }; hunter(o).wished = o.t - DAY;
     const a = o.settlers.find((q) => q.role === 'architect'); a.x = x.x + 3; a.z = x.z - 3;
     S.assignTask(o, a, 'build', { pinned: true, site: x.id });
     S.runFor(o, 3 * 3600);
     const snap = JSON.parse(JSON.stringify(S.snapshot(o))), mid = S.restore(snap), p0 = x.prog;
-    const kept = mid.roughNights.length === o.roughNights.length && JSON.stringify(mid.settlers.map((q) => [q.wish, q.wished])) === JSON.stringify(o.settlers.map((q) => [q.wish, q.wished]));
+    const kept = JSON.stringify(mid.colony) === JSON.stringify(o.colony) && JSON.stringify(mid.settlers.map((q) => [q.wish, q.wished])) === JSON.stringify(o.settlers.map((q) => [q.wish, q.wished]));
     let n = 0; while (!x.done && n++ < 600000) { S.step(o); if (!a.task || a.task.site !== x.id) { a.m.energy = a.m.hunger = a.m.thirst = 100; S.assignTask(o, a, 'build', { pinned: true, site: x.id }); } }
     check('the architect builds the cabin (' + x.hours + ' h), and the goal is done', x.done && S.goalDone(o, 'pondcabin'), JSON.stringify({ done: x.done, prog: x.prog, n }));
     const m2 = S.restore(JSON.parse(JSON.stringify(S.snapshot(mid))));
     S.runFor(mid, 3600); S.runFor(m2, 3600);
-    check('…and a save made while it goes up keeps the nights, the wishes and when each was said, and plays on identically', p0 > 0 && kept && S.simHash(mid) === S.simHash(m2), JSON.stringify({ p0, kept }));
-    const bads = [(q) => { q.roughNights = [1, 'x']; }, (q) => { q.cabinWishes = {}; }, (q) => { q.settlers[1].wish = { k: 'boat', t: 1 }; }, (q) => { q.settlers[1].wish = { k: 'cabin' }; }, (q) => { q.settlers[1].wished = 'soon'; }];
+    check('…and a save made while it goes up keeps the leader\'s statistics, the wishes and when each was said, and plays on identically', p0 > 0 && kept && S.simHash(mid) === S.simHash(m2), JSON.stringify({ p0, kept }));
+    const bads = [(q) => { q.colony.days[0].sleep.pond = 'x'; }, (q) => { q.cabinWishes = {}; }, (q) => { q.settlers[1].wish = { k: 'boat', t: 1 }; }, (q) => { q.settlers[1].wish = { k: 'cabin' }; }, (q) => { q.settlers[1].wished = 'soon'; }];
     const leaked = bads.filter((f) => { const q = JSON.parse(JSON.stringify(snap)); f(q); try { S.restore(q); return true; } catch (e) { return false; } });
-    check('…and a save with a night that is not a time, wishes that are not a list, a wish for something else or with no time, or a "wished" that is not a time is refused', leaked.length === 0, leaked.length + ' of ' + bads.length + ' loaded');
-    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(5); fireAt(q); return q; })()))); delete old.roughNights; delete old.cabinWishes; delete old.cabinOffered;
+    check('…and a save with sleep lost that is not a number, wishes that are not a list, a wish for something else or with no time, or a "wished" that is not a time is refused', leaked.length === 0, leaked.length + ' of ' + bads.length + ' loaded');
+    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(5); fireAt(q); return q; })()))); delete old.cabinWishes; delete old.colony;
     const r = S.restore(old);
-    check('…and a save from before the cabin has no nights or wishes counted, and nothing offered', Array.isArray(r.roughNights) && r.roughNights.length === 0 && r.cabinWishes.length === 0 && !r.goals.includes('pondcabin'));
+    check('…and a save from before the cabin (and the colony brain) has no nights or wishes counted, and nothing proposed', r.colony.days.length === 0 && r.cabinWishes.length === 0 && !r.goals.includes('pondcabin') && r.colony.proposed.pondcabin == null);
   }
 });
 
@@ -2912,9 +2935,9 @@ section('beds', async () => {
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * DAY });
     o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 21 * 3600; o.water = T.caskL;
-    o.goals = []; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.showersOffered = o.stallBucketsOffered = o.cabinOffered = o.t;
-    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
-    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 }; o.pondCampOffered = o.t;
+    o.goals = []; o.bucketsWanted = 2; o.stallBucketsOffered = o.t;
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'pondcamp', 'showers', 'pondcabin', 'path-pond', 'path-raspberry', 'path-blueberry', 'path-banana']) o.colony.proposed[g] = o.t;   // the leader's earlier projects
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
     for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
     return o;
   };
@@ -3068,12 +3091,11 @@ section('beds', async () => {
 
 /* ---------------- more cabins (phase 3, 8c-ii(b)) ---------------- */
 // Another cabin by the pond once the beds are full: each at its own place (sim.js cabinOf with the others),
-// offered by the leader on the first's need and wish rules counted since the last was finished (brain.js
-// offerCabin), the beds numbered across the cabins (sim.js cabinBed, brain.js freeBed), the way in and out by
+// proposed by the leader on the sleep lost out there and the wishes since the last was finished (colony.js), the beds numbered across the cabins (sim.js cabinBed, brain.js freeBed), the way in and out by
 // each one's door and from one to another (sim.js cabinRoute).
 section('cabins', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), T = D.TUNE, DAY = 86400;
-  const C = ST.CABIN, K = S.CABINS, CG = BR.CABIN_GOALS, NB = C.beds.length;
+  const C = ST.CABIN, K = S.CABINS, CG = ['pondcabin', 'pondcabin2', 'pondcabin3'], NB = C.beds.length, CO = await import('../src/colony.js');
   const N2 = await import('../src/nav.js');
   const camp = (seed) => {
     const o = S.createSim(seed);
@@ -3081,9 +3103,9 @@ section('cabins', async () => {
     for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
     for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * DAY });
     o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 21 * 3600; o.water = T.caskL;
-    o.goals = ['pondcabin', 'path-pond', 'path-raspberry']; o.bucketsOffered = o.t; o.bucketsWanted = 2; o.exploreOffered = o.pierOffered = o.stepsOffered = o.showersOffered = o.stallBucketsOffered = o.t;
-    o.pathOffered = { pond: true, raspberry: true, blueberry: true, banana: true };
-    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 }; o.pondCampOffered = o.t;
+    o.goals = ['pondcabin', 'path-pond', 'path-raspberry']; o.bucketsWanted = 2; o.stallBucketsOffered = o.t;
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'pondcamp', 'showers', 'pondcabin', 'path-pond', 'path-raspberry', 'path-blueberry', 'path-banana']) o.colony.proposed[g] = o.t;   // the leader's earlier projects
+    o.discovered.pond = o.discovered.pond || { by: 0, t: 0 };
     for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
     const B = D.BUILDINGS.pondfire, f = o.lay.pondCamp.fire; o.sites.push({ id: o.nextId++, type: 'pondfire', goal: 'pondcamp', x: f.x, z: f.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 });
     return o;
@@ -3131,43 +3153,45 @@ section('cabins', async () => {
   }
   const seed = SEEDS[0], one = (() => { for (let sd = 1; sd <= 40; sd++) { const o = S.createSim(sd); if (o.lay.pondCabins.length === 1) return sd; } return null; })();
   const three = (() => { for (let sd = 1; sd <= 40; sd++) { const o = S.createSim(sd); if (o.lay.pondCabins.length === 3) return sd; } return null; })();
-  // the leader's offer: once the cabin before is built, at cabinNeed nights slept rough out there since it was
-  // finished (a wish said to him counting as before); the next at its own place
+  // the leader's project: once the cabin before is built, on the sleep lost out there in the whole days since it
+  // was finished (a wish said to him since counting TUNE.c.wishH); the next at its own place
   {
+    const night = (o, d, lost) => o.colony.days.push({ d, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: lost }, wet: 0, fish: 0, wash: 0, short: 0 });
+    const review = (o) => { o.colony.days.sort((p, q) => p.d - q.d); o.phase1 = { done: true, t: 0, day: 1 }; CO.review(o); BR.leaderTick(o); return o; };
+    // the first finished at noon three days ago; `before` h a week lost up to that day, `after` in the two since
     const make = (sd, before, after, opts = {}) => {
-      const o = camp(sd), t0 = o.t - 2 * DAY; o.cabinOffered = t0 - 5 * DAY;
-      const x = build(o, 0, t0, opts.built !== false);
-      for (let i = 0; i < before; i++) o.roughNights.push(t0 - 3600 - i * 60);
-      for (let i = 0; i < after; i++) o.roughNights.push(t0 + 3600 + i * 60);
+      const o = camp(sd), D0 = S.dayOf(o), t0 = (D0 - 3) * DAY + 12 * 3600;
+      build(o, 0, t0, opts.built !== false);
+      night(o, D0 - 4, before / T.c.days); night(o, D0 - 3, before / T.c.days); night(o, D0 - 2, after / T.c.days); night(o, D0 - 1, after / T.c.days);
       for (let i = 0; i < (opts.wishes || 0); i++) o.cabinWishes.push(t0 + 7200 + i);
-      BR.leaderTick(o); return o;
+      return opts.hold ? o : review(o);
     };
-    const n = T.cabinNeed, at = make(seed, 0, n), below = make(seed, n, n - 1), wished = make(seed, 0, n - T.cabinWish, { wishes: 1 }), unbuilt = make(seed, 0, n + 4, { built: false }), full = make(one, 0, n + 4);
+    const n = T.c.propose, at = make(seed, 0, n), below = make(seed, 50, n - 0.5), wished = make(seed, 0, n - T.c.wishH, { wishes: 1 }), unbuilt = make(seed, 0, n + 4, { built: false }), full = make(one, 0, n + 4);
     const said = at.bubbles.concat(at.events).some((e) => /another cabin out there|another cabin by the pond on the goals board/.test(e.text));
     const y = at.sites.find((q) => q.goal === 'pondcabin2');
-    check('once the cabin is built, the leader puts another on the board at ' + n + ' nights slept rough out there since it was finished (the beds full), ahead of the paths, and says why; nights before it was finished not counted (' + n + ' then and ' + (n - 1) + ' since: none)', at.goals.includes('pondcabin2') && at.goals.indexOf('pondcabin2') < at.goals.indexOf('path-pond') && said && at.cabinMore.length === 1 && !below.goals.includes('pondcabin2') && BR.cabinNeed(below) === n - 1, JSON.stringify({ at: at.goals, below: below.goals, need: BR.cabinNeed(below) }));
-    check('…a wish said to him since counting ' + T.cabinWish + ' toward it; not while the cabin before is still going up, nor on an island with room for one cabin only (seed ' + one + ')', wished.goals.includes('pondcabin2') && !unbuilt.goals.includes('pondcabin2') && !full.goals.some((g) => g !== 'pondcabin' && CG.includes(g)) && full.cabinMore.length === 0, JSON.stringify({ wished: wished.goals, unbuilt: unbuilt.goals, full: full.goals }));
+    check('once the cabin is built, the leader puts another on the board at the review when the nights out there lose ' + n + ' h of sleep a week since it was finished (the beds full), ranked ahead of paths nobody walks, and says why; the nights before it was finished not counted', at.goals.includes('pondcabin2') && at.goals.indexOf('pondcabin2') < at.goals.indexOf('path-pond') && said && at.colony.proposed.pondcabin2 === at.t && !below.goals.includes('pondcabin2') && below.colony.scores.pondcabin2.h < n, JSON.stringify({ at: at.goals, below: below.goals, h: below.colony.scores.pondcabin2 }));
+    check('…a wish said to him since counting ' + T.c.wishH + ' h toward it; not while the cabin before is still going up, nor on an island with room for one cabin only (seed ' + one + ')', wished.goals.includes('pondcabin2') && !unbuilt.goals.includes('pondcabin2') && !full.goals.some((g) => g !== 'pondcabin' && CG.includes(g)), JSON.stringify({ wished: wished.goals, unbuilt: unbuilt.goals, full: full.goals }));
     const P = at.lay.pondCabins[1];
     check('…its site opened at its own place, not the first\'s, wanting what a cabin costs', !!y && y.cabin === 1 && Math.hypot(y.x - P.x, y.z - P.z) < 1e-9 && Math.hypot(y.x - at.lay.pondCabin.x, y.z - at.lay.pondCabin.z) > 3 && JSON.stringify(y.need) === JSON.stringify(D.BUILDINGS.pondcabin.cost), JSON.stringify(y && { cabin: y.cabin, need: y.need }));
-    at.goals = at.goals.filter((g) => g !== 'pondcabin2'); for (let i = 0; i < n; i++) at.roughNights.push(at.t); BR.leaderTick(at);
+    at.goals = at.goals.filter((g) => g !== 'pondcabin2'); at.colony.review = 0; review(at);
     check('…taken off the board, it stays off', !at.goals.includes('pondcabin2') && !at.goals.includes('pondcabin3'), JSON.stringify(at.goals));
-    // a third, once the second is built, on an island with room for three
-    const o = make(three, 0, 0); o.cabinMore = [o.t - 3 * DAY]; build(o, 1, o.t - DAY);
-    for (let i = 0; i < n; i++) o.roughNights.push(o.t - 2 * DAY + i * 60);   // finished after these: not counted
-    BR.leaderTick(o); const early = o.goals.includes('pondcabin3');
-    for (let i = 0; i < n; i++) o.roughNights.push(o.t - 3600 + i * 60); BR.leaderTick(o);
+    // a third, once the second is built (yesterday), on an island with room for three: the nights before then not
+    // counted, a whole day since is
+    const o = make(three, 0, n + 10, { hold: true }), D0 = S.dayOf(o); build(o, 1, (D0 - 1) * DAY + 6 * 3600); review(o);
+    const early = o.goals.includes('pondcabin3');
+    o.t += DAY; night(o, D0, n / T.c.days); o.colony.review = 0; review(o);
     const z = o.sites.find((q) => q.goal === 'pondcabin3');
-    check('…and a third once the second is built, on the nights since the second was finished, at the third place (seed ' + three + ')', !early && o.goals.includes('pondcabin3') && o.cabinMore.length === 2 && z && z.cabin === 2 && Math.hypot(z.x - o.lay.pondCabins[2].x, z.z - o.lay.pondCabins[2].z) < 1e-9, JSON.stringify({ early, goals: o.goals, more: o.cabinMore.length }));
+    check('…and a third once the second is built, on the sleep lost since the second was finished, at the third place (seed ' + three + ')', !early && o.goals.includes('pondcabin3') && z && z.cabin === 2 && Math.hypot(z.x - o.lay.pondCabins[2].x, z.z - o.lay.pondCabins[2].z) < 1e-9, JSON.stringify({ early, goals: o.goals, h: o.colony.scores.pondcabin3 }));
   }
-  // the wish with a cabin built: said to the leader, it moves the next cabin up the board
+  // the wish with a cabin built: said to the leader, for another
   {
-    const o = camp(seed); build(o, 0, o.t - 2 * DAY); o.cabinOffered = o.t - 5 * DAY;
-    o.goals = ['pondcabin', 'path-pond', 'pondcabin2', 'path-raspberry']; o.cabinMore = [o.t - DAY];
+    const o = camp(seed); build(o, 0, o.t - 2 * DAY);
+    o.goals = ['pondcabin', 'path-pond', 'pondcabin2', 'path-raspberry'];
     const L = o.settlers.find((q) => q.role === 'leader'), h = o.settlers.find((q) => q.role === 'hunter');
     h.sleep = { place: 'ground', slot: 'pond', start: o.t - 8 * 3600 }; S.FX.wake(o, h, { until: 'rested' });
     const wish = !!h.wish; h.x = L.x + 1; h.z = L.z; L.act = null; S.social(o);
-    const moved = o.goals.indexOf('pondcabin2') < o.goals.indexOf('path-pond') && o.cabinWishes.length === 1 && o.bubbles.some((b) => /the cabin full/.test(b.text));
-    check('a settler who slept rough with the cabin built wishes for another, and said to the leader it moves the next cabin up the board past a goal not begun', wish && moved, JSON.stringify({ wish, goals: o.goals, w: o.cabinWishes }));
+    const told = o.cabinWishes.length === 1 && o.bubbles.some((b) => /the cabin full/.test(b.text));
+    check('a settler who slept rough with the cabin built wishes for another, and tells the leader so (the cabin full)', wish && told, JSON.stringify({ wish, goals: o.goals, w: o.cabinWishes }));
   }
   // the beds numbered across the cabins: the first cabin's first, then the next's (cabinBed)
   {
@@ -3300,20 +3324,21 @@ section('cabins', async () => {
     if (snap) { const r = S.restore(JSON.parse(JSON.stringify(snap))), r2 = S.restore(JSON.parse(JSON.stringify(snap))); S.runFor(r, 2 * 3600); S.runFor(r2, 2 * 3600); same = S.simHash(r) === S.simHash(r2) && r.settlers[2].bed && r.settlers[2].bed.i === bedI; }
     check('…and a save made asleep there loads still in that bed and plays on identically', same);
   }
-  // the save: a cabin's place and when each was offered are kept; a bad one is refused; a save from before
-  // (no cabinMore, its one cabin's site with no place) loads as the first and can be offered another
+  // the save: a cabin's place and when each was proposed are kept; a bad one is refused; a save from before
+  // (no colony brain, its one cabin's site with no place) loads as the first and can be proposed another
   {
-    const o = camp(seed); build(o, 0, o.t - 2 * DAY); o.cabinOffered = o.t - 5 * DAY; o.cabinMore = [o.t - DAY]; build(o, 1, 0, false);
+    const o = camp(seed); build(o, 0, o.t - 2 * DAY); o.colony.proposed.pondcabin2 = o.t - DAY; build(o, 1, 0, false);
     const snap = JSON.parse(JSON.stringify(S.snapshot(o)));
     let ok = true; try { S.restore(JSON.parse(JSON.stringify(snap))); } catch (e) { ok = false; }
-    const bads = [(q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = K.max; }, (q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = 'second'; }, (q) => { q.cabinMore = [1, null]; }, (q) => { q.cabinMore = 3; }];
+    const bads = [(q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = K.max; }, (q) => { q.sites.find((x) => x.type === 'pondcabin').cabin = 'second'; }, (q) => { q.colony.proposed.pondcabin2 = 'soon'; }, (q) => { q.colony.proposed.boat = 3; }];
     const leaked = bads.filter((f) => { const q = JSON.parse(JSON.stringify(snap)); f(q); try { S.restore(q); return true; } catch (e) { return false; } });
-    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(seed); build(q, 0, q.t - 2 * DAY); q.cabinOffered = q.t - 5 * DAY; return q; })())));
-    delete old.cabinMore; for (const x of old.sites) delete x.cabin;
+    const old = JSON.parse(JSON.stringify(S.snapshot((() => { const q = camp(seed); build(q, 0, q.t - 2 * DAY); return q; })())));
+    delete old.colony; for (const x of old.sites) delete x.cabin;
     const r = S.restore(old);
     const firstOk = S.cabinsBuilt(r).length === 1 && S.cabinsBuilt(r)[0].k === 0 && BR.freeBed(r, r.settlers[0]).i === 0;
-    for (let i = 0; i < T.cabinNeed; i++) r.roughNights.push(r.t - 3600 + i); BR.leaderTick(r);
-    check('a save keeps each cabin\'s place and when each after the first was offered; one with a cabin at no place or offers that are not times is refused; a save from before loads its cabin as the first and offers another on the nights since', ok && leaked.length === 0 && firstOk && r.goals.includes('pondcabin2'), JSON.stringify({ ok, leaked: leaked.length, firstOk, goals: r.goals }));
+    r.colony.days.push({ d: S.dayOf(r) - 1, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: T.c.propose / T.c.days }, wet: 0, fish: 0, wash: 0, short: 0 });
+    r.phase1 = { done: true, t: 0, day: 1 }; CO.review(r);
+    check('a save keeps each cabin\'s place and when each was proposed; one with a cabin at no place, a proposal that is not a time or a proposal of no goal is refused; a save from before loads its cabin as the first and proposes another on the sleep lost since', ok && leaked.length === 0 && firstOk && r.goals.includes('pondcabin2'), JSON.stringify({ ok, leaked: leaked.length, firstOk, goals: r.goals }));
   }
 });
 
@@ -3712,7 +3737,7 @@ section('comfort', async () => {
 
 /* ---------------- the morning scrum, the guidebook and the votes (item 9a, W3b-2) ---------------- */
 section('scrum', async () => {
-  const S = await simAshore(), Q = await import('../src/scrum.js'), D = await import('../src/data.js'), BR = await import('../src/brain.js');
+  const S = await simAshore(), Q = await import('../src/scrum.js'), D = await import('../src/data.js'), BR = await import('../src/brain.js'), CO = await import('../src/colony.js');
   const T = D.TUNE, HR = 3600, DAY = 86400, G = 'shorecabins';
   const hourOf = (o) => (o.t % DAY) / HR;
   const lot = (o) => { o.food = [{ kind: 'meal', n: 999, exp: 1e12 }]; };
@@ -3731,7 +3756,8 @@ section('scrum', async () => {
     const up = [0, 1, 2, 4, 8, 12, 14.9, 15, 20, 40].map(Q.voteWeight).every((x, i, a) => !i || x > a[i - 1]);
     check('a vote weighs 1 for a night that cost nothing, more the more sleep it cost (5: ' + w[1] + '), ' + T.needMult + ' times as much from ' + T.needLost + ' (a need, harming them: ' + w[3] + ')', w[0] === 1 && Math.abs(w[1] - (1 + 5 / T.voteLost)) < 1e-12 && Math.abs(w[3] - T.needMult * (1 + T.needLost / T.voteLost)) < 1e-12 && w[3] > w[2] * 1.5 && up, JSON.stringify(w));
   }
-  // the guidebook: a complaint the cabins answer is a vote for them and puts them at the bottom of the board, once
+  // the guidebook: a complaint the cabins answer is a vote for them (since E3a it leaves the board to the
+  // leader's review: the sleep the lean-tos lose ranks the cabins, colony.js)
   {
     const o = S.createSim(5), L = o.settlers[0], b = o.settlers[1], n0 = o.goals.length;
     S.heardGripe(o, b, L, gr(o, 'night', 'hot', 'leanto', 5));
@@ -3739,38 +3765,16 @@ section('scrum', async () => {
     S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'camp', 5));
     const camp = o.ideas[G].votes.length;
     S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'leanto', 5));
-    const placed = o.goals[o.goals.length - 1] === G && o.goals.length === n0 + 1 && o.ideas[G].placed === o.t;
+    const voted = Q.ideaWeight(o, G) === 1.5;
     S.heardGripe(o, o.settlers[3], L, gr(o, 'night', 'cold', 'leanto', 0));
-    const once = o.goals.filter((q) => q === G).length === 1, w2 = Q.ideaWeight(o, G);
-    o.goals = o.goals.filter((q) => q !== G); S.heardGripe(o, b, L, gr(o, 'wet', 'wet', 'leanto', 5));
-    const off = !o.goals.includes(G);
+    const w2 = Q.ideaWeight(o, G), board = o.goals.length === n0 && !o.goals.includes(G);
     o.t += T.voteDays * DAY; const faded = Q.ideaWeight(o, G);
-    check('the guidebook: a hot night in the lean-tos votes for the cabins\' windows and vent only (' + hot.vents + ') and puts nothing on the board; rain on the ground at camp votes for nothing (the lean-tos answer it); rain in the lean-tos puts the cabins at the bottom of the board, once (a cold night adds ' + (w2 - 1.5).toFixed(1) + '); taken off, they stay off; votes older than ' + T.voteDays + ' days weigh nothing',
-      !hot.goals && hot.vents === 1.5 && hot.for === 0 && camp === 1 && placed && once && Math.abs(w2 - 2.5) < 1e-12 && off && faded === 0, JSON.stringify({ hot, camp, placed, once, w2, off, faded }));
-  }
-  // the board: up one unfinished goal a voteStep of weight, never past food, a build begun or phase 1's builds
-  {
-    const o = S.createSim(5); o.phase1 = { done: true, t: 0, day: 1 }; lot(o);
-    o.sites.push({ id: 900, type: 'latrine', goal: 'latrine', x: 0, z: 0, need: {}, have: {}, prog: 1, hours: 1, done: true });
-    const vote = (n) => { o.ideas[G] = { votes: [{ t: o.t, sid: 1, w: n * T.voteStep + 0.01, use: 'for' }], placed: 0, own: null, asked: null, design: null, rankedW: null }; };
-    const at = (n, from) => { o.goals = from.slice(); vote(n); const up = Q.rankIdea(o, G); return [up, o.goals.join(' ')]; };
-    const B = ['food3', 'pier', 'latrine', 'steps', 'showers', G];
-    const r1 = at(1, B), r2 = at(2, B), r5 = at(5, B);
-    const r0 = at(0, ['food3', G, 'pier', 'steps']);   // fading: back down to the bottom
-    o.food = []; const short = at(3, B);
-    // food under its target but not short: the food goal holds the cabins below it
-    o.food = [{ kind: 'meal', n: 1, exp: 1e12 }]; while (S.mealUnits(o) < S.foodTarget(o) * 0.8) o.food[0].n++;
-    const unfed = at(5, ['pier', 'food3', 'steps', G]);
-    lot(o); o.sites.push({ id: 901, type: 'steps', goal: 'steps', x: 0, z: 0, need: {}, have: {}, prog: 0.5, hours: 9, done: false });
-    const begun = at(5, B); o.sites.pop();
-    o.phase1 = null; const p1 = at(5, ['pier', 'leanto2', 'steps', G]);
-    check('the board: the cabins go up one unfinished goal for each ' + T.voteStep + ' of weight (1: ' + r1[1] + '; 2: ' + r2[1] + '), never up among finished goals for nothing (5: ' + r5[1] + '), back down as the votes fade (' + r0[1] + '); not up while food is short (' + short[1] + '), never past a food goal (' + unfed[1] + '), a build begun (' + begun[1] + ') or, before phase 1 is done, its builds (' + p1[1] + ')',
-      r1[0] === 1 && r1[1] === 'food3 pier latrine steps ' + G + ' showers' && r2[0] === 2 && r2[1] === 'food3 pier latrine ' + G + ' steps showers' && r5[0] === 3 && r5[1] === 'food3 ' + G + ' pier latrine steps showers' && r0[0] === -2 && r0[1] === 'food3 pier steps ' + G
-      && short[0] === 0 && short[1] === B.join(' ') && unfed[1] === 'pier food3 ' + G + ' steps' && begun[1] === 'food3 pier latrine steps ' + G + ' showers' && p1[1] === 'pier leanto2 ' + G + ' steps', JSON.stringify({ r1, r2, r5, r0, short, unfed, begun, p1 }));
+    check('the guidebook: a hot night in the lean-tos votes for the cabins\' windows and vent only (' + hot.vents + '); rain on the ground at camp votes for nothing (the lean-tos answer it); rain in the lean-tos votes for the cabins (a cold night adds ' + (w2 - 1.5).toFixed(1) + '); none of it moves the board (the leader\'s review does); votes older than ' + T.voteDays + ' days weigh nothing',
+      !hot.goals && hot.vents === 1.5 && hot.for === 0 && camp === 1 && voted && Math.abs(w2 - 2.5) < 1e-12 && board && faded === 0, JSON.stringify({ hot, camp, voted, w2, board, goals: o.goals, faded }));
   }
   // the scrum itself: the complaints kept are said, the cabins weighed and moved, the architect asked
   {
-    const o = S.createSim(5); o.phase1 = null; lot(o);
+    const o = S.createSim(5); o.phase1 = null; lot(o); o.goals.push(G);   // the cabins on the board (the leader's project)
     const [L, b, k, a] = o.settlers;
     b.gripe = gr(o, 'wet', 'wet', 'leanto', 5); a.gripe = gr(o, 'night', 'hot', 'leanto', 5); k.gripe = gr(o, 'night', 'cold', 'leanto', 5);
     const g0 = o.gripes.length;
@@ -3779,7 +3783,7 @@ section('scrum', async () => {
     const I = o.ideas[G], asked = I && I.asked === o.t && I.design && I.design.walls && I.design.beds && I.design.vents === true;
     const met = [L, b, a].every((q) => q.met === S.dayOf(o)) && k.met == null;
     // the design adjusted at a later scrum by a hot night since (the CD: "adding windows to a cabin")
-    const o2 = S.createSim(5); lot(o2); S.heardGripe(o2, o2.settlers[1], o2.settlers[0], gr(o2, 'wet', 'wet', 'leanto', 5));
+    const o2 = S.createSim(5); lot(o2); o2.goals.push(G); S.heardGripe(o2, o2.settlers[1], o2.settlers[0], gr(o2, 'wet', 'wet', 'leanto', 5));
     o2.settlers[3].x = 9999; Q.meetTrade(o2, o2.settlers[0]); const far = o2.ideas[G].asked;
     Q.holdScrum(o2, [0, 3]); const plain = o2.ideas[G].design && o2.ideas[G].design.vents === false;
     S.heardGripe(o2, o2.settlers[2], o2.settlers[0], gr(o2, 'night', 'hot', 'leanto', 5));
@@ -3789,32 +3793,26 @@ section('scrum', async () => {
     const o3 = S.createSim(5); for (const q of o3.settlers) q.act = 'idle';
     o3.scrum = { day: S.dayOf(o3), t: o3.t - HR, who: [0, 1, 3], sat: [0, 1], start: o3.t - (T.scrumMins + 1) * 60, leadAt: o3.t - HR, done: false };
     Q.scrumTick(o3); const heldSat = o3.scrum.done && JSON.stringify(o3.scrum.held) === '[0,1]';
-    // moved only when its weight has changed: a place the CD gave it by hand is kept
+    // after phase 1 the scrum holds the leader's review: the sleep lost under the lean-tos puts the cabins on the
+    // board, ranked; moved by the CD, they stay where put (pinned) at the next day's scrum
     const o4 = S.createSim(5); o4.phase1 = { done: true, t: 0, day: 1 }; lot(o4); o4.goals = ['food3', 'pier', 'steps', 'showers'];
-    for (let i = 0; i < 3; i++) S.heardGripe(o4, o4.settlers[1 + i % 2], o4.settlers[0], gr(o4, 'wet', 'wet', 'leanto', 5));
-    Q.holdScrum(o4, [0, 1]); o4.goals = o4.goals.filter((g) => g !== G); o4.goals.splice(1, 0, G); Q.holdScrum(o4, [0, 1]);
-    const kept = o4.goals.indexOf(G) === 1;
-    check('the scrum: each there says the complaint they kept (2 told, the one away keeps it), the cabins go on the board, the architect is asked and designs walls and beds, with windows and a ridge vent after hot nights; a later hot night adds them at a scrum the architect sits in, not at one without; held with those who sat in it; a place the CD gave the cabins kept until the votes change',
-      told && asked && met && far === null && plain && without === false && adjusted === true && heldSat && kept, JSON.stringify({ told, asked, met, far, plain, without, adjusted, heldSat, kept, design: I && I.design }));
+    for (const g of ['explore', 'pier', 'steps', 'buckets', 'showers']) o4.colony.proposed[g] = 0;
+    for (let k = T.c.days; k >= 1; k--) o4.colony.days.push({ d: S.dayOf(o4) - k, walk: {}, home: 0, climb: 0, sleep: { shore: 10 / T.c.days, pond: 0 }, wet: 1, fish: 0, wash: 0, short: 0 });
+    Q.holdScrum(o4, [0, 1]); const up = o4.goals.indexOf(G) === 1 && o4.colony.proposed[G] === o4.t && o4.events.some((e) => /goals board at the morning scrum/.test(e.text));
+    BR.applyPlayerInput(o4, { type: 'goalMove', id: G, to: o4.goals.length - 1 }); o4.t += DAY; Q.holdScrum(o4, [0, 1]);
+    const kept = o4.goals.indexOf(G) === o4.goals.length - 1 && o4.colony.pins[G] != null;
+    check('the scrum: each there says the complaint they kept (2 told, the one away keeps it), the architect is asked about the cabins on the board and designs walls and beds, with windows and a ridge vent after hot nights; a later hot night adds them at a scrum the architect sits in, not at one without; held with those who sat in it; after phase 1 the review at the scrum puts the cabins on the board on the sleep the lean-tos lose, ranked, and a place the CD gives them is kept (pinned)',
+      told && asked && met && far === null && plain && without === false && adjusted === true && heldSat && up && kept, JSON.stringify({ told, asked, met, far, plain, without, adjusted, heldSat, up, kept, goals: o4.goals, design: I && I.design }));
   }
   // "Talk when they next meet": the architect asked when near the leader, awake, the cabins on the board
   {
-    const o = S.createSim(5), L = o.settlers[0], a = o.settlers[3];
+    const o = S.createSim(5), L = o.settlers[0], a = o.settlers[3]; o.goals.push(G);
     S.heardGripe(o, o.settlers[1], L, gr(o, 'wet', 'wet', 'leanto', 5));
     a.x = L.x + 50; a.z = L.z; S.social(o); const far = o.ideas[G].asked;
     a.x = L.x + 2; a.act = 'sleep'; S.social(o); const asleep = o.ideas[G].asked;
     a.act = 'idle'; S.social(o); const near = o.ideas[G].asked;
     const said = o.bubbles.some((x) => x.sid === a.id && /draw them up/.test(x.text));
     check('the architect asked when the leader next meets them (within ' + T.wishR + ' m, both awake): not far off, not asleep, then yes, and answers', far === null && asleep === null && near === o.t && said, JSON.stringify({ far, asleep, near, said }));
-  }
-  // better beds: the guidebook's own reason, once the camp is settled, without waiting for complaints
-  {
-    const o = S.createSim(5); lot(o);
-    Q.holdScrum(o, [0, 1]); const before = o.goals.includes(G);
-    o.phase1 = { done: true, t: o.t, day: 1 }; Q.holdScrum(o, [0, 1]);
-    const I = o.ideas[G], own = I && I.own === o.t && o.goals.includes(G) && Q.ideaWeight(o, G) === T.ownVote;
-    const said = o.bubbles.some((x) => x.sid === 0 && /Beds in walls sleep better/.test(x.text));
-    check('better beds (the CD): the leader puts the cabins on the board from the guidebook once the camp is settled (phase 1 done, food at its target), worth ' + T.ownVote + ', not before', !before && own && said, JSON.stringify({ before, I }));
   }
   // calling it: from scrumFrom, the leader awake at the shore fire; the leadership who slept there; none after scrumEnd
   {
@@ -3866,13 +3864,13 @@ section('scrum', async () => {
   }
   // what the board and the problems say
   {
-    const o = S.createSim(5), L = o.settlers[0];
+    const o = S.createSim(5), L = o.settlers[0]; o.goals.push(G);
     S.heardGripe(o, o.settlers[1], L, gr(o, 'wet', 'wet', 'leanto', 5)); S.heardGripe(o, o.settlers[2], L, gr(o, 'wet', 'wet', 'leanto', 15));
     const before = Q.ideaStatus(o, G);
     S.heardGripe(o, o.settlers[2], L, gr(o, 'night', 'hot', 'leanto', 5)); o.settlers[3].x = L.x + 1; o.settlers[3].z = L.z; o.settlers[3].act = 'idle'; Q.meetTrade(o, L);
     const after = Q.ideaStatus(o, G);
     const f = [Q.ideaFor('wet|wet|leanto'), Q.ideaFor('night|hot|leanto'), Q.ideaFor('wet|wet|camp')];
-    check('the board says the cabins\' votes and weight and who designs them ("' + before + '"; "' + after + '"); a problem names what it votes for', before === '2 votes, weighing ' + (1.5 + 5).toFixed(1) + ' · to ask Ines' && after === '2 votes, weighing 6.5 · designed by Ines, windows and a ridge vent' && f[0].use === 'for' && f[1].use === 'vents' && f[2] === null, JSON.stringify({ before, after, f }));
+    check('the board says the cabins\' complaints and who designs them ("' + before + '"; "' + after + '"); a problem names what it votes for', before === '2 complaints at the scrum · to ask Ines' && after === '2 complaints at the scrum · designed by Ines, windows and a ridge vent' && f[0].use === 'for' && f[1].use === 'vents' && f[2] === null, JSON.stringify({ before, after, f }));
   }
   // saves: the ideas and the scrum go with a save and play on the same; bad ones refused; a save from before plays on
   {
@@ -3900,6 +3898,157 @@ section('scrum', async () => {
     const r2 = S.restore(old); S.runFor(r2, DAY);
     const oldOk = r2.ideas && typeof r2.ideas === 'object' && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite)) && !!r2.scrum;
     check('saves: the ideas, the votes and the scrum go with a save and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before plays on and calls its scrum', same && bad.every(Boolean) && oldOk, JSON.stringify({ same, bad, oldOk }));
+  }
+});
+
+/* ---------------- the colony brain: statistics and projects (E3a, ADR 0002) ---------------- */
+// colony.js: the leader's statistics (a record a day), the projects each scored in settler-hours a week they would
+// win back, the review that proposes them past TUNE.c.propose and ranks the board by them, and the CD's pins.
+section('colony', async () => {
+  const S = await simAshore(), CO = await import('../src/colony.js'), BR = await import('../src/brain.js'), D = await import('../src/data.js'), PA = await import('../src/patches.js');
+  const T = D.TUNE, DAY = 86400, HR = 3600, p1 = { done: true, t: 0, day: 1 };
+  const rec = (d, f = {}) => ({ d, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: 0, short: 0, ...f });
+  const built = (o, type, goal = type, k) => { const B = D.BUILDINGS[type], q = o.lay.slots[type] || o.lay.fire; o.sites.push({ id: o.nextId++, type, goal, ...(k != null ? { cabin: k } : {}), x: q.x, z: q.z, yaw: 0, need: {}, have: {}, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); };
+  // a camp after phase 1 at noon on day 3: its fire and tool bench built, nothing on the board, no tools
+  const camp = (seed = 1) => {
+    const o = S.createSim(seed); o.goals = []; o.phase1 = { ...p1 }; o.t = 3 * DAY + 12 * HR;
+    for (const k in o.tools) delete o.tools[k];
+    built(o, 'campfire'); built(o, 'toolbench');
+    return o;
+  };
+  // where a leg begins and ends: the camp, the pond, a fruit patch, or nowhere named
+  {
+    const o = camp(), P = o.isl.pond, rp = PA.patchesOf(o.isl, o.nav).find((q) => q.kind === 'raspberry');
+    const at = [CO.placeAt(o, o.lay.fire), CO.placeAt(o, { x: P.x + P.r, z: P.z }), CO.placeAt(o, rp), CO.placeAt(o, { x: (o.lay.fire.x + rp.x) / 2, z: (o.lay.fire.z + rp.z) / 2 })];
+    check('the leader\'s places: the camp by its fire, the pond by its edge, a fruit patch by its kind, the ground between them none', at.join() === 'camp,pond,raspberry,', JSON.stringify(at));
+  }
+  // the statistics: a leg between two named places is walking on that route; one ending at camp to sleep from by
+  // the pond is a walk home; a night slept rough is sleep lost; a fish from the shore and a wash their hours
+  {
+    const o = camp(), v = o.settlers[1], P = o.isl.pond, near = { x: P.x + P.r + T.c.poiR + 20, z: P.z }, pond = { x: P.x + P.r, z: P.z };   // near: by the pond, not at it
+    const leg = (a, b, h, kind) => { v.x = b.x; v.z = b.z; CO.noteLeg(o, v, { w0: [a.x, a.z], wt: h * HR }, { kind }); };
+    leg(o.lay.fire, pond, 3, 'fetch'); leg(pond, o.lay.fire, 2, 'fetch'); leg(near, o.lay.fire, 4, 'sleep'); leg(near, o.lay.fire, 1, 'gather'); leg(o.lay.fire, o.lay.fire, 1, 'idle');
+    const fish = { kind: 'fish', started: o.t - 2 * HR, steps: [{ do: 'go' }, { do: 'work' }] }, deep = { kind: 'fish', started: o.t - 2 * HR, steps: [{ do: 'go', deep: true }] }, wash = { kind: 'bathe', started: o.t - 0.5 * HR, steps: [] };
+    CO.noteTask(o, v, fish); CO.noteTask(o, v, deep); CO.noteTask(o, v, wash);
+    const R = o.colony.days.find((q) => q.d === S.dayOf(o));
+    check('the leader\'s statistics, a record a day: walking between the camp and the pond (both ways one route, 5 h), a walk home to sleep from by the pond (4 h; one to work is not), fishing from the shore (2 h; off the pier is not) and washing (0.5 h)',
+      R && R.walk['camp|pond'] === 5 && R.home === 4 && R.fish === 2 && R.wash === 0.5 && Object.keys(R.walk).length === 1, JSON.stringify(R));
+    // a week: the completed days only, the last TUNE.c.days, scaled to a week while there are fewer
+    const w = camp(), d = S.dayOf(w);
+    w.colony.days = [rec(d - 9, { fish: 50 }), rec(d - 2, { fish: 2 }), rec(d - 1, { fish: 4 }), rec(d, { fish: 30 })];
+    const wk = CO.weekly(w, (q) => q.fish);
+    check('…a week of it: the completed days in the last ' + T.c.days + ' (not today\'s, nor one older), scaled to a week (' + wk + ' h)', Math.abs(wk - 6 * T.c.days / 2) < 1e-9, wk);
+    // kept: TUNE.c.days + 1 records at most
+    const k = camp(); for (let i = 0; i < 20; i++) { k.t += DAY; CO.noteShort(k); }
+    check('…and no more than ' + (T.c.days + 1) + ' days of records kept', k.colony.days.length === T.c.days + 1 && k.colony.days.at(-1).d === S.dayOf(k));
+  }
+  // what each project needs before the leader thinks of it at all (its `can`, and `ready` where it plans a route)
+  {
+    const C = CO.PROJECT_OF, rows = [];
+    const t = (o, k) => { o.tools[k] = { cond: 100, by: null }; return o; };
+    const pond = (o) => { o.discovered.pond = { by: 0, t: 0 }; return o; };
+    const bk = (o, n) => { for (let i = 0; i < n; i++) o.buckets.push({ id: o.nextId++, water: 0, x: null, z: null }); return o; };
+    const ok = (g, yes, no, why) => { const P = C[g], a = yes(), b = no(); const y = P.can(a) && (!P.ready || P.ready(a)), n = P.can(b) && (!P.ready || P.ready(b)); if (!y || n) rows.push(g + ' (' + why + ')' + (y ? '' : ': not when it should') + (n ? ': when it should not' : '')); };
+    ok('explore', () => t(camp(), 'sledge'), () => camp(), 'the crate\'s sledgehammer');
+    ok('steps', () => pond(camp()), () => camp(), 'the pond seen');
+    ok('pier', () => t(camp(), 'sledge'), () => { const o = t(camp(), 'sledge'); o.sites = o.sites.filter((x) => x.type !== 'toolbench'); return o; }, 'the sledgehammer and the tool bench');
+    ok('buckets', () => t(pond(camp()), 'planer'), () => pond(camp()), 'the pond, the bench and the planer');
+    ok('pondcamp', () => bk(pond(camp()), 2), () => bk(pond(camp()), 1), 'the pond and the first pair of buckets');
+    ok('showers', () => { const o = camp(); built(o, 'pondfire', 'pondcamp'); return o; }, () => camp(), 'the pond fire');
+    ok('pondcabin', () => { const o = camp(); built(o, 'pondfire', 'pondcamp'); return o; }, () => camp(), 'the pond fire');
+    ok('pondcabin2', () => { const o = camp(); built(o, 'pondfire', 'pondcamp'); built(o, 'pondcabin', 'pondcabin', 0); return o; }, () => { const o = camp(); built(o, 'pondfire', 'pondcamp'); return o; }, 'the first cabin built');
+    ok('shorecabins', () => camp(), () => { const o = camp(); o.phase1 = null; return o; }, 'phase 1 done');
+    ok('shorecabins2', () => { const o = camp(); built(o, 'shorecabin', 'shorecabins', 0); return o; }, () => camp(), 'the first shore cabin built');
+    ok('path-raspberry', () => { const o = t(camp(), 'tiller'); o.known.raspberry = 1; return o; }, () => { const o = camp(); o.known.raspberry = 1; return o; }, 'the tiller and the place known');
+    check('each project waits for what it takes (' + Object.keys(C).length + ' projects): the sledgehammer to explore, the pond seen for the steps, the bench for the pier, the planer for buckets, the first pair for the camp by the pond, its fire for the stalls and a cabin, a cabin built for the next, phase 1 for a shore cabin, the tiller for a path', rows.length === 0, rows.join('; '));
+  }
+  // the review: proposed at TUNE.c.propose hours a week, said, once; the CD's own counted as proposed
+  {
+    const fished = (h) => { const o = camp(); o.tools.sledge = { cond: 100, by: null }; for (const g of ['explore', 'shorecabins']) o.colony.proposed[g] = 0; for (let k = T.c.days; k >= 1; k--) o.colony.days.push(rec(S.dayOf(o) - k, { fish: h / T.c.days })); CO.review(o); return o; };
+    const need = T.c.propose / (1 - 1 / T.pierFish), at = fished(need + 0.5), under = fished(need - 0.5);
+    const said = at.bubbles.some((b) => /build a pier/.test(b.text)) && at.events.some((e) => /on the goals board \([\d.]+ h a week: [\d.]+ h fishing from the shore/.test(e.text));
+    check('the review proposes a project once its hours a week reach ' + T.c.propose + ' (a pier at ' + need.toFixed(1) + ' h of fishing from the shore a week), with the leader\'s reason and the hours behind it; not under them',
+      at.goals.includes('pier') && at.colony.proposed.pier === at.t && said && !under.goals.includes('pier') && under.colony.proposed.pier == null, JSON.stringify({ at: at.goals, h: at.colony.scores.pier, under: under.colony.scores.pier }));
+    at.goals = []; CO.review(at); const off = !at.goals.includes('pier');
+    const added = camp(); BR.applyPlayerInput(added, { type: 'goalAdd', id: 'steps' }); BR.applyPlayerInput(added, { type: 'goalRemove', id: 'steps' }); added.discovered.pond = { by: 0, t: 0 }; CO.review(added);
+    check('…once: taken off the board it stays off, and a project the CD put up and took down is not proposed again', off && !added.goals.includes('steps') && added.colony.proposed.steps != null, JSON.stringify(added.goals));
+  }
+  // the ranking: the unfinished projects by their hours, in the places projects hold; anything else where it is
+  {
+    const o = camp(); o.goals = ['food3', 'pier', 'leanto2', 'steps', 'showers', 'path-pond'];
+    o.colony.scores = { pier: { h: 2, why: '' }, steps: { h: 9, why: '' }, showers: { h: 5, why: '' }, 'path-pond': { h: 5, why: '' } };
+    const moved = CO.rankBoard(o), first = o.goals.join(' ');
+    const again = CO.rankBoard(o);
+    check('the board ranked by need: the projects by their hours a week in the places projects hold (a tie keeps its order), anything else left where it is (' + first + ')',
+      moved && !again && first === 'food3 steps leanto2 showers path-pond pier', first);
+    // pinned by the CD's move, kept where put until unpinned
+    BR.applyPlayerInput(o, { type: 'goalMove', id: 'pier', to: 1 }); const pinned = o.colony.pins.pier === o.t;
+    CO.rankBoard(o); const kept = o.goals.join(' ');
+    BR.applyPlayerInput(o, { type: 'goalUnpin', id: 'pier' }); CO.rankBoard(o); const back = o.goals.join(' ');
+    check('…a project the CD moves is pinned there and the ranking passes it by (' + kept + '); unpinned, it is ranked again in the places projects now hold (' + back + ')',
+      pinned && kept === 'food3 pier steps leanto2 showers path-pond' && back === 'food3 steps showers leanto2 path-pond pier' && o.colony.pins.pier == null, JSON.stringify({ kept, back }));
+    // a begun build passed by a higher one: its site kept with its work, worked after the higher one's
+    const b = camp(); built(b, 'pondfire', 'pondcamp'); b.goals = ['showers'];
+    BR.leaderTick(b); const x = b.sites.find((q) => q.type === 'showers'); x.prog = 3;
+    b.goals.push('pondcabin'); b.colony.scores = { showers: { h: 5, why: '' }, pondcabin: { h: 12, why: '' } }; CO.rankBoard(b); BR.leaderTick(b);
+    const act = BR.activeSites(b, true).map((q) => q.type);
+    check('…and a build begun but passed by a higher project keeps its site and its work, and is worked after the higher one (' + act.join(', ') + ')', b.goals.join() === 'pondcabin,showers' && b.sites.includes(x) && x.prog === 3 && act[0] === 'pondcabin' && act.includes('showers'), JSON.stringify({ goals: b.goals, act }));
+    // …and the stack's one plank goes to it, a plank short of done, not to the higher cabin that will not use a
+    // plank until its hundred logs are up (the showers sat at 98% for weeks on three soaks before this)
+    const PR = await import('../src/pier.js'), cab = b.sites.find((q) => q.type === 'pondcabin');
+    x.have = {}; for (const q of PR.partsOf(x)) for (const [k, m] of S.partNeeds(q)) x.have[k] = (x.have[k] || 0) + m;
+    x.have.plank -= 1; cab.have = {}; b.stock = { plank: 1 };
+    b.food = [{ kind: 'meal', n: S.foodTarget(b), exp: b.t + 30 * DAY }]; b.pathsHeld = false;   // fed, so the fed builds are worked
+    const g = b.settlers.find((q) => q.role === 'gatherer'), D1 = BR.makeTask(b, g, 'deliver');
+    check('…and what the stack has goes first to a site whose next part it is (the showers\' last plank), not to a higher one that would keep it for later', !!cab && S.wanted(x).join() === 'plank' && !!D1 && D1.site === x.id, JSON.stringify({ wantedX: S.wanted(x), cab: !!cab, site: D1 && D1.site, x: x.id, cabId: cab && cab.id }));
+  }
+  // a shore cabin's hours: the sleep lost under the lean-tos, and its reason names the nights rained on (a week of them)
+  {
+    const o = camp(), d0 = S.dayOf(o); o.colony.days = [rec(d0 - 2, { sleep: { shore: 3, pond: 0 }, wet: 1 }), rec(d0 - 1, { sleep: { shore: 2, pond: 0 }, wet: 1 })];
+    const v = CO.PROJECT_OF.shorecabins.score(o);
+    o.colony.days.forEach((R) => { R.wet = 0; }); const dry = CO.PROJECT_OF.shorecabins.score(o);
+    check('a shore cabin is worth the sleep lost under the lean-tos a week (17.5 h), its reason naming the nights rained on (7 a week) and not when none were', Math.abs(v.h - 17.5) < 1e-9 && /17\.5 h of sleep lost under the lean-tos, 7 nights rained on/.test(v.why) && !/rained/.test(dry.why), JSON.stringify({ v, dry }));
+  }
+  // when: once a day after phase 1, at the morning scrum or alone at TUNE.c.reviewAt; never before phase 1
+  {
+    const o = camp(); o.t = 4 * DAY + (T.c.reviewAt - 1) * HR; BR.leaderTick(o); const early = o.colony.review;
+    o.t += 2 * HR; BR.leaderTick(o); const at = o.colony.review;
+    o.goals = []; o.tools.sledge = { cond: 100, by: null }; BR.leaderTick(o); const twice = o.goals.includes('explore');
+    const n = camp(); n.phase1 = null; n.tools.sledge = { cond: 100, by: null }; n.t = 4 * DAY + 15 * HR; BR.leaderTick(n);
+    check('the review: once a day after phase 1, at ' + T.c.reviewAt + ':00 when no scrum held it (not before, not twice a day); never before phase 1', early !== S.dayOf(o) && at === S.dayOf(o) && !twice && n.colony.review === 0 && !n.goals.includes('explore'), JSON.stringify({ early, at, twice, n: n.colony.review }));
+  }
+  // the board's text: the hours and the reason
+  {
+    const o = camp(); o.colony.scores.pier = { h: 7.5, why: '20 h fishing from the shore, where the fish are smaller' };
+    check('the board\'s line for a project: its hours a week and why', CO.projectLine(o, 'pier') === '7.5 h a week: 20 h fishing from the shore, where the fish are smaller' && CO.projectLine(o, 'steps') === '', CO.projectLine(o, 'pier'));
+  }
+  // saves: the statistics, the proposals, the pins and the scores go with a save and play on the same; bad ones
+  // refused; a save from before keeps the projects on its board (and those the CD took off) off the leader's list
+  {
+    const o = S.createSim(2); S.runFor(o, 2 * DAY); o.phase1 = { ...p1 }; o.colony.pins.steps = o.t;
+    // measures taken on the walking map of an earlier day (paths and buildings change it): kept, not measured again
+    o.colony.measure = { steps: 0.123, pond: 9.87 };
+    const r = S.restore(JSON.parse(JSON.stringify(S.snapshot(o))));
+    S.runFor(o, DAY); S.runFor(r, DAY);
+    const same = S.simHash(o) === S.simHash(r) && JSON.stringify(o.colony) === JSON.stringify(r.colony) && o.colony.days.length > 0 && CO.stepsSave(r) === 0.123 && r.colony.measure.pond === 9.87;
+    const snap = () => JSON.parse(JSON.stringify(S.snapshot(o)));
+    const refused = (f) => { const x = snap(); f(x); try { S.validateSnap(x); return false; } catch { return true; } };
+    const bad = [
+      refused((x) => { x.colony = 'brain'; }),
+      refused((x) => { x.colony.days = {}; }),
+      refused((x) => { x.colony.days[0].fish = -1; }),
+      refused((x) => { x.colony.days[0].walk['camp|pond'] = NaN; }),
+      refused((x) => { x.colony.days[0].d = 1.5; }),
+      refused((x) => { x.colony.pins = { attic: 3 }; }),
+      refused((x) => { x.colony.proposed.pier = 'soon'; }),
+      refused((x) => { x.colony.scores.pier = { h: -2, why: 'x' }; }),
+      refused((x) => { x.colony.review = -1; }),
+      refused((x) => { x.colony.measure = { steps: -0.5 }; }),
+    ];
+    const old = snap(); delete old.colony; old.goals = old.goals.concat(['pier']); old.pierOffered = 5; old.showersOffered = 7;
+    const q = S.restore(old);
+    const oldOk = q.colony.proposed.pier === 0 && q.colony.proposed.showers === 0 && q.colony.proposed.steps == null && q.colony.days.length === 0;
+    check('saves: the leader\'s statistics, proposals, pins and scores go with a save and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before E3a counts what was on its board or offered as proposed', same && bad.every(Boolean) && oldOk, JSON.stringify({ same, bad, oldOk, proposed: q.colony.proposed }));
   }
 });
 

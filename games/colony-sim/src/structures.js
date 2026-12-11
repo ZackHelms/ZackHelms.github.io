@@ -285,6 +285,8 @@ export const STRUCTURES = {
   showers: showers(),
   // the camp by the pond's cabin (phase 3, item 8c-i)
   pondcabin: pondcabin(),
+  // the cabins at the shore (item 9a, W3b-3): the same cabin
+  shorecabin: pondcabin(),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],

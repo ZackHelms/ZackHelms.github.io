@@ -13,8 +13,9 @@ plans -> a job board, need-based priority in place of hard-coded offers), belief
 the lesson catalogue, soreness and social as needs with mood derived, and the CD's controls as nudges through
 one event bus. "No need to make a separate colony-sim-2." Steps E1-E6 in TODO.md § Colony Sim (E1, the
 foundations, done 2026-12-10: § Foundations); each replaces
-the rules it covers, so sections below that describe those rules (§ Meters' mood, § Lessons learned, the
-`offerX` triggers in the build sections) are the current build until their step lands, not the direction.
+the rules it covers, so sections below that describe those rules (§ Meters' mood, § Lessons learned) are the
+current build until their step lands, not the direction. Since E3a (§ The leader's projects) the build sections'
+`offerX` triggers are gone: each of those goals is now a project the leader's review proposes on its hours a week.
 
 **Commands:** `/colony-testbed` moves a building block into a zmhstudio plugin or builds the next
 roadmap step plugin-first; `/colony-harden` is the now-and-then hardening and cleanup pass over
@@ -496,6 +497,7 @@ listed under § Calls made while building.
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/utility.js` | (E2) the utility AI: the urgency curve (`CURVE`, `urgency`, a need's line `lineOf`), the needs it weighs (`NEEDS`), what makes one critical (`criticalNeeds`), what each personal action gives (`advertise`), the schedule (`scheduleOf`), the walk (`travelOf`), the score (`scoreOptions`) and the pick (`pickOrder`); § Deciding |
+| `src/colony.js` | (E3a) the leader's projects: the statistics a day (`noteLeg`, `noteNight`, `noteTask`, `noteShort`, read a week at a time by `weekly`), the island's measures kept in the save (`stepsSave`, `pondWalk`), the projects table (`PROJECTS`, `PROJECT_OF`: when each is possible and its hours a week), the daily review (`review`, `propose`, `rankBoard`, `moreBuckets`), the board's line (`projectLine`), the save (`checkColony`, `oldColony`). § The leader's projects |
 | `src/brain.js` | decisions: `think` (the scored pick, `jobTask` for the job option), `checkInterrupts` (critical needs only), `learnedNeed` (refusals), the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
@@ -503,7 +505,7 @@ listed under § Calls made while building.
 | `src/weather.js`, `src/weather-stations.js`, `src/weather-comfort.js` | **vendored, do not edit**: zmh-weather's kit (skill `zmh-weather:weather`, library `library/weather/` in zmhstudio). An island's climate by latitude, its seeded daily weather and the hour's temperature, humidity, wind, rain and felt temperature; and (W2) what a person feels under a shelter, how far past a tolerance, the chance to say so; (W3a) a night in a room (`feltIn`) and getting used to a climate (`adaptedTolerance`); (W3b-1) the wind's direction (`windFromDeg`) and rain blown in under a roof (`rainInside`). Copied by `tools/vendor-weather.mjs` (2026-12-10) |
 | `src/climate.js` | the island's place on the globe (`placeOf`: a latitude within 30 degrees from a hash of the seed; `oldPlace` for saves from before) and its weather (`weatherOf`, `weatherNow`, `weatherAtTime`), read by the HUD, the sky and `comfort.js`; `seedDraw`, a draw from the seed that moves no random stream; § Weather and seasons |
 | `src/comfort.js` | a settler's tolerance of heat and cold as written (`baseTolerance`) and as they are used to the island (`toleranceOf`, from `trmOf`, the running mean since they landed), what their sleeping place's shelter makes of the night (`sleepPast`), the rest it costs (`restPast`), the night's average (`nightOf`), the complaint (`complaintOf`: a wet night always, heat or cold once it cost `gripeLost` of rest), the rain on a sleeper (`rainOn`, through a lean-to's openings `leantoOpenings` on the island's compass `bearingOf`) and what it costs (`wetDeg`), the next day's mood (`badNightMood`) and the leader's problems (`problemsOf`); the mechanism for any discomfort (`COMFORT`); a bed judged as its cabin's room (`feltBed`, `cabinSleepers`); § Comfort: tolerance and complaints, § The cabin as a room, and getting used to it, § Wet nights |
-| `src/scrum.js` | (W3b-2) the morning scrum and the leader's guidebook: who sits in it (`leadershipOf`), calling and holding it (`scrumTick`, `scrumFor`, `scrumSit`, `scrumOver`, `holdScrum`), a complaint as a weighted vote (`voteWeight`, `heardVote`, `ideaWeight`), the guidebook's idea placed and moved on the board (`placeIdea`, `rankIdea`, `holds`), the architect consulted (`consult`, `adjust`, `meetTrade`), the board's text (`ideaStatus`, `ideaFor`) and the save's checks (`checkScrum`); § The morning scrum, the guidebook and the votes |
+| `src/scrum.js` | (W3b-2) the morning scrum and the leader's guidebook: who sits in it (`leadershipOf`), calling and holding it (`scrumTick`, `scrumFor`, `scrumSit`, `scrumOver`, `holdScrum`), a complaint as a weighted vote (`voteWeight`, `heardVote`, `ideaWeight`), the review called at the scrum (E3a: the leader's projects, `colony.js`, now place and rank the idea), the architect consulted (`consult`, `adjust`, `meetTrade`), the board's text (`ideaStatus`, `ideaFor`) and the save's checks (`checkScrum`); § The morning scrum, the guidebook and the votes |
 | `src/sky.js` | **generated, do not edit**: zmh-sky's drop-in as an ES module (`emit --format esm --mag 5 --parts stars,planets,glsl,webgl`; the command is its first line). Regenerate from the zmhstudio checkout or the plugin cache, then rebuild |
 | `src/campfire-particles.js` | **vendored, do not edit**: zmh-vfx's particle fire (`campfire.particles.embers`), byte for byte from zmhstudio `plugins/zmh-vfx/lib/campfire-particles.mjs` with a header naming the commit. To update: `node games/colony-sim/tools/vendor-vfx.mjs ../zmhstudio`, rebuild |
 | `src/campfire-boxes.js` | **vendored, do not edit**: zmh-vfx's `campfire-boxes.mjs`, of which only the firelight is used (`campfireBoxesLight`, `CAMPFIRE_BOXES_GLSL.fireLight`); copied by the same tool |
@@ -2697,6 +2699,10 @@ get used to the heat and no cabin sleeps cooler than a lean-to (verbatim in TODO
 
 ### The morning scrum, the guidebook and the votes (2026-12-10; item 9a, step W3b-2)
 
+**Since E3a** (§ The leader's projects) the votes no longer put the cabins on the board or move them: the
+leader's review proposes them on the shore's sleep lost and ranks them by it. `placeIdea`, `rankIdea` and the
+leader's own vote below are gone; the rest of the scrum is as built here.
+
 **The CD's answers** are in § Wet nights and TODO.md item 9a, W3b. For this step: the scrum is the **four
 founders and any newcomer whose trade none of them covers** (Woodcutter, Forager, Carpenter, Mason), at the
 shore's fire after waking, eating and the bathroom, about 15 game minutes; anyone away (exploring, at the
@@ -2941,6 +2947,131 @@ thirsty past every line (only a critical need interrupts now, and none caught a 
 | A paused task whose tool is taken | gives way |
 
 **Measured against 845584c** (the E1 build; `run.mjs`, and the soaks to day 70): see § Measured below.
+
+### The leader's projects (2026-12-11; step E3a of the course correction)
+
+The first half of ADR 0002's step E3 (the colony brain, the design's § 7). `src/colony.js` is new; the nine
+hard-coded offers in `brain.js` (`offerExplore`, `offerSteps`, `offerPier`, `offerBuckets`, `offerPondCamp`,
+`offerShowers`, `offerCabin`, `offerPaths`, `offerStallBuckets`) and the scrum's placing and ranking of the
+guidebook's idea (`placeIdea`, `rankIdea`, the leader's own vote) are gone. Nothing of zmhstudio changed.
+
+**The CD's four answers (2026-12-11),** each the recommended option:
+1. **Split E3, projects first.** E3a (this): the leader's statistics, a projects table in place of the offers,
+   the board after phase 1 ranked by need, and the shore cabins (item 9a W3b-3) built as the first project the
+   wet nights raise. E3b (next): the job board scored in each settler's utility in place of `nextWork`'s role
+   ladders and the two-at-a-time sites.
+2. **Priority in one currency: settler-hours lost a week** that a project would win back. Proposed past a
+   threshold (`TUNE.c.propose`, 4 h a week, assumed); the board sorted by it; a begun build passed by a higher
+   one pauses and is resumed later.
+3. **The board shows each project's score and the statistic behind it, and the CD's drag pins it** there
+   until unpinned (📌 on the row).
+4. **Phase 1's builds keep their fixed order** (the leader's starting list); the ranking takes over after.
+
+**The statistics** (`colony.js`, kept in `sim.colony.days`, a record a game day, the last 8 kept; read as the
+completed days of the last 7, scaled to a week):
+- `walk`: hours walked between two named places (`placeAt`: the camp within `campR` 30 m of its fire, the pond
+  within its edge + `poiR` 30 m, a fruit patch within `poiR`), from each leg a settler walks (`noteLeg`, called
+  by `sim.js` at the end of a walk); one route either way.
+- `climb`: hours walked between the foot of the scarp and the land above it (`sideOf`, a quarter of the drop
+  from either end); `home`: a walk home to the camp to sleep from by the pond; `sleep.shore`/`sleep.pond`:
+  rest a night fell short of its place's ideal (W3b-2's `lost`); `wet`: nights under a lean-to rained on for
+  `wetNightH` or more (as a complaint counts them), named in the shore cabins' reason; `fish`: hours fishing
+  from the shore; `wash`: hours washing; `short`: trips cut short for want of buckets (`noteShort`).
+- Two **measures** of the island (`colony.measure`): how much of a climb the steps would save (`stepsSave`,
+  the flight's own time against the way round from its foot to its top, 55-74% on seeds 1-6) and the walk to
+  the pond (`pondWalk`, 3.5-3.9 h). Measured the first time they are asked for and **kept in the save**: the
+  walking map changes as paths and buildings go up, and a value measured again after a load made a restored
+  game play differently (every soak seed RED until it was saved).
+
+**The projects** (`PROJECTS`; each `can` say when it is possible, `score` its hours a week and why):
+| Project | Possible when | Hours a week |
+|---|---|---|
+| explore | the sledgehammer has come | 6 (the leader's own) |
+| steps | the pond has been seen, a flight fits | 4 (own) + climbing a week x the share saved |
+| pier | the sledgehammer and the bench | fishing from the shore x (1 - 1/the pier's catch) |
+| buckets | the pond known, the bench and the planer | 5 (own) |
+| pondcamp | the first pair of buckets made | 4 (own) + 2 x the walks home from by the pond |
+| showers | the pond fire | washing x `showerSave` (0.5) |
+| pondcabin, 2, 3 | the pond fire, each after the one before | sleep lost by the pond since the last was built + 2 a wish |
+| shorecabins | phase 1, the cabins' places found | sleep lost at the shore since the last was built |
+| path-x (4) | the tiller | the walking on its route x (1 - `PATH.cost`) |
+The steps and the pond camp start from the leader's own idea (`stepsOwn`, `pondCampOwn`), because the
+measured part is small until they exist: crossings of the scarp were 0-2 a week before the steps (the pond is
+at the scarp's **foot**, where the falls drop into it, so the steps do not shorten the camp-to-pond walk; they
+only help the climbs onto the plateau), and nobody walks home from the pond before there is a camp there.
+
+**The review** (`review`, once a day after phase 1: at the morning scrum if one is held, else at `reviewAt`
+11:00): every project scored (`colony.scores`), each possible one at or past 4 h proposed once (`propose`: on
+the board, the leader's line with the hours and the reason, an event in the chronicle; `colony.proposed`
+latches it, so one the CD takes off stays off, and one the CD put up and took down is not proposed again),
+then the board ranked (`rankBoard`): the projects sorted by hours in the places projects hold, anything else
+(phase 1's builds, the food goals, a goal the CD added) left where it is, a tie keeping its order, a pinned
+goal kept at its place. **Buckets** stay a once-made project with a follow-up: another pair is asked for
+(`moreBuckets`) when the trips cut short for want of them reach 4 h a week, and the stalls' own pair once the
+stalls are built (`colonyTick`).
+
+**The board** (`ui.js`): each project's row reads "7.5 h a week: 20 h fishing from the shore, where the fish
+are smaller" (`projectLine`); a goal the CD drags is pinned (`colony.pins`) and shows 📌, which unpins it.
+
+**The shore cabins** (W3b-3, `structures.js shorecabin`, `sim.js shoreCabinsOf`): two cabins at the shore,
+one site at a time (`ensureSites`), proposed by the review on the shore's sleep lost; the scrum still hears the
+complaints and asks the architect to design them (§ The morning scrum, which no longer places or ranks them:
+its votes only show on the board's text, "2 complaints at the scrum · designed by Ines, windows and a ridge
+vent"). Nobody sleeps in them yet (W3c).
+
+**Two fixes the soaks asked for.**
+- The measures above, kept in the save.
+- **Delivery to the site that can use it** (`brain.js deliverable`): a carrier takes what the stack has first to
+  the first site, in board order, whose **next** missing part it is, and only then to the first that wants it
+  at all. Before, a pond cabin ranked above the showers took the planks it would not use until its hundred logs
+  were up, and the showers sat a plank short of done (98-99%) for 8 days or more on three of six seeds.
+
+**Measured** (soaks to day 70, seeds 1-6, against 406f1b1, the E2 build; all GREEN on both):
+- **The board.** Proposed on every seed: the pier and the shore cabins by day 21 (7.6-16.6 h a week), the
+  steps, buckets and exploring with them, then the pond camp, the showers (22-34 h), the pond cabin (20-49 h)
+  and the path to the pond (5-36 h). On E2 the shore cabins were never begun (0% on every seed) and two or three
+  more paths sat on most boards unbuilt.
+- **By day 70**: the showers built on all six (all six on E2 too); the first shore cabin 98-99% on four seeds,
+  29-41% on two (none on E2); the pond cabin 22-44% (97-100% on five of six on E2); the path to the pond
+  26-57% (16-47%). The cabins wait on **planks** for their beds: planks made by day 70 are 45-63 on this build
+  and 27-54 on E2's, about half a plank a day, and a cabin takes 32. The same wait held the pond cabin at
+  97% on E2's seed 1.
+- **Failed tasks** 36-110 a game (E2 24-85), mostly `deliver/pick` (two carriers planned from the same last
+  pieces) and `eat/eat`, as on E2. The food store under 10 meals 0-2 hours; the lowest hunger 0-26 (1-33);
+  the lowest thirst 18-29 (20-33).
+- `run.mjs` (phase 1, where only the delivery rule acts): seeds 1-30 30/30, median day 10.3 (7.6-18.7), 0
+  collapses (E2 11.4, 6.5-16.8); held out 31-60 30/30, 11.0 (7.3-16.5), 0 (E2 11.3, 6.9-14.9).
+
+**Tests** (`test-sim.mjs` § colony, 16 rows; 20 breaks of the statistics, the review, the ranking, pins, the
+latch, the delivery rule and the saves through `negtest.sh`, every one red): the places; the
+statistics and a week of them; the records kept; when each project is possible; the threshold; proposed once;
+a shore cabin's hours and its reason; the ranking; a pin and an unpin; a begun build passed and still worked; what the stack has delivered first to
+the site whose next part it is; when the review runs; the board's line; the saves (round trip with the
+measures kept, 10 refusals, an old save). Rows rewritten in § steps, pier, explore, paths, buckets, pondcamp,
+showers, cabin, cabins and scrum: each project now goes on the board through the review or `propose` (and
+`ahead()` where a row needs it to be the next build). One break stayed green at first, the count of wet
+nights, which only the reason read; a row now reads it, and the count follows the complaint rule
+(`wetNightH`), not any rain at all.
+
+**Saves from before E3a** (`oldColony`): the projects on the board, or offered and taken off by the CD (the
+old `*Offered` flags), count as proposed, so none is proposed again; the statistics start empty.
+
+**Assumed, not decided** (all in `TUNE.c`):
+| What | Value |
+|---|---|
+| Proposed at | 4 h a week |
+| A week | the completed days of the last 7, scaled to 7 (a single day is noisy) |
+| The leader's own reasons | explore 6, buckets 5, steps 4, the pond camp 4 h a week |
+| A wish for a pond cabin | 2 h |
+| What showers save of washing time | half |
+| A trip cut short for want of buckets | 1.5 h |
+| Places | the camp 30 m from its fire, a patch 30 m, the pond its edge + 30 m |
+| The review | the scrum, else 11:00, after phase 1 only |
+
+**Known limits** (until E3b or W3c): nobody sleeps in the shore cabins; walkers pass through them, and a path
+may be laid across one; the scrum's votes no longer move the board (the shore's sleep lost does); sites still
+open two at a time, so a passed build waits; one completed day is scaled to a week, so the first week's
+scores are noisy; planks are slow enough that a cabin's beds wait weeks.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 **Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:
