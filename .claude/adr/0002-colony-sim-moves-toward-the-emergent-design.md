@@ -1,0 +1,105 @@
+# ADR 0002: Colony Sim moves toward the emergent design (utility AI, a colony brain, beliefs)
+
+- **Status:** Accepted (CD, 2026-12-10)
+- **Scope:** `games/colony-sim/` (its simulation, `src/sim.js`, `brain.js`, `scrum.js`, `comfort.js`,
+  `data.js`, the UI that shows a settler's mind, and the headless tools). ADR 0001 still holds: every
+  building block still comes from a zmhstudio plugin, and the simulation is Colony Sim's own.
+- **The design:** `.claude/colony-sim-2-design.md` (the CD's document, verbatim).
+
+## Context
+
+Colony Sim's settlers decide by rules: a need under a threshold interrupts work (`brain.js needOf`,
+`checkInterrupts`, the lessons' numbers), and work is handed out by role from the goals board
+(`nextWork`). The board is filled by **hard-coded offers**: one `offerX` function per building
+(steps, pier, buckets, the pond camp, the showers, the cabins, the paths), each with its own trigger and
+its own place on the board (most "ahead of the paths"). Since 2026-12-09 the CD has pushed it toward
+need: the pond cabin offered from the rough nights counted, wishes that move it up, complaints past a
+settler's tolerance, and (W3b-2) votes weighed by the sleep they cost, at a morning scrum.
+
+Planning W3b-3 (the shore cabins built) showed the limit. Votes of 1-2 a night lift the cabins 0-3
+places by day 70; the four paths and the pond cabin, offered by rule, sit above them. Asked how the
+cabins should rise, the CD answered (2026-12-10, verbatim):
+
+> Everything should be voted on and prioritized based on how it impacts the settlers. For example
+> settlers are encouraged to explore and they find berries and can walk to gather the berries, or walk
+> to the fresh water without a path being built. There needs to be some motivation to build a path so
+> it can be prioritized (probably quite low on the list since not having a nice path is not a big
+> deal). Leader recognizes that a path would speed up travel and reduce dirtyness (worn path from grass
+> to dirt) so the most highly travelled routes that impact efficiency the most (like freshwater to
+> beach path) get a higher priority than any other paths, in fact that maybe the only path that gets
+> built. Is ok to start a task like a long path and then reprioritize something like cabin above it if
+> needed and settlers will switch focus to the higher priority task then later come back to the path
+> once it rises again in priority.
+
+> Lets move away from hard coded goals towards need based prioritized construction.
+
+Then the CD gave the Colony Sim 2 design document and said: "Lets start moving colony-sim towards this.
+No need to make a separate colony-sim-2. I understand this is a big pivot, so ask questions and lets get
+the course corrections in place for now."
+
+## Decision
+
+Colony Sim itself moves toward the design document, one shippable step at a time, the game playable
+after each. There is no separate Colony Sim 2 project; the document's "Colony Sim 1 is the asset
+workshop" now means the zmhstudio plugins and this game's renderer, which stay.
+
+The CD's four answers (2026-12-10):
+
+1. **Order: foundations, then utility AI, then the colony brain** (the recommended option):
+   - **E1. Foundations.** One random stream per system (world, settlers, decisions, weather, ...) drawn
+     from the master seed, so a change in one stops reshuffling the rest (the soaks' chaos: one trip an
+     hour longer moved every later number). One **event bus** that every notable thing goes through (the
+     log, the bubbles, the chronicle, learning, later a storyteller), and a **nudge** entry on it.
+   - **E2. Utility AI for personal needs.** Actions advertise what they give; a decision scores them as
+     the document's § 6.2 says (urgency curves per need, expected gain, confidence, traits, schedule,
+     travel and risk, seeded noise, a weighted pick among the top few), when an action ends or a need goes
+     critical. The settler inspector shows the top five options and their scores. Replaces `needOf` and
+     the interrupt thresholds.
+   - **E3. The colony brain.** The **leader watches colony statistics** (hours walked to water, sleep lost
+     and nights rained on, hunger crises, soreness, the routes walked) and proposes **projects** when one
+     crosses a threshold; complaints and the scrum's votes are part of what the leader sees. The
+     **architect breaks a project into a plan** from recipes (which shelter, how many logs, where).
+     Plans become **jobs on a job board**, scored in every settler's utility (priority x skill fit x
+     traits x how well their own needs are met). Priority is **need-based**: a path only for a route
+     walked a lot, the pond-to-beach one first and perhaps the only one; a begun build can be passed by a
+     higher one and picked up later. Replaces the `offerX` functions, `ensureSites`' two-at-a-time and
+     the fixed board order. **The shore cabins (W3b-3) are built here**, as the first project the new
+     leader proposes from the wet nights.
+   - Then **E4 knowledge** (beliefs, below; unsafe berries and sickness; a chronicle), **E5 needs and
+     traits** (below; traits as data; skills by practice), **E6 nudge tools** and later a storyteller.
+2. **Needs: add soreness and social.** Soreness (comfort) separate from energy (stated in the document:
+   chopping all day makes a settler tired and sore; soreness recovers slower), and Social, whose decay and
+   recovery traits set. **Mood becomes derived** from the needs. Warmth builds on the tolerance and felt
+   temperature already there (W2-W3a): a night past it costs comfort. Safety (assumed in the document)
+   waits. **Supersedes** the call that Mood consolidates The Sims' social, comfort and fun
+   (`.claude/colony-sim.md` § Meters).
+3. **Lessons become beliefs.** Each written lesson becomes a belief with a confidence ("staying up late
+   is worth it" 0.6), updated by expected against actual outcome at an INT-scaled rate, and delayed
+   lessons are realized by a WIS and INT chance or never. Refusals stay, when a belief is confident
+   enough. New beliefs: which berries are safe, where water is, whether traps work. Beliefs are shared
+   in conversation, wrong ones included. **Supersedes** the written catalogue of lessons whose numbers are
+   learned (§ Lessons learned), which it absorbs.
+4. **Controls stay, as nudges.** The goals board's order, a settler's plan order and "Do now" go
+   through the event bus as nudges, so a run records them and replays. Ant farm mode is a run with no
+   nudges.
+
+Kept from Colony Sim's own decisions (the document's open questions, already answered by the CD): the
+same stack (WebGL2 page from `src/`, headless in Node); one shared colony map of what anyone has found;
+immortal founders who collapse and are rescued; four newcomers after phase 1; one set of tools that wears
+from 100% to 50%; phases rather than an end; fixed founders and seeded newcomers. **Phase 1 must still
+finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
+
+## Consequences
+
+- W3b-3 (the shore cabins built) waits for E3; W3b-2's scrum, guidebook and votes carry into E3 as the
+  leader's inputs. W3c (sleeping in the cabins) and W3d (the lean-tos reclaimed) follow it.
+- Each step replaces old rules rather than adding a second system beside them: a step that leaves both
+  running is not done. The suites' rows for the replaced rules are rewritten to the new behaviour, not
+  deleted.
+- Rule-based tuning (thresholds, the hold on paths while food is low, the fed builds) is re-measured
+  under utility scoring; the soaks (seeds 1-6 to day 70) and `run.mjs` are the yardstick, compared with
+  the build before each step.
+- Readable minds is a requirement of every step: whatever decides is shown (the inspector's top options,
+  the leader's statistics and projects, a belief's confidence).
+- The simulation stays Colony Sim's own (ADR 0001 already says so). Whether a part of it (the utility
+  scorer, the belief store) later becomes a zmhstudio plugin is not decided.

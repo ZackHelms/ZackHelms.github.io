@@ -13,19 +13,17 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Item 9a, step W3b-3: the shore cabins designed at the scrum and built**
-  (`/colony-testbed`; see § Colony Sim item 9a, the CD's W3b answers of 2026-12-10, and `.claude/colony-sim.md`
-  § The morning scrum, the guidebook and the votes). W3b-2 shipped 2026-12-10: the goal "Two cabins at the
-  shore" is placed and ranked on the board by votes and designed by the architect (walls and beds, with
-  windows and a ridge vent after hot nights in the lean-tos) but is an *idea* that is never built (its status
-  says so). Next: build it from that design with zmh-materials' post cabin (`windows`, `shutters`,
-  `ridgeVent`; the `ventcabin` kind), two cabins by the shore camp, their beds judged as rooms (W3a), and
-  the votes that placed it settled once they stand. Measured in W3b-2's soaks: the goal is placed on every
-  seed and by day 70 has climbed 0-3 places from the bottom, still among the unbuilt path goals, so W3b-3
-  must look at whether votes of about 1-2 a night ever lift it far enough (assumed numbers: `voteStep` 3, `voteDays` 14).
-  Also: the scrum is held on only 71-84% of mornings after phase 1, mostly "too few came", because those who
-  eat early sit out their hour's cap and leave before the leader (cooking breakfast or still at work) sits. Ask only if
-  a call is unclear.
+- [colony-sim] **Step E1 of the course correction: foundations** (`/colony-testbed`). The CD pivoted Colony Sim on
+  2026-12-10 toward their design document (`.claude/colony-sim-2-design.md`, verbatim): utility AI, a colony
+  brain (leader statistics -> projects -> architect plans -> a job board), beliefs with confidence, nudges.
+  "No need to make a separate colony-sim-2." The decision, the CD's verbatim answers and the step order:
+  ADR `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; the roadmap: § Colony Sim,
+  "Course correction" (E1-E6). E1: one random stream per system drawn from the master seed (world,
+  settlers, decisions, weather, ...), so a change in one stops reshuffling the rest; one event bus every
+  notable thing goes through (log, bubbles, a chronicle); the CD's controls (board order, plan order, "Do
+  now") entering through it as nudges, recorded in the save so a run replays. No behaviour change intended
+  beyond the reshuffle the new streams make: soak seeds 1-6 against abdbe29 and say what moved. Ask only if
+  a call is unclear. W3b-3 (the shore cabins built) now waits for E3.
 
 ## Needs Zack
 
@@ -731,7 +729,12 @@ and every call made for them: `.claude/colony-sim.md`.
              windows and vent (hot nights); votes weigh the sleep the night cost, twice past a need; the
              goal goes on the board at the bottom and climbs one place per 3 of weight; the architect is
              consulted at the scrum or when next met. `.claude/colony-sim.md` § The morning scrum.
-           - W3b-3. **The shore cabins designed at the scrum and built** (see the Now entry).
+           - W3b-3. **The shore cabins designed at the scrum and built**: waits for the course correction's
+             step E3 (below; ADR 0002). Planned 2026-12-10 and stopped before code: votes of 1-2 a night lift
+             the cabins only 0-3 places by day 70 behind the hard-coded offers (four paths, the pond cabin), and
+             the CD answered "Lets move away from hard coded goals towards need based prioritized
+             construction" (verbatim in ADR 0002). Built in E3 as the first project the new leader proposes
+             from the wet nights; one cabin, then the second when its own need says so.
          - W3c. **Sleeping in them**, with the windows opened and shut as needed.
          - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight
@@ -818,19 +821,34 @@ and every call made for them: `.claude/colony-sim.md`.
 - [colony-sim] **CS-6 Caves and special buildings**: special materials and the buildings and
   equipment that need them; the leader's micromanage skill unlocks direct orders (C).
 - [colony-sim] **CS-7 Power**: hydro / solar / thermal generation, then ordered power tools.
-- **Colony Sim 2 (later goal, CD 2026-12-06; not started - Colony Sim 1 comes first while the
-  building blocks are worked out).** A second colony game in which the CD designs the simulation
-  and watches what happens, rather than setting goals. The CD defines the environment (the
-  island, what is on it, how those things behave, grow, wear down or replenish over time, and the
-  ways each can be used) and the settlers (who they are, what they are capable of, good at or
-  scared of). No goals board: the CD tunes the settlers' characteristics instead (for example
-  their motivation to survive), and anything they do - foraging, improving tools to sleep better
-  or cook better food - must follow from their core motivations and the lessons they learn. When
-  something weird, unrealistic or unwanted happens, the CD works back to what in the island or in
-  the settlers' motivations caused it and redesigns that. Built from zmhstudio plugins as ADR 0001
-  says; its simulation blocks (motivations, needs, learning, growth and wear over time) do not
-  exist yet. Design questions to ask the CD before planning: what carries over from Colony Sim 1,
-  and how the CD observes and edits a running simulation.
+- **Course correction toward the emergent design (CD, 2026-12-10; ADR 0002).** The "Colony Sim 2" goal
+  of 2026-12-06 (the CD designs the island and the settlers' natures and watches, no goals board) is no
+  longer a separate game: "Lets start moving colony-sim towards this. No need to make a separate
+  colony-sim-2." The design: `.claude/colony-sim-2-design.md`. Steps, one `/colony-testbed` run or more
+  each, the game playable and phase 1 finishing on 30 of 30 islands after every one; each replaces the old
+  rules it covers rather than running beside them:
+  - E1. **Foundations**: a random stream per system from the master seed; one event bus (log, bubbles, a
+    chronicle); the CD's controls as nudges through it, recorded and replayable (see Now).
+  - E2. **Utility AI for personal needs**: actions advertise; scored per the design's section 6.2 (urgency
+    curves, expected gain, confidence, traits, schedule, travel, risk, seeded noise, a weighted pick of the
+    top few) when an action ends or a need goes critical; the inspector shows the top five. Replaces
+    `needOf` and the interrupt thresholds; lessons' numbers feed the scores until E4.
+  - E3. **The colony brain**: the leader watches statistics (hours walked to water, routes walked, sleep
+    lost, nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes
+    projects; the architect plans them from recipes; jobs on a job board scored in each settler's utility.
+    Need-based priority (a path only for a route walked a lot, the pond-to-beach one first; a begun build
+    passed by a higher one and resumed later). Replaces the `offerX` functions, the two-at-a-time sites and
+    the fixed board order after phase 1. The shore cabins built here (item 9a W3b-3), then W3c and W3d.
+  - E4. **Knowledge**: lessons become beliefs with confidence (expected vs actual outcome, INT-scaled;
+    delayed lessons realized by chance; refusals when confident); unsafe berries and sickness; where water
+    is; beliefs shared in talk, wrong ones too; a chronicle.
+  - E5. **Needs and traits**: soreness (comfort) separate from energy, social with trait rates, mood derived
+    from the needs (supersedes Mood as social + comfort + fun); a night past a tolerance costs comfort;
+    traits as data (afraid of water, loves staying active, nocturnal, social or loner); skills by practice.
+  - E6. **Nudge tools**, then a storyteller.
+  - Open, not blocking E1: whether the utility scorer or the belief store becomes a zmhstudio plugin; Safety
+    as a need (assumed in the design, waits); phase 1's builds keep their fixed order unless the CD says
+    otherwise (asked, not answered).
 
 ## Icebox
 

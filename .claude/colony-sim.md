@@ -6,6 +6,15 @@ rowboat, rope, the crate's tools, the pier, exploring, paths, water and buckets)
 pond camp's fire, shower stalls and cabin, and loads set down when a need takes over; TODO.md § Colony
 Sim); 8c-ii, sleeping in the cabin, next.**
 
+**Course correction (CD, 2026-12-10): Colony Sim moves toward the CD's emergent design**
+(`.claude/colony-sim-2-design.md`, verbatim; ADR `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`):
+utility AI for each settler's needs, a colony brain (the leader's statistics -> projects -> the architect's
+plans -> a job board, need-based priority in place of hard-coded offers), beliefs with confidence in place of
+the lesson catalogue, soreness and social as needs with mood derived, and the CD's controls as nudges through
+one event bus. "No need to make a separate colony-sim-2." Steps E1-E6 in TODO.md § Colony Sim; each replaces
+the rules it covers, so sections below that describe those rules (§ Meters' mood, § Lessons learned, the
+`offerX` triggers in the build sections) are the current build until their step lands, not the direction.
+
 **Commands:** `/colony-testbed` moves a building block into a zmhstudio plugin or builds the next
 roadmap step plugin-first; `/colony-harden` is the now-and-then hardening and cleanup pass over
 Colony Sim and its plugins (its runs and carried-over findings: `.claude/notes/colony-harden-log.md`).
@@ -35,8 +44,9 @@ texture, material, plant, figure, motion, tool, effect, sky, sound - comes from 
 vendored unchanged; a block Colony Sim needs and no plugin has is built in the plugin first (with
 its library entry and tests), then vendored. Colony Sim keeps the simulation, the UI and the glue
 that places blocks in its world, and is the plugins' testbed. What is still its own, and the order
-it moves upstream: TODO.md § Colony Sim. **Colony Sim 2** (a later goal: the CD designs the island
-and the settlers' natures and watches, with no goals board) is in the same section.
+it moves upstream: TODO.md § Colony Sim. **Colony Sim 2** (the CD designs the island and the settlers'
+natures and watches) is no longer a separate game: since 2026-12-10 Colony Sim itself moves toward it
+(above).
 
 Everything below marked **CD** is the CD's own decision, in or near their words.
 Everything marked **call** is a proposal made during the brainstorm that the CD did
@@ -119,7 +129,9 @@ resistance, CHA how much the leader's cheering and teaching lifts others.
 
 ### Meters (CD)
 Health (physical injury), energy, hunger, thirst (2026-12-08, shown as "Water"), mood, bladder/bowel,
-cleanliness. **Mood** consolidates The Sims' social, comfort and fun (CD).
+cleanliness. **Mood** consolidates The Sims' social, comfort and fun (CD). **Superseded 2026-12-10 (ADR
+0002, step E5):** soreness (comfort) and social become needs of their own and mood is derived from all of
+them; until E5 lands the game still works as described here.
 
 **Thirst (CD, 2026-12-08):** full to empty in about two days, faster at heavy work; at 0 a collapse,
 as hunger (see § Water).
@@ -161,6 +173,9 @@ Another: the hunter ranges too far as food near camp thins, comes back injured,
 learns from it, and next time forms a **hunting party** with several settlers and
 the gear they now know they need.
 
+- **Superseded 2026-12-10 (ADR 0002, step E4):** lessons become beliefs with a confidence, updated by
+  expected against actual outcome; refusals stay, when a belief is confident enough. Until E4 lands the
+  game works as described here.
 - **call, the data model:** a **written catalogue of lesson types** (trigger,
   remembered cause, effect on planning), as the CD's examples suggest, with the
   **numbers inside each lesson learned from the settler's own outcomes** (how late is
