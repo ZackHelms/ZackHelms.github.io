@@ -1,5 +1,5 @@
 // main.js — boot, the frame loop, camera input, follow, save/load.
-import { createSim, step, applyInput, snapshot, restore, TICK, clockOf, pathOf, updatePiers } from './sim.js';
+import { createSim, step, nudge, snapshot, restore, TICK, clockOf, pathOf, updatePiers } from './sim.js';
 import { makeTask } from './brain.js';
 import { BOAT, SEATS, ROWER_SEAT, CRATE, boatPose, rowing, seatFrame, oarGrips, toWorld, swell } from './boat.js';
 import { ROW } from './anim-moves.js';
@@ -62,7 +62,7 @@ const api = {
     G.selected = id; G.following = id != null;
     if (id != null) { const r = G.rigs[id], p = r.J[0]; G.R.flyTo(p.x, p.y, p.z, Math.min(G.R.cam.dist, 9)); }
   },
-  input(rec) { const out = applyInput(G.sim, rec); ui.parts = {}; return out; },
+  input(rec) { const out = nudge(G.sim, rec); ui.parts = {}; return out; },
   overlayOpen(v) { G.overlay = v; },
   newGame(seed) { localStorage.removeItem(SAVE); boot(createSim(seed)); ui.refreshAll(); save(); },
   graphics: () => (G.R ? G.R.graphics() : { choice: 'medium', level: 'none', url: null, preset: null, dpr: 1 }), setGraphics(v) { if (G.R) G.R.setGraphics(v); },
@@ -243,5 +243,5 @@ if (loaded && booted) {
   ui = makeUI(api);
   ui.showLoad(clockOf(loaded).day, () => {}, () => api.newGame(Math.floor(Math.random() * 99999) + 1));
 } else { boot(createSim(Math.floor(Math.random() * 99999) + 1)); ui = makeUI(api); }
-window.__CS = { G, api, step, applyInput, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH, pathPlan, pathCost, pathHours, pathJobs, PATH_ST: ST, PATH_DONE: DONE, PATH_STAGES: STAGES };
+window.__CS = { G, api, step, nudge, audio, skinOf, rigCapsules, treeLimbs, scarpStairs, boatNow, pathOf, ROWER, STRUCTURES, heightAt, pierPlan, partsOf, updatePiers, makeTask, patchesOf, PATCH, pathPlan, pathCost, pathHours, pathJobs, PATH_ST: ST, PATH_DONE: DONE, PATH_STAGES: STAGES };
 requestAnimationFrame(frame);

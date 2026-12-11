@@ -820,9 +820,22 @@ const check = (n, c, d, show) => { if (c) { passes++; console.log('  ok   ' + n 
     const btn = document.querySelector('#s-next button[data-a="up"][data-i="1"]');
     if (!btn) return { ok: false, why: 'no ▲ button' };
     btn.click();
-    return { ok: true, before, after: s.plan.map((p) => p.id), logged: G.sim.inputs.slice(-1)[0] };
+    const told = G.sim.chronicle.slice(-1)[0];
+    return { ok: true, before, after: s.plan.map((p) => p.id), logged: G.sim.nudges.slice(-1)[0], told: told && told.type === 'nudge' && told.text };
   });
-  check('▲ in Next moves a job earlier and the order is recorded', re.ok && re.after[0] === re.before[1] && re.logged && re.logged.type === 'reorder', JSON.stringify(re));
+  check('▲ in Next moves a job earlier, and the nudge is recorded with its tick and told in the chronicle', re.ok && re.after[0] === re.before[1] && re.logged && re.logged.type === 'reorder' && Number.isInteger(re.logged.tick) && re.logged.by === 'player' && /moved a job up/.test(re.told || ''), JSON.stringify(re));
+
+  // the chronicle (E1): 📜 lists it by day, the nudge just made in italics, and Back closes it
+  const ch = await page.evaluate(async () => {
+    document.getElementById('chron-btn').click();
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    const card = document.getElementById('overlay-card'), open = !document.getElementById('overlay').classList.contains('hidden');
+    const days = card.querySelectorAll('h3').length, nudge = [...card.querySelectorAll('li.nudge')].map((li) => li.textContent);
+    const it = card.querySelector('li.nudge') && getComputedStyle(card.querySelector('li.nudge')).fontStyle;
+    document.getElementById('ov-ok').click();
+    return { open, days, nudge: nudge.slice(-1)[0], it, closed: document.getElementById('overlay').classList.contains('hidden'), lines: window.__CS.G.sim.chronicle.length };
+  });
+  check('📜 opens the chronicle by day (' + ch.days + ' days, ' + ch.lines + ' lines), the nudge in italics, and Back closes it', ch.open && ch.days >= 1 && /moved a job up/.test(ch.nudge || '') && ch.it === 'italic' && ch.closed, JSON.stringify(ch));
 
   // control A: goal ▲
   const gm = await page.evaluate(() => {

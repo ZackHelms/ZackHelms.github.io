@@ -11,7 +11,8 @@ Sim); 8c-ii, sleeping in the cabin, next.**
 utility AI for each settler's needs, a colony brain (the leader's statistics -> projects -> the architect's
 plans -> a job board, need-based priority in place of hard-coded offers), beliefs with confidence in place of
 the lesson catalogue, soreness and social as needs with mood derived, and the CD's controls as nudges through
-one event bus. "No need to make a separate colony-sim-2." Steps E1-E6 in TODO.md § Colony Sim; each replaces
+one event bus. "No need to make a separate colony-sim-2." Steps E1-E6 in TODO.md § Colony Sim (E1, the
+foundations, done 2026-12-10: § Foundations); each replaces
 the rules it covers, so sections below that describe those rules (§ Meters' mood, § Lessons learned, the
 `offerX` triggers in the build sections) are the current build until their step lands, not the direction.
 
@@ -477,7 +478,8 @@ listed under § Calls made while building.
 ### Files
 | File | What it holds |
 |---|---|
-| `src/rng.js` | sfc32 named streams with saveable state; `hashState` |
+| `src/rng.js` | sfc32 named streams with saveable state; `keyedDraw` (one draw from a seed and a name, kept nowhere); `hashState` |
+| `src/bus.js` | (E1) the event bus: `emit` (every line for the log, bubble and nudge goes through it), its readers (the log, the bubbles, the chronicle of `CHRONICLE` types) and `listen` for more; § Foundations |
 | `src/island-terrain.js` | **vendored, do not edit**: zmh-3d's island kit `island/lib/terrain.mjs` (skill `zmh-3d:island`, library `library/3d/island.md`): `genIsland(seed)`: heightfield + cover grid (2 m cells, 500 x 350), the camp flattened on the south shore, a 20 m scarp ~420 m inland with two 80 m ramps, the pond and falls at its foot, a river to the west coast, rocky shores and scree; trees, loose rocks, berry bushes. `heightAt`, `coverAt`, `slopeAt`, `walkCost`. Colony Sim's own `src/island.js` until 2026-12-07, moved unchanged (the kit's tests pin seeds 1, 2, 3 and 19051 bit for bit) |
 | `src/island-water.js` | **vendored, do not edit**: the island kit's `water.mjs`: `waterMesh` (the sea plane, pond and river cells, the falls), `seaDepthTexels` (the sea-floor depth map), and the water and far-sea shaders, which render.js builds with its own lighting (`waterFS(LIGHT)`, `farSeaFS(LIGHT)`); moved out of render.js unchanged (the page compiles the same shader sources) |
 | `src/island-rng.js` | **vendored, do not edit**: the island kit's `rng.mjs`, `seededRng` (the same sfc32 generator as `src/rng.js`, which the sim keeps for its own streams) |
@@ -579,9 +581,10 @@ listed under § Calls made while building.
   settler to a berry bush.
 - **One set of tools**: a job that needs the axe or the spear waits for it; the hammer and
   knife are optional (without them the work is 0.6x).
-- **Determinism**: every random draw comes from a named stream in `sim.R`; inputs are stored
-  with the tick they arrived on; `replay(seed, inputs, tick)` reproduces a game, and the save
-  is a `snapshot` (streams included).
+- **Determinism**: every random draw comes from a stream of its system and actor in `sim.R` (`rnd`, since
+  E1) or a keyed draw; the CD's controls are nudges stored with the tick they came on (`sim.nudges`);
+  `replay(seed, nudges, tick)` reproduces a game, and the save is a `snapshot` (streams included). See
+  § Foundations.
 
 ### The sky
 
@@ -2794,6 +2797,52 @@ with those sitting at its end rather than those who sat in it, re-ranking when t
 set `ideas` and `scrum` on an old save, which was dead (`createSim` already sets them; removed). The scout
 window going back to 9:00 stays green: after the carry fix the explore row passes either way, so that change
 is a margin, not something a row can see.
+
+### Foundations: streams, the event bus and nudges (2026-12-10; step E1 of the course correction)
+
+The first step of ADR 0002 (the CD's emergent design, its § 11). No behaviour change was meant beyond the
+reshuffle new dice make; measured below.
+
+- **A stream per system and actor** (`sim.js rnd(sim, name)`). Before E1 five streams were shared by
+  everyone (`life`, `work`, `learn`, `food`, `social`), so one settler's longer trip moved the next
+  settler's accident, the next catch and the next lesson. Now each is `<system>/<actor>`, made from the
+  master seed and its name alone the first time it is asked for, and saved: `settlers` (the landing's
+  relationships), `life/<sid>` (accidents), `learn/<sid>` (a lesson sticking), `fish/<sid>`, `trap/<id>`,
+  and `decide/<sid>` kept for E2's noise. A one-off fact about a thing is a **keyed draw**
+  (`keyed(sim, 'fell/<tree id>')`, which way a felled tree lands): the seed and the name, kept nowhere, the
+  same in any order. The island, the plants, the patches and the weather were already their own (the kits
+  from the seed, `patches.js`'s stream, `climate.js seedDraw`). This does not end the soaks' chaos: most of
+  it is the simulation's own (a trip an hour longer moves every later decision, with no dice at all). It
+  ends the dice adding to it, and gives E2 a place for its noise.
+- **The event bus** (`src/bus.js`). `event()` and `say()`, which every module calls, are now `emit()`
+  messages; its readers are the log (`sim.events`, a settler's `log`), the bubbles and the **chronicle**
+  (`sim.chronicle`, the last 3,000 lines of the `CHRONICLE` types: arrivals, buildings finished,
+  discoveries, lessons and refusals, hurts, collapses, bad nights, the board's changes, designs,
+  complaints, nudges). `listen(type, fn)` adds a reader; the design's learning and storyteller will be
+  listeners. **Assumed, not decided:** which types are notable (`CHRONICLE`), and that the leader's daily
+  "scrum held" lines are left out while the board moves it makes are kept.
+- **Nudges** (`sim.js nudge(sim, input, by)`, in place of `applyInput`). Every control of the CD's (the
+  board's order, a goal added or removed, a plan reordered, Do now, Later, the call) is a `nudge` message,
+  whose listener records it with its tick and sender (`by: 'player'`; later `'storyteller'`) in
+  `sim.nudges` and carries it out (`brain.js applyPlayerInput`). It is told in the chronicle in the
+  second person ("You moved ... to place 1 on the goals board."). `replay(seed, nudges, tick, { islandV })`
+  plays a save again; a game with no nudges is the design's ant farm.
+- **The page**: a 📜 button in the top bar lists the chronicle a day at a time, the latest day first, your
+  own nudges in italics (`ui.js showChronicle`); the ⓘ panel says what it is.
+- **Saves from before**: `inputs` becomes `nudges`, the five shared streams are dropped (the new ones start
+  from the seed), and a chronicle starts empty. `SAVE_V` is unchanged.
+- **Tests** (`test-sim.mjs` § foundations, 7 rows, each negative-tested through `negtest.sh`): a settler's
+  draws untouched by others', keyed draws, the streams a game makes, the bus's readers, the chronicle in
+  play, nudges replayed from a save and from a restored game nudged again, old saves and bad ones refused.
+  The scrum row "held on at least 8 of 10 mornings, seed 5" was restated as an average over seeds 1-3 (at
+  least 6): one seed's count is chaotic, 3-10 of 10 over seeds 1-16 on both builds (means 7.5 before and
+  7.25 after), and seed 5 had passed on luck.
+- **Measured against 83186d5** (the build before): `run.mjs` 30/30 (median 16.7 days, range 8.2-28.8,
+  against 14.8 and 10.7-26.9); on held-out seeds 31-60 both 29/30 with a median of 15.8 (seed 37 fails on
+  both: harden log), so the seeds 1-30 gap is chaos. Soaks to day 70, seeds 1-12: all GREEN on both; the
+  store reached 0 meals on 4 of 12 seeds (1, 5, 11, 12) against 2 of 12 (11, 12) before, each such game with
+  170-190 failed meals, the same shape on both builds. Phase 1 days 12.8-28.7 against 11.8-26.9. Building it
+  found an old failure storm on 83186d5's seed 11 (13,714 failures of a settler with no task): harden log.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 | Set | Finished | Median day | Range | A struggle (< 30 on a meter) | Median lessons | Collapses |

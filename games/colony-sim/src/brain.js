@@ -3,7 +3,7 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { hourOf, dayOf, event, say, site, built, cabinsBuilt, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
+import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { BATHE_FIT, BED, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
@@ -26,7 +26,7 @@ export function learnEvent(sim, s, key) {
   const L = LESSONS[key]; if (!L) return false;
   s.exp[key] = (s.exp[key] || 0) + 1;
   // the same mistake again makes the lesson likelier to stick
-  if (sim.R.learn.next() >= Math.min(0.9, learnChance(s) * (1 + 0.3 * (s.exp[key] - 1)))) return false;
+  if (rnd(sim, 'learn/' + s.id).next() >= Math.min(0.9, learnChance(s) * (1 + 0.3 * (s.exp[key] - 1)))) return false;
   const cur = lessonParam(s, key), v = cur + 0.6 * (L.target - cur);
   const first = !s.lessons[key];
   s.lessons[key] = { v, times: (s.lessons[key] ? s.lessons[key].times : 0) + 1, day: dayOf(sim) };

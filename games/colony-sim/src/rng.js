@@ -34,4 +34,8 @@ function gen(seed, name) {
   return r;
 }
 export function makeRng(seed) { return gen(seed >>> 0, 'root'); }
+// One draw in [0, 1) that is a fact about a named thing (which way tree 412 falls): it depends on the
+// seed and the name and nothing else, so it comes out the same whenever, and in whatever order, it is
+// asked, and it costs the save nothing. A sequence of draws by one actor is a stream instead.
+export function keyedDraw(seed, name) { return gen(seed >>> 0, 'key/' + name).next(); }
 export function hashState(obj) { return fnv1a(JSON.stringify(obj)).toString(16).padStart(8, '0'); }

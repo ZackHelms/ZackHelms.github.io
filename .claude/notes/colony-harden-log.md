@@ -67,6 +67,23 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   `cabinRoute` (corners and the door), a patch over every path; the lean-tos, stalls and stores are still
   walked through. Putting buildings on the nav grid would serve all of them, but it costs re-pathing when
   one goes up. (interest: medium; cost: a session)
+- **Bugs: a settler failing a task they do not have, thousands of times** (found by `/colony-testbed` E1's
+  baseline soak, 2026-12-10, on the build before E1, 83186d5, seed 11): 14,047 failed tasks to day 70, 13,714
+  of them with no task in hand when the step ran (`?` in the soak's "by what"), 5,600 on day 53 alone, and
+  114 `chop/?`. The E1 build's seed 11 did not hit it (its game plays out differently), so it is latent, not
+  gone. Replay 83186d5 seed 11 to day 51 in a scratch worktree and see which settler fails what each tick.
+  The soak stayed GREEN through it: a failure storm is not one of its FAILs. (interest: high, a stuck
+  settler a watcher would see; cost: an hour)
+- **Tests: the pier drive row fails on 3% of islands** (found by `/colony-testbed` E1, 2026-12-10).
+  `drive-colony-sim.cjs` plays whatever island the page's `Math.random` picks, and 9 of islands 1-300 (22,
+  71, 75, 83, 92, 115, 208, 280, 285) have no pier site (`pier.js pierPlan` returns null), so "the pier is
+  drawn as it is built" reads `{"none":true}` and goes red about one gate in 33. Pin the suite's island to a
+  seed (a `?seed=` the page honours, or `api.newGame(seed)` before the pier rows), or build the row's own
+  island. (interest: medium, a red gate now and then; cost: an hour)
+- **Pace: seed 37 never finishes phase 1** (found by E1's held-out check, 2026-12-10; the same on 83186d5):
+  `run.mjs --from 31` finishes 29 of 30, with Ada at energy 0 and 51-97 collapses. Phase 1 is meant to
+  finish on every island (ADR 0002 keeps that), and `run.mjs` 30/30 checks only seeds 1-30. (interest:
+  medium-high; cost: an hour to trace)
 - **Debt, small: copiers stamp zmhstudio's HEAD**, not the commit the file came from, so
   re-vendoring an unchanged kit rewrites its headers (31 files on run 1). A copier could keep the old
   stamp when the body is the same. That is a change to the 8 `tools/vendor-*.mjs`. (interest: low;

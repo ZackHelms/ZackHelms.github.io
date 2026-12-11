@@ -234,23 +234,23 @@ section('minds', async () => {
   const r = S.createSim(5); S.runFor(r, 3600);
   const g = r.settlers[1]; g.lessons.overwork = { v: 30, times: 1, day: 1 };
   g.m.energy = 20; g.plan.unshift({ id: 999, kind: 'chop', label: 'Chop a tree', owner: 'leader' });
-  const out = S.applyInput(r, { type: 'doNow', sid: g.id, idx: 0 });
+  const out = S.nudge(r, { type: 'doNow', sid: g.id, idx: 0 });
   check('a learned lesson makes them refuse', out === 'refused' && g.task.kind === 'sleep', out + ' / ' + (g.task && g.task.kind));
   check('…with a speech bubble', r.bubbles.some(b => b.sid === g.id && b.kind === 'refuse'));
   check('…and the order waits behind the need', g.plan[0] && g.plan[0].kind === 'chop');
-  check('…and the refusal is logged with the input', r.inputs.length === 1 && g.stats.refusals === 1);
+  check('…and the refusal is logged with the nudge', r.nudges.length === 1 && g.stats.refusals === 1);
 
   // before learning: they obey and push through
   const o = S.createSim(5); S.runFor(o, 3600);
   const g2 = o.settlers[1]; g2.m.energy = 6; g2.plan.unshift({ id: 998, kind: 'chop', label: 'Chop a tree', owner: 'leader' });
-  const out2 = S.applyInput(o, { type: 'doNow', sid: g2.id, idx: 0 });
+  const out2 = S.nudge(o, { type: 'doNow', sid: g2.id, idx: 0 });
   check('without the lesson they obey', out2 === true && g2.task.kind === 'chop' && g2.task.pinned);
   let collapsed = false; for (let i = 0; i < 6 * 360 && !collapsed; i++) { S.step(o); if (g2.act === 'collapsed') collapsed = true; }
   check('…and pushing through ends in a collapse', collapsed);
 
   // goal order is respected
   const go = S.createSim(8);
-  S.applyInput(go, { type: 'goalMove', id: 'toolbench', to: 0 });
+  S.nudge(go, { type: 'goalMove', id: 'toolbench', to: 0 });
   S.runFor(go, 8 * DAY);
   const order = go.sites.filter(x => x.done).sort((a, b) => a.doneT - b.doneT).map(x => x.type);
   check('the leader follows the goals board (tool bench moved first: built before the lean-to)', order.indexOf('toolbench') >= 0 && order.indexOf('toolbench') < order.indexOf('leanto'), order.join(','));
@@ -260,11 +260,11 @@ section('minds', async () => {
   for (let k = 0; k < 20; k++) {
     S.runFor(live, R.range(600, 12000));
     const s = live.settlers[R.int(0, 3)];
-    if (s.plan.length > 1) S.applyInput(live, { type: 'reorder', sid: s.id, from: s.plan.length - 1, to: 0 });
-    else S.applyInput(live, { type: 'goalMove', id: R.pick(live.goals), to: R.int(0, 5) });
+    if (s.plan.length > 1) S.nudge(live, { type: 'reorder', sid: s.id, from: s.plan.length - 1, to: 0 });
+    else S.nudge(live, { type: 'goalMove', id: R.pick(live.goals), to: R.int(0, 5) });
   }
-  const again = S.replay(9, JSON.parse(JSON.stringify(live.inputs)), live.tick);
-  check('replaying seed + inputs reproduces the run', S.simHash(again) === S.simHash(live), live.inputs.length + ' inputs');
+  const again = S.replay(9, JSON.parse(JSON.stringify(live.nudges)), live.tick);
+  check('replaying seed + nudges reproduces the run', S.simHash(again) === S.simHash(live), live.nudges.length + ' nudges');
 });
 
 /* ---------------- review fixes (2026-11-26 final review) ---------------- */
@@ -275,11 +275,11 @@ section('review', async () => {
   const a = S.createSim(4), k = a.settlers[2];
   at(a, 20);
   k.lessons.lateNight = { v: 21.4, times: 1, day: 1 };
-  const first = S.applyInput(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });
+  const first = S.nudge(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });
   at(a, 20 + 50 / 60);
-  const second = S.applyInput(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });   // before bedtime: fine
+  const second = S.nudge(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });   // before bedtime: fine
   at(a, 21 + 40 / 60);                                                                      // past bedtime, the last delay still running
-  const third = S.applyInput(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });
+  const third = S.nudge(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });
   check('Later on sleep past the learned bedtime is refused even while an earlier Later runs', first === true && second === true && third === 'refused', [first, second, third].join(','));
 
   // removing a goal drops its unfinished sites and gives their materials back
@@ -289,7 +289,7 @@ section('review', async () => {
   if (!st) check('removing a goal: a part-built site exists to test', false);
   else {
     const before = n(g.stock) + n(st.have);
-    S.applyInput(g, { type: 'goalRemove', id: st.goal });
+    S.nudge(g, { type: 'goalRemove', id: st.goal });
     check('removing a goal removes its unfinished site', !g.sites.includes(st));
     check('…and returns its materials to storage, piece for piece', n(g.stock) === before, before + ' -> ' + n(g.stock));
     const t0 = g.t; S.runFor(g, DAY);
@@ -305,7 +305,7 @@ section('review', async () => {
   s.plan = [{ id: 501, kind: 'gather', label: 'Gather stone', owner: 'leader' }, { id: 502, kind: 'forage', label: 'Forage berries', owner: 'leader' }];
   s.m.energy = 90;
   s.plan.reverse();                                   // the list moved under the cursor
-  S.applyInput(d, { type: 'doNow', sid: s.id, idx: 1, itemId: 502 });
+  S.nudge(d, { type: 'doNow', sid: s.id, idx: 1, itemId: 502 });
   check('Do now acts on the job that was clicked, even if the list moved', s.task && s.task.kind === 'forage', s.task && s.task.kind);
 
   // a chop resumed on a tree someone else felled is given up
@@ -322,7 +322,7 @@ section('review', async () => {
   const w = r.settlers[3]; w.lessons.overwork = { v: 30, times: 1, day: 1 };
   w.m.energy = 10; w.m.bladder = 20;
   w.plan.unshift({ id: 601, kind: 'gather', label: 'Gather stone', owner: 'leader' });
-  const out = S.applyInput(r, { type: 'doNow', sid: w.id, idx: 0, itemId: 601 });
+  const out = S.nudge(r, { type: 'doNow', sid: w.id, idx: 0, itemId: 601 });
   check('an exhausted settler who has learned overwork refuses even when they also need the latrine', out === 'refused', out);
 
   // a broken save is refused by restore, never half-loaded
@@ -3733,20 +3733,25 @@ section('scrum', async () => {
     check('the scrum is called from ' + T.scrumFrom + ':00 with the leader awake at the shore fire (not before, not while asleep), for the leadership who slept at the shore, asleep or not (' + (S1 && S1.who) + '), each coming once they have eaten; one away is not called; none after ' + T.scrumEnd,
       early === null && asleep === null && callOk && !fed && ate && !away && late && late.done && late.who.length === 0, JSON.stringify({ early, asleep, S1, fed, ate, away, late }));
   }
-  // played: mornings on seed 5 (days 2-11): held most days, at the fire, after breakfast, for 15 minutes
+  // played: mornings on seeds 1-3 (days 2-11): held most days, at the fire, after breakfast, for 15 minutes.
+  // Averaged over three seeds since E1 (2026-12-10): one seed's count is chaotic (seeds 1-16 held 3-10 of
+  // 10 before and after E1's random streams, means 7.5 and 7.25), and seed 5 alone had passed on luck.
   {
-    const o = S.createSim(5); let held = 0, sat = 0, early = 0, scrumAte = 0, len = [], days = 0, prevDay = 0;
-    while (S.dayOf(o) < 12) {
-      S.step(o);
-      const h = hourOf(o), d = S.dayOf(o);
-      for (const q of o.settlers) if (q.task && q.task.kind === 'scrum' && q.act === 'sit' && !(q.ateAt >= o.t - (h - 4) * HR) && h < T.scrumLatest) early++;
-      const C = o.scrum;
-      if (C && C.done && C.held && C.day === d && prevDay !== d && d >= 2) { prevDay = d; held++; sat += C.held.length; len.push((o.t - C.start) / 60); }
+    let held = 0, sat = 0, early = 0, len = [], ok = true;
+    for (const seed of [1, 2, 3]) {
+      const o = S.createSim(seed); let prevDay = 0;
+      while (S.dayOf(o) < 12) {
+        S.step(o);
+        const h = hourOf(o), d = S.dayOf(o);
+        for (const q of o.settlers) if (q.task && q.task.kind === 'scrum' && q.act === 'sit' && !(q.ateAt >= o.t - (h - 4) * HR) && h < T.scrumLatest) early++;
+        const C = o.scrum;
+        if (C && C.done && C.held && C.day === d && prevDay !== d && d >= 2) { prevDay = d; held++; sat += C.held.length; len.push((o.t - C.start) / 60); }
+      }
+      ok = ok && o.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
     }
     const meanSat = sat / Math.max(1, held), lenOk = len.every((m) => Math.abs(m - T.scrumMins) <= 1);
-    const L = o.settlers[0], ok = o.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
-    check('played, seed 5 days 2-11: a scrum held on ' + held + ' of 10 mornings with ' + meanSat.toFixed(1) + ' of the 4 there on average, each ' + T.scrumMins + ' minutes, nobody sitting in it before breakfast, every number finite',
-      held >= 8 && meanSat >= 2.5 && lenOk && early === 0 && ok, JSON.stringify({ held, meanSat, len, early }));
+    check('played, seeds 1-3 days 2-11: a scrum held on ' + (held / 3).toFixed(1) + ' of 10 mornings on average (at least 6) with ' + meanSat.toFixed(1) + ' of the 4 there, each ' + T.scrumMins + ' minutes, nobody sitting in it before breakfast, every number finite',
+      held >= 18 && meanSat >= 2.5 && lenOk && early === 0 && ok, JSON.stringify({ held, meanSat, early }));
   }
   // the scrum before a job of their own that a need cut short, not before the CD's orders
   {
@@ -3796,6 +3801,81 @@ section('scrum', async () => {
     const r2 = S.restore(old); S.runFor(r2, DAY);
     const oldOk = r2.ideas && typeof r2.ideas === 'object' && r2.settlers.every((q) => Object.values(q.m).every(Number.isFinite)) && !!r2.scrum;
     check('saves: the ideas, the votes and the scrum go with a save and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before plays on and calls its scrum', same && bad.every(Boolean) && oldOk, JSON.stringify({ same, bad, oldOk }));
+  }
+});
+
+/* ---------------- foundations (E1 of the course correction, ADR 0002) ---------------- */
+section('foundations', async () => {
+  const S = await simAshore(), B = await import('../src/bus.js'), { keyedDraw } = await import('../src/rng.js');
+  const DAY = 86400;
+  // one stream per system and actor: a draw by one never moves another's
+  {
+    const a = S.createSim(7), b = S.createSim(7);
+    for (let i = 0; i < 50; i++) S.rnd(b, 'life/0').next();          // settler 0 has a busy day in b
+    S.rnd(b, 'fish/2').next(); S.rnd(b, 'settlers').next();
+    const seqA = Array.from({ length: 20 }, () => S.rnd(a, 'life/1').next()), seqB = Array.from({ length: 20 }, () => S.rnd(b, 'life/1').next());
+    const distinct = new Set(['life/0', 'life/1', 'learn/1', 'fish/1', 'trap/9'].map((n) => S.rnd(S.createSim(7), n).next())).size === 5;
+    const other = S.rnd(S.createSim(8), 'life/1').next() !== S.createSim(7) && S.rnd(S.createSim(8), 'life/1').next() !== S.rnd(S.createSim(7), 'life/1').next();
+    check('streams: settler 1\'s accident draws are the same whatever settler 0, the fishers and the landing drew first; each name its own stream; another seed other draws', seqA.join() === seqB.join() && distinct && other, JSON.stringify({ distinct, other }));
+  }
+  // a keyed draw: a fact about a thing, the same in any order, kept nowhere
+  {
+    const o = S.createSim(7), x1 = S.keyed(o, 'fell/12'), y = S.keyed(o, 'fell/13'), x2 = S.keyed(o, 'fell/12');
+    const saved = JSON.stringify(S.snapshot(o).R);
+    check('keyed draws: which way tree 12 falls is the same asked twice or after another tree, differs from tree 13, is the seed\'s alone (' + x1.toFixed(4) + ') and adds nothing to the save', x1 === x2 && x1 !== y && x1 === keyedDraw(7, 'fell/12') && x1 !== keyedDraw(8, 'fell/12') && !/fell/.test(saved), saved.length + ' chars of streams');
+  }
+  // in play: the streams a game made are in its save, under their names, and nothing else draws
+  {
+    const o = S.createSim(3); S.runFor(o, 3 * DAY);
+    const names = Object.keys(S.snapshot(o).R), okNames = names.every((n) => /^(settlers|(life|learn|fish|decide)\/\d+|trap\/\d+)$/.test(n));
+    check('in play: three days on seed 3 made ' + names.length + ' streams, each a system and an actor (' + names.slice(0, 6).join(', ') + '...)', okNames && names.includes('settlers') && names.some((n) => n.startsWith('life/')), names.join(' '));
+  }
+  // the bus: a line reaches the log, the settler's own log and, if notable, the chronicle; a bubble only the bubbles
+  {
+    const o = S.createSim(4), s = o.settlers[2], e0 = o.events.length, c0 = o.chronicle.length, b0 = o.bubbles.length, l0 = s.log.length;
+    S.event(o, s, 'built', 'A test hut finished.');
+    const built = o.events.length === e0 + 1 && o.chronicle.length === c0 + 1 && s.log.length === l0 + 1 && o.chronicle[c0].sid === s.id && o.chronicle[c0].t === o.t;
+    S.event(o, s, 'fish', s.name + ' caught a test fish.');
+    const fish = o.events.length === e0 + 2 && o.chronicle.length === c0 + 1;
+    S.say(o, s, 'Testing.', 'learn');
+    const bub = o.bubbles.length === b0 + 1 && o.bubbles[b0].kind === 'learn' && o.events.length === e0 + 2 && o.chronicle.length === c0 + 1;
+    const seen = []; B.listen('e1-probe', (sim, m) => { seen.push(m.text); return 42; });
+    const out = B.emit(o, { type: 'e1-probe', sid: null, text: 'probe' });
+    check('the bus: a building finished goes to the log, the settler\'s log and the chronicle; a fish to the log only; a bubble to the bubbles only; a listener added hears its type and answers', built && fish && bub && out === 42 && seen.join() === 'probe', JSON.stringify({ built, fish, bub, out }));
+  }
+  // the chronicle in play keeps only notable lines, and keeps them past the log's 400
+  {
+    const o = S.createSim(2); S.runFor(o, 6 * DAY);
+    const types = new Set(o.chronicle.map((e) => e.type)), notable = [...types].every((t) => B.CHRONICLE.has(t));
+    check('the chronicle: six days on seed 2 kept ' + o.chronicle.length + ' notable lines (' + [...types].join(', ') + '), all of chronicle types, in time order, with buildings finished among them', notable && types.has('built') && o.chronicle.every((e, i, a) => !i || e.t >= a[i - 1].t), [...types].join(' '));
+  }
+  // nudges: recorded with the tick and who sent them, told in the chronicle, and a save replays from its seed and nudges
+  {
+    const live = S.createSim(9), R = (await import('../src/rng.js')).makeRng(77);
+    for (let h = 0; h < 72; h++) {
+      S.runFor(live, 3600);
+      if (h % 9 === 4) { const s = live.settlers[R.int(0, 3)]; if (s.plan.length > 1) S.nudge(live, { type: 'reorder', sid: s.id, from: s.plan.length - 1, to: 0 }); else S.nudge(live, { type: 'goalMove', id: R.pick(live.goals), to: R.int(0, 5) }); }
+    }
+    const rec = live.nudges.every((r) => Number.isInteger(r.tick) && r.by === 'player'), told = live.chronicle.filter((e) => e.type === 'nudge').length === live.nudges.length;
+    const snap = JSON.parse(JSON.stringify(S.snapshot(live)));
+    const again = S.replay(snap.seed, snap.nudges, snap.tick, { islandV: snap.islandV, ashore: true });
+    // a restored game nudged again replays too
+    const back = S.restore(snap); S.nudge(back, { type: 'goalMove', id: back.goals[3], to: 0 }); S.runFor(back, 5 * 3600);
+    const snap2 = JSON.parse(JSON.stringify(S.snapshot(back))), again2 = S.replay(snap2.seed, snap2.nudges, snap2.tick, { ashore: true });
+    check('nudges: ' + live.nudges.length + ' nudges recorded with their tick and sender and told in the chronicle; the save replays from its seed and nudges to the same state, and so does the restored game nudged once more',
+      live.nudges.length >= 6 && rec && told && S.simHash(again) === S.simHash(live) && S.simHash(again2) === S.simHash(back), JSON.stringify({ n: live.nudges.length, rec, told }));
+  }
+  // saves from before E1: five shared streams and "inputs"; they load, the nudges kept, and bad ones are refused
+  {
+    const o = S.createSim(6); S.nudge(o, { type: 'goalMove', id: o.goals[2], to: 0 }); S.runFor(o, DAY);
+    const old = JSON.parse(JSON.stringify(S.snapshot(o)));
+    old.inputs = old.nudges.map(({ by, ...r }) => r); delete old.nudges; delete old.chronicle;
+    old.R = { life: [1, 2, 3, 4], work: [5, 6, 7, 8], learn: [1, 1, 1, 1], food: [2, 2, 2, 2], social: [3, 3, 3, 3] };
+    const r = S.restore(old); S.runFor(r, DAY);
+    const loaded = r.nudges.length === 1 && r.nudges[0].by === 'player' && Array.isArray(r.chronicle) && !('inputs' in S.snapshot(r)) && !Object.keys(r.R).some((k) => ['life', 'work', 'learn', 'food', 'social'].includes(k)) && r.settlers.every((q) => Object.values(q.m).every(Number.isFinite));
+    const refuse = (f) => { const x = JSON.parse(JSON.stringify(S.snapshot(o))); f(x); try { S.validateSnap(x); return false; } catch (e) { return true; } };
+    const bad = [refuse((x) => { x.nudges = 'no'; }), refuse((x) => { x.nudges = [{ type: 'goalMove' }]; }), refuse((x) => { x.chronicle = [{ t: 'x' }]; }), refuse((x) => { x.R['life/0'] = [1, 2]; }), refuse((x) => { x.R = []; })];
+    check('saves from before E1: inputs become nudges, the five shared streams are dropped, a chronicle starts, and it plays on; bad nudges, chronicle and streams refused (' + bad.filter(Boolean).length + ' of ' + bad.length + ')', loaded && bad.every(Boolean), JSON.stringify({ loaded, bad }));
   }
 });
 

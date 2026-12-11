@@ -54,6 +54,7 @@ export function makeUI(api) {
     if (b.dataset.a === 'later') api.input({ type: 'later', sid, need: b.dataset.n, hours: 1 });
   });
   $('#info-btn').addEventListener('click', () => showInfo());
+  $('#chron-btn').addEventListener('click', () => showChronicle());
   $('#gear-btn').addEventListener('click', () => showSettings());
   // the weather (item 9a, W1): a chip by the clock, and a card with the day under it when it is tapped
   $('#wx-btn').addEventListener('click', () => { $('#wx-card').classList.toggle('hidden'); wxSig = ''; });
@@ -215,10 +216,20 @@ export function makeUI(api) {
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
 <h3>Goals (left)</h3><p>The leader turns these into jobs and hands them out. Reorder them with ▲▼, remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why.</p>
+<h3>Chronicle (📜)</h3><p>The notable moments of the whole game, a day at a time: buildings finished, places found, lessons learned, hurts, the leader's changes to the board, and your own nudges in italics. Every control you use is recorded with the moment it came, so a game replays exactly from its seed and those nudges.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>
 <h3>Sky</h3><p>The real sky over an island at 15°S in the South Pacific, from 5 July 2027 on: each game day is the next date, so the moon runs through its phases. Drawn by zmh-sky from the XHIP star catalogue, the IAU constellation figures and JPL's planet elements.</p>
 <p class="role">First draft. The land and the buildings are deliberately blocky for now.</p>
 <button class="btn" id="ov-ok">Back to the island</button>`);
+    $('#ov-ok').addEventListener('click', hideOverlay);
+  }
+  // the chronicle (E1): the bus's notable lines of the whole game, a day at a time, the latest day first;
+  // a nudge (one of your own controls) in italics
+  function showChronicle() {
+    const sim = api.sim(), days = new Map();
+    for (const e of sim.chronicle) { const c = clockOf({ t: e.t }), d = days.get(c.day) || []; d.push({ e, at: String(c.hour).padStart(2, '0') + ':' + String(c.minute).padStart(2, '0') }); days.set(c.day, d); }
+    const body = [...days.keys()].sort((a, b) => b - a).map((d) => `<h3>Day ${d}</h3><ul class="chron">${days.get(d).map(({ e, at }) => `<li${e.type === 'nudge' ? ' class="nudge"' : ''}><span class="role">${at}</span> ${esc(e.text)}</li>`).join('')}</ul>`).join('');
+    overlay(`<h1>Chronicle</h1>${body || '<p>Nothing yet.</p>'}<button class="btn" id="ov-ok">Back to the island</button>`);
     $('#ov-ok').addEventListener('click', hideOverlay);
   }
   function showSettings() {

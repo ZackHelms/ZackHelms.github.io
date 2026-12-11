@@ -1,7 +1,8 @@
 // sim.js — the colony simulation. DOM-free, render-free, seeded: the same seed and the
 // same inputs always play out the same. A tick is 10 game seconds. Settlers know where
 // they are, how fast they move and what they are doing; joints are the renderer's business.
-import { makeRng, hashState } from './rng.js';
+import { makeRng, keyedDraw, hashState } from './rng.js';
+import { emit, listen } from './bus.js';
 import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } from './island-terrain.js';
 import { makeNav, findPath, nearestPassable, setObstacles, setLinks, setPathCells, WALK, NAV_CELL } from './nav.js';
 import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabel } from './paths.js';
@@ -348,14 +349,14 @@ export function cabinRoute(sim, from, to) {
 // one it was started on, so a game begun before the ledges keeps its island: the CD, 2026-12-07).
 export function createSim(seed, opts = {}) {
   const islandV = opts.islandV ?? ISLAND_VERSION;
-  const isl = genIsland(seed, { version: islandV }), nav = makeNav(isl), lay = layoutOf(isl), root = makeRng(seed);
+  const isl = genIsland(seed, { version: islandV }), nav = makeNav(isl), lay = layoutOf(isl);
   const sim = {
     v: SAVE_V, seed, islandV, tick: 0, t: 6 * HOUR, isl, nav, lay,
     place: placeOf(seed),   // where the island is on the globe and its first day (climate.js; item 9a, W1)
-    R: { life: root.stream('life'), work: root.stream('work'), learn: root.stream('learn'), food: root.stream('food'), social: root.stream('social') },
+    R: {},   // the random streams, made as they are first asked for (rnd below); the master seed is sim.seed
     settlers: [], stock: {}, food: [], piles: [], sites: [], traps: [],
     world: { felled: {}, fallen: {}, limbs: {}, rocks: {}, bushes: {}, reserved: {}, wear: {}, patch: {} },
-    goals: DEFAULT_GOALS.slice(), tools: {}, inputs: [], events: [], bubbles: [], seen: {}, discovered: {}, known: {}, foundBy: {},
+    goals: DEFAULT_GOALS.slice(), tools: {}, nudges: [], events: [], bubbles: [], chronicle: [], seen: {}, discovered: {}, known: {}, foundBy: {},
     phase1: null, okSince: null, call: null, nextId: 1, speedHint: 1, boat: null, crates: [],
     water: TUNE.startWater,   // litres in the cask by the fire (brain.js caskAt), landed with the founders
     still: { sea: [0, 0] },    // the stills at the fire: sea water in each pot (stillTick; the second's pot comes in the call's crate)
@@ -379,7 +380,7 @@ export function createSim(seed, opts = {}) {
   for (const k of TOOLS) sim.tools[k] = { cond: 100, by: null };
   addFood(sim, 'meal', TUNE.startMeals);
   FOUNDERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, true)));
-  for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21);
+  for (const s of sim.settlers) for (const o of sim.settlers) if (o !== s) s.rel[o.id] = 40 + Math.floor(rnd(sim, 'settlers').next() * 21);
   // what a walker stands on starts as bare ground (trees.js keeps it one-per-page), and the router
   // knows the ledges' costs from the start (a restored game sets both in restore(); a new one left
   // them until the first tree fell, so a save taken before then routed differently when loaded)
@@ -406,16 +407,32 @@ function newSettler(sim, f, i, founder) {
 // fresh). 2 (2026-12-05): logs and stones by size, felled trees, lean-tos for eight.
 export const SAVE_V = 2;
 
+/* ------------------------------ randomness ------------------------------ */
+// One stream per system and actor, each drawn from the master seed by its name alone (step E1 of the
+// course correction, ADR 0002), so a draw by one never moves another's: a trip an hour longer for one
+// settler changes their own later draws and nobody else's. Made when first asked for, saved and restored
+// with the game. The names:
+//   settlers        - who the settlers are as they land (how well each pair gets on to start with)
+//   life/<sid>      - a settler's accidents at work
+//   learn/<sid>     - whether a mistake teaches a settler its lesson
+//   fish/<sid>      - a fisher's catch
+//   trap/<id>       - what a snare catches
+//   decide/<sid>    - (E2) the seeded noise in a settler's choices
+// A one-off fact about a thing is a keyed draw instead, from the seed and the thing's name, kept nowhere:
+//   fell/<tree id>  - which way a felled tree's top lands
+// Not here: the island and its plants (the island kit from the seed), the fruit patches (patches.js's
+// own stream), the weather and a settler's tolerance or complaint (climate.js seedDraw).
+export function rnd(sim, name) {
+  return sim.R[name] || (sim.R[name] = makeRng(sim.seed).stream(name));
+}
+export const keyed = (sim, name) => keyedDraw(sim.seed, name);
+// the streams of saves from before E1, one each for every settler and thing: not carried on
+const OLD_STREAMS = ['life', 'work', 'learn', 'food', 'social'];
+
 /* ------------------------------ helpers ------------------------------ */
-export function event(sim, s, type, text) {
-  sim.events.push({ t: sim.t, sid: s ? s.id : null, type, text });
-  if (sim.events.length > 400) sim.events.splice(0, sim.events.length - 400);
-  if (s && text) { s.log.push({ t: sim.t, text }); if (s.log.length > 40) s.log.shift(); }
-}
-export function say(sim, s, text, kind = 'say') {
-  sim.bubbles.push({ id: sim.nextId++, sid: s.id, t: sim.t, text, kind });
-  if (sim.bubbles.length > 30) sim.bubbles.shift();
-}
+// A line for the log and a speech bubble: both are messages on the event bus (bus.js).
+export function event(sim, s, type, text) { emit(sim, { type, sid: s ? s.id : null, text }); }
+export function say(sim, s, text, kind = 'say') { emit(sim, { type: 'say', sid: s.id, text, kind }); }
 export const site = (sim, id) => sim.sites.find((x) => x.id === id);
 export const built = (sim, type) => sim.sites.some((x) => x.type === type && x.done);
 export function goalDone(sim, g) {
@@ -961,8 +978,9 @@ function bedOut(sim, s) {
 
 function maybeInjure(sim, s, st, dt) {
   const p = TUNE.injuryPerHour * dt / HOUR * (1 + 3 * (1 - Math.min(1, eff(s.m.energy))) + (isDark(sim) ? 2 : 0) + (s.attrs.DEX < 12 ? 0.3 : 0));
-  if (sim.R.life.next() < p) {
-    const dmg = 8 + sim.R.life.next() * 20;
+  const R = rnd(sim, 'life/' + s.id);
+  if (R.next() < p) {
+    const dmg = 8 + R.next() * 20;
     s.m.health = Math.max(0, s.m.health - dmg); s.stats.injuries++;
     event(sim, s, 'injury', s.name + ' was hurt while working (' + st.act + ', -' + dmg.toFixed(0) + ' health).');
     say(sim, s, s.m.energy < 30 ? 'Argh! My hands are shaking, I should have stopped.' : 'Ouch! That one hurt.', 'refuse');
@@ -1209,7 +1227,7 @@ export const FX = {
   // the tree comes down, its top away from camp (seeded jitter of up to 0.6 rad)
   fell(sim, s, st) {
     const tr = sim.isl.trees[st.tree], fire = sim.lay.fire;
-    const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (sim.R.work.next() - 0.5) * 1.2;
+    const dir = Math.atan2(tr.z - fire.z, tr.x - fire.x) + (keyed(sim, 'fell/' + tr.id) - 0.5) * 1.2;
     sim.world.felled[tr.id] = sim.t;
     // the limbs already cut off it are not on it any more
     const off = sim.world.limbs[tr.id] ? treeLimbs(sim.isl, tr).slice(0, sim.world.limbs[tr.id].n).flatMap((L) => L.pieces) : [];
@@ -1311,7 +1329,7 @@ export const FX = {
     if (s.carry && s.carry.item === 'berries') s.carry.n += k; else if (k) s.carry = { item: 'berries', n: k, food: true };
   },
   fishEach(sim, s, st, T, dt, rate) {
-    if (sim.R.food.next() < TUNE.fishPerHour * (st.deep ? TUNE.pierFish : 1) * dt / HOUR * rate) st.caught = (st.caught || 0) + 1;
+    if (rnd(sim, 'fish/' + s.id).next() < TUNE.fishPerHour * (st.deep ? TUNE.pierFish : 1) * dt / HOUR * rate) st.caught = (st.caught || 0) + 1;
   },
   fishDone(sim, s, st) {
     if (st.caught) { s.carry = { item: 'fish', n: st.caught, food: true }; event(sim, s, 'fish', s.name + ' caught ' + st.caught + ' fish.'); }
@@ -1610,7 +1628,7 @@ function worldHourly(sim) {
   const keep = Math.pow(1 - TUNE.wearRegrowDay, 1 / 24), wear = sim.world.wear;
   for (const k in wear) { const v = Math.round(wear[k] * keep * 1e4) / 1e4; if (v < 0.02) delete wear[k]; else wear[k] = v; }
   // traps catch
-  for (const tr of sim.traps) if (!tr.catch && sim.R.food.next() < TUNE.trapCatchPerDay / 24 * trapRichness(sim, tr)) tr.catch = 1;
+  for (const tr of sim.traps) if (!tr.catch && rnd(sim, 'trap/' + tr.id).next() < TUNE.trapCatchPerDay / 24 * trapRichness(sim, tr)) tr.catch = 1;
 }
 function trapRichness(sim, tr) {
   const d = Math.hypot(tr.x - sim.isl.camp.x, tr.z - sim.isl.camp.z);
@@ -1725,7 +1743,7 @@ function arrivals(sim) {
   const k0 = sim.settlers.length;
   NEWCOMERS.forEach((f, i) => sim.settlers.push(newSettler(sim, f, i, false)));
   const S = sim.settlers;
-  for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(sim.R.social.next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(sim.R.social.next() * 21); }
+  for (let i = k0; i < S.length; i++) for (const o of S) if (o !== S[i]) { S[i].rel[o.id] = 40 + Math.floor(rnd(sim, 'settlers').next() * 21); if (!(S[i].id in o.rel)) o.rel[S[i].id] = 40 + Math.floor(rnd(sim, 'settlers').next() * 21); }
   launchBoat(sim, 'call', S.slice(k0).map((x) => x.id), { crate: true, rations: ARRIVAL_RATIONS, tools: CRATE_TOOLS.slice() });
   event(sim, null, 'boat', 'A rowboat is coming in from the mainland with ' + NEWCOMERS.map((f) => f.name).join(', ') + '.');
 }
@@ -1847,10 +1865,28 @@ export function step(sim) {
 }
 export function runFor(sim, secs) { const n = Math.round(secs / TICK); for (let i = 0; i < n; i++) step(sim); }
 
-export function applyInput(sim, input) {
-  const rec = { ...input, tick: sim.tick };
-  sim.inputs.push(rec);
-  return applyPlayerInput(sim, rec);
+// A nudge: one of the CD's controls (the goals board's order, a goal added or taken off, a settler's plan
+// reordered, Do now, Later, the call to the mainland), or later a storyteller's. It enters the game as a
+// message on the event bus (bus.js), which records it with the tick it came on (sim.nudges, kept in the
+// save), puts it in the chronicle and carries it out (brain.js applyPlayerInput); the answer is the
+// nudge's (true, false or 'refused'). A run with no nudges is the design's ant farm mode.
+export function nudge(sim, input, by = 'player') {
+  const rec = { ...input, tick: sim.tick, by };
+  return emit(sim, { type: 'nudge', sid: rec.sid ?? null, text: nudgeText(sim, rec), rec });
+}
+listen('nudge', (sim, msg) => { sim.nudges.push(msg.rec); return applyPlayerInput(sim, msg.rec); });
+function nudgeText(sim, rec) {
+  const s = rec.sid != null ? sim.settlers[rec.sid] : null, g = (id) => (GOALS[id] ? GOALS[id].label.toLowerCase() : id), who = rec.by === 'player' ? 'You' : 'The storyteller';
+  switch (rec.type) {
+    case 'goalMove': return who + ' moved ' + g(rec.id) + ' to place ' + (rec.to + 1) + ' on the goals board.';
+    case 'goalAdd': return who + ' put ' + g(rec.id) + ' on the goals board.';
+    case 'goalRemove': return who + ' took ' + g(rec.id) + ' off the goals board.';
+    case 'call': return who + ' called the mainland.';
+    case 'reorder': return s && who + ' moved a job up ' + s.name + "'s plan.";
+    case 'doNow': return s && who + ' asked ' + s.name + ' to do a job now.';
+    case 'later': return s && who + ' asked ' + s.name + ' to put off ' + (rec.need || 'a need') + ' for ' + (rec.hours || 1) + ' h.';
+  }
+  return who + ' nudged the colony (' + rec.type + ').';
 }
 export function assignTask(sim, s, kind, opts = {}) {
   const T = makeTask(sim, s, kind, opts);
@@ -1860,12 +1896,13 @@ export function assignTask(sim, s, kind, opts = {}) {
   return T;
 }
 
-// Re-run a game from its seed, applying each recorded input on the tick it arrived.
-export function replay(seed, inputs, toTick) {
-  const sim = createSim(seed);
+// Re-run a game from its seed, sending each recorded nudge again on the tick it came (a save holds both:
+// replay(snap.seed, snap.nudges, snap.tick, { islandV: snap.islandV })).
+export function replay(seed, nudges, toTick, opts = {}) {
+  const sim = createSim(seed, { islandV: opts.islandV, ashore: opts.ashore });   // ashore: a test's game that began on the sand
   let k = 0;
-  while (sim.tick < toTick || (k < inputs.length && inputs[k].tick <= sim.tick)) {
-    while (k < inputs.length && inputs[k].tick === sim.tick) { const rec = inputs[k++]; sim.inputs.push(rec); applyPlayerInput(sim, rec); }
+  while (sim.tick < toTick || (k < nudges.length && nudges[k].tick <= sim.tick)) {
+    while (k < nudges.length && nudges[k].tick === sim.tick) { const { tick, by, ...input } = nudges[k++]; nudge(sim, input, by || 'player'); }
     if (sim.tick >= toTick) break;
     step(sim);
   }
@@ -1886,7 +1923,11 @@ export function validateSnap(o) {
   const bad = (why) => { throw new Error('bad save: ' + why); };
   if (!o || typeof o !== 'object') bad('not an object');
   if (!Number.isInteger(o.seed) || !Number.isFinite(o.t) || !Number.isInteger(o.tick)) bad('clock');
-  for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'inputs', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
+  for (const k of ['settlers', 'food', 'sites', 'piles', 'traps', 'goals', 'events', 'bubbles']) if (!Array.isArray(o[k])) bad(k);
+  // the nudges (a save from before E1 calls them inputs) and the chronicle (none before E1)
+  const nudges = o.nudges ?? o.inputs;
+  if (!Array.isArray(nudges) || nudges.some((r) => !r || typeof r.type !== 'string' || !Number.isInteger(r.tick))) bad('nudges');
+  if (o.chronicle != null && !(Array.isArray(o.chronicle) && o.chronicle.every((e) => e && Number.isFinite(e.t) && typeof e.type === 'string' && typeof e.text === 'string'))) bad('chronicle');
   if (o.v !== SAVE_V) bad('version ' + o.v);
   if (o.islandV != null && ![1, 2, 3].includes(o.islandV)) bad('island version ' + o.islandV);
   if (o.boat != null) {
@@ -1929,15 +1970,18 @@ export function validateSnap(o) {
   for (const k of ['known', 'foundBy']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) bad(k);
   for (const id in o.world.fallen) { const f = o.world.fallen[id]; if (!f || !Number.isFinite(f.dir) || !Array.isArray(f.taken)) bad('fallen tree'); }
   for (const id in o.world.limbs || {}) { const L = o.world.limbs[id]; if (!L || !Number.isInteger(L.n) || !Array.isArray(L.down) || L.down.some((d) => !d || !Number.isInteger(d.j) || !Array.isArray(d.bucked) || !Array.isArray(d.taken))) bad('limbs'); }
-  if (!o.R) bad('random streams');
-  for (const k of ['life', 'work', 'learn', 'food', 'social']) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
+  if (!o.R || typeof o.R !== 'object' || Array.isArray(o.R)) bad('random streams');
+  for (const k in o.R) if (!Array.isArray(o.R[k]) || o.R[k].length !== 4 || o.R[k].some((v) => !Number.isFinite(v))) bad('random stream ' + k);
 }
 export function restore(snap) {
   validateSnap(snap);
   const sim = createSim(snap.seed, { islandV: snap.islandV ?? 1 });   // a save from before the ledges: version 1
-  for (const k in snap) if (k !== 'R') sim[k] = snap[k];
+  for (const k in snap) if (k !== 'R' && k !== 'inputs') sim[k] = snap[k];
   sim.islandV = sim.isl.version;
-  for (const k in snap.R) sim.R[k].load(snap.R[k]);
+  for (const k in snap.R) if (!OLD_STREAMS.includes(k)) rnd(sim, k).load(snap.R[k]);
+  // a save from before E1: its inputs are the nudges; no chronicle yet
+  if (!('nudges' in snap)) sim.nudges = (snap.inputs || []).map((r) => ({ by: 'player', ...r }));
+  sim.chronicle ??= [];
   const defs = [...FOUNDERS, ...NEWCOMERS];
   for (const s of sim.settlers) s.look = defs[s.id] ? defs[s.id].look : s.look;
   sim.world.wear ??= {};   // a save from before trodden ground: none yet

@@ -89,6 +89,15 @@ immortal founders who collapse and are rescued; four newcomers after phase 1; on
 from 100% to 50%; phases rather than an end; fixed founders and seeded newcomers. **Phase 1 must still
 finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
 
+## Progress
+
+- **E1, foundations: done 2026-12-10.** Streams per system and actor from the master seed (`sim.js rnd`;
+  `keyed` for a one-off fact about a thing), the event bus (`src/bus.js`: the log, the bubbles, the
+  chronicle, `listen` for later readers), the CD's controls as nudges (`sim.js nudge`, `sim.nudges` in the
+  save, `replay`). Measured: no shift in phase 1 (seeds 31-60, held out: 29/30 and a median of 15.8 days on
+  both builds) or in the soaks beyond chaos (seeds 1-12 against 83186d5). `.claude/colony-sim.md`
+  § Foundations. Next: E2.
+
 ## Consequences
 
 - W3b-3 (the shore cabins built) waits for E3; W3b-2's scrum, guidebook and votes carry into E3 as the

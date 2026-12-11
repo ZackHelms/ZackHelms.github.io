@@ -149,6 +149,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   Sim's own and changed no plugin: they are the colony's decisions (who meets, what a complaint is worth,
   where a task goes on the board), not a building block. Its `src/scrum.js` reads the night's cost from
   the comfort glue and nothing from a kit.
+  The foundations of the course correction (E1 of ADR 0002, 2026-12-10: random streams per system and
+  actor, the event bus and its chronicle, nudges) are the simulation's own and changed no plugin
+  (`src/bus.js`, `sim.js rnd` and `nudge`).
 
 ## Future considerations
 

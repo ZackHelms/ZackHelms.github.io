@@ -2,7 +2,7 @@
 // Colony Sim — headless runs for tuning (CD: phase 1 always succeeds; the number of days varies).
 //   node games/colony-sim/tools/run.mjs [--seeds 30] [--from 1] [--days 30] [--bad] [--quiet]
 // One line per seed, then the aggregate. Exit 1 if any seed fails to finish phase 1 in time.
-import { createSim, step, applyInput, mealUnits, foodTarget, TICK, DAY, hourOf, dayOf } from '../src/sim.js';
+import { createSim, step, nudge, mealUnits, foodTarget, TICK, DAY, hourOf, dayOf } from '../src/sim.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? +process.argv[i + 1] : true); };
 const N = arg('seeds', 30), FROM = arg('from', 1), DAYS = arg('days', 30), BAD = !!arg('bad', false), QUIET = !!arg('quiet', false);
@@ -10,12 +10,12 @@ const N = arg('seeds', 30), FROM = arg('from', 1), DAYS = arg('days', 30), BAD =
 // A player who micromanages badly: every evening for three nights, orders everyone to keep working.
 function badPlayer(sim) {
   const d = dayOf(sim), h = hourOf(sim);
-  if (d === 1 && Math.abs(h - 9) < 1e-6) applyInput(sim, { type: 'goalMove', id: 'toolbench', to: 99 });
+  if (d === 1 && Math.abs(h - 9) < 1e-6) nudge(sim, { type: 'goalMove', id: 'toolbench', to: 99 });
   if (d >= 2 && d <= 4 && Math.abs(h - 22.5) < 1e-6) {
     for (const s of sim.settlers) {
       const i = s.plan.findIndex((it) => !it.steps && it.kind !== 'sleep');
-      if (i >= 0) applyInput(sim, { type: 'doNow', sid: s.id, idx: i });
-      applyInput(sim, { type: 'later', sid: s.id, need: 'sleep', hours: 3 });
+      if (i >= 0) nudge(sim, { type: 'doNow', sid: s.id, idx: i });
+      nudge(sim, { type: 'later', sid: s.id, need: 'sleep', hours: 3 });
     }
   }
 }

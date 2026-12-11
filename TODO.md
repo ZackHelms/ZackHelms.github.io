@@ -13,17 +13,18 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Step E1 of the course correction: foundations** (`/colony-testbed`). The CD pivoted Colony Sim on
-  2026-12-10 toward their design document (`.claude/colony-sim-2-design.md`, verbatim): utility AI, a colony
-  brain (leader statistics -> projects -> architect plans -> a job board), beliefs with confidence, nudges.
-  "No need to make a separate colony-sim-2." The decision, the CD's verbatim answers and the step order:
-  ADR `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; the roadmap: § Colony Sim,
-  "Course correction" (E1-E6). E1: one random stream per system drawn from the master seed (world,
-  settlers, decisions, weather, ...), so a change in one stops reshuffling the rest; one event bus every
-  notable thing goes through (log, bubbles, a chronicle); the CD's controls (board order, plan order, "Do
-  now") entering through it as nudges, recorded in the save so a run replays. No behaviour change intended
-  beyond the reshuffle the new streams make: soak seeds 1-6 against abdbe29 and say what moved. Ask only if
-  a call is unclear. W3b-3 (the shore cabins built) now waits for E3.
+- [colony-sim] **Step E2 of the course correction: utility AI for personal needs** (`/colony-testbed`). The CD
+  pivoted Colony Sim on 2026-12-10 toward their design document (`.claude/colony-sim-2-design.md`, verbatim;
+  ADR `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; roadmap § Colony Sim, "Course
+  correction", E1-E6). E1 (foundations) shipped 2026-12-10. E2: actions advertise what they give; a decision
+  scores them per the design's § 6.2 (urgency curves per need, expected gain, confidence, traits, schedule,
+  travel, risk, seeded noise from each settler's own `decide/<sid>` stream, a weighted pick among the top
+  few), when an action ends or a need goes critical; the settler panel shows the top five and their scores.
+  Replaces `brain.js needOf` and the interrupt thresholds (lessons' numbers feed the scores until E4). Phase
+  1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E1 build and say what moved.
+  Large: may take more than one run (for example, the scorer and the inspector first with the old rules
+  still deciding is NOT done, per ADR 0002; split by need instead). Ask if a call is unclear (urgency curve
+  shapes, which needs are "critical" when). W3b-3 (the shore cabins built) waits for E3.
 
 ## Needs Zack
 
@@ -827,9 +828,12 @@ and every call made for them: `.claude/colony-sim.md`.
   colony-sim-2." The design: `.claude/colony-sim-2-design.md`. Steps, one `/colony-testbed` run or more
   each, the game playable and phase 1 finishing on 30 of 30 islands after every one; each replaces the old
   rules it covers rather than running beside them:
-  - E1. **Foundations**: a random stream per system from the master seed; one event bus (log, bubbles, a
-    chronicle); the CD's controls as nudges through it, recorded and replayable (see Now).
-  - E2. **Utility AI for personal needs**: actions advertise; scored per the design's section 6.2 (urgency
+  - [x] E1. **Foundations** (*done 2026-12-10*): a random stream per system and actor from the master seed
+    (`sim.js rnd`, keyed draws for one-off facts), one event bus (`src/bus.js`: the log, the bubbles and a
+    chronicle the page lists under 📜), and the CD's controls as nudges through it (`sim.js nudge`, kept in
+    the save as `sim.nudges`; `replay` plays a save again from its seed and nudges). `.claude/colony-sim.md`
+    § Foundations.
+  - E2. **Utility AI for personal needs**: actions advertise; scored per the design's section 6.2 (see Now; urgency
     curves, expected gain, confidence, traits, schedule, travel, risk, seeded noise, a weighted pick of the
     top few) when an action ends or a need goes critical; the inspector shows the top five. Replaces
     `needOf` and the interrupt thresholds; lessons' numbers feed the scores until E4.
