@@ -525,7 +525,7 @@ listed under § Calls made while building.
 | `tools/vendor-synth.mjs` | copies zmh-synth's `lib/ambient.mjs` into `src/synth-ambient.js` |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 600 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports; an `export const a = 1, b = 2;` becomes one assignment per name, each declared (`splitExports`; zmh-anim's moves writes them so) |
-| `tools/test-sim.mjs` | 80 headless checks (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait) |
+| `tools/test-sim.mjs` | 433 headless checks by section (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait, and one section per feature since, the last `shorecabins`); name sections as arguments to run only those |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
@@ -3018,7 +3018,7 @@ are smaller" (`projectLine`); a goal the CD drags is pinned (`colony.pins`) and 
 one site at a time (`ensureSites`), proposed by the review on the shore's sleep lost; the scrum still hears the
 complaints and asks the architect to design them (§ The morning scrum, which no longer places or ranks them:
 its votes only show on the board's text, "2 complaints at the scrum · designed by Ines, windows and a ridge
-vent"). Nobody sleeps in them yet (W3c).
+vent"). Slept in since W3c (§ Sleeping in the shore cabins).
 
 **Two fixes the soaks asked for.**
 - The measures above, kept in the save.
@@ -3069,7 +3069,7 @@ old `*Offered` flags), count as proposed, so none is proposed again; the statist
 | Places | the camp 30 m from its fire, a patch 30 m, the pond its edge + 30 m |
 | The review | the scrum, else 11:00, after phase 1 only |
 
-**Known limits** (until E3b or W3c): nobody sleeps in the shore cabins; walkers pass through them, and a path
+**Known limits** (until E3b or W3c; W3c answered the first two: § Sleeping in the shore cabins): nobody sleeps in the shore cabins; walkers pass through them, and a path
 may be laid across one; the scrum's votes no longer move the board (the shore's sleep lost does); sites still
 open two at a time, so a passed build waits (E3b opens them all); one completed day is scaled to a week, so the first week's
 scores are noisy; planks are slow enough that a cabin's beds wait weeks.
@@ -3173,7 +3173,79 @@ the day before it moves). `nextWork` stays as a helper the suites call: the best
 **Known limits** (for a harden pass, or W3c): planks are still slow, and nothing on the board says that a
 large log is what the planks wait for; idle hours go to chopping and foraging, so the small-log stack grows to
 600-800 of each length by day 70 (as on E3a) and food runs over its target (73-165 meals); sleep can outscore a
-meal for a hungry settler at bedtime; nobody sleeps in the shore cabins (W3c, next).
+meal for a hungry settler at bedtime. (The shore cabins are slept in since W3c, below.)
+
+### Sleeping in the shore cabins (2026-12-11; item 9a, step W3c)
+The shore cabins (built since E3a) are slept in. **The CD's four answers (2026-12-11)**, each the recommended
+option: (1) **who moves in: most sleep lost**: each bed becomes its sleeper's own, given to whoever lost the most
+rest under the lean-tos over the last week, re-sorted when a second cabin is finished; (2) **windows: the
+sleepers' comfort**: at bedtime, and whenever a sleeper wakes past their tolerance, the one awake sets the
+windows to whatever the comfort model says sleeps better for those in the cabin (open on hot nights, shut on
+cold ones, shut on the windward side when rain blows in); (3) **every shore cabin is the ventcabin**, windows
+and a ridge vent from the start; (4) **a new move in zmh-anim, plugin first**: a short "prop the shutter" move.
+- **Upstream first** (zmhstudio 765628a, moves v15, and dc03cd4; vendored unchanged): zmh-anim's
+  `shutter-open` and `shutter-shut` (12 s: turn to the window, up onto the bed under it, kneel against the
+  wall, only the arm through the window, the palm on the shutter as it swings, back down; `SHUTTER`,
+  `windowOf(W)` for `{ h, side, out, sill }`, fitting settlers 0.96-1.06 tall in the ventcabin, measured on 80
+  cabins); zmh-materials' `shutterParts`/`shutterMesh` (one shutter about its hinge) and `structureOptions(kind)`
+  (the bundle cannot import the kit's `STRUCTURES`, a name the game has too).
+- **The cabins** (`structures.js`): `VENT = postCabinPlan(structureOptions('ventcabin'))`; the cabin builder takes
+  a plan (the pond's `CABIN` or `VENT`), its jambs, vent posts and ridge logs as logs, and each shutter a part
+  `{ shutter: window index }` after the thatch, costed as what it is made of (`VENT_SHUTTER`: 4 planks and 3
+  small logs). `VENT_WIN_BED`: the bed under each window. The pond cabins are unchanged.
+- **Windows in the world** (`sim.js ventWindows`, `lay.shoreCabins[k].windows`, derived): where a settler stands
+  in the aisle beside each window, facing the back of the cabin as for bed-in, the window's side for the move,
+  the bed under it, the move's `W` in metres (bed top, wall and sill over the aisle floor; scaled by the
+  settler's height when played) and the hinge. `sim.windows[k]` (saved) is each window open (1) or shut (0); a
+  new cabin's are open, as the plan's shutters are propped.
+- **Beds** (`sim.js assignShoreBeds`, `shoreBedOf`): shore beds are numbered from `SHORE_BED0` (100) so a pond bed
+  keeps its number in every save. When a shore cabin is finished, every shore cabin's beds are given again, most
+  sleep lost first (`colony.js sleepLostBy`: each night's loss under the lean-tos recorded by sleeper in the
+  day's `by`, the last 7 days and today), only to settlers the bed is made for (`BED.fit`); a chronicle line
+  names them. `sim.shoreBeds` (saved): bed number to settler id. `freeBed` stays the pond cabins' first come.
+- **The sleep** (`brain.js sleepSpot`, `makeTask` 'sleep'): at the shore camp an owner sleeps in their own bed
+  (slot `shorecabin`): go to the bed's stand, a `windows` step, bed-in, sleep (with `each: 'sleepEach'`),
+  bed-out. The `windows` step (`sim.js windowSteps`) asks `comfort.js bestWindows` for the cabin's sleepers (those
+  in its beds and the one getting in) and splices in, for each window to change, nearest first, a walk to its
+  stand and `shutter-open`/`-shut` whose end sets it (`FX.setWindow`), then a walk back. A window whose move is
+  not made for the settler is set by hand (a half-minute work step; never seen on the island).
+- **Asleep** (`FX.sleepEach`, once a weather step): a sleeper past their tolerance (or rained on) whose cabin
+  would sleep better by `TUNE.windowGain` (0.5 degrees summed) gets up (bed-out, as anything that takes them out
+  of bed), sees to the windows and gets back in, the same night slept on; at most once in `TUNE.windowGap` (2 h)
+  of their night, and not while someone else is at that cabin's windows. A chronicle line says so.
+- **Comfort** (`comfort.js`): a shore bed is judged as the ventcabin's room with only its open windows open
+  (`feltShore`, cached by sleepers and mask; the eaves and ridge vent always open); rain comes in through an open
+  window onto the bed under it (`windowRain`: zmh-weather's `rainInside` through the gap under the propped
+  shutter, facing the window's way out on the island). `bestWindows` tries the 16 masks for the summed degrees
+  past each sleeper's tolerance plus the rain as degrees; the windows as they are win a tie. A night in a shore
+  bed records no lean-to loss; its complaints are `at: 'shore'` ("in the cabins at the shore").
+- **Walls and paths**: shore cabins are walked into by the door and round the corners like the pond's
+  (`cabinsBuilt` lists both, with `shore` and each cabin's first bed number); a path is never laid within any
+  cabin's place, built or not (`paths.js`: the places are the island's, so one could otherwise go up on a path).
+- **Drawn** (`render.js`): each shutter at its window's state (`shutterMesh` at 12 steps of its swing; the site
+  frame is a mirror of the world's, so a shutter on the site's side sg uses the mesh made for side -sg), and one
+  being swung at the angle the move's item gives (`swungShutters`, per frame); the rig holds a window move's root
+  at the aisle, as the bed's (`rig.js passRig`).
+- **Measured** (a year of nights, seed 1, all four beds slept in): every window open on 995 of 1,095 hours (a hot
+  island); rain blows in on the windward side only, and the best shuts those windows on 100 of 106 rained-on hours;
+  shutting is never cooler for the heat nor colder for the cold. Seed 1 played: the first shore cabin on day 41,
+  its beds to the four who lost the most, 11 shutters moved by day 70, twice by a sleeper up in the night.
+- **Tests**: `test-sim.mjs` section `shorecabins` (13 rows: the ventcabin and its costed shutters; every window on
+  80 cabins worked from the aisle with the move made for it, doctored windows caught; beds by sleep lost, refused
+  to a non-sleeper and to one no bed fits, given again on the second cabin; each night's loss recorded by sleeper;
+  an owner's sleep steps; a year of nights; rain on the bed under an open window only; bedtime in the rain played
+  through, the shutter drawn swinging and the root held; nothing to do when already best; up in the night once in
+  2 h; saves and refusals and an old save; no path within a cabin's place). Ten negative breaks, each caught.
+  The explore section's scouts row checked only the first scout's walks home; a walk home to tell the leader
+  read as a clash once W3c's timing put one 126 m from a far leg, so it now skips both (as `scoutPlan` does).
+- **Assumed, not decided**: shore cabins walked like the pond's and paths kept off every cabin's place (both
+  stated to the CD); `windowGain` 0.5 and `windowGap` 2 h; the rain's opening top at the propped shutter's lower
+  edge and the bed's width behind it; the scrum's "windows and a ridge vent" in the design line still follows the
+  hot-night votes, though every shore cabin now has them.
+
+**Known limits** (for W3d or a harden pass): the lean-tos still stand and are slept in by anyone without a shore
+bed; beds are given only when a cabin is finished, so a settler who starts sleeping at the shore later waits for
+the next cabin; nobody sees to the windows while the cabin is empty.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 **Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:

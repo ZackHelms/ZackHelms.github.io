@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */

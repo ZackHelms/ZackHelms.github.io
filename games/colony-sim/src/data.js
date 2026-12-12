@@ -28,6 +28,10 @@ export const TUNE = {
   // hour (at most wetDegMax); a night rained on wetNightH hours or more is complained of; a sleeper lies matH
   // over the ground. Assumed, not decided: every number
   wetDegPerMm: 2, wetDegMax: 6, wetNightH: 0.5, matH: 0.25,
+  // the shore cabins' windows (item 9a, W3c): set otherwise only if that sleeps at least windowGain degrees better,
+  // summed over the sleepers; a sleeper gets up to see to them at most once in windowGap hours of a night.
+  // Assumed, not decided
+  windowGain: 0.5, windowGap: 2,
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,

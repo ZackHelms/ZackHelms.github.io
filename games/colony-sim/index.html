@@ -90,7 +90,7 @@ ul.chron li { margin: 2px 0; }
 ul.chron li.nudge { font-style: italic; }</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-12 03:51 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-12 05:28 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -127,7 +127,7 @@ ul.chron li.nudge { font-style: italic; }</style>
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, placeAt, sideOf, noteLeg, noteNight, noteTask, noteShort, weekly, checkColony, oldColony, stepsSave, rankBoard, review, propose, colonyTick, projectLine, newColony, PROJECT_OF, isProject, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, metOf, jobOption, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, fitOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, goalHours, jobBoard, openJobs, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, buildable, JOB_ATTR, JOB_ROLES, seen, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SHORE_CABINS, cabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, structureOptions, shutterParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, shutterMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, VENT_OPTS, VENT, SHORE_BED0, VENT_WIN_BED, VENT_SHUTTER, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, windowRain, feltShore, bestWindows, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, windowsOf, shoreBed, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, placeAt, sideOf, noteLeg, noteNight, sleepLostBy, noteTask, noteShort, weekly, checkColony, oldColony, stepsSave, rankBoard, review, propose, colonyTick, projectLine, newColony, PROJECT_OF, isProject, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, metOf, jobOption, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, fitOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, goalHours, jobBoard, openJobs, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, buildable, JOB_ATTR, JOB_ROLES, seen, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, assignShoreBeds, shoreBedOf, windowSteps, setWindow, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SHORE_CABINS, cabinsBuilt, pondCabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, windowOf, shutterGrip, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, SHUTTER, shutterHinge, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -1306,11 +1306,11 @@ SMALL_ROCK = 0.3;
 
 }
 const MAT_KIT = (() => {
-let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, tubValve, roseHoles, tubMesh, cupMesh, litres, waterLevel, stillMesh, stillFaults, VESSELS, BUCKET_MAKING, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, partKey, partMesh, showerInfo, postCabinPlan, structureMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, SHOWER_FIT, CABIN_VENT, CABIN_FIT, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
+let hash32, rng, streams, fbm2, cells2, hash01, noise3, fbm3, materialMaps, meanColor, materialSet, MATERIALS, MATERIAL_NAMES, MATERIALS_VERSION, frame, bounds, smoothNormals, placeMesh, mergeMeshes, MeshBuilder, ropeMesh, closestPoints, lashPath, lashMesh, coilMesh, ROPE, logMesh, plankMesh, stumpMesh, SIZES, bucketMesh, caskMesh, potMesh, tubValve, roseHoles, tubMesh, cupMesh, litres, waterLevel, stillMesh, stillFaults, VESSELS, BUCKET_MAKING, STILL_FIT, rockMesh, ROCK_KINDS, ROCK_STONES, hewnMesh, HEWN, roofMesh, THATCH, structureOptions, partKey, partMesh, showerInfo, postCabinPlan, shutterParts, shutterMesh, structureMesh, structureParts, STRUCTURES, STRUCTURE_NAMES, SHOWER_FIT, CABIN_VENT, CABIN_FIT, groundMaps, groundTextures, groundAniso, bindGround, GROUND_LAYERS, GROUND_GLSL, MAT_LIGHT_DEFAULT, MAT_VS, matFS, createMaterialsGL;
 /* ===== mat-rng.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rng.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1350,7 +1350,7 @@ streams = (seed) => (name) => rng(hash32(seed, name));
 /* ===== mat-noise.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/noise.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1436,7 +1436,7 @@ fbm3 = function fbm3(seed, octaves = 4, gain = 0.5) {
 /* ===== mat-textures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/textures.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1843,7 +1843,7 @@ materialSet = function materialSet(opts = {}) {
 /* ===== mat-mesh.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/mesh.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -1991,7 +1991,7 @@ mergeMeshes = function mergeMeshes(meshes) {
 /* ===== mat-rope.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rope.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2214,7 +2214,7 @@ coilMesh = function coilMesh(o = {}) {
 /* ===== mat-lumber.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/lumber.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2374,7 +2374,7 @@ stumpMesh = function stumpMesh(o = {}) {
 /* ===== mat-vessels.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/vessels.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2803,7 +2803,7 @@ stillFaults = function stillFaults(I) {
 /* ===== mat-rocks.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/rocks.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -2960,7 +2960,7 @@ rockMesh = function rockMesh(o = {}) {
 /* ===== mat-hewn.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/hewn.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3044,7 +3044,7 @@ hewnMesh = function hewnMesh(size, seed = 1, rough = 0.12, material = 'basalt') 
 /* ===== mat-roof.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/roof.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3106,7 +3106,7 @@ roofMesh = function roofMesh(o = {}) {
 /* ===== mat-structures.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3148,6 +3148,14 @@ STRUCTURES = Object.freeze({
   shower: { w: 1.0, d: 1.0, deck: 2.25, wallH: 1.75, tubZ: 0.15, what: 'A shower stall: four posts sunk in the ground, a floor of slats, a palisade of poles round three sides and half the front, two beams and a board deck over head with a coopered tub on it, its valve lever and drilled rose under the deck, and a ladder up the back to fill the tub by bucket.' },
 });
 STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
+// A kind's options, as STRUCTURES holds them; throws for a kind there is none of. For a host that cannot import
+// STRUCTURES under its own name (Colony Sim's bundle declares every imported name once, and the game has a
+// STRUCTURES of its own), e.g. postCabinPlan(structureOptions('ventcabin')).
+structureOptions = function structureOptions(kind) {
+  const o = typeof kind === 'string' && Object.hasOwn(STRUCTURES, kind) ? STRUCTURES[kind] : null;
+  if (!o) throw new Error('structures: no kind "' + kind + '" (one of ' + STRUCTURE_NAMES.join(', ') + ')');
+  return o;
+}
 
 const round5 = (x) => Math.round(x * 20) / 20;
 const PI = Math.PI;
@@ -3630,6 +3638,13 @@ function shutter(B, m) {
   }
 }
 
+// One board shutter on its own: its parts, or one mesh of them, for a host that swings each shutter itself
+// (zmh-anim's shutter-open and shutter-shut, whose item says how far open it is). m is a plan's shutter
+// member with `open` set to the angle to draw it at (radians out from the wall); give it hinge [0, 0, 0]
+// for the shutter about its own hinge, to place and turn as one piece.
+shutterParts = function shutterParts(m, seed = 1) { const B = builder(seed); shutter(B, m); return B.done(); }
+shutterMesh = function shutterMesh(m, seed = 1) { return mergeMeshes(shutterParts(m, seed).map((p) => placeMesh(partMesh(p.mesh), p))); }
+
 function postcabin(o, seed) {
   const B = builder(seed), P = postCabinPlan(o), weight = { stone: 0.5, thatch: 3, bed: 0.2 };
   for (const m of P.members) {
@@ -3664,7 +3679,7 @@ structureParts = function structureParts(kind, opts = {}) {
 /* ===== mat-ground.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/ground.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3853,7 +3868,7 @@ void groundShade(vec3 W, vec3 Ng, vec4 splat, out vec3 alb, out vec3 N, out floa
 /* ===== mat-shaders.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/shaders.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -3920,7 +3935,7 @@ void main() {
 /* ===== mat-gl.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/gl.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -4048,9 +4063,9 @@ createMaterialsGL = function createMaterialsGL(gl, opts = {}) {
 }
 
 }
-return { lashPath, showerInfo, postCabinPlan, structureParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING };
+return { lashPath, showerInfo, postCabinPlan, structureParts, structureOptions, shutterParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, shutterMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING };
 })();
-lashPath = MAT_KIT.lashPath; showerInfo = MAT_KIT.showerInfo; postCabinPlan = MAT_KIT.postCabinPlan; structureParts = MAT_KIT.structureParts; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; structureMesh = MAT_KIT.structureMesh; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh; caskMesh = MAT_KIT.caskMesh; potMesh = MAT_KIT.potMesh; cupMesh = MAT_KIT.cupMesh; bucketMesh = MAT_KIT.bucketMesh; stillMesh = MAT_KIT.stillMesh; tubMesh = MAT_KIT.tubMesh; VESSELS = MAT_KIT.VESSELS; BUCKET_MAKING = MAT_KIT.BUCKET_MAKING;
+lashPath = MAT_KIT.lashPath; showerInfo = MAT_KIT.showerInfo; postCabinPlan = MAT_KIT.postCabinPlan; structureParts = MAT_KIT.structureParts; structureOptions = MAT_KIT.structureOptions; shutterParts = MAT_KIT.shutterParts; createMaterialsGL = MAT_KIT.createMaterialsGL; rockMesh = MAT_KIT.rockMesh; logMesh = MAT_KIT.logMesh; plankMesh = MAT_KIT.plankMesh; stumpMesh = MAT_KIT.stumpMesh; partMesh = MAT_KIT.partMesh; partKey = MAT_KIT.partKey; structureMesh = MAT_KIT.structureMesh; shutterMesh = MAT_KIT.shutterMesh; groundMaps = MAT_KIT.groundMaps; groundTextures = MAT_KIT.groundTextures; groundAniso = MAT_KIT.groundAniso; bindGround = MAT_KIT.bindGround; GROUND_GLSL = MAT_KIT.GROUND_GLSL; hewnMesh = MAT_KIT.hewnMesh; lashMesh = MAT_KIT.lashMesh; coilMesh = MAT_KIT.coilMesh; caskMesh = MAT_KIT.caskMesh; potMesh = MAT_KIT.potMesh; cupMesh = MAT_KIT.cupMesh; bucketMesh = MAT_KIT.bucketMesh; stillMesh = MAT_KIT.stillMesh; tubMesh = MAT_KIT.tubMesh; VESSELS = MAT_KIT.VESSELS; BUCKET_MAKING = MAT_KIT.BUCKET_MAKING;
 /* ===== structures.js ===== */
 {
 // structures.js — the camp's buildings as the logs and stones they are made of (CD, 2026-12-05: "we
@@ -4302,23 +4317,42 @@ const classOfR = (R) => (R >= 0.08 ? 'M' : R >= 0.04 ? 'S' : 'K');
 // A bed's cost, from zmh-materials' bed itself: each board slat a plank of its own (a slat is longer than
 // half a plank and wider than half of one, so one comes from each), each log of it the log of its class and
 // the whole foot over it; its woven mat is palm fronds and not counted, as the thatch is not.
-CABIN_BED = (() => {
+const costOfParts = (parts, what) => {
   const c = {};
-  for (const p of structureParts('bed', { seed: 1 })) {
+  for (const p of parts) {
     const m = p.mesh;
-    if (m.type === 'plank') { if (m.material) continue; if (m.length > PLANK.length || m.width > PLANK.width) throw new Error('a bed slat wider or longer than a plank'); c.plank = (c.plank || 0) + 1; continue; }
-    if (m.type !== 'log') throw new Error('a bed part of ' + m.type);
+    if (m.type === 'plank') { if (m.material) continue; if (m.length > PLANK.length || m.width > PLANK.width) throw new Error('a ' + what + ' board wider or longer than a plank'); c.plank = (c.plank || 0) + 1; continue; }
+    if (m.type !== 'log') throw new Error('a ' + what + ' part of ' + m.type);
     const k = classOfR(m.radius) + Math.max(1, Math.min(MAX_FT, Math.ceil(m.length / FT - 1e-6)));
     c[k] = (c[k] || 0) + 1;
   }
   return Object.freeze(c);
-})();
-function pondcabin() {
+};
+CABIN_BED = costOfParts(structureParts('bed', { seed: 1 }), 'bed');
+// The cabins at the shore (item 9a, W3c; the CD's answers, 2026-12-11: "Every shore cabin is the ventcabin"):
+// zmh-materials' ventcabin, the same cabin with a window over each bed (its jambs: logs of the course's class),
+// a ridge vent (its posts and ridge pole: logs) and a board shutter outside each window. A shutter is drawn by
+// render.js at the angle it is at (zmh-materials' shutterMesh about its hinge: open, shut, or swinging under a
+// settler's hand, zmh-anim's shutter-open) and costs what it is made of, as a bed does (VENT_SHUTTER: its boards
+// a plank each, its battens and prop logs of their class). VENT.windows: where each window is, its side and sill.
+VENT_OPTS = Object.freeze({ ...structureOptions('ventcabin') });
+VENT = postCabinPlan(VENT_OPTS);
+// the shore cabins' beds are numbered from here (sim.js cabinBed), past every bed by the pond, so a pond bed keeps its
+// number in every save
+SHORE_BED0 = 100;
+// which bed is under each of its windows (VENT.windows' order: an index in VENT.beds), a bed's window reaching
+// at least 0.3 m past each end of it
+VENT_WIN_BED = VENT.windows.map((wn) => VENT.beds.findIndex((b) => Math.sign(b.x) === Math.sign(wn.x) && Math.abs(b.z - wn.z) < b.d / 2 - 0.3));
+if (VENT_WIN_BED.some((j) => j < 0) || new Set(VENT_WIN_BED).size !== VENT.windows.length) throw new Error('a ventcabin window with no bed of its own under it');
+VENT_SHUTTER = costOfParts(shutterParts({ ...VENT.members.find((m) => m.role === 'shutter') }), 'shutter');
+function pondcabin(plan = CABIN) {
   const B = builder(), ft = (L, down) => Math.max(1, Math.min(MAX_FT, down ? Math.floor(L / FT + 1e-6) : Math.ceil(L / FT - 1e-6)));
-  for (const m of CABIN.members) {
+  for (const m of plan.members) {
     if (m.role === 'stone') { B.stone('sM', m.at[0], 0, m.at[2]); continue; }
     if (m.role === 'thatch') { B.roof(m.spec, m.at[0], m.at[1], m.at[2], m.yaw === -Math.PI / 2 ? 0 : Math.PI); continue; }
     if (m.role === 'bed') { B.parts.push({ bed: true, x: m.at[0], y: 0, z: m.at[2], yaw: 0, cost: { ...CABIN_BED } }); continue; }
+    // a window's shutter, in the order the cabin is built (after the thatch): which window, and where it hangs
+    if (m.role === 'shutter') { B.parts.push({ shutter: plan.windows.findIndex((w) => w.side === m.side && Math.abs(w.z - m.hinge[2]) < 1e-9), x: m.hinge[0], y: m.hinge[1], z: m.hinge[2], yaw: 0, cost: { ...VENT_SHUTTER } }); continue; }
     const c = classOfR(m.r), down = m.role === 'gable', k = c + ft(m.len, down), L = logLen(k);
     if (m.role === 'post') { B.post(k, m.a[0], 0, m.a[2], L - m.len); continue; }
     // a king post goes down into the log it stands on (the lintel, the top course) no further than through
@@ -4340,8 +4374,8 @@ STRUCTURES = {
   showers: showers(),
   // the camp by the pond's cabin (phase 3, item 8c-i)
   pondcabin: pondcabin(),
-  // the cabins at the shore (item 9a, W3b-3): the same cabin
-  shorecabin: pondcabin(),
+  // the cabins at the shore (item 9a, W3b-3): the ventcabin since W3c
+  shorecabin: pondcabin(VENT),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],
@@ -5358,6 +5392,10 @@ TUNE = {
   // hour (at most wetDegMax); a night rained on wetNightH hours or more is complained of; a sleeper lies matH
   // over the ground. Assumed, not decided: every number
   wetDegPerMm: 2, wetDegMax: 6, wetNightH: 0.5, matH: 0.25,
+  // the shore cabins' windows (item 9a, W3c): set otherwise only if that sleeps at least windowGain degrees better,
+  // summed over the sleepers; a sleeper gets up to see to them at most once in windowGap hours of a night.
+  // Assumed, not decided
+  windowGain: 0.5, windowGap: 2,
   meal: 36, berry: 5, rawFish: 10,
   peeAt: 40, pooAt: 34,
   wakeHour: 6, latestWake: 9,
@@ -5874,10 +5912,10 @@ COMFORT = {
     worst: (d) => 'rained on up to ' + (Math.round(d * 10) / 10) + ' h',
   },
 };
-WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond' };
+WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond', shore: 'in the cabins at the shore' };
 function whereSlept(sl) {
   if (!sl || !sl.slot) return null;
-  return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : null;
+  return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : sl.slot === 'shorecabin' ? 'shore' : null;
 }
 
 // A settler's tolerance as written { cold, hot, note }: a founder's hand-set, a newcomer's from the seed
@@ -5944,6 +5982,7 @@ rainOn = function rainOn(sim, s) {
   if (!s.sleep) return 0;
   const sh = SHELTER_OF[s.sleep.place] || 'open', k = stepNow(sim);
   if (sh === 'open') return k.at.rainMmH || 0;
+  if (s.sleep.slot === 'shorecabin' && s.bed) return shoreBedRain(sim, s.bed.i);
   if (sh !== 'leanto') return 0;
   return (k.v['rain:' + s.sleep.slot] ??= rainInside(k.at, leantoOpenings(sim, s.sleep.slot))).mmH;
 }
@@ -5957,6 +5996,53 @@ cabinSleepers = function cabinSleepers(sim, s) {
   const k = s.bed ? Math.floor(s.bed.i / CABIN.beds.length) : -1;
   if (k < 0) return 1;
   return Math.max(1, sim.settlers.filter((o) => o.sleep && o.sleep.place === 'bed' && o.bed && Math.floor(o.bed.i / CABIN.beds.length) === k).length);
+}
+// The shore cabins (item 9a, W3c: every one zmh-materials' ventcabin, structures.js VENT): a shore cabin's windows,
+// open (1) or shut (0), in VENT.windows' order; the plan's shutters are propped open until someone shuts them
+// (sim.windows, saved; sim.js setWindow)
+windowsOf = (sim, k) => (sim.windows && sim.windows[k]) || VENT.windows.map(() => 1);
+// which shore cabin and which of its beds a bed number is (sim.js cabinBed), or null for a bed by the pond
+shoreBed = (i) => (i >= SHORE_BED0 ? { k: Math.floor((i - SHORE_BED0) / VENT.beds.length), j: (i - SHORE_BED0) % VENT.beds.length } : null);
+// the room's openings that are windows, each its index in VENT.windows
+const WIN_OF = new Map(VENT.room.openings.filter((o) => o.kind === 'window').map((o) => [o, VENT.windows.findIndex((w) => w.side === o.side && Math.abs(w.z - o.z) < 1e-9)]));
+// The rain through a window onto the bed under it: through the gap under its shutter propped open (the shutter's
+// lower edge, out from its hinge, is the opening's top), over a sleeper lying TUNE.matH up on the bed, the bed's
+// width behind it; its facing the window's way out on the island (the camp's frame, as leantoOpenings: the
+// site's x is lay.right). Kept like feltNow, by window (every shore cabin shares the frame and the plan).
+const SHUT = VENT.members.find((m) => m.role === 'shutter');
+const WIN_RAIN = VENT.windows.map((wn, w) => ({ side: Math.sign(wn.x), h: SHUT.hinge[1] - SHUT.h * Math.cos(VENT_OPTS.shutters) - VENT.beds[VENT_WIN_BED[w]].h - TUNE.matH, d: VENT.beds[VENT_WIN_BED[w]].w }));
+windowRain = function windowRain(sim, w) {
+  const k = stepNow(sim), r = sim.lay.right, R = WIN_RAIN[w];
+  return (k.v['wrain:' + w] ??= rainInside(k.at, [{ facingDeg: bearingOf(R.side * r.x, R.side * r.z), h: R.h, d: R.d }])).mmH;
+}
+// the rain on shore bed i now: through its window if that is open
+function shoreBedRain(sim, i, mask) {
+  const B = shoreBed(i); if (!B) return 0;
+  const w = VENT_WIN_BED.indexOf(B.j), m = mask || windowsOf(sim, B.k);
+  return m[w] ? windowRain(sim, w) : 0;
+}
+// What a shore cabin feels like now with `people` asleep in it and its windows as `mask`: the ventcabin's room
+// with only those windows open (the eaves and ridge vent always open); kept like feltNow
+feltShore = function feltShore(sim, people, mask) {
+  feltNow(sim, 'open');
+  const k = kept.get(sim);
+  return k.v['vent' + people + ':' + mask.join('')] ??= feltIn(k.at, VENT.room, { people, open: (o) => o.kind !== 'window' || mask[WIN_OF.get(o)] === 1 });
+}
+// The windows that sleep best for shore cabin k's sleepers (the CD, 2026-12-11: "the one awake sets the windows
+// to whatever the comfort model says sleeps better for those in the cabin"): of the sixteen ways to set its four
+// windows, the one with the least degrees past their tolerances, summed over the sleepers (`who`: [{ s, i }],
+// each settler and their bed's number), the rain through each one's window counted as degrees (wetDeg); the
+// windows as they are win a tie, then the fewest shutters to change, then the lowest mask. { mask, cost, now }:
+// the best, its cost and the cost of the windows as they are.
+bestWindows = function bestWindows(sim, k, who) {
+  const cur = windowsOf(sim, k), n = Math.max(1, who.length), costOf = (m) => who.reduce((a, { s, i }) => a + pastTolerance(feltShore(sim, n, m), toleranceOf(sim, s)).deg + wetDeg(shoreBedRain(sim, i, m)), 0);
+  const now = costOf(cur);
+  let best = { mask: cur, cost: now, d: 0, b: -1 };
+  for (let b = 0; b < 1 << cur.length; b++) {
+    const m = cur.map((_, w) => (b >> w) & 1), c = costOf(m), d = m.reduce((a, v, w) => a + (v !== cur[w]), 0);
+    if (c < best.cost - 1e-9 || (Math.abs(c - best.cost) < 1e-9 && (d < best.d || (d === best.d && best.b >= 0 && b < best.b)))) best = { mask: m, cost: c, d, b };
+  }
+  return { mask: best.mask, cost: best.cost, now };
 }
 feltBed = function feltBed(sim, people) {
   feltNow(sim, 'open');                      // the step's weather, kept
@@ -5973,6 +6059,7 @@ sleepPast = function sleepPast(sim, s) {
     const k = stepNow(sim), R = k.v['rain:' + s.sleep.slot];
     return pastTolerance(k.v['leanto:' + s.sleep.slot] ??= feltUnder(k.at, 'leanto', { rain: R.share }), toleranceOf(sim, s));
   }
+  if (sh === 'cabin' && s.bed && shoreBed(s.bed.i)) return pastTolerance(feltShore(sim, cabinSleepers(sim, s), windowsOf(sim, shoreBed(s.bed.i).k)), toleranceOf(sim, s));
   return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees
@@ -6328,13 +6415,24 @@ noteLeg = function noteLeg(sim, s, st, T) {
 }
 // A night slept (sim.js FX.wake, a whole night, not a nap): the hours of sleep it lost against a bed in walls
 noteNight = function noteNight(sim, s, sl, n) {
-  const where = sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? null : 'shore';
+  const where = sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' || sl.slot === 'shorecabin' ? null : 'shore';
   if (!where) return;
   const bed = TUNE.sleep.bed[0], rate = (TUNE.sleep[sl.place] || TUNE.sleep.ground)[0], h = (sim.t - sl.start) / HOUR;
   if (!(h > 0)) return;
   const R = today(sim);
-  R.sleep[where] += Math.max(0, h * (1 - rate / bed) + (n && n.lost > 0 ? n.lost : 0) / bed);
+  const lost = Math.max(0, h * (1 - rate / bed) + (n && n.lost > 0 ? n.lost : 0) / bed);
+  R.sleep[where] += lost;
+  // and whose it was, at the shore (W3c: the shore cabins' beds go to those who lost the most, sleepLostBy)
+  if (where === 'shore') { R.by ??= {}; R.by[s.id] = round3((R.by[s.id] || 0) + lost); }
   if (where === 'shore' && n && n.wetH >= TUNE.wetNightH) R.wet++;   // a night rained on, as a complaint counts it (comfort.js)
+}
+const round3 = (v) => Math.round(v * 1000) / 1000;
+// The hours of sleep each settler lost under the lean-tos over the last week, today's nights included (sim.js
+// assignShoreBeds): settler id -> hours, for everyone who slept a night out there in that time
+sleepLostBy = function sleepLostBy(sim) {
+  const d = dayOf(sim), out = {};
+  for (const R of sim.colony.days) if (R.d >= d - TUNE.c.days) for (const id in R.by || {}) out[id] = (out[id] || 0) + R.by[id];
+  return out;
 }
 // A task ended (sim.js finishTask): the hours spent fishing from the shore or washing
 noteTask = function noteTask(sim, s, T) {
@@ -6363,6 +6461,7 @@ checkColony = function checkColony(o, bad) {
   for (const R of C.days) {
     if (!R || !Number.isInteger(R.d) || typeof R.walk !== 'object' || !R.sleep) return bad('colony day');
     if (![R.home, R.climb ?? 0, R.sleep.shore, R.sleep.pond, R.wet ?? 0, R.fish, R.wash, R.short, ...Object.values(R.walk)].every(fin)) return bad('colony day');
+    if (R.by != null && !(typeof R.by === 'object' && Object.keys(R.by).every((k) => /^\d+$/.test(k)) && Object.values(R.by).every(fin))) return bad('colony day');
   }
   for (const k in C.pins) if (!GOALS[k] || !(typeof C.pins[k] === 'number' && Number.isFinite(C.pins[k]))) return bad('colony pin');
   for (const k in C.proposed) if (!GOALS[k] || !(typeof C.proposed[k] === 'number' && Number.isFinite(C.proposed[k]))) return bad('colony proposed');
@@ -6680,6 +6779,9 @@ pathPlan = function pathPlan(sim, kind) {
   }
   const segs = [], others = sim.sites.filter((x) => x.type === 'path' && x.path).flatMap((x) => x.path.segs);
   const sites = sim.sites.filter((x) => x.type !== 'path' && x.type !== 'steps' && x.type !== 'pier');
+  // (and every cabin's place, built, planned or not yet either: a path is never laid across a cabin, W3c. The
+  // places are the island's, sim.js cabinOf, so one on a path already laid could otherwise go up on it)
+  sites.push(...[...(sim.lay.pondCabins || []).map((P) => ({ ...P, type: 'pondcabin', place: true })), ...(sim.lay.shoreCabins || []).map((P) => ({ ...P, type: 'shorecabin', place: true }))]);
   const plants = patchesOf(isl, nav).flatMap((q) => q.plants);
   runs.forEach((run, r) => {
     const cum = [0]; for (let i = 1; i < run.length; i++) cum.push(cum[i - 1] + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z));
@@ -6709,6 +6811,7 @@ function place(sim, a0, b0, nx, nz, sites, others, plants) {
     }
     if (!ok) return null;
     if (sites.some((x) => Math.hypot(x.x - m.x, x.z - m.z) < Math.max(...BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5)) return null;
+    if (sites.some((x) => x.place && [a, b].some((q) => Math.hypot(x.x - q[0], x.z - q[1]) < Math.max(...BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5))) return null;
     if (others.some((o) => segDist(o, m.x, m.z) < 1.2 && Math.abs(((o.b[0] - o.a[0]) * (b[0] - a[0]) + (o.b[1] - o.a[1]) * (b[1] - a[1])) / PATH.seg / PATH.seg) > 0.6)) return null;
     const g = { a, b };
     if (plants.some((p) => segDist(g, p.x, p.z) < 1.4)) return null;
@@ -7046,6 +7149,7 @@ optionLabel = function optionLabel(x) {
 {
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
 // lessons learned by trial and error, refusals, and the player's orders (controls A and B).
+
 
 
 
@@ -7609,7 +7713,7 @@ nearestBush = (sim, s) => nearest(sim.isl.bushes, s, (b) => (sim.world.bushes[b.
 // oldest cabin with one free (8c-ii(b)).
 const bedsOf = (T) => (T && T.steps ? T.steps.filter((st) => st.bed != null && st.do === 'pass' && st.name === 'bed-in').map((st) => st.bed) : []);
 freeBed = function freeBed(sim, s) {
-  const C = cabinsBuilt(sim);
+  const C = pondCabinsBuilt(sim);
   if (!C.length) return null;
   const taken = new Set();
   for (const q of sim.settlers) {
@@ -7620,7 +7724,7 @@ freeBed = function freeBed(sim, s) {
   const sc = (s.look && s.look.height) || 1;
   // their own bed first (still in it, or going to it)
   const own = s.bed ? s.bed.i : bedsOf(s.task)[0];
-  const ids = C.flatMap(({ P, k }) => P.beds.map((_, i) => k * P.beds.length + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
+  const ids = C.flatMap(({ P, base }) => P.beds.map((_, i) => base + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
   for (const i of order) {
     const b = cabinBed(sim, i), h = (b.top - b.stand.y) / sc;
     if (!taken.has(i) && h >= BED.fit[0] && h <= BED.fit[1]) return { i, h, b };
@@ -7633,6 +7737,10 @@ sleepSpot = function sleepSpot(sim, s) {
   const B = P && freeBed(sim, s);
   if (B) return { at: B.b.stand, place: 'bed', slot: 'cabin', bed: B.i, h: B.h, side: B.b.side, yaw: B.b.yaw };
   if (P) return { at: P.ground[i % P.ground.length], place: 'ground', slot: 'pond' };
+  // at the shore camp: their own bed in a shore cabin (item 9a, W3c: sim.js assignShoreBeds), given to them because
+  // it is made for them, so its height is in BED.fit; which cabin it is in, for its windows
+  const O = shoreBedOf(sim, s);
+  if (O) return { at: O.b.stand, place: 'bed', slot: 'shorecabin', bed: O.i, h: (O.b.top - O.b.stand.y) / ((s.look && s.look.height) || 1), side: O.b.side, yaw: O.b.yaw, cabin: shoreBed(O.i).k };
   let k = 0, n = i;
   while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
   const home = SLEEP_ORDER[k];
@@ -7872,20 +7980,25 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
   switch (kind) {
     case 'sleep': {
       const sp = sleepSpot(sim, s), h = hourOf(sim);
-      T.label = sp.place === 'bed' ? 'Sleep in the cabin' : sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
+      T.label = sp.slot === 'shorecabin' ? 'Sleep in the shore cabin' : sp.place === 'bed' ? 'Sleep in the cabin' : sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
       // worn out in the daytime: a nap (napped: two hours, or 70% energy). `rested` wakes anyone from 09:00
       // to 18:00 at once, so a sleep there ended the tick it began, and the next began: found 2026-12-08
       // when nights sleeping rough by the pond left a settler exhausted by mid-afternoon (354 sleeps in a day)
       const nap = opts.need && opts.need.why === 'energy' && h >= TUNE.latestWake && h < 18;
-      if (nap) T.label = 'Nap' + (sp.place === 'bed' ? ' in the cabin' : sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
+      if (nap) T.label = 'Nap' + (sp.slot === 'shorecabin' ? ' in the shore cabin' : sp.place === 'bed' ? ' in the cabin' : sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
       const sleep = (extra) => work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [], ...extra });
       if (sp.place === 'bed') {
         // into the cabin by its door (sim.js cabinRoute) to the aisle beside the bed, into it (zmh-anim's
         // bed-in, made for the bed's top over the aisle floor and its side), asleep on it, and out again
         const at = { x: sp.at.x, y: sp.at.y, z: sp.at.z }, B = { h: sp.h, side: sp.side }, inBed = { inBed: true };
-        S.push(go(sp.at, 'walk to bed in the cabin'),
+        // in a shore cabin, the windows set for those asleep in it before getting in (W3c: sim.js windowSteps),
+        // and set again whenever the night past the sleeper's tolerance would sleep better with them otherwise
+        // (FX.sleepEach)
+        const sh = sp.slot === 'shorecabin';
+        S.push(go(sp.at, sh ? 'walk to bed in the shore cabin' : 'walk to bed in the cabin'),
+          ...(sh ? [{ do: 'windows', cabin: sp.cabin, back: { x: at.x, z: at.z }, label: 'see to the windows' }] : []),
           { do: 'pass', name: 'bed-in', at, yaw: sp.yaw, h: B, bed: sp.bed, label: 'get into bed', ...inBed },
-          sleep({ bed: B, floor: at.y, ...inBed }),
+          sleep({ bed: B, floor: at.y, ...inBed, ...(sh ? { each: 'sleepEach', cabin: sp.cabin } : {}) }),
           { do: 'pass', name: 'bed-out', at, yaw: sp.yaw, h: B, label: 'get out of bed', ...inBed });
       } else S.push(go(sp.at, 'walk to bed'), sleep());
       break;
@@ -8844,7 +8957,25 @@ function shoreCabinsOf(isl, lay) {
   }
   const pc = { fire: lay.fire, ground: [...lay.ground, ...lay.groundSeats, ...lay.seats] }, out = [];
   for (let k = 0; k < SHORE_CABINS; k++) { const c = cabinOf(isl, pc, null, lay.fwd, lay.right, out, keep); if (!c) break; out.push(c); }
+  for (const P of out) P.windows = ventWindows(isl, lay, P);
   return out;
+}
+// A shore cabin's windows (item 9a, W3c: every shore cabin is zmh-materials' ventcabin, structures.js VENT), in
+// the world, one for each of the plan's windows in its order: where a settler stands in the aisle to work its
+// shutter (the window's middle straight beside them, facing the back of the cabin as for bed-in; zmh-anim's
+// shutter-open), the window as that move is made for it (`W`: the bed's top, the wall's inside face and the sill
+// from the aisle floor there, in metres; brain.js scales them to the settler), the bed under it (its index in
+// P.beds), the shutter's hinge, the way out through the wall (n) and the opening's top (comfort.js: rain blown in)
+function ventWindows(isl, lay, P) {
+  const { right, fwd } = lay, W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
+  const gy = heightAt(isl, P.x, P.z), yaw = Math.atan2(fwd.z, fwd.x), figR = { x: -fwd.z, z: fwd.x }, r = VENT_OPTS.logR;
+  return VENT.windows.map((wn, w) => {
+    const sg = Math.sign(wn.x), j = VENT_WIN_BED[w], b = VENT.beds[j];
+    const sx = sg * (Math.abs(b.x) - b.w / 2 - BED.edge), st = W(sx, wn.z), sy = heightAt(isl, st.x, st.z), c = W(wn.x, wn.z), o = W(wn.x + sg, wn.z);
+    const side = (c.x - st.x) * figR.x + (c.z - st.z) * figR.z > 0 ? 1 : -1, hg = W(sg * (Math.abs(wn.x) + r), wn.z);
+    return { stand: { x: st.x, y: sy, z: st.z }, yaw, side, bed: j, W: { h: P.beds[j].top - sy, side, out: Math.abs(wn.x) - r - Math.abs(sx), sill: gy + wn.sill - sy },
+      hinge: { x: hg.x, y: gy + wn.sill + wn.h + 0.05, z: hg.z }, n: { x: o.x - c.x, z: o.z - c.z }, top: gy + wn.sill + wn.h };
+  });
 }
 // The way in and out of a cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
 // the walking map), so a walk to or from a point inside a cabin goes by its door: to just outside it by
@@ -8853,13 +8984,78 @@ function shoreCabinsOf(isl, lay) {
 // the map go round any cabin they would cross, by its corners (roundCabins). Undefined when no cabin is built
 // or neither end is inside one.
 const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
-// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before)
-cabinsBuilt = (sim) => (sim.lay.pondCabins || []).map((P, k) => ({ P, k })).filter(({ k }) => sim.sites.some((x) => x.type === 'pondcabin' && x.done && (x.cabin ?? 0) === k));
-// A place left for another cabin
-cabinsLeft = (sim) => cabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
-// A bed by its number: the k-th cabin's beds are numbered from k times a cabin's beds (so a save from before
-// the second cabin keeps its bed)
-cabinBed = (sim, id) => { const P = (sim.lay.pondCabins || [])[Math.floor(id / CABIN.beds.length)]; return P ? P.beds[id % CABIN.beds.length] : null; };
+// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before),
+// the pond's then the shore's (W3c: walked into by the door and round like the pond's), each with the number of
+// its first bed (`base`) and whether it is at the shore
+const builtAt = (sim, type, k) => sim.sites.some((x) => x.type === type && x.done && (x.cabin ?? 0) === k);
+cabinsBuilt = (sim) => [
+  ...(sim.lay.pondCabins || []).map((P, k) => ({ P, k, base: k * CABIN.beds.length })).filter(({ k }) => builtAt(sim, 'pondcabin', k)),
+  ...(sim.lay.shoreCabins || []).map((P, k) => ({ P, k, shore: true, base: SHORE_BED0 + k * VENT.beds.length })).filter(({ k }) => builtAt(sim, 'shorecabin', k)),
+];
+pondCabinsBuilt = (sim) => cabinsBuilt(sim).filter((c) => !c.shore);
+// A place left for another cabin by the pond
+cabinsLeft = (sim) => pondCabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
+// A bed by its number: the k-th cabin by the pond's beds are numbered from k times a cabin's beds (so a save from
+// before the second cabin keeps its bed); the shore cabins' from SHORE_BED0 (W3c), the same way
+cabinBed = (sim, id) => {
+  const sh = id >= SHORE_BED0, j = sh ? id - SHORE_BED0 : id, P = ((sh ? sim.lay.shoreCabins : sim.lay.pondCabins) || [])[Math.floor(j / CABIN.beds.length)];
+  return P ? P.beds[j % CABIN.beds.length] : null;
+};
+// The shore cabins' beds (item 9a, W3c; the CD, 2026-12-11: "Most sleep lost"): each bed its sleeper's own. When a
+// shore cabin is finished the beds of every shore cabin built are given out again, to those who slept at the
+// shore camp over the last week, the most sleep lost under the lean-tos first (colony.js sleepLostBy; the
+// statistic the leader proposed the cabins on), a bed only to a settler it is made for (zmh-anim's BED.fit at
+// their height). sim.shoreBeds: bed number -> settler id. Saved.
+assignShoreBeds = function assignShoreBeds(sim) {
+  const lost = sleepLostBy(sim), who = sim.settlers.filter((q) => lost[q.id] != null).sort((a, b) => lost[b.id] - lost[a.id] || a.id - b.id), own = {};
+  for (const { P, base } of cabinsBuilt(sim).filter((c) => c.shore)) P.beds.forEach((b, i) => {
+    const k = who.findIndex((q) => { const h = (b.top - b.stand.y) / ((q.look && q.look.height) || 1); return h >= BED.fit[0] && h <= BED.fit[1]; });
+    if (k >= 0) { own[base + i] = who[k].id; who.splice(k, 1); }
+  });
+  sim.shoreBeds = own;
+  const n = Object.keys(own).length;
+  if (n) event(sim, null, 'beds', 'The beds in the shore ' + (cabinsBuilt(sim).filter((c) => c.shore).length > 1 ? 'cabins' : 'cabin') + ' went to ' + Object.values(own).map((id) => sim.settlers.find((q) => q.id === id).name).join(', ') + ', who lost the most sleep under the lean-tos.');
+}
+// The bed in a shore cabin that is s's own, or null
+shoreBedOf = function shoreBedOf(sim, s) {
+  for (const k in sim.shoreBeds || {}) if (sim.shoreBeds[k] === s.id) { const i = +k, b = cabinBed(sim, i); if (b) return { i, b }; }
+  return null;
+}
+// Seeing to shore cabin k's windows (W3c; the CD, 2026-12-11: "the one awake sets the windows to whatever the
+// comfort model says sleeps better for those in the cabin"): those asleep in its beds and s, about to get into
+// their own (comfort.js bestWindows); for each window to change, nearest first, a walk to the aisle beside it
+// and zmh-anim's shutter-open or shutter-shut, made for the bed under it, the wall and the sill at s's height
+// (where it is not made for them, the shutter set by hand: assumed, not seen on the island), then back to
+// `back`. The steps to splice in after the windows step, none if nothing would sleep better.
+windowSteps = function windowSteps(sim, s, k, back) {
+  const P = (sim.lay.shoreCabins || [])[k], own = shoreBedOf(sim, s);
+  if (!P || !P.windows) return [];
+  const who = sim.settlers.filter((q) => q !== s && q.bed && shoreBed(q.bed.i) && shoreBed(q.bed.i).k === k).map((q) => ({ s: q, i: q.bed.i }));
+  if (own && shoreBed(own.i).k === k) who.push({ s, i: own.i });
+  const B = bestWindows(sim, k, who), cur = windowsOf(sim, k), out = [], sc = (s.look && s.look.height) || 1;
+  if (!(B.cost < B.now - TUNE.windowGain)) return [];
+  const todo = cur.map((v, w) => w).filter((w) => B.mask[w] !== cur[w]);
+  let at = { x: s.x, z: s.z };
+  while (todo.length) {
+    todo.sort((a, b) => Math.hypot(P.windows[a].stand.x - at.x, P.windows[a].stand.z - at.z) - Math.hypot(P.windows[b].stand.x - at.x, P.windows[b].stand.z - at.z));
+    const w = todo.shift(), Wn = P.windows[w], open = B.mask[w] === 1, h = { h: Wn.W.h / sc, side: Wn.W.side, out: Wn.W.out / sc, sill: Wn.W.sill / sc };
+    let fits = true; try { windowOf(h); } catch { fits = false; }
+    const set = { fx: 'setWindow', cabin: k, w, open: open ? 1 : 0 };
+    out.push({ do: 'go', to: { x: Wn.stand.x, z: Wn.stand.z }, label: 'go to the window' },
+      fits ? { do: 'pass', name: open ? 'shutter-open' : 'shutter-shut', at: { ...Wn.stand }, yaw: Wn.yaw, h, label: open ? 'open the shutter' : 'shut the shutter', ...set }
+        : { do: 'work', act: 'pick', mins: 0.5, label: open ? 'open the shutter' : 'shut the shutter', outdoor: false, meters: [], ...set });
+    at = Wn.stand;
+  }
+  out.push({ do: 'go', to: { x: back.x, z: back.z }, label: 'back to bed' });
+  return out;
+}
+// Is someone already seeing to shore cabin k's windows (a windows step, or a shutter to set, still ahead in their task)?
+const seeingTo = (sim, k) => sim.settlers.some((q) => q.task && q.task.steps && q.task.steps.slice(q.task.i).some((st) => (st.do === 'windows' || st.fx === 'setWindow') && st.cabin === k));
+// A shore cabin's window w opened or shut (sim.windows; comfort.js windowsOf)
+setWindow = function setWindow(sim, k, w, open) {
+  sim.windows ??= {};
+  const a = [...windowsOf(sim, k)]; a[w] = open ? 1 : 0; sim.windows[k] = a;
+}
 // A built cabin's ways: what is inside it, the corners round it to its door, whether a walk crosses its walls,
 // the way round it by its corners, and the points just outside and inside its door (cabinRoute, roundCabins)
 function cabinWay(sim, P) {
@@ -8974,6 +9170,7 @@ createSim = function createSim(seed, opts = {}) {
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
     // the wishes for a cabin by the pond said to the leader (brain.js tellLeader), kept TUNE.c.days (colony.js)
     cabinWishes: [],
+    windows: {}, shoreBeds: {},   // the shore cabins' windows and whose each bed is (W3c: setWindow, assignShoreBeds)
     // the complaints said to the leader (item 9a, W2; comfort.js): each { t, sid, k, side, at, deg }, kept
     // TUNE.gripeKeepDays; the goals board lists them as problems (problemsOf)
     gripes: [],
@@ -9538,6 +9735,12 @@ function execStep(sim, s, dt) {
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
     return 'busy';
   }
+  if (st.do === 'windows') {
+    // a shore cabin's windows seen to before getting into bed (windowSteps): the walks and shutters spliced in
+    // after this step
+    T.steps.splice(T.i + 1, 0, ...windowSteps(sim, s, st.cabin, st.back));
+    return 'next';
+  }
   if (st.do === 'swim') {
     // swimming (zmh-anim's swim, a stroke in place): along the waypoints at SWIM.speed at the swimmer's
     // scale, in real metres a second (REAL_S game seconds each), at the surface st.y
@@ -9747,6 +9950,25 @@ FX = {
       if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
+  },
+  // a shutter set (windowSteps), at the end of its move
+  setWindow(sim, s, st) { setWindow(sim, st.cabin, st.w, st.open); },
+  // asleep in a shore cabin (W3c; the CD, 2026-12-11: "whenever a sleeper wakes past their tolerance"): once a
+  // weather step, a sleeper past their tolerance (or rained on through the window) whose cabin would sleep better
+  // with its windows set otherwise (comfort.js bestWindows, by TUNE.windowGain degrees summed) gets up, sees to
+  // them and gets back in; at most once in TUNE.windowGap hours of their night, and not while someone else is at them
+  sleepEach(sim, s, st, T) {
+    const sl = s.sleep; if (!sl || !s.bed || UNTIL.rested(sim, s, st)) return;
+    const b = Math.floor(sim.t / TUNE.feltStep); if (sl.winB === b) return; sl.winB = b;
+    if (sim.t - (sl.winT ?? sl.start) < TUNE.windowGap * HOUR) return;
+    if (!(sleepPast(sim, s).deg + wetDeg(rainOn(sim, s)) > 0) || seeingTo(sim, st.cabin)) return;
+    const B = s.bed, own = shoreBedOf(sim, s); if (!own || own.i !== B.i) return;
+    const who = sim.settlers.filter((q) => q.bed && shoreBed(q.bed.i) && shoreBed(q.bed.i).k === st.cabin).map((q) => ({ s: q, i: q.bed.i }));
+    const W = bestWindows(sim, st.cabin, who); if (!(W.cost < W.now - TUNE.windowGain)) return;
+    sl.winT = sim.t;
+    event(sim, s, 'windows', s.name + ' got up in the night to see to the windows.');
+    T.steps.splice(T.i, 0, { do: 'windows', cabin: st.cabin, back: { x: B.at.x, z: B.at.z }, label: 'see to the windows' },
+      { do: 'pass', name: 'bed-in', at: { ...B.at }, yaw: B.yaw, h: { ...B.h }, bed: B.i, label: 'back into bed', inBed: true });
   },
   collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy, lost: 0 }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
   eat(sim, s) {
@@ -10209,6 +10431,7 @@ completeSite = function completeSite(sim, x, s) {
   say(sim, s, label + ' is done!', 'say');
   if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'pier') updatePiers(sim);
+  if (x.type === 'shorecabin') assignShoreBeds(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
   for (const o of sim.settlers) o.m.mood = Math.min(100, o.m.mood + 2);
 }
@@ -10563,7 +10786,7 @@ validateSnap = function validateSnap(o) {
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
-    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length * CABINS.max && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && (s.bed.i < CABIN.beds.length * CABINS.max || (s.bed.i >= SHORE_BED0 && s.bed.i < SHORE_BED0 + VENT.beds.length * SHORE_CABINS)) && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
@@ -10576,6 +10799,11 @@ validateSnap = function validateSnap(o) {
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
   for (const x of o.sites) if (x.type === 'pondcabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < CABINS.max)) bad('cabin site');
+  for (const x of o.sites) if (x.type === 'shorecabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < SHORE_CABINS)) bad('shore cabin site');
+  // the shore cabins' windows and beds (W3c; a save from before has none)
+  const isObj = (m) => m && typeof m === 'object' && !Array.isArray(m);
+  if (o.windows != null && !(isObj(o.windows) && Object.keys(o.windows).every((k) => /^\d+$/.test(k) && +k < SHORE_CABINS) && Object.values(o.windows).every((a) => Array.isArray(a) && a.length === VENT.windows.length && a.every((v) => v === 0 || v === 1)))) bad('windows');
+  if (o.shoreBeds != null && !(isObj(o.shoreBeds) && Object.entries(o.shoreBeds).every(([k, v]) => /^\d+$/.test(k) && +k >= SHORE_BED0 && +k < SHORE_BED0 + VENT.beds.length * SHORE_CABINS && o.settlers.some((q) => q && q.id === v)))) bad('shore beds');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -10613,6 +10841,14 @@ restore = function restore(snap) {
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };
   // a save from before rope: a site under way wants the lashings its building now has
   for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
+  // a save from before the shore cabins were the ventcabin (W3c): a shore cabin under way wants what the ventcabin
+  // is made of (its windows, shutters and vent), and one built gives out its beds
+  if (!('windows' in snap)) {
+    for (const x of sim.sites) if (x.type === 'shorecabin' && !x.done) x.need = { ...BUILDINGS.shorecabin.cost };
+    sim.windows = {};
+    if (sim.sites.some((x) => x.type === 'shorecabin' && x.done)) assignShoreBeds(sim);
+  }
+  sim.shoreBeds ??= {};
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updatePaths(sim);
   updateLinks(sim);
@@ -10625,7 +10861,7 @@ simHash = function simHash(sim) { return hashState(snapshot(sim)); }
 /* ===== anim-rig.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/rig.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -10887,7 +11123,7 @@ turnStep = function turnStep(st, dt, err, o) {
 /* ===== anim-prims.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/prims.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -11218,7 +11454,7 @@ smoothNormals = function smoothNormals(prims, mesh, starts, k) {
 /* ===== anim-figure.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/figure.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -11423,7 +11659,7 @@ restPose = function restPose(look) {
 /* ===== anim-shapes.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-shapes.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -11777,7 +12013,7 @@ bodyShapes = function bodyShapes(J, look) {
 /* ===== anim-skinned.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/body-skinned.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -12281,7 +12517,7 @@ function linearVertex(skin, T, v, pos, nrm, at = v) {
 /* ===== anim-skin-gpu.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/skin-gpu.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:humanoid-appearance).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -12400,7 +12636,7 @@ skinVertexPacked = function skinVertexPacked(skin, U, v) {
 /* ===== anim-tooluse.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/tooluse.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -13094,7 +13330,7 @@ toolUse = function toolUse(act, t, s = 1, opts = {}) {
 /* ===== anim-moves.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -13140,7 +13376,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-MOVES_VERSION = 14;   // 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+MOVES_VERSION = 15;   // 15 (2026-12-11): shutter-open and shutter-shut, made for zmh-materials' ventcabin window (SHUTTER, windowOf); 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 START = -2.0;
@@ -14399,8 +14635,8 @@ function walkScript() {
 // (held at the end once it is over).
 const scripts = new Map();
 function scriptOf(name, h) {
-  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : MOVES[name].tub ? `${name}@${tubKey(h)}` : `${name}@${flightKey(h)}`;
-  if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
+  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : MOVES[name].tub ? `${name}@${tubKey(h)}` : MOVES[name].window ? `${name}@${windowKey(h)}` : `${name}@${flightKey(h)}`;
+  if (!scripts.has(key)) scripts.set(key, MOVES[name].window ? shutterScript(h) : h == null ? MOVES[name].script() : MOVES[name].made(h));
   return scripts.get(key);
 }
 // The height a pass is made for: null for its own prop, else h if the pass is made for heights and h
@@ -14922,6 +15158,120 @@ function bedPose(name, t, s, B) {
   return b.side < 0 ? mirrored(r) : r;
 }
 
+/* ============================== A WINDOW'S SHUTTER ============================== */
+
+// Opening and shutting a window's shutter from inside a cabin, across the bed under it (version 15, for
+// zmh-materials' ventcabin: Colony Sim's shore cabins). Move space: the figure stands in the aisle at the
+// origin facing +x, along the bed, the window's middle straight to its right (side 1, +z; side -1 the same
+// mirrored to its left); the bed (its top h) runs along the aisle from BED.edge out to BED.edge + BED.w,
+// the wall's inside face is `out` from the line the figure stands on and the window's sill `sill` over the
+// floor. The shutter (zmh-materials' board shutter) hangs outside the wall from a hinge SHUTTER.hang over
+// the opening's head, top-hinged, shut flat on the wall's outside face; open, it is turned SHUTTER.turn out
+// from the wall and its prop holds it. shutter-open turns to face the window, gets up onto the bed's edge
+// on the knees (the right, then the left) and in two steps on each knee kneels up against the wall, puts the
+// left hand flat on the wall beside the window and the right out through it on the shutter SHUTTER.push down
+// from its hinge, pushes it out until it is open, lets go, gets back off the bed and turns back; shutter-shut
+// is shutter-open backwards (the shutter pulled in). Kneeling up, the head is over the window's head, so it
+// stays in the room and only the arm goes out: version 15's first draft bowed in under the window's head
+// and never cleared both the wall over the window and the one under it for every window it was made for.
+// Its item
+// { kind: 'shutter', open, turn, hinge, grip } is how far open it is (0 shut, 1 open; turn in radians out
+// from the wall, for a host to swing its shutter: zmh-materials' shutterMesh), where its hinge is and where
+// the hand pushes it. Made for W = { h, side, out, sill } in the figure's units (windowOf), and keeps the
+// figure's place (passSpan: no travel). It fits the windows and beds of zmh-materials' ventcabin as a
+// settler 0.96-1.06 tall sees them (SHUTTER.fit; measured on 80 cabins). Assumed, not measured on people:
+// the knees SHUTTER.knee in from the wall, the hand SHUTTER.push down the shutter, 12 s.
+SHUTTER = Object.freeze({ wall: 0.2, winW: 0.6, winH: 0.6, hang: 0.05, h: 0.7, turn: Math.PI / 3, push: 0.22, right: -0.08, out: 1.13, sill: 0.91, knee: 0.22,
+  fit: Object.freeze({ h: Object.freeze([0.39, 0.45]), out: Object.freeze([1.06, 1.18]), sill: Object.freeze([0.85, 0.96]) }) });
+windowOf = function windowOf(W) {
+  const w = W == null ? {} : W, b = bedOf({ h: w.h, side: w.side }), out = w.out ?? SHUTTER.out, sill = w.sill ?? SHUTTER.sill, F = SHUTTER.fit;
+  if (!(b.h >= F.h[0] - 1e-9 && b.h <= F.h[1] + 1e-9)) throw new Error(`move: no shutter move is made for a bed ${b.h} m high (it fits ${F.h[0]}-${F.h[1]} m)`);
+  if (!(out >= F.out[0] - 1e-9 && out <= F.out[1] + 1e-9)) throw new Error(`move: no shutter move is made for a wall ${out} m out (it fits ${F.out[0]}-${F.out[1]} m)`);
+  if (!(sill >= F.sill[0] - 1e-9 && sill <= F.sill[1] + 1e-9)) throw new Error(`move: no shutter move is made for a sill ${sill} m high (it fits ${F.sill[0]}-${F.sill[1]} m)`);
+  return { h: b.h, side: b.side, out, sill };
+}
+const windowKey = (W) => [W.h, W.side, W.out, W.sill].map((v) => v.toFixed(4)).join(',');
+// The shutter's hinge and the point the hand pushes it at, open `open` (0-1), on side 1 at scale 1
+shutterHinge = (W) => { const w = windowOf(W); return V(0, w.sill + SHUTTER.winH + SHUTTER.hang, w.out + SHUTTER.wall); };
+shutterGrip = function shutterGrip(open, W) { const H = shutterHinge(W), a = SHUTTER.turn * open; return V(SHUTTER.right, H.y - SHUTTER.push * Math.cos(a), H.z + SHUTTER.push * Math.sin(a)); }
+// the wrist behind the palm pushing on the shutter's inside face (the fingers up and a little out)
+const SHUT_WRIST = V(0, -0.06, -0.07), SHUT_FINGERS = norm(V(0, 1, 0.35));
+function shutterScript(W) {
+  const { h, out, sill } = W, PI = Math.PI, E = BED.edge, keys = [], K = (t, o) => keys.push({ t, ...o });
+  // kneeling up against the wall, the pelvis over the knees (a thigh up, 4 cm ahead along the trunk), the
+  // shins flat behind: near enough that the hand reaches the shutter open, far enough that the head (over
+  // the window's head) stays in the room; reached by two steps on each knee from the bed's edge
+  const kz = out - SHUTTER.knee, edgeK = E + 0.17, kmid = (edgeK + kz) / 2;
+  const tuck = norm(V(0, -0.25, -1)), rest = V(0.05, 0.52, 0.07), ready = V(1.2, 0.2, 0), KY = 0.06;
+  const hipOn = (kn, a) => V(0, h + KY + 0.45 * Math.cos(a) + 0.04, kn + 0.49 * Math.sin(a));
+  const half = V(0, Math.max(0.94, h + 0.5), E - 0.06), atEdge = hipOn(edgeK, 0.05), mid = hipOn(kmid, 0.05), kneel = hipOn(kz, 0.05), stand = V(0, 0.93, -0.08);
+  // the left hand flat on the wall beside the window, the right out through it on the shutter (shutterPose)
+  const wallL = V(SHUTTER.winW / 2 + 0.1, sill + 0.22, out - 0.05);
+  K(0, { pel: V(-0.01, 0.93, 0), yaw: 0, lean: 0.03, chestLean: 0, headPitch: 0.05, twist: 0, aL: rest, aR: rest, wL: 0, wR: 0, cL: 0.35, cR: 0.35, open: 0, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(0.3, { hold: true });
+  // a turn on the spot to face the window across the bed: the right foot steps back from the bed first
+  K(0.8, { pel: V(0, 0.935, -0.03), yaw: 0.85, headPitch: 0.12 });
+  K(1.3, { pel: stand, yaw: PI / 2, headPitch: 0.15 });
+  K(1.5, { hold: true });
+  // up onto the bed's edge on the knees, the right then the left, the feet over the edge
+  K(2.2, { pel: half, lean: 0.2, headPitch: 0.1, kL: V(0.4, 0, 1), kR: V(0, 0, 1) });
+  K(2.9, { pel: atEdge, lean: 0.06, headPitch: 0.05, kL: V(0, 0, 1) });
+  K(3.0, { hold: true });
+  // two steps on each knee, the right first, up to the wall
+  K(3.8, { pel: mid });
+  K(4.65, { pel: kneel, headPitch: 0.1 });
+  K(4.75, { hold: true });
+  // the left hand to the wall and the right arm up, then the right hand out onto the shutter
+  K(5.15, { aR: ready, wL: 1, cL: 0.1 });
+  K(5.5, { wR: 1, cR: 0.2 });
+  K(5.6, { hold: true });
+  // pushed out until it is open (its prop holds it), held, let go and drawn back in
+  K(6.6, { open: 1, lean: 0.08, hold: true });
+  K(6.85, { hold: true });
+  K(7.15, { wR: 0, wL: 0, cL: 0.35, cR: 0.35 });
+  K(7.45, { aR: rest, lean: 0.06 });
+  // back to the edge on the knees, the left first, down off the bed and turned back along the aisle
+  K(8.25, { pel: mid, headPitch: 0.05 });
+  K(9.15, { pel: atEdge });
+  K(9.9, { pel: half, lean: 0.2, headPitch: 0.1 });
+  K(10.6, { pel: stand, lean: 0.03, headPitch: 0.15, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(10.75, { hold: true });
+  K(11.25, { pel: V(0, 0.935, -0.03), yaw: 0.85, headPitch: 0.12 });
+  K(11.75, { pel: V(-0.01, 0.93, 0), yaw: 0, headPitch: 0.05 });
+  K(12.05, { hold: true });
+  const fwd = (dx) => toward(dx, 1), up = (x) => V(x, h + 0.3, E - 0.2);
+  const hang = (x) => ({ at: V(x, h + 0.1, edgeK - 0.42), dir: tuck, free: true });
+  const mat = (x, kn) => ({ at: V(x, h + 0.11, kn - 0.43), dir: tuck, lift: 0.05, roll: 0 });
+  const floor = (x) => ({ at: V(x, ANK, -0.14), dir: fwd(0) }), back = toward(1, 0);
+  const L = [{ at: V(0, ANK, -0.11) }, { ...floor(0.11), t0: 0.75, t1: 1.25 },
+    { ...hang(0.12), t0: 2.25, t1: 2.85, via: up(0.12), roll: 0 },
+    { ...mat(0.12, kmid), t0: 3.4, t1: 3.8 }, { ...mat(0.12, kz), t0: 4.25, t1: 4.65 },
+    { ...mat(0.12, kmid), t0: 7.45, t1: 7.85 }, { ...hang(0.12), t0: 8.3, t1: 8.75, lift: 0.05, roll: 0 },
+    { ...floor(0.11), t0: 9.3, t1: 9.9, via: up(0.12), roll: 0 },
+    { at: V(0, ANK, -0.11), dir: back, t0: 10.8, t1: 11.3 }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { ...floor(-0.11), t0: 0.35, t1: 0.85 },
+    { ...hang(-0.12), t0: 1.6, t1: 2.2, via: up(-0.12), roll: 0 },
+    { ...mat(-0.12, kmid), t0: 3.0, t1: 3.4 }, { ...mat(-0.12, kz), t0: 3.85, t1: 4.25 },
+    { ...mat(-0.12, kmid), t0: 7.85, t1: 8.25 }, { ...hang(-0.12), t0: 8.75, t1: 9.2, lift: 0.05, roll: 0 },
+    { ...floor(-0.11), t0: 9.95, t1: 10.55, via: up(-0.12), roll: 0 },
+    { at: V(-0.02, ANK, 0.11), dir: back, t0: 11.2, t1: 11.7 }];
+  return { feet: { L, R }, body: curve(withBody(keys)), end: 12.05, x: 0, x0: 0, y: 0, wallL };
+}
+function shutterPose(name, t, s, W) {
+  const w = windowOf(W), S = scriptOf('shutter-open', w), T = S.end, u = name === 'shutter-shut' ? T - t : t;
+  const B = { ...BODY, ...S.body(u) }, open = clamp01(B.open);
+  B.breath = breathOf(u, T, s);
+  // the right wrist behind the palm on the shutter, the left on the sill; from the side, the arm hanging
+  const grip = shutterGrip(open, w);
+  B.gR = add(grip, SHUT_WRIST); B.dR = SHUT_FINGERS; B.dwR = B.wR; B.poleR = V(0, -1, -0.6);
+  B.gL = S.wallL; B.dL = norm(V(0, 1, 0.3)); B.dwL = B.wL; B.poleL = V(0.6, -1, 0);
+  const { J, contacts } = poseOf(s, u, B, S.feet, null);
+  const r = { J, items: [{ kind: 'shutter', open, turn: SHUTTER.turn * open, hinge: mul(shutterHinge(w), s), grip: mul(grip, s) }], contacts };
+  if (w.side > 0) return r;
+  const m = mirrored(r), M = (p) => V(p.x, p.y, -p.z);
+  return { ...m, items: m.items.map((it) => ({ ...it, hinge: M(it.hinge), grip: M(it.grip) })) };
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -14984,6 +15334,10 @@ MOVES = {
   'bed-in': { loop: false, bed: true, script: () => bedInScript(BED.h), made: (h) => bedInScript(h), fn: (t, s, B) => bedPose('bed-in', t, s, B) },
   'sleep-bed': { period: 8, loop: true, bed: true, fn: (t, s, B) => bedPose('sleep-bed', t, s, B) },
   'bed-out': { loop: false, bed: true, fn: (t, s, B) => bedPose('bed-out', t, s, B) },
+  // a window's shutter (version 15): opened from inside across the bed under it, and shut (the same
+  // backwards), made for the window and the bed (windowOf), keeping the figure's place
+  'shutter-open': { loop: false, window: true, fn: (t, s, W) => shutterPose('shutter-open', t, s, W) },
+  'shutter-shut': { loop: false, window: true, fn: (t, s, W) => shutterPose('shutter-shut', t, s, W) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -15023,6 +15377,8 @@ passSpan = function passSpan(name, h = null) {
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
   // the bed's passes keep the figure's place: the body goes into the bed beside it and back
   if (M.bed) return { period: scriptOf('bed-in', bedOf(h).h).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
+  // and so do a window's: the body kneels on the bed beside it and comes back
+  if (M.window) return { period: scriptOf('shutter-open', windowOf(h)).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
   const k = M.fit || M.flight || M.tub ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   // (a pass that starts somewhere other than START, the swimming ones, names its x0)
@@ -15045,7 +15401,7 @@ void poleItems;
 move = function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed && !M.window) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) {
     if (M.bed) return M.fn(t, s, h);
     // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)
@@ -15154,7 +15510,7 @@ void dot;
 /* ===== anim-gait.js ===== */
 {
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/gait.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -16857,7 +17213,9 @@ function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), R = passPose(place, P.t, rig.s), J = R.J;
   // (the bed's passes keep the root where the settler stands in the aisle: the body goes into the bed
   // beside it, and sleep-bed is posed from there, so a root that followed the pelvis would glide back)
-  rig.yaw = P.yaw; rig.x = MOVES[P.name].bed ? P.at.x : J[0].x; rig.z = MOVES[P.name].bed ? P.at.z : J[0].z;
+  // (and so do the window's, zmh-anim's shutter-open and -shut: up onto the bed under the window and back to the aisle)
+  const still = MOVES[P.name].bed || MOVES[P.name].window;
+  rig.yaw = P.yaw; rig.x = still ? P.at.x : J[0].x; rig.z = still ? P.at.z : J[0].z;
   // what the pass holds (fill-tub's bucket: zmh-anim's items, in the world), for render.js
   if (R.items && R.items.length) rig.work = { act: 'pass', tool: null, frame: null, items: R.items, o: V(J[0].x, P.at.y, J[0].z), yaw: P.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
@@ -23356,6 +23714,7 @@ limbPieces = function limbPieces(isl, t, j) {
 
 
 
+
 // Plan colonysimc's calls (the CD's to overrule):
 // The sky's observer and day 1 are the island's place (sim.place, climate.js: a random latitude per island,
 // the CD, 2026-12-10), at 150°W; day 1 is 5 July 2027, two days after a new moon.
@@ -24373,9 +24732,22 @@ makeRenderer = function makeRenderer(canvas, isl, place) {
   const wyaw = (F, a) => Math.atan2(F.rz * Math.cos(a) + F.fz * Math.sin(a), F.rx * Math.cos(a) + F.fx * Math.sin(a));
   const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
+  // The shore cabins' shutters (item 9a, W3c): zmh-materials' shutterMesh about its hinge, at SHUT_Q steps of its
+  // swing (a mesh a step, made when first drawn). The site frame is a mirror of the world's (its x is -x of a mesh
+  // turned to face fwd), so a shutter on the site's side sg is drawn with the mesh made for side -sg.
+  const SHUT_M = VENT.members.find((m) => m.role === 'shutter'), SHUT_Q = 12;
+  const shutterId = (side, q) => matId('shutter:' + side + ':' + q, () => shutterMesh({ ...SHUT_M, side, hinge: [0, 0, 0], open: VENT_OPTS.shutters * q / SHUT_Q }, 1));
+  // the shutters swinging under a settler's hand now (zmh-anim's shutter-open and -shut, sim.js windowSteps):
+  // 'cabin:window' -> the settler
+  const swinging = (sim) => {
+    const m = new Map();
+    for (const s of sim.settlers) if (s.pass && /^shutter-/.test(s.pass.name)) { const st = s.task && s.task.steps[s.task.i]; if (st && st.fx === 'setWindow') m.set(st.cabin + ':' + st.w, s); }
+    return m;
+  };
   function buildParts(sim) {
     // (and the shower stalls' valves: a tub is drawn with its valve open while its water runs)
-    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join() + '|' + (sim.tubs || []).map((u) => (u.open > 0.5 ? 1 : 0)).join('');
+    const swing = swinging(sim);
+    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join() + '|' + (sim.tubs || []).map((u) => (u.open > 0.5 ? 1 : 0)).join('') + '|' + JSON.stringify(sim.windows || {}) + [...swing.keys()].join();
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
@@ -24406,6 +24778,11 @@ makeRenderer = function makeRenderer(canvas, isl, place) {
           // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
           const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : x.type === 'shorecabin' ? (sim.lay.shoreCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
           push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+        } else if (p.shutter != null) {
+          // a shore cabin's shutter, propped open or shut as its window is (comfort.js windowsOf), or left to the
+          // frame's own drawing while a settler swings it (swungShutters)
+          const k = x.cabin ?? 0;
+          if (!swing.has(k + ':' + p.shutter)) push(MI.parts, shutterId(-Math.sign(p.x), windowsOf(sim, k)[p.shutter] ? SHUT_Q : 0), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
@@ -24591,11 +24968,22 @@ makeRenderer = function makeRenderer(canvas, isl, place) {
       push(MI.dyn, madeId(q), { x, y: heightAt(isl, s.x, s.z) + BENCH_TOP, z, yaw: r.yaw, tilt: 0, scale: 1 }); matCount.water++;
     });
   }
+  // A shutter swinging under a settler's hand: at the angle the move's item gives (zmh-anim's shutterPose: its
+  // turn), about the window's hinge (sim.js ventWindows)
+  function swungShutters(sim, rigs) {
+    for (const [key, s] of swinging(sim)) {
+      const r = rigs[sim.settlers.indexOf(s)], it = r && r.work && r.work.items && r.work.items.find((q) => q.kind === 'shutter');
+      const [k, w] = key.split(':').map(Number), Wn = sim.lay.shoreCabins && sim.lay.shoreCabins[k] && sim.lay.shoreCabins[k].windows[w];
+      if (!it || !Wn || !Number.isFinite(it.turn)) continue;
+      const q = Math.max(0, Math.min(SHUT_Q, Math.round(it.turn / VENT_OPTS.shutters * SHUT_Q))), sg = Math.sign(VENT.windows[w].x);
+      push(MI.dyn, shutterId(-sg, q), { x: Wn.hinge.x, y: Wn.hinge.y, z: Wn.hinge.z, yaw: Math.atan2(-sim.lay.fwd.x, sim.lay.fwd.z), tilt: 0, scale: 1 });
+    }
+  }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
     MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0; matCount.water = 0;
-    if (kit) buildParts(sim);
+    if (kit) { buildParts(sim); swungShutters(sim, rigs); }
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);

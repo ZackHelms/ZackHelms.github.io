@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit 7ae9f40 (the zmh-anim kit, skill zmh-anim:procedural-animation).
+ * VENDORED from zmhstudio plugins/zmh-anim/lib/moves.mjs at commit dc03cd4 (the zmh-anim kit, skill zmh-anim:procedural-animation).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./anim-x.js). Copied by tools/vendor-anim.mjs.
  */
@@ -46,7 +46,7 @@ const frac = (x) => x - Math.floor(x);
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 
 // The module's version: bump it when a change alters a move, and say what changed in the library notes.
-export const MOVES_VERSION = 14;   // 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
+export const MOVES_VERSION = 15;   // 15 (2026-12-11): shutter-open and shutter-shut, made for zmh-materials' ventcabin window (SHUTTER, windowOf); 14 (2026-12-09): bed-in, bed-out and sleep-bed, a turn about the vertical (yaw), sleep's and collapsed's legs uncrossed; 13 (2026-12-09): fill-tub, lever and shower; 12 (2026-12-08): carry-buckets and carry-bucket; 11 (2026-12-08): drink, drink-water, fill and pour; 10 (2026-12-08): swim, tread, swim-off and swim-stand; 9 (2026-12-08): bathe made for the water's depth; 8 (2026-12-07): ladder-up and ladder-down;2 (2026-12-06): bathe's scoop reaches the water; 3 (2026-12-06): set-down reaches the ground, the dragged log rides the hand; 4 (2026-12-07): step-up and climb-up made for the ledge's height, climb-down; 5 (2026-12-07): stairs made for a flight, stairs-down; 6 (2026-12-07): row and sit-boat; 7 (2026-12-07): make-rope and lash (tools/moves-gif.mjs CHANGES)
 
 // Where a pass starts: the pelvis this far before the obstruction (m, scale 1).
 export const START = -2.0;
@@ -1305,8 +1305,8 @@ function walkScript() {
 // (held at the end once it is over).
 const scripts = new Map();
 function scriptOf(name, h) {
-  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : MOVES[name].tub ? `${name}@${tubKey(h)}` : `${name}@${flightKey(h)}`;
-  if (!scripts.has(key)) scripts.set(key, h == null ? MOVES[name].script() : MOVES[name].made(h));
+  const key = h == null ? name : typeof h === 'number' ? `${name}@${h.toFixed(4)}` : MOVES[name].tub ? `${name}@${tubKey(h)}` : MOVES[name].window ? `${name}@${windowKey(h)}` : `${name}@${flightKey(h)}`;
+  if (!scripts.has(key)) scripts.set(key, MOVES[name].window ? shutterScript(h) : h == null ? MOVES[name].script() : MOVES[name].made(h));
   return scripts.get(key);
 }
 // The height a pass is made for: null for its own prop, else h if the pass is made for heights and h
@@ -1828,6 +1828,120 @@ function bedPose(name, t, s, B) {
   return b.side < 0 ? mirrored(r) : r;
 }
 
+/* ============================== A WINDOW'S SHUTTER ============================== */
+
+// Opening and shutting a window's shutter from inside a cabin, across the bed under it (version 15, for
+// zmh-materials' ventcabin: Colony Sim's shore cabins). Move space: the figure stands in the aisle at the
+// origin facing +x, along the bed, the window's middle straight to its right (side 1, +z; side -1 the same
+// mirrored to its left); the bed (its top h) runs along the aisle from BED.edge out to BED.edge + BED.w,
+// the wall's inside face is `out` from the line the figure stands on and the window's sill `sill` over the
+// floor. The shutter (zmh-materials' board shutter) hangs outside the wall from a hinge SHUTTER.hang over
+// the opening's head, top-hinged, shut flat on the wall's outside face; open, it is turned SHUTTER.turn out
+// from the wall and its prop holds it. shutter-open turns to face the window, gets up onto the bed's edge
+// on the knees (the right, then the left) and in two steps on each knee kneels up against the wall, puts the
+// left hand flat on the wall beside the window and the right out through it on the shutter SHUTTER.push down
+// from its hinge, pushes it out until it is open, lets go, gets back off the bed and turns back; shutter-shut
+// is shutter-open backwards (the shutter pulled in). Kneeling up, the head is over the window's head, so it
+// stays in the room and only the arm goes out: version 15's first draft bowed in under the window's head
+// and never cleared both the wall over the window and the one under it for every window it was made for.
+// Its item
+// { kind: 'shutter', open, turn, hinge, grip } is how far open it is (0 shut, 1 open; turn in radians out
+// from the wall, for a host to swing its shutter: zmh-materials' shutterMesh), where its hinge is and where
+// the hand pushes it. Made for W = { h, side, out, sill } in the figure's units (windowOf), and keeps the
+// figure's place (passSpan: no travel). It fits the windows and beds of zmh-materials' ventcabin as a
+// settler 0.96-1.06 tall sees them (SHUTTER.fit; measured on 80 cabins). Assumed, not measured on people:
+// the knees SHUTTER.knee in from the wall, the hand SHUTTER.push down the shutter, 12 s.
+export const SHUTTER = Object.freeze({ wall: 0.2, winW: 0.6, winH: 0.6, hang: 0.05, h: 0.7, turn: Math.PI / 3, push: 0.22, right: -0.08, out: 1.13, sill: 0.91, knee: 0.22,
+  fit: Object.freeze({ h: Object.freeze([0.39, 0.45]), out: Object.freeze([1.06, 1.18]), sill: Object.freeze([0.85, 0.96]) }) });
+export function windowOf(W) {
+  const w = W == null ? {} : W, b = bedOf({ h: w.h, side: w.side }), out = w.out ?? SHUTTER.out, sill = w.sill ?? SHUTTER.sill, F = SHUTTER.fit;
+  if (!(b.h >= F.h[0] - 1e-9 && b.h <= F.h[1] + 1e-9)) throw new Error(`move: no shutter move is made for a bed ${b.h} m high (it fits ${F.h[0]}-${F.h[1]} m)`);
+  if (!(out >= F.out[0] - 1e-9 && out <= F.out[1] + 1e-9)) throw new Error(`move: no shutter move is made for a wall ${out} m out (it fits ${F.out[0]}-${F.out[1]} m)`);
+  if (!(sill >= F.sill[0] - 1e-9 && sill <= F.sill[1] + 1e-9)) throw new Error(`move: no shutter move is made for a sill ${sill} m high (it fits ${F.sill[0]}-${F.sill[1]} m)`);
+  return { h: b.h, side: b.side, out, sill };
+}
+const windowKey = (W) => [W.h, W.side, W.out, W.sill].map((v) => v.toFixed(4)).join(',');
+// The shutter's hinge and the point the hand pushes it at, open `open` (0-1), on side 1 at scale 1
+export const shutterHinge = (W) => { const w = windowOf(W); return V(0, w.sill + SHUTTER.winH + SHUTTER.hang, w.out + SHUTTER.wall); };
+export function shutterGrip(open, W) { const H = shutterHinge(W), a = SHUTTER.turn * open; return V(SHUTTER.right, H.y - SHUTTER.push * Math.cos(a), H.z + SHUTTER.push * Math.sin(a)); }
+// the wrist behind the palm pushing on the shutter's inside face (the fingers up and a little out)
+const SHUT_WRIST = V(0, -0.06, -0.07), SHUT_FINGERS = norm(V(0, 1, 0.35));
+function shutterScript(W) {
+  const { h, out, sill } = W, PI = Math.PI, E = BED.edge, keys = [], K = (t, o) => keys.push({ t, ...o });
+  // kneeling up against the wall, the pelvis over the knees (a thigh up, 4 cm ahead along the trunk), the
+  // shins flat behind: near enough that the hand reaches the shutter open, far enough that the head (over
+  // the window's head) stays in the room; reached by two steps on each knee from the bed's edge
+  const kz = out - SHUTTER.knee, edgeK = E + 0.17, kmid = (edgeK + kz) / 2;
+  const tuck = norm(V(0, -0.25, -1)), rest = V(0.05, 0.52, 0.07), ready = V(1.2, 0.2, 0), KY = 0.06;
+  const hipOn = (kn, a) => V(0, h + KY + 0.45 * Math.cos(a) + 0.04, kn + 0.49 * Math.sin(a));
+  const half = V(0, Math.max(0.94, h + 0.5), E - 0.06), atEdge = hipOn(edgeK, 0.05), mid = hipOn(kmid, 0.05), kneel = hipOn(kz, 0.05), stand = V(0, 0.93, -0.08);
+  // the left hand flat on the wall beside the window, the right out through it on the shutter (shutterPose)
+  const wallL = V(SHUTTER.winW / 2 + 0.1, sill + 0.22, out - 0.05);
+  K(0, { pel: V(-0.01, 0.93, 0), yaw: 0, lean: 0.03, chestLean: 0, headPitch: 0.05, twist: 0, aL: rest, aR: rest, wL: 0, wR: 0, cL: 0.35, cR: 0.35, open: 0, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(0.3, { hold: true });
+  // a turn on the spot to face the window across the bed: the right foot steps back from the bed first
+  K(0.8, { pel: V(0, 0.935, -0.03), yaw: 0.85, headPitch: 0.12 });
+  K(1.3, { pel: stand, yaw: PI / 2, headPitch: 0.15 });
+  K(1.5, { hold: true });
+  // up onto the bed's edge on the knees, the right then the left, the feet over the edge
+  K(2.2, { pel: half, lean: 0.2, headPitch: 0.1, kL: V(0.4, 0, 1), kR: V(0, 0, 1) });
+  K(2.9, { pel: atEdge, lean: 0.06, headPitch: 0.05, kL: V(0, 0, 1) });
+  K(3.0, { hold: true });
+  // two steps on each knee, the right first, up to the wall
+  K(3.8, { pel: mid });
+  K(4.65, { pel: kneel, headPitch: 0.1 });
+  K(4.75, { hold: true });
+  // the left hand to the wall and the right arm up, then the right hand out onto the shutter
+  K(5.15, { aR: ready, wL: 1, cL: 0.1 });
+  K(5.5, { wR: 1, cR: 0.2 });
+  K(5.6, { hold: true });
+  // pushed out until it is open (its prop holds it), held, let go and drawn back in
+  K(6.6, { open: 1, lean: 0.08, hold: true });
+  K(6.85, { hold: true });
+  K(7.15, { wR: 0, wL: 0, cL: 0.35, cR: 0.35 });
+  K(7.45, { aR: rest, lean: 0.06 });
+  // back to the edge on the knees, the left first, down off the bed and turned back along the aisle
+  K(8.25, { pel: mid, headPitch: 0.05 });
+  K(9.15, { pel: atEdge });
+  K(9.9, { pel: half, lean: 0.2, headPitch: 0.1 });
+  K(10.6, { pel: stand, lean: 0.03, headPitch: 0.15, kL: V(0, 0, 0), kR: V(0, 0, 0) });
+  K(10.75, { hold: true });
+  K(11.25, { pel: V(0, 0.935, -0.03), yaw: 0.85, headPitch: 0.12 });
+  K(11.75, { pel: V(-0.01, 0.93, 0), yaw: 0, headPitch: 0.05 });
+  K(12.05, { hold: true });
+  const fwd = (dx) => toward(dx, 1), up = (x) => V(x, h + 0.3, E - 0.2);
+  const hang = (x) => ({ at: V(x, h + 0.1, edgeK - 0.42), dir: tuck, free: true });
+  const mat = (x, kn) => ({ at: V(x, h + 0.11, kn - 0.43), dir: tuck, lift: 0.05, roll: 0 });
+  const floor = (x) => ({ at: V(x, ANK, -0.14), dir: fwd(0) }), back = toward(1, 0);
+  const L = [{ at: V(0, ANK, -0.11) }, { ...floor(0.11), t0: 0.75, t1: 1.25 },
+    { ...hang(0.12), t0: 2.25, t1: 2.85, via: up(0.12), roll: 0 },
+    { ...mat(0.12, kmid), t0: 3.4, t1: 3.8 }, { ...mat(0.12, kz), t0: 4.25, t1: 4.65 },
+    { ...mat(0.12, kmid), t0: 7.45, t1: 7.85 }, { ...hang(0.12), t0: 8.3, t1: 8.75, lift: 0.05, roll: 0 },
+    { ...floor(0.11), t0: 9.3, t1: 9.9, via: up(0.12), roll: 0 },
+    { at: V(0, ANK, -0.11), dir: back, t0: 10.8, t1: 11.3 }];
+  const R = [{ at: V(-0.02, ANK, 0.11) }, { ...floor(-0.11), t0: 0.35, t1: 0.85 },
+    { ...hang(-0.12), t0: 1.6, t1: 2.2, via: up(-0.12), roll: 0 },
+    { ...mat(-0.12, kmid), t0: 3.0, t1: 3.4 }, { ...mat(-0.12, kz), t0: 3.85, t1: 4.25 },
+    { ...mat(-0.12, kmid), t0: 7.85, t1: 8.25 }, { ...hang(-0.12), t0: 8.75, t1: 9.2, lift: 0.05, roll: 0 },
+    { ...floor(-0.11), t0: 9.95, t1: 10.55, via: up(-0.12), roll: 0 },
+    { at: V(-0.02, ANK, 0.11), dir: back, t0: 11.2, t1: 11.7 }];
+  return { feet: { L, R }, body: curve(withBody(keys)), end: 12.05, x: 0, x0: 0, y: 0, wallL };
+}
+function shutterPose(name, t, s, W) {
+  const w = windowOf(W), S = scriptOf('shutter-open', w), T = S.end, u = name === 'shutter-shut' ? T - t : t;
+  const B = { ...BODY, ...S.body(u) }, open = clamp01(B.open);
+  B.breath = breathOf(u, T, s);
+  // the right wrist behind the palm on the shutter, the left on the sill; from the side, the arm hanging
+  const grip = shutterGrip(open, w);
+  B.gR = add(grip, SHUT_WRIST); B.dR = SHUT_FINGERS; B.dwR = B.wR; B.poleR = V(0, -1, -0.6);
+  B.gL = S.wallL; B.dL = norm(V(0, 1, 0.3)); B.dwL = B.wL; B.poleL = V(0.6, -1, 0);
+  const { J, contacts } = poseOf(s, u, B, S.feet, null);
+  const r = { J, items: [{ kind: 'shutter', open, turn: SHUTTER.turn * open, hinge: mul(shutterHinge(w), s), grip: mul(grip, s) }], contacts };
+  if (w.side > 0) return r;
+  const m = mirrored(r), M = (p) => V(p.x, p.y, -p.z);
+  return { ...m, items: m.items.map((it) => ({ ...it, hinge: M(it.hinge), grip: M(it.grip) })) };
+}
+
 /* ============================== REGISTRY ============================== */
 
 const poleItems = (O) => O;
@@ -1890,6 +2004,10 @@ export const MOVES = {
   'bed-in': { loop: false, bed: true, script: () => bedInScript(BED.h), made: (h) => bedInScript(h), fn: (t, s, B) => bedPose('bed-in', t, s, B) },
   'sleep-bed': { period: 8, loop: true, bed: true, fn: (t, s, B) => bedPose('sleep-bed', t, s, B) },
   'bed-out': { loop: false, bed: true, fn: (t, s, B) => bedPose('bed-out', t, s, B) },
+  // a window's shutter (version 15): opened from inside across the bed under it, and shut (the same
+  // backwards), made for the window and the bed (windowOf), keeping the figure's place
+  'shutter-open': { loop: false, window: true, fn: (t, s, W) => shutterPose('shutter-open', t, s, W) },
+  'shutter-shut': { loop: false, window: true, fn: (t, s, W) => shutterPose('shutter-shut', t, s, W) },
   walk: { loop: false, script: walkScript, fn: (t, s) => pass('walk', t, s) },
   'carry-shoulder': { loop: false, carry: 'shoulder', script: () => carryScript('shoulder'), fn: (t, s) => carryPass('carry-shoulder', t, s) },
   'carry-arms': { loop: false, carry: 'arms', script: () => carryScript('arms'), fn: (t, s) => carryPass('carry-arms', t, s) },
@@ -1929,6 +2047,8 @@ export function passSpan(name, h = null) {
   if (!M || M.loop) throw new Error(`passSpan: "${name}" is not a pass`);
   // the bed's passes keep the figure's place: the body goes into the bed beside it and back
   if (M.bed) return { period: scriptOf('bed-in', bedOf(h).h).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
+  // and so do a window's: the body kneels on the bed beside it and comes back
+  if (M.window) return { period: scriptOf('shutter-open', windowOf(h)).end, from: V(0, 0, 0), travel: V(0, 0, 0) };
   const k = M.fit || M.flight || M.tub ? fitted(name, h) : null;
   if (M.turned) { const W = scriptOf(name, k); return { period: W.end, from: V(W.turn - START, W.top, 0), travel: V(START - W.x, -W.top, 0) }; }
   // (a pass that starts somewhere other than START, the swimming ones, names its x0)
@@ -1951,7 +2071,7 @@ void poleItems;
 export function move(name, t, s = 1, h = null) {
   const M = MOVES[name];
   if (!M) throw new Error(`move: unknown move "${name}" (known: ${Object.keys(MOVES).join(', ')})`);
-  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed) throw new Error(`move: "${name}" is not made for a height`);
+  if (h != null && !M.fit && !M.flight && !M.at && !M.tub && !M.bed && !M.window) throw new Error(`move: "${name}" is not made for a height`);
   if (M.loop) {
     if (M.bed) return M.fn(t, s, h);
     // a cycle worked at a height (lash: the joint's), over the heights its hands reach (M.at)

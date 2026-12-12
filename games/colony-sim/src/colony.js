@@ -88,13 +88,24 @@ export function noteLeg(sim, s, st, T) {
 }
 // A night slept (sim.js FX.wake, a whole night, not a nap): the hours of sleep it lost against a bed in walls
 export function noteNight(sim, s, sl, n) {
-  const where = sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? null : 'shore';
+  const where = sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' || sl.slot === 'shorecabin' ? null : 'shore';
   if (!where) return;
   const bed = TUNE.sleep.bed[0], rate = (TUNE.sleep[sl.place] || TUNE.sleep.ground)[0], h = (sim.t - sl.start) / HOUR;
   if (!(h > 0)) return;
   const R = today(sim);
-  R.sleep[where] += Math.max(0, h * (1 - rate / bed) + (n && n.lost > 0 ? n.lost : 0) / bed);
+  const lost = Math.max(0, h * (1 - rate / bed) + (n && n.lost > 0 ? n.lost : 0) / bed);
+  R.sleep[where] += lost;
+  // and whose it was, at the shore (W3c: the shore cabins' beds go to those who lost the most, sleepLostBy)
+  if (where === 'shore') { R.by ??= {}; R.by[s.id] = round3((R.by[s.id] || 0) + lost); }
   if (where === 'shore' && n && n.wetH >= TUNE.wetNightH) R.wet++;   // a night rained on, as a complaint counts it (comfort.js)
+}
+const round3 = (v) => Math.round(v * 1000) / 1000;
+// The hours of sleep each settler lost under the lean-tos over the last week, today's nights included (sim.js
+// assignShoreBeds): settler id -> hours, for everyone who slept a night out there in that time
+export function sleepLostBy(sim) {
+  const d = dayOf(sim), out = {};
+  for (const R of sim.colony.days) if (R.d >= d - TUNE.c.days) for (const id in R.by || {}) out[id] = (out[id] || 0) + R.by[id];
+  return out;
 }
 // A task ended (sim.js finishTask): the hours spent fishing from the shore or washing
 export function noteTask(sim, s, T) {
@@ -123,6 +134,7 @@ export function checkColony(o, bad) {
   for (const R of C.days) {
     if (!R || !Number.isInteger(R.d) || typeof R.walk !== 'object' || !R.sleep) return bad('colony day');
     if (![R.home, R.climb ?? 0, R.sleep.shore, R.sleep.pond, R.wet ?? 0, R.fish, R.wash, R.short, ...Object.values(R.walk)].every(fin)) return bad('colony day');
+    if (R.by != null && !(typeof R.by === 'object' && Object.keys(R.by).every((k) => /^\d+$/.test(k)) && Object.values(R.by).every(fin))) return bad('colony day');
   }
   for (const k in C.pins) if (!GOALS[k] || !(typeof C.pins[k] === 'number' && Number.isFinite(C.pins[k]))) return bad('colony pin');
   for (const k in C.proposed) if (!GOALS[k] || !(typeof C.proposed[k] === 'number' && Number.isFinite(C.proposed[k]))) return bad('colony proposed');

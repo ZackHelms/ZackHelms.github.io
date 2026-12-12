@@ -32,10 +32,11 @@ import { FLORA_JOBS, startFlora } from './flora-host.js';
 import { createMaterialsGL } from './mat-gl.js';
 import { rockMesh } from './mat-rocks.js';
 import { logMesh, plankMesh, stumpMesh } from './mat-lumber.js';
-import { structureParts, partMesh, partKey, structureMesh } from './mat-structures.js';
+import { structureParts, partMesh, partKey, structureMesh, shutterMesh } from './mat-structures.js';
 import { groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL } from './mat-ground.js';
 import { logLen, logR, isLog, isStone, STONES, sortKeys, addTo, rockBlocks, PLANK } from './materials.js';
-import { STRUCTURES, DECK_TOP, BENCH_TOP } from './structures.js';
+import { STRUCTURES, DECK_TOP, BENCH_TOP, VENT, VENT_OPTS } from './structures.js';
+import { windowsOf } from './comfort.js';
 import { partsOf, shownOf } from './pier.js';
 import { ST, DONE, PATH, segFrame, segDist, edgeLogs, blockAt, pathWaiting } from './paths.js';
 import { fallenPieces, treePieces, treeLimbs, limbPieces, pierDeckAt } from './trees.js';
@@ -1060,9 +1061,22 @@ export function makeRenderer(canvas, isl, place) {
   const wyaw = (F, a) => Math.atan2(F.rz * Math.cos(a) + F.fz * Math.sin(a), F.rx * Math.cos(a) + F.fx * Math.sin(a));
   const shown = (x) => (!STRUCTURES[x.type] ? 0 : shownOf(x));
   let partsSig = '';
+  // The shore cabins' shutters (item 9a, W3c): zmh-materials' shutterMesh about its hinge, at SHUT_Q steps of its
+  // swing (a mesh a step, made when first drawn). The site frame is a mirror of the world's (its x is -x of a mesh
+  // turned to face fwd), so a shutter on the site's side sg is drawn with the mesh made for side -sg.
+  const SHUT_M = VENT.members.find((m) => m.role === 'shutter'), SHUT_Q = 12;
+  const shutterId = (side, q) => matId('shutter:' + side + ':' + q, () => shutterMesh({ ...SHUT_M, side, hinge: [0, 0, 0], open: VENT_OPTS.shutters * q / SHUT_Q }, 1));
+  // the shutters swinging under a settler's hand now (zmh-anim's shutter-open and -shut, sim.js windowSteps):
+  // 'cabin:window' -> the settler
+  const swinging = (sim) => {
+    const m = new Map();
+    for (const s of sim.settlers) if (s.pass && /^shutter-/.test(s.pass.name)) { const st = s.task && s.task.steps[s.task.i]; if (st && st.fx === 'setWindow') m.set(st.cabin + ':' + st.w, s); }
+    return m;
+  };
   function buildParts(sim) {
     // (and the shower stalls' valves: a tub is drawn with its valve open while its water runs)
-    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join() + '|' + (sim.tubs || []).map((u) => (u.open > 0.5 ? 1 : 0)).join('');
+    const swing = swinging(sim);
+    const sig = sim.sites.map((x) => x.type + ':' + (x.type === 'path' && x.path ? x.path.segs.map((g) => g.st).join('') + JSON.stringify(x.have) : shown(x))).join() + '|' + (sim.tubs || []).map((u) => (u.open > 0.5 ? 1 : 0)).join('') + '|' + JSON.stringify(sim.windows || {}) + [...swing.keys()].join();
     if (sig === partsSig) return;
     partsSig = sig;
     const prev = [...MI.parts.keys()]; MI.parts.clear(); matCount.parts = 0; matCount.lashings = 0;
@@ -1093,6 +1107,11 @@ export function makeRenderer(canvas, isl, place) {
           // the highest ground under its legs (sim.js cabinOf: the sim's bed top is that plus its height)
           const C = x.type === 'pondcabin' ? (sim.lay.pondCabins || [])[x.cabin ?? 0] : x.type === 'shorecabin' ? (sim.lay.shoreCabins || [])[x.cabin ?? 0] : null, B = C ? C.beds[bedK++] : null;
           push(MI.parts, matId('bed', () => structureMesh('bed', { seed: 1 })), { x: wx, y: (B ? B.gy : F.gy) + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
+        } else if (p.shutter != null) {
+          // a shore cabin's shutter, propped open or shut as its window is (comfort.js windowsOf), or left to the
+          // frame's own drawing while a settler swings it (swungShutters)
+          const k = x.cabin ?? 0;
+          if (!swing.has(k + ':' + p.shutter)) push(MI.parts, shutterId(-Math.sign(p.x), windowsOf(sim, k)[p.shutter] ? SHUT_Q : 0), { x: wx, y: F.gy + p.y, z: wz, yaw: Math.atan2(-F.fx, F.fz), tilt: 0, scale: 1 });
         } else if (p.k === 'plank') push(MI.parts, plankId(i % 3, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else if (isStone(p.k)) push(MI.parts, hewnId(p.k, i % 3, 'p'), { x: wx, y: F.gy + p.y - 0.02, z: wz, yaw: wyaw(F, p.yaw), tilt: 0, scale: 1 });
         else push(MI.parts, klogId(p.k, i % 2, 'p'), { x: wx, y: F.gy + p.y, z: wz, yaw: wyaw(F, p.yaw), tilt: p.tilt, scale: 1 });
@@ -1278,11 +1297,22 @@ export function makeRenderer(canvas, isl, place) {
       push(MI.dyn, madeId(q), { x, y: heightAt(isl, s.x, s.z) + BENCH_TOP, z, yaw: r.yaw, tilt: 0, scale: 1 }); matCount.water++;
     });
   }
+  // A shutter swinging under a settler's hand: at the angle the move's item gives (zmh-anim's shutterPose: its
+  // turn), about the window's hinge (sim.js ventWindows)
+  function swungShutters(sim, rigs) {
+    for (const [key, s] of swinging(sim)) {
+      const r = rigs[sim.settlers.indexOf(s)], it = r && r.work && r.work.items && r.work.items.find((q) => q.kind === 'shutter');
+      const [k, w] = key.split(':').map(Number), Wn = sim.lay.shoreCabins && sim.lay.shoreCabins[k] && sim.lay.shoreCabins[k].windows[w];
+      if (!it || !Wn || !Number.isFinite(it.turn)) continue;
+      const q = Math.max(0, Math.min(SHUT_Q, Math.round(it.turn / VENT_OPTS.shutters * SHUT_Q))), sg = Math.sign(VENT.windows[w].x);
+      push(MI.dyn, shutterId(-sg, q), { x: Wn.hinge.x, y: Wn.hinge.y, z: Wn.hinge.z, yaw: Math.atan2(-sim.lay.fwd.x, sim.lay.fwd.z), tilt: 0, scale: 1 });
+    }
+  }
   function buildDynamic(sim, rigs, t) {
     const L = sim.lay, fwd = L.fwd, right = L.right;
     const kit = !!MT.gl;
     MI.dyn.clear(); matCount.loose = 0; matCount.steps = 0; matCount.coils = 0; matCount.water = 0;
-    if (kit) buildParts(sim);
+    if (kit) { buildParts(sim); swungShutters(sim, rigs); }
     const local = (x, f, r, y, sx, sy, sz, c, pitch = 0, dyaw = 0) => {
       const px = x.x + fwd.x * f + right.x * r, pz = x.z + fwd.z * f + right.z * r;
       box(dyn, px, heightAt(isl, x.x, x.z) + y, pz, sx, sy, sz, (x.yaw == null ? L.yaw : x.yaw) + dyaw, c, pitch);

@@ -1867,7 +1867,9 @@ section('explore', async () => {
       const sc = o.settlers.filter((q) => q.task && q.task.kind === 'scout');
       for (const q of sc) { trips.add(q.id + ':' + q.task.started); byRole[q.role] = (byRole[q.role] || 0) + 1; }
       if (i % 97 === 0) for (const q of sc) spots.push([Math.floor(q.x / 16), Math.floor(q.z / 16)]);
-      if (sc.length > 1) for (const a of sc[0].task.steps) for (const b of sc[1].task.steps) if (a.do === 'go' && b.do === 'go' && Math.hypot(a.to.x - o.lay.fire.x, a.to.z - o.lay.fire.z) > 1 && Math.hypot(a.to.x - b.to.x, a.to.z - b.to.z) < 150) clash.push(1);
+      // (neither one's walk back to the fire counts, as scoutPlan's own `others`: the row once checked only the
+      // first's, and a walk home to tell the leader read as a clash once W3c's timing put one beside a far leg)
+      if (sc.length > 1) for (const a of sc[0].task.steps) for (const b of sc[1].task.steps) if (a.do === 'go' && b.do === 'go' && Math.hypot(a.to.x - o.lay.fire.x, a.to.z - o.lay.fire.z) > 1 && Math.hypot(b.to.x - o.lay.fire.x, b.to.z - o.lay.fire.z) > 1 && Math.hypot(a.to.x - b.to.x, a.to.z - b.to.z) < 150) clash.push(1);
       for (const e of o.events) if (e.type === 'report') told.add(e.t + e.text);   // the log is bounded: count them as they come
       if (S.goalDone(o, 'explore')) day = o.t / 86400;
     }
@@ -4237,6 +4239,207 @@ section('jobs', async () => {
     for (const q of o.settlers) { q.task = null; BR.think(o, q); }
     const open = BR.openJobs(o);
     check('the goals board\'s open jobs: after everyone has thought, the lean-to lists its build job', open.leanto && open.leanto.has('build'), JSON.stringify(Object.fromEntries(Object.entries(open).map(([k, v]) => [k, [...v]]))));
+  }
+});
+
+/* ---------------- shore cabins: sleeping in them (item 9a, W3c) ---------------- */
+section('shorecabins', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), ST = await import('../src/structures.js'), A = await import('../src/anim-moves.js');
+  const K = await import('../src/comfort.js'), WC = await import('../src/weather-comfort.js'), CO = await import('../src/colony.js'), R = await import('../src/rig.js'), P8 = await import('../src/paths.js');
+  const T = D.TUNE, DAY = 86400, HR = 3600, V = ST.VENT;
+  const heights = [...D.FOUNDERS, ...D.NEWCOMERS].map((f) => (f.look && f.look.height) || 1);
+  const local = (o, c, q) => { const dx = q.x - c.x, dz = q.z - c.z; return [dx * o.lay.right.x + dz * o.lay.right.z, dx * o.lay.fwd.x + dz * o.lay.fwd.z]; };
+  // the beach camp with the lean-tos built and shore cabin(s) k built
+  const shore = (seed, ks = [0]) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench', 'leanto', 'leanto2', 'leanto3']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 400 * DAY });
+    o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 21 * HR; o.water = T.caskL; o.goals = [];
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    for (const k of ks) cabin(o, k);
+    return o;
+  };
+  const cabin = (o, k, done = true) => { const B = D.BUILDINGS.shorecabin, P = o.lay.shoreCabins[k], x = { id: o.nextId++, type: 'shorecabin', goal: k ? 'shorecabins2' : 'shorecabins', cabin: k, x: P.x, z: P.z, yaw: o.lay.yaw, need: { ...B.cost }, have: done ? { ...B.cost } : {}, prog: done ? B.hours : 0, hours: B.hours, done }; if (done) x.doneT = o.t; o.sites.push(x); return x; };
+  const day = (o, d, by) => ({ d, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: 0, short: 0, by });
+  const SEEDS = [];
+  for (let sd = 1; sd <= 40 && SEEDS.length < 6; sd++) if ((S.createSim(sd).lay.shoreCabins || []).length) SEEDS.push(sd);
+  const seed = SEEDS[0];
+
+  // every shore cabin is the ventcabin: its parts are zmh-materials' ventcabin's, a shutter at each window's hinge
+  {
+    const P = ST.STRUCTURES.shorecabin, sh = P.filter((p) => p.shutter != null), M = V.members.filter((m) => m.role === 'shutter');
+    const at = sh.every((p) => { const m = M.find((q) => Math.abs(q.hinge[0] - p.x) < 1e-9 && Math.abs(q.hinge[2] - p.z) < 1e-9); return m && Math.abs(m.hinge[1] - p.y) < 1e-9 && V.windows[p.shutter].side === m.side; });
+    const logs = P.filter((p) => p.k).length, plan = V.members.filter((m) => !['bed', 'shutter', 'thatch'].includes(m.role) && m.role !== 'stone').length;
+    const cost = ST.costOf('shorecabin'), sum = {}; for (const p of P) { if (p.k) sum[p.k] = (sum[p.k] || 0) + 1; for (const k in p.cost || {}) sum[k] = (sum[k] || 0) + p.cost[k]; }
+    check('every shore cabin is zmh-materials\' ventcabin: a shutter (' + JSON.stringify(ST.VENT_SHUTTER) + ' each) at each of its ' + V.windows.length + ' windows\' hinges, after its thatch, and costed with them', sh.length === V.windows.length && new Set(sh.map((p) => p.shutter)).size === V.windows.length && at && P.indexOf(sh[0]) > P.findLastIndex((p) => p.roof) && JSON.stringify(cost) === JSON.stringify(sum) && cost.plank === ST.costOf('pondcabin').plank + 4 * ST.VENT_SHUTTER.plank && D.BUILDINGS.shorecabin.cost.plank === cost.plank,
+      JSON.stringify({ n: sh.length, at, logs, plan, cost }));
+  }
+  // where a settler stands to work each window's shutter: in the aisle beside the window, the window on the side
+  // the move is told, the bed under it, and the move (shutter-open) made for that bed, wall and sill at every
+  // settler's height; the hinge on the wall's outer face (a doctored cabin is caught)
+  const windowFaults = (o, P) => {
+    const bad = [], fig = { x: -o.lay.fwd.z, z: o.lay.fwd.x };
+    if (!P.windows || P.windows.length !== V.windows.length) return ['no windows'];
+    P.windows.forEach((Wn, w) => {
+      const [u, v] = local(o, P, Wn.stand), [hu, hv] = local(o, P, Wn.hinge), wn = V.windows[w];
+      if (!(Math.abs(u) < V.aisle.x1 - 0.05 && Math.abs(v - wn.z) < 1e-6)) bad.push(w + ': not in the aisle beside it');
+      if (Math.sign((Wn.hinge.x - Wn.stand.x) * fig.x + (Wn.hinge.z - Wn.stand.z) * fig.z) !== Wn.side || Wn.side !== Wn.W.side) bad.push(w + ': on the wrong side');
+      if (Wn.bed !== ST.VENT_WIN_BED[w]) bad.push(w + ': not the bed under it');
+      if (!(Math.abs(Math.abs(hu) - (V.w / 2 + 0.1)) < 1e-6 && Math.abs(hv - wn.z) < 1e-6)) bad.push(w + ': hinge off the outer face');
+      if (Math.abs(Wn.W.h - (P.beds[Wn.bed].top - Wn.stand.y)) > 1e-9) bad.push(w + ': the bed\'s height');
+      for (const sc of heights) { try { A.windowOf({ h: Wn.W.h / sc, side: Wn.side, out: Wn.W.out / sc, sill: Wn.W.sill / sc }); } catch (e) { bad.push(w + ' at ' + sc + ': ' + e.message.slice(0, 60)); } }
+    });
+    return bad;
+  };
+  {
+    const bad = []; let n = 0;
+    for (let sd = 1; sd <= 40; sd++) { const o = S.createSim(sd); for (const P of o.lay.shoreCabins || []) { n++; bad.push(...windowFaults(o, P).map((f) => sd + ' ' + f)); } }
+    const o = S.createSim(seed), P0 = o.lay.shoreCabins[0], cp = () => JSON.parse(JSON.stringify(P0));
+    const out = cp(); out.windows[0].stand.x += o.lay.right.x * 0.3 * -Math.sign(V.windows[0].x); out.windows[0].stand.z += o.lay.right.z * 0.3 * -Math.sign(V.windows[0].x); out.windows[0].W.out += 0.3;
+    const side = cp(); side.windows[1].side *= -1; side.windows[1].W.side *= -1;
+    const bed = cp(); bed.windows[2].bed = (bed.windows[2].bed + 1) % 4;
+    const caught = [out, side, bed].map((Q) => windowFaults(o, Q).length > 0);
+    check('the shore cabins\' windows (' + n + ' cabins on 40 islands): each worked from the aisle beside it, on the side shutter-open is told, over the bed under it, the move made for that bed, wall and sill at every settler\'s height, the hinge on the outer face; a doctored window (stood 30 cm off, its side flipped, the wrong bed) is caught', bad.length === 0 && n > 40 && caught.every(Boolean), JSON.stringify({ bad: bad.slice(0, 5), caught }));
+  }
+  // the beds: each its sleeper's own, given to whoever lost the most sleep under the lean-tos over the last week
+  // (the CD's answer), none to one who did not sleep out there, nor to one a bed is not made for; given again
+  // when a second cabin is finished; older nights not counted
+  {
+    const o = shore(seed, []), d = S.dayOf(o), [a, b, c, e] = o.settlers;
+    o.colony.days = [day(o, d - 9, { [c.id]: 40 }), day(o, d - 2, { [a.id]: 1, [b.id]: 5 }), day(o, d - 1, { [a.id]: 1.5, [e.id]: 0.5 })];
+    const lost = CO.sleepLostBy(o);
+    const x = cabin(o, 0, false); x.have = { ...x.need }; S.completeSite(o, x, a);
+    const own1 = { ...o.shoreBeds };
+    const o2 = shore(seed, []); o2.colony.days = JSON.parse(JSON.stringify(o.colony.days)); o2.settlers[1].look = { ...o2.settlers[1].look, height: 0.5 };
+    cabin(o2, 0); S.assignShoreBeds(o2);
+    const ev = o.events.find((q) => q.type === 'beds');
+    check('the shore cabin\'s beds go to those who lost the most sleep under the lean-tos in the last week (' + JSON.stringify(lost) + '), the most first; none to one who did not sleep out there (or only 9 days ago), nor to one no bed is made for; said in the chronicle',
+      JSON.stringify(own1) === JSON.stringify({ 100: b.id, 101: a.id, 102: e.id }) && JSON.stringify(o2.shoreBeds) === JSON.stringify({ 100: a.id, 101: e.id }) && lost[c.id] === undefined && ev && /lost the most sleep/.test(ev.text),
+      JSON.stringify({ own1, own2: o2.shoreBeds, ev: ev && ev.text }));
+    const L = o.lay.shoreCabins.length;
+    if (L >= 2) {
+      o.colony.days.push(day(o, d, { [c.id]: 9 }));
+      const y = cabin(o, 1, false); y.have = { ...y.need }; S.completeSite(o, y, a);
+      check('…given again when the second cabin is finished: the one who lost most now first, every one who slept out there a bed', o.shoreBeds[100] === c.id && Object.keys(o.shoreBeds).length === 4 && Object.values(o.shoreBeds).sort().join() === [a.id, b.id, c.id, e.id].sort().join(), JSON.stringify(o.shoreBeds));
+    } else check('…given again when the second cabin is finished (seed ' + seed + ' has room for one only)', false);
+    // a night's sleep lost is recorded by whose it was, at the shore lean-tos only (a shore cabin night costs nothing)
+    const o3 = shore(seed, []), s = o3.settlers[0], R0 = () => o3.colony.days[o3.colony.days.length - 1];
+    CO.noteNight(o3, s, { slot: 'leanto', place: 'leanto', start: o3.t - 8 * HR }, { lost: 0 });
+    const lean = R0().by && R0().by[s.id];
+    CO.noteNight(o3, s, { slot: 'shorecabin', place: 'bed', start: o3.t - 8 * HR }, { lost: 2 });
+    check('…each night\'s sleep lost under the lean-tos is recorded as the sleeper\'s (' + (lean ?? 0).toFixed(2) + ' h), and a night in a shore cabin\'s bed adds nothing', lean > 0 && Math.abs(R0().by[s.id] - lean) < 1e-9 && Math.abs(R0().sleep.shore - lean) < 1e-3, JSON.stringify(R0()));
+  }
+  // the sleep: an owner at the shore camp walks to their own bed, sees to the windows, gets in; others the lean-tos
+  {
+    const o = shore(seed), [a, b] = o.settlers;
+    o.shoreBeds = { 102: a.id };
+    const sp = BR.sleepSpot(o, a), spb = BR.sleepSpot(o, b);
+    const T1 = BR.makeTask(o, a, 'sleep', {}), kinds = T1.steps.map((st) => st.do + (st.name ? ':' + st.name : st.act ? ':' + st.act : ''));
+    const sl = T1.steps.find((st) => st.act === 'sleep'), bed = S.cabinBed(o, 102), h = (bed.top - bed.stand.y) / (a.look.height || 1);
+    check('an owner sleeping at the shore camp goes to their own bed in the shore cabin (bed 102): by the door to the aisle, sees to the windows, into the bed, asleep with the windows watched, out again; one with no bed under the lean-to',
+      sp.slot === 'shorecabin' && sp.bed === 102 && sp.cabin === 0 && Math.abs(sp.h - h) < 1e-9 && h >= A.BED.fit[0] && h <= A.BED.fit[1] && JSON.stringify(kinds) === JSON.stringify(['go', 'windows', 'pass:bed-in', 'work:sleep', 'pass:bed-out']) && T1.label === 'Sleep in the shore cabin' && sl.each === 'sleepEach' && sl.cabin === 0 && spb.slot === 'leanto',
+      JSON.stringify({ sp, kinds, label: T1.label, b: spb.slot }));
+  }
+  // the windows' comfort over a year of nights: shutting them is never cooler for the heat nor colder for the cold;
+  // the rain comes in only through windows facing the wind; and the sleepers' best is to shut the windows the
+  // rain comes in by (most rained-on hours) and keep the others open
+  const nights = (o) => { const t0 = Math.floor(o.t / DAY) * DAY, out = []; for (let d = 0; d < 365; d++) for (const h of [22, 25, 28]) out.push(t0 + d * DAY + h * HR); return out; };
+  {
+    const o = shore(seed), who = o.settlers.map((s, j) => ({ s, i: 100 + j }));
+    let hours = 0, worse = 0, lee = 0, wetH = 0, shut = 0, dryShut = 0, open = 0;
+    for (const t of nights(o)) {
+      o.t = t; hours++;
+      const op = K.feltShore(o, 4, [1, 1, 1, 1]), sh = K.feltShore(o, 4, [0, 0, 0, 0]);
+      if (sh.hot < op.hot - 1e-9 || sh.cold < op.cold - 1e-9) worse++;
+      const at = WC.rainReach ? null : null, r = [0, 1, 2, 3].map((w) => K.windowRain(o, w));
+      const B = K.bestWindows(o, 0, who);
+      if (B.mask.every((v) => v === 1)) open++;
+      const wet = [0, 1, 2, 3].filter((w) => r[w] >= WC.RAIN_WETS);
+      for (const w of wet) if (r[w ^ 2] > 0) lee++;   // (windows 0, 1 one side, 2, 3 the other)
+      if (wet.length) { wetH++; if (wet.every((w) => B.mask[w] === 0)) shut++; if ([0, 1, 2, 3].some((w) => B.mask[w] === 0 && !wet.includes(w) && wet.some((v) => Math.sign(V.windows[v].x) === Math.sign(V.windows[w].x)) === false && r[w] > 0)) dryShut++; }
+    }
+    check('a year of nights in a shore cabin (' + hours + ' hours): shutting the windows is never cooler for the heat nor colder for the cold; the rain comes in only on the windward side; the sleepers\' best keeps every window open on ' + open + ' and shuts the ones the rain comes in by on ' + shut + ' of ' + wetH + ' rained-on hours',
+      worse === 0 && lee === 0 && wetH > 10 && shut >= 0.9 * wetH && open > hours / 2, JSON.stringify({ worse, lee, wetH, shut, open, dryShut }));
+  }
+  // the rain through a window lands only on the bed under it, and only while that window is open
+  {
+    const o = shore(seed), s = o.settlers[0];
+    let t1 = null; for (const t of nights(o)) { o.t = t; if (K.windowRain(o, 2) >= WC.RAIN_WETS || K.windowRain(o, 0) >= WC.RAIN_WETS) { t1 = t; break; } }
+    o.t = t1; const w = K.windowRain(o, 2) >= WC.RAIN_WETS ? 2 : 0, j = ST.VENT_WIN_BED[w], other = ST.VENT_WIN_BED[w ^ 2];
+    const lie = (i, mask) => { s.sleep = { place: 'bed', slot: 'shorecabin', start: o.t }; s.bed = { i, at: { x: 0, y: 0, z: 0 }, yaw: 0, h: { h: 0.42, side: 1 } }; o.windows = { 0: mask }; return K.rainOn(o, s); };
+    const wetOpen = lie(100 + j, [1, 1, 1, 1]), wetShut = lie(100 + j, [1, 1, 1, 1].map((v, q) => (q === w ? 0 : 1))), dryBed = lie(100 + other, [1, 1, 1, 1]);
+    check('the rain through an open window lands on the bed under it (' + wetOpen.toFixed(2) + ' mm/h), none once that window is shut, none on the bed under the leeward window', wetOpen >= WC.RAIN_WETS && wetShut === 0 && dryBed === 0, JSON.stringify({ t1, w, wetOpen, wetShut, dryBed }));
+  }
+  // seeing to the windows at bedtime, played through: to each window to change, nearest first, its shutter moved
+  // by zmh-anim's shutter-shut or -open made for it, back to the bed and in; the windows then as the sleepers'
+  // best; nothing to do when they already are; and asleep, a sleeper the rain reaches again gets up, sees to them,
+  // gets back in and sleeps on, once in TUNE.windowGap
+  {
+    const o = shore(seed); let t1 = null, w = -1;
+    for (const t of nights(o)) { o.t = t; const r0 = K.windowRain(o, 0), r2 = K.windowRain(o, 2); if (Math.max(r0, r2) >= WC.RAIN_WETS && Math.max(K.windowRain({ ...o, t: t + HR }, 0), K.windowRain({ ...o, t: t + HR }, 2)) >= WC.RAIN_WETS) { t1 = t; w = r2 >= r0 ? 2 : 0; break; } }
+    const s = o.settlers[2], j = ST.VENT_WIN_BED[w], P = o.lay.shoreCabins[0];
+    o.t = t1 - 600; o.shoreBeds = { [100 + j]: s.id }; o.windows = {};
+    for (const q of o.settlers) if (q !== s) { q.x = P.x + 300; q.z = P.z; q.task = null; q.plan = []; }
+    s.x = P.door.x; s.z = P.door.z; s.m.energy = 30; s.plan = []; s.task = null;
+    S.assignTask(o, s, 'sleep', { pinned: true });
+    const passes = []; let asleep = false, i = 0, rig = null, prev = null, turns = [], root = 0;
+    for (; i < 200000 && !asleep; i++) {
+      S.step(o);
+      if (s.pass && !passes.includes(s.pass) ) { if (!passes.length || passes[passes.length - 1].name !== s.pass.name || passes[passes.length - 1].t > s.pass.t) passes.push(s.pass); }
+      if (s.pass && /^shutter/.test(s.pass.name)) {
+        const vw = R.viewOf(s, prev, 1, 1, o); if (!rig) rig = R.makeRig(vw, o.isl); R.updateRig(rig, vw, S.TICK / 48, o.isl);
+        const it = rig.work && rig.work.items && rig.work.items.find((q) => q.kind === 'shutter'); if (it) turns.push(it.turn);
+        root = Math.max(root, Math.hypot(rig.x - s.pass.at.x, rig.z - s.pass.at.z));
+      }
+      prev = { x: s.x, z: s.z, pass: s.pass && { ...s.pass } };
+      if (s.act === 'sleep' && s.bed) asleep = true;
+    }
+    const names = passes.map((p) => p.name), best = K.bestWindows(o, 0, [{ s, i: 100 + j }]).mask;
+    const winNow = K.windowsOf(o, 0);
+    const mono = turns.length > 10 && turns.every((v, k) => k === 0 || v <= turns[k - 1] + 1e-9) && turns[0] > 1 && turns[turns.length - 1] < 0.05;
+    check('at bedtime in the rain, the sleeper under the windward window shuts it (zmh-anim\'s shutter-shut, the shutter drawn swinging from ' + (turns[0] || 0).toFixed(2) + ' to ' + (turns[turns.length - 1] || 0).toFixed(2) + ' rad, the root held at the aisle), walks back and gets in; the windows then the sleepers\' best (' + winNow.join('') + ')',
+      asleep && names.includes('shutter-shut') && names[names.length - 1] === 'bed-in' && winNow[w] === 0 && JSON.stringify(winNow) === JSON.stringify(best) && mono && root < 0.01 && s.bed.i === 100 + j,
+      JSON.stringify({ t1, w, asleep, names, winNow, best, mono, root: root.toFixed(3), n: turns.length }));
+    const none = S.windowSteps(o, s, 0, s.bed.at);
+    check('…and with the windows already the sleepers\' best there is nothing to see to', none.length === 0, JSON.stringify(none.map((q) => q.label)));
+    // asleep: the windows opened behind them (as if by another), the rain on them again: up, the window shut, back in
+    const start = s.sleep.start, wakes = o.events.filter((q) => q.type === 'windows').length;
+    o.windows = { 0: [1, 1, 1, 1] }; s.sleep.winT = o.t - 3 * HR; s.sleep.winB = null;
+    let out = false, back = false, k2 = 0;
+    for (; k2 < 100000 && !back; k2++) { S.step(o); if (s.pass && s.pass.name === 'bed-out') out = true; if (out && s.act === 'sleep' && s.bed) back = true; }
+    const ups = o.events.filter((q) => q.type === 'windows').length - wakes, winBack = [...K.windowsOf(o, 0)];
+    o.windows = { 0: [1, 1, 1, 1] }; s.sleep.winB = null;
+    for (let k = 0; k < 600; k++) S.step(o);
+    const again = o.events.filter((q) => q.type === 'windows').length - wakes;
+    check('…asleep, with the window opened behind them and the rain on them: up (bed-out), the window shut again, back in and the same night slept on; not again within ' + T.windowGap + ' h',
+      out && back && winBack[w] === 0 && s.sleep.start === start && ups === 1 && again === 1, JSON.stringify({ out, back, winBack, same: s.sleep.start === start, ups, again }));
+  }
+  // saves: the windows and the beds' owners go in the save, a settler in a shore bed loads in it; a malformed one
+  // is refused; a save from before W3c gives out the beds of a shore cabin already built
+  {
+    const o = shore(seed), s = o.settlers[0], b = S.cabinBed(o, 101);
+    o.windows = { 0: [1, 0, 1, 1] }; o.shoreBeds = { 101: s.id }; s.bed = { i: 101, at: { ...b.stand }, yaw: b.yaw, h: { h: 0.42, side: b.side } };
+    const snap = S.snapshot(o), r = S.restore(JSON.parse(JSON.stringify(snap)));
+    const kept = JSON.stringify(r.windows) === JSON.stringify(o.windows) && JSON.stringify(r.shoreBeds) === JSON.stringify(o.shoreBeds) && r.settlers[0].bed.i === 101;
+    const refuse = (f) => { const c = JSON.parse(JSON.stringify(snap)); f(c); try { S.validateSnap(c); return false; } catch { return true; } };
+    const refused = [(c) => { c.windows = { 0: [1, 1, 1] }; }, (c) => { c.windows = { 0: [1, 2, 1, 1] }; }, (c) => { c.windows = { 5: [1, 1, 1, 1] }; }, (c) => { c.shoreBeds = { 3: 0 }; }, (c) => { c.shoreBeds = { 101: 99 }; }, (c) => { c.settlers[0].bed.i = 140; }, (c) => { c.colony.days.push(day(o, 1, { x: 1 })); }].map(refuse);
+    const old = JSON.parse(JSON.stringify(snap)); delete old.windows; delete old.shoreBeds; old.colony.days = [day(o, S.dayOf(o) - 1, { [o.settlers[2].id]: 3 })];
+    const ro = S.restore(old);
+    check('the windows and whose each shore bed is are saved, a settler in a shore bed loads in it; malformed windows, owners, a shore bed number or a day\'s sleepers are refused; a save from before gives out a built cabin\'s beds',
+      kept && refused.every(Boolean) && JSON.stringify(ro.windows) === '{}' && ro.shoreBeds[100] === o.settlers[2].id, JSON.stringify({ kept, refused, ro: ro.shoreBeds }));
+  }
+  // a path is never laid across a cabin's place, built, planned or not yet either (the CD's pond cabins' rules)
+  {
+    const bad = []; let n = 0, would = 0;
+    for (const sd of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const o = S.createSim(sd), places = [...(o.lay.pondCabins || []), ...(o.lay.shoreCabins || [])], r = Math.max(...D.BUILDINGS.shorecabin.size.slice(0, 2)) / 2 + 1.5;
+      const near = (g) => places.some((c) => [g.a, g.b, [(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2]].some((q) => Math.hypot(q[0] - c.x, q[1] - c.z) < r));
+      for (const k of ['pond', 'raspberry', 'blueberry', 'banana']) {
+        const p = P8.pathPlan(o, k); if (p) for (const g of p.segs) { n++; if (near(g)) bad.push(sd + ' ' + k); }
+        const bare = { ...o, lay: { ...o.lay, pondCabins: [], shoreCabins: [] } }, q = P8.pathPlan(bare, k); if (q) for (const g of q.segs) if (near(g)) would++;
+      }
+    }
+    check('no path stretch is laid within a cabin\'s place, built or not (' + n + ' stretches on 8 islands; ' + would + ' would be without the rule)', bad.length === 0 && n > 50, bad.slice(0, 5).join('; '));
   }
 });
 

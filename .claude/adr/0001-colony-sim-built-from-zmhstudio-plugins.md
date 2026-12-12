@@ -154,6 +154,16 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   (`src/bus.js`, `sim.js rnd` and `nudge`). So did the utility AI (E2), the leader's projects (E3a) and the
   job board (E3b, 2026-12-11: `brain.js jobBoard`, `utility.js jobOption`); E3b's fix to the walking map's
   stranded scraps is in `src/nav.js`, Colony Sim's own pathfinder, not a vendored kit.
+  Sleeping in the shore cabins (item 9a W3c, 2026-12-11) went upstream first into two plugins (zmhstudio
+  765628a): zmh-anim's `shutter-open` and `shutter-shut` (moves v15), a settler up on the bed under a
+  window propping its shutter out or pulling it in, made for zmh-materials' ventcabin window and held to it
+  by that plugin's test, and zmh-materials' `shutterParts`/`shutterMesh`, one shutter about its hinge for a
+  host that swings it. A second commit (dc03cd4) added `structureOptions(kind)`, since the bundle cannot
+  import the kit's `STRUCTURES` beside Colony Sim's own; its test caught the kit handing back an inherited
+  `toString`. Colony Sim says only whose bed is whose (most sleep lost), where each window is on its ground,
+  when a window is set and to what (`comfort.js bestWindows`), and which mesh angle to draw. Two lessons went
+  into zmh-anim's skill: keep the head out of the hole and raise the arm before it goes through, and never
+  `sed` over a whole moves file.
 
 ## Future considerations
 

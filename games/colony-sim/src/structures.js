@@ -19,7 +19,7 @@
 // lean-to's beam on its posts, and the heads of the drying rack's A-frames.
 import { FT, MAX_FT, LOGS, PLANK, logLen, logR, STONES } from './materials.js';
 import { lashPath } from './mat-rope.js';
-import { showerInfo, postCabinPlan, structureParts } from './mat-structures.js';
+import { showerInfo, postCabinPlan, structureParts, structureOptions, shutterParts } from './mat-structures.js';
 
 const PI = Math.PI;
 
@@ -247,23 +247,42 @@ const classOfR = (R) => (R >= 0.08 ? 'M' : R >= 0.04 ? 'S' : 'K');
 // A bed's cost, from zmh-materials' bed itself: each board slat a plank of its own (a slat is longer than
 // half a plank and wider than half of one, so one comes from each), each log of it the log of its class and
 // the whole foot over it; its woven mat is palm fronds and not counted, as the thatch is not.
-export const CABIN_BED = (() => {
+const costOfParts = (parts, what) => {
   const c = {};
-  for (const p of structureParts('bed', { seed: 1 })) {
+  for (const p of parts) {
     const m = p.mesh;
-    if (m.type === 'plank') { if (m.material) continue; if (m.length > PLANK.length || m.width > PLANK.width) throw new Error('a bed slat wider or longer than a plank'); c.plank = (c.plank || 0) + 1; continue; }
-    if (m.type !== 'log') throw new Error('a bed part of ' + m.type);
+    if (m.type === 'plank') { if (m.material) continue; if (m.length > PLANK.length || m.width > PLANK.width) throw new Error('a ' + what + ' board wider or longer than a plank'); c.plank = (c.plank || 0) + 1; continue; }
+    if (m.type !== 'log') throw new Error('a ' + what + ' part of ' + m.type);
     const k = classOfR(m.radius) + Math.max(1, Math.min(MAX_FT, Math.ceil(m.length / FT - 1e-6)));
     c[k] = (c[k] || 0) + 1;
   }
   return Object.freeze(c);
-})();
-function pondcabin() {
+};
+export const CABIN_BED = costOfParts(structureParts('bed', { seed: 1 }), 'bed');
+// The cabins at the shore (item 9a, W3c; the CD's answers, 2026-12-11: "Every shore cabin is the ventcabin"):
+// zmh-materials' ventcabin, the same cabin with a window over each bed (its jambs: logs of the course's class),
+// a ridge vent (its posts and ridge pole: logs) and a board shutter outside each window. A shutter is drawn by
+// render.js at the angle it is at (zmh-materials' shutterMesh about its hinge: open, shut, or swinging under a
+// settler's hand, zmh-anim's shutter-open) and costs what it is made of, as a bed does (VENT_SHUTTER: its boards
+// a plank each, its battens and prop logs of their class). VENT.windows: where each window is, its side and sill.
+export const VENT_OPTS = Object.freeze({ ...structureOptions('ventcabin') });
+export const VENT = postCabinPlan(VENT_OPTS);
+// the shore cabins' beds are numbered from here (sim.js cabinBed), past every bed by the pond, so a pond bed keeps its
+// number in every save
+export const SHORE_BED0 = 100;
+// which bed is under each of its windows (VENT.windows' order: an index in VENT.beds), a bed's window reaching
+// at least 0.3 m past each end of it
+export const VENT_WIN_BED = VENT.windows.map((wn) => VENT.beds.findIndex((b) => Math.sign(b.x) === Math.sign(wn.x) && Math.abs(b.z - wn.z) < b.d / 2 - 0.3));
+if (VENT_WIN_BED.some((j) => j < 0) || new Set(VENT_WIN_BED).size !== VENT.windows.length) throw new Error('a ventcabin window with no bed of its own under it');
+export const VENT_SHUTTER = costOfParts(shutterParts({ ...VENT.members.find((m) => m.role === 'shutter') }), 'shutter');
+function pondcabin(plan = CABIN) {
   const B = builder(), ft = (L, down) => Math.max(1, Math.min(MAX_FT, down ? Math.floor(L / FT + 1e-6) : Math.ceil(L / FT - 1e-6)));
-  for (const m of CABIN.members) {
+  for (const m of plan.members) {
     if (m.role === 'stone') { B.stone('sM', m.at[0], 0, m.at[2]); continue; }
     if (m.role === 'thatch') { B.roof(m.spec, m.at[0], m.at[1], m.at[2], m.yaw === -Math.PI / 2 ? 0 : Math.PI); continue; }
     if (m.role === 'bed') { B.parts.push({ bed: true, x: m.at[0], y: 0, z: m.at[2], yaw: 0, cost: { ...CABIN_BED } }); continue; }
+    // a window's shutter, in the order the cabin is built (after the thatch): which window, and where it hangs
+    if (m.role === 'shutter') { B.parts.push({ shutter: plan.windows.findIndex((w) => w.side === m.side && Math.abs(w.z - m.hinge[2]) < 1e-9), x: m.hinge[0], y: m.hinge[1], z: m.hinge[2], yaw: 0, cost: { ...VENT_SHUTTER } }); continue; }
     const c = classOfR(m.r), down = m.role === 'gable', k = c + ft(m.len, down), L = logLen(k);
     if (m.role === 'post') { B.post(k, m.a[0], 0, m.a[2], L - m.len); continue; }
     // a king post goes down into the log it stands on (the lintel, the top course) no further than through
@@ -285,8 +304,8 @@ export const STRUCTURES = {
   showers: showers(),
   // the camp by the pond's cabin (phase 3, item 8c-i)
   pondcabin: pondcabin(),
-  // the cabins at the shore (item 9a, W3b-3): the same cabin
-  shorecabin: pondcabin(),
+  // the cabins at the shore (item 9a, W3b-3): the ventcabin since W3c
+  shorecabin: pondcabin(VENT),
   storage: storage(), foodstore: foodstore(), latrine: latrine(), toolbench: toolbench(), dryrack: dryrack(),
   // the steps up the scarp: a tread a part, cut and set on the spot and drawn by render.js (steps.js)
   steps: [],

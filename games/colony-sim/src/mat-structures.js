@@ -1,5 +1,5 @@
 /*
- * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit 36f3d65 (the zmh-materials kit, skill zmh-materials:materials).
+ * VENDORED from zmhstudio plugins/zmh-materials/lib/structures.mjs at commit dc03cd4 (the zmh-materials kit, skill zmh-materials:materials).
  * Do not edit here: change it upstream, then copy it again and put the new commit in this line.
  * Only the import paths differ from upstream (./x.mjs -> ./mat-x.js). Copied by tools/vendor-materials.mjs.
  */
@@ -42,6 +42,14 @@ export const STRUCTURES = Object.freeze({
   shower: { w: 1.0, d: 1.0, deck: 2.25, wallH: 1.75, tubZ: 0.15, what: 'A shower stall: four posts sunk in the ground, a floor of slats, a palisade of poles round three sides and half the front, two beams and a board deck over head with a coopered tub on it, its valve lever and drilled rose under the deck, and a ladder up the back to fill the tub by bucket.' },
 });
 export const STRUCTURE_NAMES = Object.freeze(Object.keys(STRUCTURES));
+// A kind's options, as STRUCTURES holds them; throws for a kind there is none of. For a host that cannot import
+// STRUCTURES under its own name (Colony Sim's bundle declares every imported name once, and the game has a
+// STRUCTURES of its own), e.g. postCabinPlan(structureOptions('ventcabin')).
+export function structureOptions(kind) {
+  const o = typeof kind === 'string' && Object.hasOwn(STRUCTURES, kind) ? STRUCTURES[kind] : null;
+  if (!o) throw new Error('structures: no kind "' + kind + '" (one of ' + STRUCTURE_NAMES.join(', ') + ')');
+  return o;
+}
 
 const round5 = (x) => Math.round(x * 20) / 20;
 const PI = Math.PI;
@@ -523,6 +531,13 @@ function shutter(B, m) {
     B.log(L, kr, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2], Math.atan2(0, a[0] - b[0]), Math.asin((a[1] - b[1]) / L));
   }
 }
+
+// One board shutter on its own: its parts, or one mesh of them, for a host that swings each shutter itself
+// (zmh-anim's shutter-open and shutter-shut, whose item says how far open it is). m is a plan's shutter
+// member with `open` set to the angle to draw it at (radians out from the wall); give it hinge [0, 0, 0]
+// for the shutter about its own hinge, to place and turn as one piece.
+export function shutterParts(m, seed = 1) { const B = builder(seed); shutter(B, m); return B.done(); }
+export function shutterMesh(m, seed = 1) { return mergeMeshes(shutterParts(m, seed).map((p) => placeMesh(partMesh(p.mesh), p))); }
 
 function postcabin(o, seed) {
   const B = builder(seed), P = postCabinPlan(o), weight = { stone: 0.5, thatch: 3, bed: 0.2 };

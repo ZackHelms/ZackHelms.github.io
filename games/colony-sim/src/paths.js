@@ -74,6 +74,9 @@ export function pathPlan(sim, kind) {
   }
   const segs = [], others = sim.sites.filter((x) => x.type === 'path' && x.path).flatMap((x) => x.path.segs);
   const sites = sim.sites.filter((x) => x.type !== 'path' && x.type !== 'steps' && x.type !== 'pier');
+  // (and every cabin's place, built, planned or not yet either: a path is never laid across a cabin, W3c. The
+  // places are the island's, sim.js cabinOf, so one on a path already laid could otherwise go up on it)
+  sites.push(...[...(sim.lay.pondCabins || []).map((P) => ({ ...P, type: 'pondcabin', place: true })), ...(sim.lay.shoreCabins || []).map((P) => ({ ...P, type: 'shorecabin', place: true }))]);
   const plants = patchesOf(isl, nav).flatMap((q) => q.plants);
   runs.forEach((run, r) => {
     const cum = [0]; for (let i = 1; i < run.length; i++) cum.push(cum[i - 1] + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z));
@@ -103,6 +106,7 @@ function place(sim, a0, b0, nx, nz, sites, others, plants) {
     }
     if (!ok) return null;
     if (sites.some((x) => Math.hypot(x.x - m.x, x.z - m.z) < Math.max(...BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5)) return null;
+    if (sites.some((x) => x.place && [a, b].some((q) => Math.hypot(x.x - q[0], x.z - q[1]) < Math.max(...BUILDINGS[x.type].size.slice(0, 2)) / 2 + 1.5))) return null;
     if (others.some((o) => segDist(o, m.x, m.z) < 1.2 && Math.abs(((o.b[0] - o.a[0]) * (b[0] - a[0]) + (o.b[1] - o.a[1]) * (b[1] - a[1])) / PATH.seg / PATH.seg) > 0.6)) return null;
     const g = { a, b };
     if (plants.some((p) => segDist(g, p.x, p.z) < 1.4)) return null;

@@ -47,7 +47,7 @@ import { TUNE, FOUNDERS, NEWCOMERS, TOL_RANGE, SLEEP_ORDER } from './data.js';
 import { weatherAtTime, weatherOf, seedDraw } from './climate.js';
 import { weatherDay } from './weather.js';
 import { feltUnder, feltIn, pastTolerance, runningMean, adaptedTolerance, ADAPT, rainInside, RAIN_WETS } from './weather-comfort.js';
-import { CABIN, leantoShape } from './structures.js';
+import { CABIN, VENT, VENT_OPTS, VENT_WIN_BED, SHORE_BED0, leantoShape } from './structures.js';
 
 const DEFS = [...FOUNDERS, ...NEWCOMERS];
 // the shelter each sleeping place is (TUNE.sleep's places); a bed is in a cabin, judged as its room (feltBed)
@@ -66,10 +66,10 @@ export const COMFORT = {
     worst: (d) => 'rained on up to ' + (Math.round(d * 10) / 10) + ' h',
   },
 };
-export const WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond' };
+export const WHERE = { leanto: 'in the lean-tos', camp: 'on the ground at camp', pond: 'on the ground by the pond', cabin: 'in the cabins by the pond', shore: 'in the cabins at the shore' };
 function whereSlept(sl) {
   if (!sl || !sl.slot) return null;
-  return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : null;
+  return SLEEP_ORDER.includes(sl.slot) ? 'leanto' : sl.slot === 'ground' ? 'camp' : sl.slot === 'pond' ? 'pond' : sl.slot === 'cabin' ? 'cabin' : sl.slot === 'shorecabin' ? 'shore' : null;
 }
 
 // A settler's tolerance as written { cold, hot, note }: a founder's hand-set, a newcomer's from the seed
@@ -136,6 +136,7 @@ export function rainOn(sim, s) {
   if (!s.sleep) return 0;
   const sh = SHELTER_OF[s.sleep.place] || 'open', k = stepNow(sim);
   if (sh === 'open') return k.at.rainMmH || 0;
+  if (s.sleep.slot === 'shorecabin' && s.bed) return shoreBedRain(sim, s.bed.i);
   if (sh !== 'leanto') return 0;
   return (k.v['rain:' + s.sleep.slot] ??= rainInside(k.at, leantoOpenings(sim, s.sleep.slot))).mmH;
 }
@@ -149,6 +150,53 @@ export function cabinSleepers(sim, s) {
   const k = s.bed ? Math.floor(s.bed.i / CABIN.beds.length) : -1;
   if (k < 0) return 1;
   return Math.max(1, sim.settlers.filter((o) => o.sleep && o.sleep.place === 'bed' && o.bed && Math.floor(o.bed.i / CABIN.beds.length) === k).length);
+}
+// The shore cabins (item 9a, W3c: every one zmh-materials' ventcabin, structures.js VENT): a shore cabin's windows,
+// open (1) or shut (0), in VENT.windows' order; the plan's shutters are propped open until someone shuts them
+// (sim.windows, saved; sim.js setWindow)
+export const windowsOf = (sim, k) => (sim.windows && sim.windows[k]) || VENT.windows.map(() => 1);
+// which shore cabin and which of its beds a bed number is (sim.js cabinBed), or null for a bed by the pond
+export const shoreBed = (i) => (i >= SHORE_BED0 ? { k: Math.floor((i - SHORE_BED0) / VENT.beds.length), j: (i - SHORE_BED0) % VENT.beds.length } : null);
+// the room's openings that are windows, each its index in VENT.windows
+const WIN_OF = new Map(VENT.room.openings.filter((o) => o.kind === 'window').map((o) => [o, VENT.windows.findIndex((w) => w.side === o.side && Math.abs(w.z - o.z) < 1e-9)]));
+// The rain through a window onto the bed under it: through the gap under its shutter propped open (the shutter's
+// lower edge, out from its hinge, is the opening's top), over a sleeper lying TUNE.matH up on the bed, the bed's
+// width behind it; its facing the window's way out on the island (the camp's frame, as leantoOpenings: the
+// site's x is lay.right). Kept like feltNow, by window (every shore cabin shares the frame and the plan).
+const SHUT = VENT.members.find((m) => m.role === 'shutter');
+const WIN_RAIN = VENT.windows.map((wn, w) => ({ side: Math.sign(wn.x), h: SHUT.hinge[1] - SHUT.h * Math.cos(VENT_OPTS.shutters) - VENT.beds[VENT_WIN_BED[w]].h - TUNE.matH, d: VENT.beds[VENT_WIN_BED[w]].w }));
+export function windowRain(sim, w) {
+  const k = stepNow(sim), r = sim.lay.right, R = WIN_RAIN[w];
+  return (k.v['wrain:' + w] ??= rainInside(k.at, [{ facingDeg: bearingOf(R.side * r.x, R.side * r.z), h: R.h, d: R.d }])).mmH;
+}
+// the rain on shore bed i now: through its window if that is open
+function shoreBedRain(sim, i, mask) {
+  const B = shoreBed(i); if (!B) return 0;
+  const w = VENT_WIN_BED.indexOf(B.j), m = mask || windowsOf(sim, B.k);
+  return m[w] ? windowRain(sim, w) : 0;
+}
+// What a shore cabin feels like now with `people` asleep in it and its windows as `mask`: the ventcabin's room
+// with only those windows open (the eaves and ridge vent always open); kept like feltNow
+export function feltShore(sim, people, mask) {
+  feltNow(sim, 'open');
+  const k = kept.get(sim);
+  return k.v['vent' + people + ':' + mask.join('')] ??= feltIn(k.at, VENT.room, { people, open: (o) => o.kind !== 'window' || mask[WIN_OF.get(o)] === 1 });
+}
+// The windows that sleep best for shore cabin k's sleepers (the CD, 2026-12-11: "the one awake sets the windows
+// to whatever the comfort model says sleeps better for those in the cabin"): of the sixteen ways to set its four
+// windows, the one with the least degrees past their tolerances, summed over the sleepers (`who`: [{ s, i }],
+// each settler and their bed's number), the rain through each one's window counted as degrees (wetDeg); the
+// windows as they are win a tie, then the fewest shutters to change, then the lowest mask. { mask, cost, now }:
+// the best, its cost and the cost of the windows as they are.
+export function bestWindows(sim, k, who) {
+  const cur = windowsOf(sim, k), n = Math.max(1, who.length), costOf = (m) => who.reduce((a, { s, i }) => a + pastTolerance(feltShore(sim, n, m), toleranceOf(sim, s)).deg + wetDeg(shoreBedRain(sim, i, m)), 0);
+  const now = costOf(cur);
+  let best = { mask: cur, cost: now, d: 0, b: -1 };
+  for (let b = 0; b < 1 << cur.length; b++) {
+    const m = cur.map((_, w) => (b >> w) & 1), c = costOf(m), d = m.reduce((a, v, w) => a + (v !== cur[w]), 0);
+    if (c < best.cost - 1e-9 || (Math.abs(c - best.cost) < 1e-9 && (d < best.d || (d === best.d && best.b >= 0 && b < best.b)))) best = { mask: m, cost: c, d, b };
+  }
+  return { mask: best.mask, cost: best.cost, now };
 }
 export function feltBed(sim, people) {
   feltNow(sim, 'open');                      // the step's weather, kept
@@ -165,6 +213,7 @@ export function sleepPast(sim, s) {
     const k = stepNow(sim), R = k.v['rain:' + s.sleep.slot];
     return pastTolerance(k.v['leanto:' + s.sleep.slot] ??= feltUnder(k.at, 'leanto', { rain: R.share }), toleranceOf(sim, s));
   }
+  if (sh === 'cabin' && s.bed && shoreBed(s.bed.i)) return pastTolerance(feltShore(sim, cabinSleepers(sim, s), windowsOf(sim, shoreBed(s.bed.i).k)), toleranceOf(sim, s));
   return pastTolerance(sh === 'cabin' ? feltBed(sim, cabinSleepers(sim, s)) : feltNow(sim, sh), toleranceOf(sim, s));
 }
 // A night's rest past the tolerance: [rate, cap] of the energy the place gives, made less by `deg` degrees

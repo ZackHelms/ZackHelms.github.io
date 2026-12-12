@@ -3,7 +3,7 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
+import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, pondCabinsBuilt, shoreBedOf, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { BATHE_FIT, BED, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
@@ -11,6 +11,7 @@ import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { scrumFor } from './scrum.js';
+import { shoreBed } from './comfort.js';
 import { colonyTick, noteShort, isProject, PROJECT_OF } from './colony.js';
 import { criticalNeeds, scoreOptions, pickOrder, optionLabel } from './utility.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
@@ -563,7 +564,7 @@ export const nearestBush = (sim, s) => nearest(sim.isl.bushes, s, (b) => (sim.wo
 // oldest cabin with one free (8c-ii(b)).
 const bedsOf = (T) => (T && T.steps ? T.steps.filter((st) => st.bed != null && st.do === 'pass' && st.name === 'bed-in').map((st) => st.bed) : []);
 export function freeBed(sim, s) {
-  const C = cabinsBuilt(sim);
+  const C = pondCabinsBuilt(sim);
   if (!C.length) return null;
   const taken = new Set();
   for (const q of sim.settlers) {
@@ -574,7 +575,7 @@ export function freeBed(sim, s) {
   const sc = (s.look && s.look.height) || 1;
   // their own bed first (still in it, or going to it)
   const own = s.bed ? s.bed.i : bedsOf(s.task)[0];
-  const ids = C.flatMap(({ P, k }) => P.beds.map((_, i) => k * P.beds.length + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
+  const ids = C.flatMap(({ P, base }) => P.beds.map((_, i) => base + i)), order = own != null && ids.includes(own) ? [own, ...ids] : ids;
   for (const i of order) {
     const b = cabinBed(sim, i), h = (b.top - b.stand.y) / sc;
     if (!taken.has(i) && h >= BED.fit[0] && h <= BED.fit[1]) return { i, h, b };
@@ -587,6 +588,10 @@ export function sleepSpot(sim, s) {
   const B = P && freeBed(sim, s);
   if (B) return { at: B.b.stand, place: 'bed', slot: 'cabin', bed: B.i, h: B.h, side: B.b.side, yaw: B.b.yaw };
   if (P) return { at: P.ground[i % P.ground.length], place: 'ground', slot: 'pond' };
+  // at the shore camp: their own bed in a shore cabin (item 9a, W3c: sim.js assignShoreBeds), given to them because
+  // it is made for them, so its height is in BED.fit; which cabin it is in, for its windows
+  const O = shoreBedOf(sim, s);
+  if (O) return { at: O.b.stand, place: 'bed', slot: 'shorecabin', bed: O.i, h: (O.b.top - O.b.stand.y) / ((s.look && s.look.height) || 1), side: O.b.side, yaw: O.b.yaw, cabin: shoreBed(O.i).k };
   let k = 0, n = i;
   while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
   const home = SLEEP_ORDER[k];
@@ -826,20 +831,25 @@ export function makeTask(sim, s, kind, opts = {}) {
   switch (kind) {
     case 'sleep': {
       const sp = sleepSpot(sim, s), h = hourOf(sim);
-      T.label = sp.place === 'bed' ? 'Sleep in the cabin' : sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
+      T.label = sp.slot === 'shorecabin' ? 'Sleep in the shore cabin' : sp.place === 'bed' ? 'Sleep in the cabin' : sp.place === 'leanto' ? 'Sleep under the lean-to' : sp.slot === 'pond' ? 'Sleep rough by the pond fire' : 'Sleep by the fire';
       // worn out in the daytime: a nap (napped: two hours, or 70% energy). `rested` wakes anyone from 09:00
       // to 18:00 at once, so a sleep there ended the tick it began, and the next began: found 2026-12-08
       // when nights sleeping rough by the pond left a settler exhausted by mid-afternoon (354 sleeps in a day)
       const nap = opts.need && opts.need.why === 'energy' && h >= TUNE.latestWake && h < 18;
-      if (nap) T.label = 'Nap' + (sp.place === 'bed' ? ' in the cabin' : sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
+      if (nap) T.label = 'Nap' + (sp.slot === 'shorecabin' ? ' in the shore cabin' : sp.place === 'bed' ? ' in the cabin' : sp.slot === 'pond' ? ' by the pond fire' : sp.place === 'leanto' ? ' under the lean-to' : ' by the fire');
       const sleep = (extra) => work('sleep', nap ? 120 : 480, nap ? 'nap' : 'sleep', { place: sp.place, slot: sp.slot, start: 'sleepStart', until: nap ? 'napped' : 'rested', fx: 'wake', outdoor: false, meters: [], ...extra });
       if (sp.place === 'bed') {
         // into the cabin by its door (sim.js cabinRoute) to the aisle beside the bed, into it (zmh-anim's
         // bed-in, made for the bed's top over the aisle floor and its side), asleep on it, and out again
         const at = { x: sp.at.x, y: sp.at.y, z: sp.at.z }, B = { h: sp.h, side: sp.side }, inBed = { inBed: true };
-        S.push(go(sp.at, 'walk to bed in the cabin'),
+        // in a shore cabin, the windows set for those asleep in it before getting in (W3c: sim.js windowSteps),
+        // and set again whenever the night past the sleeper's tolerance would sleep better with them otherwise
+        // (FX.sleepEach)
+        const sh = sp.slot === 'shorecabin';
+        S.push(go(sp.at, sh ? 'walk to bed in the shore cabin' : 'walk to bed in the cabin'),
+          ...(sh ? [{ do: 'windows', cabin: sp.cabin, back: { x: at.x, z: at.z }, label: 'see to the windows' }] : []),
           { do: 'pass', name: 'bed-in', at, yaw: sp.yaw, h: B, bed: sp.bed, label: 'get into bed', ...inBed },
-          sleep({ bed: B, floor: at.y, ...inBed }),
+          sleep({ bed: B, floor: at.y, ...inBed, ...(sh ? { each: 'sleepEach', cabin: sp.cabin } : {}) }),
           { do: 'pass', name: 'bed-out', at, yaw: sp.yaw, h: B, label: 'get out of bed', ...inBed });
       } else S.push(go(sp.at, 'walk to bed'), sleep());
       break;

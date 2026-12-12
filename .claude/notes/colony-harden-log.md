@@ -36,6 +36,16 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   - *Sleep outscores a meal for a hungry settler at bedtime.* Seed 2's Gus (a newcomer) went to bed at
     29% hunger and woke at 3%; E3a's 0 on seed 4 had the same shape. (interest: medium; cost: an hour)
   - *The lowest thirst on seed 3 fell to 7* (18-29 on E3a). Not traced. (interest: medium; cost: an hour)
+- **From W3c (sleeping in the shore cabins, 2026-12-11), soaked to day 70 on seeds 1-6 against f1a360a (E3b),
+  all GREEN:** failed tasks 92 / 54 / 52 / 115 / 70 / 79 (E3b 84 / 60 / 90 / 93 / 78 / 89), still nearly all
+  `deliver/pick`; food after phase 1 21-198 meals, never under 10; lowest hunger 3-26 (E3b 1-25), lowest thirst
+  13-23; the first shore cabin done on four seeds (E3b three), the second 63-98% on three. Seed 1 played: beds
+  given on day 41, 11 shutters moved by day 70, twice by a sleeper up in the night. The explore section's scouts
+  row was fixed (it counted the second scout's walk home as a clash; `scoutPlan` never did).
+  - *A settler who starts sleeping at the shore after a cabin is finished waits for the next cabin for a bed*
+    (beds are given only then). (interest: low until W3d; cost: half an hour)
+  - *Seed 4's 115 failed tasks* are 108 `deliver/pick`, the shape E3b left (planks slow, deliveries given up).
+    (interest: with the planks item above)
 - **Bugs: the hunger low also moves with timing.** The pond swim (one trip an hour longer) put the
   lowest hunger meter at 3-29 on seeds 1-10, and a control with only a longer pond wash at 4-15:
   any trace of the hunger low has to follow one seed's game, not compare runs.

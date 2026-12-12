@@ -137,6 +137,12 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   under 10 meals. Planks are still slow (seed 3's stall buckets waited 30 days for a large log), left for a
   harden pass as the CD asked. `.claude/colony-sim.md` § The job board. Next: W3c (sleeping in the shore
   cabins).
+- **W3c, sleeping in the shore cabins (shipped 2026-12-11)**, item 9a's next step on the new brain: each shore
+  bed its sleeper's own, given by the leader's own statistic (the most sleep lost under the lean-tos in the last
+  week, now recorded by sleeper), and the windows set by the comfort model for whoever is asleep in the cabin, at
+  bedtime and when a sleeper wakes past their tolerance. No hard-coded order was added: who sleeps where and
+  which windows are open both come from what the nights cost. `.claude/colony-sim.md` § Sleeping in the shore
+  cabins. Next: W3d (the lean-tos taken down).
 
 ## Consequences
 

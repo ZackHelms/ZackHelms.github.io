@@ -9,17 +9,17 @@ import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabe
 import { stairLinks } from './steps.js';
 import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
 import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput, tellLeader } from './brain.js';
-import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z, CABIN } from './structures.js';
+import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z, CABIN, VENT, VENT_OPTS, VENT_WIN_BED, SHORE_BED0 } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
 import { patchesOf, patchPlant, PATCH, POIS, SEE_PATCH } from './patches.js';
 import { fallenPieces, setFallen, setDeck, setPiers, treeLimbs, treePieces, limbPieces, freedByCut } from './trees.js';
 import { BOAT, SEATS, CRATE, boatPath, boatPose, toWorld, wayOut, wayLength, along } from './boat.js';
-import { passFor, passCost, passPlace, SWIM, BED } from './anim-moves.js';
+import { passFor, passCost, passPlace, SWIM, BED, windowOf } from './anim-moves.js';
 import { placeOf, oldPlace } from './climate.js';
-import { COMFORT, WHERE, sleepPast, restPast, nightOf, complaintOf, badNightMood, checkComfort, rainOn, wetDeg } from './comfort.js';
+import { COMFORT, WHERE, sleepPast, restPast, nightOf, complaintOf, badNightMood, checkComfort, rainOn, wetDeg, windowsOf, bestWindows, shoreBed } from './comfort.js';
 import { heardVote, meetTrade, scrumTick, checkScrum, scrumOver, scrumSit } from './scrum.js';
-import { newColony, oldColony, noteLeg, noteNight, noteTask, checkColony } from './colony.js';
+import { newColony, oldColony, noteLeg, noteNight, noteTask, checkColony, sleepLostBy } from './colony.js';
 
 export const TICK = 10;
 const HOUR = 3600, DAYS = 86400;
@@ -259,7 +259,25 @@ function shoreCabinsOf(isl, lay) {
   }
   const pc = { fire: lay.fire, ground: [...lay.ground, ...lay.groundSeats, ...lay.seats] }, out = [];
   for (let k = 0; k < SHORE_CABINS; k++) { const c = cabinOf(isl, pc, null, lay.fwd, lay.right, out, keep); if (!c) break; out.push(c); }
+  for (const P of out) P.windows = ventWindows(isl, lay, P);
   return out;
+}
+// A shore cabin's windows (item 9a, W3c: every shore cabin is zmh-materials' ventcabin, structures.js VENT), in
+// the world, one for each of the plan's windows in its order: where a settler stands in the aisle to work its
+// shutter (the window's middle straight beside them, facing the back of the cabin as for bed-in; zmh-anim's
+// shutter-open), the window as that move is made for it (`W`: the bed's top, the wall's inside face and the sill
+// from the aisle floor there, in metres; brain.js scales them to the settler), the bed under it (its index in
+// P.beds), the shutter's hinge, the way out through the wall (n) and the opening's top (comfort.js: rain blown in)
+function ventWindows(isl, lay, P) {
+  const { right, fwd } = lay, W = (px, pz) => ({ x: P.x + right.x * px + fwd.x * pz, z: P.z + right.z * px + fwd.z * pz });
+  const gy = heightAt(isl, P.x, P.z), yaw = Math.atan2(fwd.z, fwd.x), figR = { x: -fwd.z, z: fwd.x }, r = VENT_OPTS.logR;
+  return VENT.windows.map((wn, w) => {
+    const sg = Math.sign(wn.x), j = VENT_WIN_BED[w], b = VENT.beds[j];
+    const sx = sg * (Math.abs(b.x) - b.w / 2 - BED.edge), st = W(sx, wn.z), sy = heightAt(isl, st.x, st.z), c = W(wn.x, wn.z), o = W(wn.x + sg, wn.z);
+    const side = (c.x - st.x) * figR.x + (c.z - st.z) * figR.z > 0 ? 1 : -1, hg = W(sg * (Math.abs(wn.x) + r), wn.z);
+    return { stand: { x: st.x, y: sy, z: st.z }, yaw, side, bed: j, W: { h: P.beds[j].top - sy, side, out: Math.abs(wn.x) - r - Math.abs(sx), sill: gy + wn.sill - sy },
+      hinge: { x: hg.x, y: gy + wn.sill + wn.h + 0.05, z: hg.z }, n: { x: o.x - c.x, z: o.z - c.z }, top: gy + wn.sill + wn.h };
+  });
 }
 // The way in and out of a cabin (phase 3, item 8c-ii): settlers walk through buildings (they are not on
 // the walking map), so a walk to or from a point inside a cabin goes by its door: to just outside it by
@@ -268,13 +286,78 @@ function shoreCabinsOf(isl, lay) {
 // the map go round any cabin they would cross, by its corners (roundCabins). Undefined when no cabin is built
 // or neither end is inside one.
 const CABIN_WAY = { corner: 0.9, inDoor: 0.35, outDoor: 0.6 };
-// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before)
-export const cabinsBuilt = (sim) => (sim.lay.pondCabins || []).map((P, k) => ({ P, k })).filter(({ k }) => sim.sites.some((x) => x.type === 'pondcabin' && x.done && (x.cabin ?? 0) === k));
-// A place left for another cabin
-export const cabinsLeft = (sim) => cabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
-// A bed by its number: the k-th cabin's beds are numbered from k times a cabin's beds (so a save from before
-// the second cabin keeps its bed)
-export const cabinBed = (sim, id) => { const P = (sim.lay.pondCabins || [])[Math.floor(id / CABIN.beds.length)]; return P ? P.beds[id % CABIN.beds.length] : null; };
+// The cabins built (8c-ii(b): a site keeps the place it stands at, `cabin`, the first's 0 in a save from before),
+// the pond's then the shore's (W3c: walked into by the door and round like the pond's), each with the number of
+// its first bed (`base`) and whether it is at the shore
+const builtAt = (sim, type, k) => sim.sites.some((x) => x.type === type && x.done && (x.cabin ?? 0) === k);
+export const cabinsBuilt = (sim) => [
+  ...(sim.lay.pondCabins || []).map((P, k) => ({ P, k, base: k * CABIN.beds.length })).filter(({ k }) => builtAt(sim, 'pondcabin', k)),
+  ...(sim.lay.shoreCabins || []).map((P, k) => ({ P, k, shore: true, base: SHORE_BED0 + k * VENT.beds.length })).filter(({ k }) => builtAt(sim, 'shorecabin', k)),
+];
+export const pondCabinsBuilt = (sim) => cabinsBuilt(sim).filter((c) => !c.shore);
+// A place left for another cabin by the pond
+export const cabinsLeft = (sim) => pondCabinsBuilt(sim).length < (sim.lay.pondCabins || []).length;
+// A bed by its number: the k-th cabin by the pond's beds are numbered from k times a cabin's beds (so a save from
+// before the second cabin keeps its bed); the shore cabins' from SHORE_BED0 (W3c), the same way
+export const cabinBed = (sim, id) => {
+  const sh = id >= SHORE_BED0, j = sh ? id - SHORE_BED0 : id, P = ((sh ? sim.lay.shoreCabins : sim.lay.pondCabins) || [])[Math.floor(j / CABIN.beds.length)];
+  return P ? P.beds[j % CABIN.beds.length] : null;
+};
+// The shore cabins' beds (item 9a, W3c; the CD, 2026-12-11: "Most sleep lost"): each bed its sleeper's own. When a
+// shore cabin is finished the beds of every shore cabin built are given out again, to those who slept at the
+// shore camp over the last week, the most sleep lost under the lean-tos first (colony.js sleepLostBy; the
+// statistic the leader proposed the cabins on), a bed only to a settler it is made for (zmh-anim's BED.fit at
+// their height). sim.shoreBeds: bed number -> settler id. Saved.
+export function assignShoreBeds(sim) {
+  const lost = sleepLostBy(sim), who = sim.settlers.filter((q) => lost[q.id] != null).sort((a, b) => lost[b.id] - lost[a.id] || a.id - b.id), own = {};
+  for (const { P, base } of cabinsBuilt(sim).filter((c) => c.shore)) P.beds.forEach((b, i) => {
+    const k = who.findIndex((q) => { const h = (b.top - b.stand.y) / ((q.look && q.look.height) || 1); return h >= BED.fit[0] && h <= BED.fit[1]; });
+    if (k >= 0) { own[base + i] = who[k].id; who.splice(k, 1); }
+  });
+  sim.shoreBeds = own;
+  const n = Object.keys(own).length;
+  if (n) event(sim, null, 'beds', 'The beds in the shore ' + (cabinsBuilt(sim).filter((c) => c.shore).length > 1 ? 'cabins' : 'cabin') + ' went to ' + Object.values(own).map((id) => sim.settlers.find((q) => q.id === id).name).join(', ') + ', who lost the most sleep under the lean-tos.');
+}
+// The bed in a shore cabin that is s's own, or null
+export function shoreBedOf(sim, s) {
+  for (const k in sim.shoreBeds || {}) if (sim.shoreBeds[k] === s.id) { const i = +k, b = cabinBed(sim, i); if (b) return { i, b }; }
+  return null;
+}
+// Seeing to shore cabin k's windows (W3c; the CD, 2026-12-11: "the one awake sets the windows to whatever the
+// comfort model says sleeps better for those in the cabin"): those asleep in its beds and s, about to get into
+// their own (comfort.js bestWindows); for each window to change, nearest first, a walk to the aisle beside it
+// and zmh-anim's shutter-open or shutter-shut, made for the bed under it, the wall and the sill at s's height
+// (where it is not made for them, the shutter set by hand: assumed, not seen on the island), then back to
+// `back`. The steps to splice in after the windows step, none if nothing would sleep better.
+export function windowSteps(sim, s, k, back) {
+  const P = (sim.lay.shoreCabins || [])[k], own = shoreBedOf(sim, s);
+  if (!P || !P.windows) return [];
+  const who = sim.settlers.filter((q) => q !== s && q.bed && shoreBed(q.bed.i) && shoreBed(q.bed.i).k === k).map((q) => ({ s: q, i: q.bed.i }));
+  if (own && shoreBed(own.i).k === k) who.push({ s, i: own.i });
+  const B = bestWindows(sim, k, who), cur = windowsOf(sim, k), out = [], sc = (s.look && s.look.height) || 1;
+  if (!(B.cost < B.now - TUNE.windowGain)) return [];
+  const todo = cur.map((v, w) => w).filter((w) => B.mask[w] !== cur[w]);
+  let at = { x: s.x, z: s.z };
+  while (todo.length) {
+    todo.sort((a, b) => Math.hypot(P.windows[a].stand.x - at.x, P.windows[a].stand.z - at.z) - Math.hypot(P.windows[b].stand.x - at.x, P.windows[b].stand.z - at.z));
+    const w = todo.shift(), Wn = P.windows[w], open = B.mask[w] === 1, h = { h: Wn.W.h / sc, side: Wn.W.side, out: Wn.W.out / sc, sill: Wn.W.sill / sc };
+    let fits = true; try { windowOf(h); } catch { fits = false; }
+    const set = { fx: 'setWindow', cabin: k, w, open: open ? 1 : 0 };
+    out.push({ do: 'go', to: { x: Wn.stand.x, z: Wn.stand.z }, label: 'go to the window' },
+      fits ? { do: 'pass', name: open ? 'shutter-open' : 'shutter-shut', at: { ...Wn.stand }, yaw: Wn.yaw, h, label: open ? 'open the shutter' : 'shut the shutter', ...set }
+        : { do: 'work', act: 'pick', mins: 0.5, label: open ? 'open the shutter' : 'shut the shutter', outdoor: false, meters: [], ...set });
+    at = Wn.stand;
+  }
+  out.push({ do: 'go', to: { x: back.x, z: back.z }, label: 'back to bed' });
+  return out;
+}
+// Is someone already seeing to shore cabin k's windows (a windows step, or a shutter to set, still ahead in their task)?
+const seeingTo = (sim, k) => sim.settlers.some((q) => q.task && q.task.steps && q.task.steps.slice(q.task.i).some((st) => (st.do === 'windows' || st.fx === 'setWindow') && st.cabin === k));
+// A shore cabin's window w opened or shut (sim.windows; comfort.js windowsOf)
+export function setWindow(sim, k, w, open) {
+  sim.windows ??= {};
+  const a = [...windowsOf(sim, k)]; a[w] = open ? 1 : 0; sim.windows[k] = a;
+}
 // A built cabin's ways: what is inside it, the corners round it to its door, whether a walk crosses its walls,
 // the way round it by its corners, and the points just outside and inside its door (cabinRoute, roundCabins)
 function cabinWay(sim, P) {
@@ -389,6 +472,7 @@ export function createSim(seed, opts = {}) {
     tubs: SHOWER_STALLS.map(() => ({ water: 0, open: 0 })),
     // the wishes for a cabin by the pond said to the leader (brain.js tellLeader), kept TUNE.c.days (colony.js)
     cabinWishes: [],
+    windows: {}, shoreBeds: {},   // the shore cabins' windows and whose each bed is (W3c: setWindow, assignShoreBeds)
     // the complaints said to the leader (item 9a, W2; comfort.js): each { t, sid, k, side, at, deg }, kept
     // TUNE.gripeKeepDays; the goals board lists them as problems (problemsOf)
     gripes: [],
@@ -953,6 +1037,12 @@ function execStep(sim, s, dt) {
     st.began = sim.t; s.speed = 0; s.act = 'pass'; s.yaw = facing(st.name, st.yaw);
     return 'busy';
   }
+  if (st.do === 'windows') {
+    // a shore cabin's windows seen to before getting into bed (windowSteps): the walks and shutters spliced in
+    // after this step
+    T.steps.splice(T.i + 1, 0, ...windowSteps(sim, s, st.cabin, st.back));
+    return 'next';
+  }
   if (st.do === 'swim') {
     // swimming (zmh-anim's swim, a stroke in place): along the waypoints at SWIM.speed at the swimmer's
     // scale, in real metres a second (REAL_S game seconds each), at the surface st.y
@@ -1162,6 +1252,25 @@ export const FX = {
       if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
     if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
+  },
+  // a shutter set (windowSteps), at the end of its move
+  setWindow(sim, s, st) { setWindow(sim, st.cabin, st.w, st.open); },
+  // asleep in a shore cabin (W3c; the CD, 2026-12-11: "whenever a sleeper wakes past their tolerance"): once a
+  // weather step, a sleeper past their tolerance (or rained on through the window) whose cabin would sleep better
+  // with its windows set otherwise (comfort.js bestWindows, by TUNE.windowGain degrees summed) gets up, sees to
+  // them and gets back in; at most once in TUNE.windowGap hours of their night, and not while someone else is at them
+  sleepEach(sim, s, st, T) {
+    const sl = s.sleep; if (!sl || !s.bed || UNTIL.rested(sim, s, st)) return;
+    const b = Math.floor(sim.t / TUNE.feltStep); if (sl.winB === b) return; sl.winB = b;
+    if (sim.t - (sl.winT ?? sl.start) < TUNE.windowGap * HOUR) return;
+    if (!(sleepPast(sim, s).deg + wetDeg(rainOn(sim, s)) > 0) || seeingTo(sim, st.cabin)) return;
+    const B = s.bed, own = shoreBedOf(sim, s); if (!own || own.i !== B.i) return;
+    const who = sim.settlers.filter((q) => q.bed && shoreBed(q.bed.i) && shoreBed(q.bed.i).k === st.cabin).map((q) => ({ s: q, i: q.bed.i }));
+    const W = bestWindows(sim, st.cabin, who); if (!(W.cost < W.now - TUNE.windowGain)) return;
+    sl.winT = sim.t;
+    event(sim, s, 'windows', s.name + ' got up in the night to see to the windows.');
+    T.steps.splice(T.i, 0, { do: 'windows', cabin: st.cabin, back: { x: B.at.x, z: B.at.z }, label: 'see to the windows' },
+      { do: 'pass', name: 'bed-in', at: { ...B.at }, yaw: B.yaw, h: { ...B.h }, bed: B.i, label: 'back into bed', inBed: true });
   },
   collapseStart(sim, s, st) { s.sleep = { place: 'wild', start: sim.t, lateStart: false, startEnergy: s.m.energy, lost: 0 }; say(sim, s, 'Can’t... keep... going...', 'refuse'); },
   eat(sim, s) {
@@ -1624,6 +1733,7 @@ export function completeSite(sim, x, s) {
   say(sim, s, label + ' is done!', 'say');
   if (x.type === 'steps') updateLinks(sim);
   if (x.type === 'pier') updatePiers(sim);
+  if (x.type === 'shorecabin') assignShoreBeds(sim);
   if (x.type === 'foodstore') for (const b of sim.food) b.exp = Math.max(b.exp, b.exp + (TUNE.spoilStored[b.kind] - TUNE.spoil[b.kind]) * DAYS);
   for (const o of sim.settlers) o.m.mood = Math.min(100, o.m.mood + 2);
 }
@@ -1978,7 +2088,7 @@ export function validateSnap(o) {
     if (s.carry && s.carry.buckets && !(Array.isArray(s.carry.buckets) && s.carry.buckets.every((id) => (o.buckets || []).some((b) => b && b.id === id)))) bad('settler buckets');
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
-    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && s.bed.i < CABIN.beds.length * CABINS.max && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
+    if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && (s.bed.i < CABIN.beds.length * CABINS.max || (s.bed.i >= SHORE_BED0 && s.bed.i < SHORE_BED0 + VENT.beds.length * SHORE_CABINS)) && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
     if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
@@ -1991,6 +2101,11 @@ export function validateSnap(o) {
   for (const x of o.sites) if (x.type === 'pier' && !(x.pier && Number.isInteger(x.pier.n) && x.pier.n >= 1 && Array.isArray(x.pier.floors) && x.pier.floors.length === x.pier.n + 1 && [x.pier.x, x.pier.z, x.pier.h0, x.pier.ux, x.pier.uz, x.pier.rx, x.pier.rz, ...x.pier.floors].every(Number.isFinite) && x.pier.ladder && [x.pier.ladder.x, x.pier.ladder.z, x.pier.ladder.floor, x.pier.ladder.h, x.pier.ladder.edge].every(Number.isFinite))) bad('pier site');
   for (const x of o.sites) if (x.type === 'path' && !(x.path && POIS.includes(x.path.to) && Array.isArray(x.path.segs) && x.path.segs.length && x.path.segs.every((g) => g && Array.isArray(g.a) && Array.isArray(g.b) && [...g.a, ...g.b, g.w, g.ch].every(Number.isFinite) && g.a.length === 2 && g.b.length === 2 && Number.isInteger(g.st) && g.st >= 0 && g.st <= DONE && Array.isArray(g.trees) && Array.isArray(g.bushes)) && (x.used == null || isMap(x.used)))) bad('path site');
   for (const x of o.sites) if (x.type === 'pondcabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < CABINS.max)) bad('cabin site');
+  for (const x of o.sites) if (x.type === 'shorecabin' && x.cabin != null && !(Number.isInteger(x.cabin) && x.cabin >= 0 && x.cabin < SHORE_CABINS)) bad('shore cabin site');
+  // the shore cabins' windows and beds (W3c; a save from before has none)
+  const isObj = (m) => m && typeof m === 'object' && !Array.isArray(m);
+  if (o.windows != null && !(isObj(o.windows) && Object.keys(o.windows).every((k) => /^\d+$/.test(k) && +k < SHORE_CABINS) && Object.values(o.windows).every((a) => Array.isArray(a) && a.length === VENT.windows.length && a.every((v) => v === 0 || v === 1)))) bad('windows');
+  if (o.shoreBeds != null && !(isObj(o.shoreBeds) && Object.entries(o.shoreBeds).every(([k, v]) => /^\d+$/.test(k) && +k >= SHORE_BED0 && +k < SHORE_BED0 + VENT.beds.length * SHORE_CABINS && o.settlers.some((q) => q && q.id === v)))) bad('shore beds');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -2028,6 +2143,14 @@ export function restore(snap) {
   if (sim.tools.sledge) for (const k of CRATE_TOOLS) sim.tools[k] ??= { cond: 100, by: null };
   // a save from before rope: a site under way wants the lashings its building now has
   for (const x of sim.sites) if (!x.done && BUILDINGS[x.type]) for (const k in BUILDINGS[x.type].cost) if (!(k in x.need)) x.need[k] = BUILDINGS[x.type].cost[k];
+  // a save from before the shore cabins were the ventcabin (W3c): a shore cabin under way wants what the ventcabin
+  // is made of (its windows, shutters and vent), and one built gives out its beds
+  if (!('windows' in snap)) {
+    for (const x of sim.sites) if (x.type === 'shorecabin' && !x.done) x.need = { ...BUILDINGS.shorecabin.cost };
+    sim.windows = {};
+    if (sim.sites.some((x) => x.type === 'shorecabin' && x.done)) assignShoreBeds(sim);
+  }
+  sim.shoreBeds ??= {};
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updatePaths(sim);
   updateLinks(sim);

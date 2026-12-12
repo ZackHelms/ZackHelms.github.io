@@ -11,15 +11,14 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **W3c: sleeping in the shore cabins** (`/colony-testbed`). Item 9a of § Colony Sim: the
-  shore cabins are built (W3b-3, in E3a) but nobody sleeps in them, walkers pass through them and a path may
-  be laid across one; W3c moves the shore's sleepers in, with the windows opened and shut as needed (the
-  comfort glue `src/comfort.js` judges a bed as its cabin's room). Then W3d (the lean-tos taken down and their
-  logs and stone reclaimed). Ask the CD before code if the design is unclear: who moves in first, what opens
-  a window (heat, rain on the wind), and whether a cabin's door and walls block walkers. Builds on E3b (the job
-  board, shipped 2026-12-11: `.claude/colony-sim.md` § The job board); its measured limits (planks slow, idle
-  chopping, sleep over a meal at bedtime) are in `.claude/notes/colony-harden-log.md` § Carried over, for
-  `/colony-harden`. Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E3b build.
+- [colony-sim] **W3d: the lean-tos taken down** (`/colony-testbed`). Item 9a of § Colony Sim: the shore
+  cabins are built (W3b-3, in E3a) and slept in (W3c, 2026-12-11: each bed its sleeper's own by sleep lost, the
+  windows set by the comfort model, `.claude/colony-sim.md` § Sleeping in the shore cabins); W3d takes the
+  lean-tos down and reclaims their logs and stone. Ask the CD before code if the design is unclear: when a
+  lean-to comes down (all shore sleepers in beds? both cabins built?), who takes it down, and where the
+  reclaimed logs go. W3c's known limits are there too (beds given only when a cabin is finished; nobody sees
+  to the windows of an empty cabin). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6
+  against the W3c build.
 
 ## Needs Zack
 
@@ -734,7 +733,12 @@ and every call made for them: `.claude/colony-sim.md`.
              the CD answered "Lets move away from hard coded goals towards need based prioritized
              construction" (verbatim in ADR 0002). Built in E3 as the first project the new leader proposes
              from the wet nights; one cabin, then the second when its own need says so.
-         - W3c. **Sleeping in them**, with the windows opened and shut as needed.
+         - [x] W3c. **Sleeping in them**, with the windows opened and shut as needed (shipped 2026-12-11;
+           zmhstudio 765628a, dc03cd4: zmh-anim's `shutter-open`/`-shut`, moves v15, and zmh-materials'
+           `shutterMesh` and `structureOptions`). The CD's answers: beds to those who lost the most sleep under
+           the lean-tos, re-sorted when a second cabin is finished; the windows set to whatever sleeps better for
+           those in the cabin, at bedtime and when a sleeper wakes past their tolerance; every shore cabin the
+           ventcabin; a new move plugin first. `.claude/colony-sim.md` § Sleeping in the shore cabins.
          - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight
          at the island's latitude (the sim's hours are fixed today), phenology (flora and fauna by season;

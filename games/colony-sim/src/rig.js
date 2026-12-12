@@ -334,7 +334,9 @@ function passRig(rig, P) {
   const place = passPlace(P.name, P.at, P.yaw, rig.s, P.h ?? null), R = passPose(place, P.t, rig.s), J = R.J;
   // (the bed's passes keep the root where the settler stands in the aisle: the body goes into the bed
   // beside it, and sleep-bed is posed from there, so a root that followed the pelvis would glide back)
-  rig.yaw = P.yaw; rig.x = MOVES[P.name].bed ? P.at.x : J[0].x; rig.z = MOVES[P.name].bed ? P.at.z : J[0].z;
+  // (and so do the window's, zmh-anim's shutter-open and -shut: up onto the bed under the window and back to the aisle)
+  const still = MOVES[P.name].bed || MOVES[P.name].window;
+  rig.yaw = P.yaw; rig.x = still ? P.at.x : J[0].x; rig.z = still ? P.at.z : J[0].z;
   // what the pass holds (fill-tub's bucket: zmh-anim's items, in the world), for render.js
   if (R.items && R.items.length) rig.work = { act: 'pass', tool: null, frame: null, items: R.items, o: V(J[0].x, P.at.y, J[0].z), yaw: P.yaw, props: false };
   for (let i = 0; i < 2; i++) plantFoot(rig, i, J[i ? 19 : 15], rig.yaw);
