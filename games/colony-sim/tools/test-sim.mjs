@@ -4443,6 +4443,145 @@ section('shorecabins', async () => {
   }
 });
 
+/* ---------------- the lean-tos taken down (item 9a, W3d) ---------------- */
+section('leantos', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), ST = await import('../src/structures.js');
+  const CO = await import('../src/colony.js'), PI = await import('../src/pier.js'), M = await import('../src/materials.js');
+  const T = D.TUNE, DAY = 86400, HR = 3600, ORDER = D.SLEEP_ORDER;
+  // the beach camp after phase 1, the lean-tos built, the newcomers on the roster (aboard their boat), daytime
+  const camp = (seed = 1, { newcomers = true } = {}) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench', ...ORDER]) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 400 * DAY });
+    o.t = Math.floor(o.t / DAY) * DAY + 20 * DAY + 9 * HR; o.water = T.caskL; o.goals = [];
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    o.phase1 = { done: true, t: o.t, day: S.dayOf(o) };
+    if (newcomers) { S.callMainland(o); o.call.arrive = o.t; S.step(o); for (const q of o.settlers) for (const k in q.m) q.m[k] = 100; }
+    return o;
+  };
+  const siteOf = (o, type) => o.sites.find((x) => x.type === type);
+  const beds = (o, ids) => { o.shoreBeds = {}; ids.forEach((id, j) => { o.shoreBeds[ST.SHORE_BED0 + j] = id; }); };
+  // (a shore cabin built, so the beds exist: a bed's number is its place in lay.shoreCabins)
+  const cabin = (o) => { const B = D.BUILDINGS.shorecabin, P = o.lay.shoreCabins[0]; o.sites.push({ id: o.nextId++, type: 'shorecabin', goal: 'shorecabins', cabin: 0, x: P.x, z: P.z, yaw: o.lay.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: o.t }); };
+  const SEED = (() => { for (let sd = 1; sd <= 40; sd++) if ((S.createSim(sd).lay.shoreCabins || []).length) return sd; })();
+  const places = (o) => o.settlers.map((q) => { const L = S.leantoPlace(o, q); return L ? L.home + ':' + L.n : '-'; });
+  const sleepers = (o) => ORDER.map((h) => S.leantoSleepers(o, h));
+  const counts = (P) => { const c = {}; for (const p of P) if (p.k) c[p.k] = (c[p.k] || 0) + 1; return c; };
+
+  // the places: before any shore bed every settler's is the one it always was; with beds, those without fill the big
+  // lean-to first, so the newcomers' lean-tos sleep nobody; a lean-to coming down is skipped; the newcomers phase 1
+  // built for are counted before they are on the roster
+  {
+    const o = camp(SEED), old = o.settlers.map((q, i) => { let k = 0, n = i; while (k < ORDER.length && n >= D.BUILDINGS[ORDER[k]].sleeps) { n -= D.BUILDINGS[ORDER[k]].sleeps; k++; } return ORDER[k] + ':' + n; });
+    const p0 = places(o), s0 = sleepers(o);
+    cabin(o); const ids = o.settlers.map((q) => q.id);
+    beds(o, [ids[1], ids[4], ids[6], ids[7]]); const p4 = places(o), s4 = sleepers(o);
+    beds(o, [ids[0], ids[5]]); const s2 = sleepers(o);
+    siteOf(o, 'leanto2').down = { prog: 0.1, hours: 2 }; const s2d = sleepers(o), p2d = places(o);
+    const f = camp(SEED, { newcomers: false }), sf = sleepers(f);
+    check('lean-to places: before any shore bed every settler\'s is the one it always was (' + p0.join(' ') + '); with four beds given the four without fill the big lean-to and the newcomers\' sleep nobody (' + s4.join('/') + '), with two the big one and the newcomers\' (' + s2.join('/') + '), the newcomers\' coming down the second newcomers\' instead (' + s2d.join('/') + '); with only the founders ashore the newcomers\' places are kept for them (' + sf.join('/') + ')',
+      p0.length === 8 && JSON.stringify(p0) === JSON.stringify(old) && s0.join() === '4,2,2' && s4.join() === '4,0,0' && p4.filter((v, i) => ![1, 4, 6, 7].includes(i)).every((v) => /^leanto:/.test(v)) && s2.join() === '4,2,0' && s2d.join() === '4,0,2' && !p2d.some((v) => /^leanto2:/.test(v)) && f.settlers.length === 4 && sf.join() === '4,2,2',
+      JSON.stringify({ p0, old, s4, p4, s2, s2d, sf }));
+  }
+  // the leader's proposal (the CD: "When the leader proposes it"): after phase 1, once nobody sleeps under it, at the
+  // hours its logs and rope would cost (TUNE.c.logH, ropeH); never before the newcomers are counted, never a lean-to
+  // anyone needs
+  {
+    const R = (type) => { const c = counts(ST.STRUCTURES[type]); let logs = 0; for (const k in c) if (M.isLog(k)) logs += c[k]; return { logs, rope: c.rope || 0 }; };
+    const want = (type) => { const r = R(type); return Math.round((r.logs * T.c.logH + r.rope * T.c.ropeH) * 10) / 10; };
+    const run = (o) => { CO.review(o); return ['leantodown', 'leantodown2', 'leantodown3'].filter((g) => o.goals.includes(g)); };
+    const o = camp(SEED); cabin(o); const ids = o.settlers.map((q) => q.id);
+    const none = run(camp(SEED));
+    beds(o, ids.slice(4)); const four = run(o), sc = o.colony.scores;
+    const all = camp(SEED); cabin(all); beds(all, all.settlers.slice(0, 4).map((q) => q.id)); all.lay = { ...all.lay, shoreCabins: [...all.lay.shoreCabins, all.lay.shoreCabins[0]] };
+    all.shoreBeds = Object.fromEntries(all.settlers.map((q, j) => [ST.SHORE_BED0 + j, q.id])); const eight = run(all);
+    const pre = camp(SEED); cabin(pre); beds(pre, pre.settlers.slice(4).map((q) => q.id)); pre.phase1 = null; const before = run(pre);
+    const founders = run(camp(SEED, { newcomers: false }));
+    check('the leader proposes taking a lean-to down once phase 1 is done and nobody sleeps under it, at the hours its logs and rope would cost to cut and roll (the newcomers\' ' + sc.leantodown2?.h + ' h: ' + R('leanto2').logs + ' logs, ' + R('leanto2').rope + ' lengths; the big one\'s ' + want('leanto') + ' h); not one anyone sleeps under (' + four.join(',') + '), not before phase 1, not the newcomers\' with only the founders ashore (the bug: taken down before the newcomers came), all three once everyone has a bed',
+      none.length === 0 && four.join() === 'leantodown2,leantodown3' && sc.leantodown2.h === want('leanto2') && sc.leantodown3.h === want('leanto3') && sc.leantodown.h === 0 && /nobody sleeps under it/.test(sc.leantodown2.why) && eight.length === 3 && before.length === 0 && founders.length === 0 && R('leanto2').logs === 11 && R('leanto').logs === 20,
+      JSON.stringify({ none, four, eight, before, founders, sc: { a: sc.leantodown, b: sc.leantodown2 } }));
+  }
+  // the job board: taking a proposed lean-to down, at its goal's hours, while nobody has a place under it and nobody is
+  // asleep in it; nothing before it is on the board
+  {
+    const o = camp(SEED); cabin(o); const ids = o.settlers.map((q) => q.id); beds(o, ids.slice(4));
+    const s = o.settlers[0], x = siteOf(o, 'leanto2'), key = 'unbuild:' + x.id, on = () => BR.jobBoard(o, s).find((j) => j.key === key);
+    const off = !on();
+    CO.review(o); const j = on();
+    o.settlers[5].sleep = { slot: 'leanto2', place: 'leanto', start: o.t }; const asleep = !on(); o.settlers[5].sleep = null;
+    beds(o, ids.slice(6)); const needed = !on();
+    check('the job board offers taking the newcomers\' lean-to down once it is on the goals board (' + (j && j.h) + ' h, an architect\'s job), not before, not while someone is asleep in it, not while someone has a place under it',
+      off && j && j.kind === 'unbuild' && j.goal === 'leantodown2' && j.h === o.colony.scores.leantodown2.h && BR.JOB_ROLES.unbuild[0] === 'architect' && asleep && needed, JSON.stringify({ off, j, asleep, needed }));
+  }
+  // taken down: part by part from the last up (thatch, purlins, rafters, then each lashing untied at its joint with
+  // zmh-anim's lash, then beams and posts), every log and length of rope onto one pile beside it, the thatch thrown
+  // away, in TUNE.downFrac of its build's hours at a builder's rate; then gone: not built, slept under by nobody, its
+  // goal done, and its own build goal still done so it is never built again
+  {
+    const o = camp(SEED); cabin(o); beds(o, o.settlers.slice(4).map((q) => q.id)); CO.review(o);
+    const x = siteOf(o, 'leanto3'), P = PI.partsOf(x), s = o.settlers.find((q) => q.role === 'architect');
+    const n0 = PI.shownOf(x), shown = [n0], acts = new Set(), lashAct = []; let k = 0, t0 = o.t, up = false, offered = null;
+    const stock0 = { ...o.stock };
+    for (; k < 20000 && !x.gone; k++) {
+      if (offered == null && o.piles.some((p) => p.id === x.pile)) offered = BR.jobBoard(o, o.settlers[1]).some((j) => j.kind === 'tidy');
+      if (!s.task || s.task.kind !== 'unbuild') S.assignTask(o, s, 'unbuild', { site: x.id });
+      const st = s.task && s.task.steps[s.task.i];
+      const before = PI.shownOf(x);
+      S.step(o);
+      const now = PI.shownOf(x);
+      if (now > before) up = true;
+      if (now < before) { shown.push(now); if (st) acts.add(st.act); if (P[now].lash) lashAct.push(st && st.act); }
+      for (const q of o.settlers) for (const m in q.m) q.m[m] = 100;
+    }
+    const pile = o.piles.find((p) => p.id === x.pile), got = pile ? { ...pile.load } : {};
+    for (const q of o.settlers) if (q.carry && q.carry.load) M.addAll(got, q.carry.load);
+    const want = counts(P), hours = (o.t - t0) / HR, h0 = Math.round(x.hours * T.downFrac * 10) / 10;
+    const order = shown.every((v, i) => i === 0 || v < shown[i - 1]);
+    const thatch = P.filter((p) => p.roof).length, lashes = P.filter((p) => p.lash).length;
+    const ev = o.events.find((e) => e.type === 'down');
+    check('the second newcomers\' lean-to taken down part by part from the last up (' + n0 + ' parts, ' + thatch + ' of thatch first), its ' + lashes + ' lashings untied at their joints (zmh-anim\'s lash), the rest with the build\'s own move; every log and length of rope onto one pile beside it (' + M.describe(got) + '), none of the thatch; in ' + hours.toFixed(2) + ' h (' + h0 + ' h of an architect\'s work at ' + T.downFrac + ' of its build)',
+      x.gone && !up && order && shown[shown.length - 1] === 0 && JSON.stringify(Object.entries(got).sort()) === JSON.stringify(Object.entries(want).sort()) && lashAct.length === lashes && lashAct.every((a) => a === 'lash') && acts.has('build') && x.down.hours === h0 && hours >= h0 * 0.95 && hours < h0 * 3 && ev && /taken down/.test(ev.text),
+      JSON.stringify({ gone: x.gone, k, shown: shown.slice(0, 8), up, got, want, lashAct, acts: [...acts], hours, h0 }));
+    const goneOk = !S.built(o, 'leanto3') && S.goalDone(o, 'leantodown3') && S.goalDone(o, 'leanto3') && S.sleepPlaces(o) === 6 && S.leantoSleepers(o, 'leanto3') === 0 && PI.shownOf(x) === 0;
+    o.goals.push('leanto3'); BR.think && null;
+    const before = o.sites.length; for (let i = 0; i < 30; i++) S.step(o);
+    check('…then gone: no longer built, nobody sleeps there, its goal done, its places gone from the camp\'s count (6), and never built again (its own build goal still done; no new site)', goneOk && o.sites.length === before && !o.sites.some((q) => q.type === 'leanto3' && !q.gone), JSON.stringify({ goneOk, sites: o.sites.filter((q) => q.type === 'leanto3').length }));
+    // the pile is anyone's to tidy to the stack: offered on the job board while it lies there, and carried in
+    const q = o.settlers[1]; let k2 = 0;
+    while (k2 < 3000 && o.piles.some((p) => p.id === x.pile)) { if (!q.task || q.task.kind !== 'tidy') S.assignTask(o, q, 'tidy'); S.step(o); k2++; for (const r of o.settlers) for (const m in r.m) r.m[m] = 100; }
+    for (; k2 < 6000 && o.settlers.some((r) => r.carry && r.carry.load); k2++) S.step(o);
+    const gained = Object.fromEntries(Object.keys(want).map((key) => [key, (o.stock[key] || 0) - (stock0[key] || 0)]));
+    check('…its pile is on the job board as tidying while it lies there, and all of it is carried to the stack (' + JSON.stringify(gained) + ')', offered === true && !o.piles.some((p) => p.id === x.pile) && Object.keys(want).every((key) => gained[key] >= want[key]), JSON.stringify({ offered, left: o.piles.filter((p) => p.id === x.pile).length, gained, want }));
+  }
+  // saves: a lean-to coming down and one gone are saved and load the same; doctored ones are refused
+  {
+    const o = camp(SEED); cabin(o); beds(o, o.settlers.slice(4).map((q) => q.id));
+    const a = siteOf(o, 'leanto2'), b = siteOf(o, 'leanto3');
+    a.down = { prog: 0.5, hours: 1.2 }; b.down = { prog: 1.2, hours: 1.2 }; b.gone = true; b.pile = 999;
+    const snap = S.snapshot(o), r = S.restore(snap), same = JSON.stringify(S.snapshot(r).sites) === JSON.stringify(snap.sites);
+    const refuse = (f) => { const c = JSON.parse(JSON.stringify(snap)); f(c); try { S.validateSnap(c); return false; } catch { return true; } };
+    const at = (c, type) => c.sites.find((x) => x.type === type);
+    const refused = [(c) => { delete at(c, 'leanto3').down; }, (c) => { at(c, 'leanto2').down.prog = 9; }, (c) => { at(c, 'campfire').gone = true; at(c, 'campfire').down = { prog: 1, hours: 1 }; }, (c) => { at(c, 'leanto2').gone = 1; }, (c) => { at(c, 'leanto2').down.hours = 0; }].map(refuse);
+    check('a lean-to coming down and one taken down are saved and load the same (' + PI.shownOf(r.sites.find((x) => x.type === 'leanto2')) + ' parts standing, none); a gone one with no hours, hours past their end, a campfire taken down, a gone that is not true, no hours to take it down are refused',
+      same && refused.every(Boolean) && PI.shownOf(r.sites.find((x) => x.type === 'leanto3')) === 0 && !S.built(r, 'leanto3') && S.built(r, 'leanto2'), JSON.stringify({ same, refused }));
+  }
+  // a whole game: the first shore cabin's beds given, the newcomers' lean-tos come down and the big one stays with the
+  // four still under it; nobody at the shore sleeps on the ground for want of a place
+  {
+    const M0 = await import('../src/sim.js'), o = M0.createSim(1);
+    let beds0 = null, ground = 0, k = 0;
+    for (const end = 44 * DAY / M0.TICK; k < end; k++) {
+      M0.step(o); if (o.phase1 && !o.call) M0.callMainland(o);
+      if (beds0 == null && Object.keys(o.shoreBeds || {}).length) beds0 = o.t;
+      if (k % 360 === 0 && beds0 != null) for (const q of o.settlers) if (q.act === 'sleep' && q.sleep && q.sleep.slot === 'ground') ground++;
+    }
+    const L = ORDER.map((t) => { const x = o.sites.find((q) => q.type === t); return !x ? 'none' : x.gone ? 'gone' : 'standing'; });
+    const downs = o.events.filter((e) => e.type === 'down').map((e) => +(e.t / DAY).toFixed(2));
+    check('seed 1 played to day 44: the first shore cabin\'s beds given on day ' + (beds0 / DAY).toFixed(1) + ', the newcomers\' lean-tos taken down on days ' + downs.join(', ') + ' and the big one standing with ' + M0.leantoSleepers(o, 'leanto') + ' under it; nobody asleep on the ground at camp since the beds',
+      beds0 != null && L.join() === 'standing,gone,gone' && downs.length === 2 && downs.every((d) => d * DAY > beds0) && M0.leantoSleepers(o, 'leanto') === 4 && ground === 0, JSON.stringify({ L, downs, ground }));
+  }
+});
+
 for (const s of sections) {
   if (only.length && !only.includes(s.name)) continue;
   console.log('[' + s.name + ']');

@@ -3,7 +3,7 @@
 import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
-import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, pondCabinsBuilt, shoreBedOf, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
+import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, pondCabinsBuilt, shoreBedOf, leantoPlace, leantoSleepers, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
 import { patchesOf, PATCH, POIS } from './patches.js';
 import { pathPlan, pathCost, pathHours, pathJobs, pathDrop, segFrame, blockAt, clearItem, poiLabel, STAGE, STAGES, PATH } from './paths.js';
 import { BATHE_FIT, BED, EDGE_FIT, LASH, POUR, SWIM, TUB_FIT, TUB_LADDER, passPlace, rungsOf } from './anim-moves.js';
@@ -231,6 +231,19 @@ function ensureSites(sim) {
     }
   }
 }
+// The lean-tos to take down now (W3d): each one standing whose take-down goal is open on the board, nobody with a
+// place under it (sim.js leantoPlace) and nobody asleep in it: [{ x: the lean-to's site, g: the goal }]
+const DOWN_GOAL = Object.fromEntries(Object.entries(GOALS).filter(([, G]) => G.down).map(([g, G]) => [G.down, g]));
+export function downable(sim) {
+  const out = [];
+  for (const x of sim.sites) {
+    const g = DOWN_GOAL[x.type];
+    if (!g || !x.done || x.gone || !sim.goals.includes(g) || !goalOpen(sim, g)) continue;
+    if (leantoSleepers(sim, x.type) > 0 || sim.settlers.some((q) => q.sleep && q.sleep.slot === x.type)) continue;
+    out.push({ x, g });
+  }
+  return out;
+}
 // Work for a fed camp: the paths, and the builds marked `fed` (the shower stalls), held together (pathsOn)
 export const waitsFed = (x) => x.type === 'path' || !!(BUILDINGS[x.type] && BUILDINGS[x.type].fed);
 export const activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (!waitsFed(x) || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
@@ -393,7 +406,7 @@ const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 // the two-at-a-time sites. Assumed, not decided: every number in TUNE.j, and what each chore's need is.
 export const JOB_ATTR = {
   chop: 'STR', gather: 'STR', deliver: 'STR', tidy: 'STR', still: 'STR', fetch: 'STR', stallBuckets: 'STR',
-  build: 'INT', planks: 'INT', rope: 'DEX', cooper: 'DEX', maintain: 'DEX',
+  build: 'INT', unbuild: 'INT', planks: 'INT', rope: 'DEX', cooper: 'DEX', maintain: 'DEX',
   cook: 'WIS', dry: 'WIS', forage: 'WIS', fish: 'WIS', trap: 'WIS', checktraps: 'WIS', explore: 'WIS', scout: 'WIS', lookout: 'WIS',
   cheer: 'CHA',
 };
@@ -401,7 +414,7 @@ export const JOB_ATTR = {
 // ladder began with before E3b
 export const JOB_ROLES = {
   chop: ['gatherer'], gather: ['gatherer'], tidy: ['gatherer'],
-  build: ['architect'], planks: ['architect'], cooper: ['architect'], rope: ['architect', 'leader'], maintain: ['architect', 'leader'],
+  build: ['architect'], unbuild: ['architect'], planks: ['architect'], cooper: ['architect'], rope: ['architect', 'leader'], maintain: ['architect', 'leader'],
   cook: ['leader'], dry: ['leader'], cheer: ['leader'],
   forage: ['hunter'], fish: ['hunter'], trap: ['hunter'], checktraps: ['hunter'], explore: ['hunter'], scout: ['hunter'], lookout: ['hunter'],
 };
@@ -484,6 +497,12 @@ export function jobBoard(sim, s) {
     const lab = x.type === 'path' ? 'Build the path to the ' + poiLabel(x.path.to) : 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
     job('build', (H[x.goal] || J.floor) * Math.pow(J.crowd, n), { key: 'build:' + x.id, opts: { site: x.id }, goal: x.goal, label: lab, why: n ? n + ' already on it' : '' });
   }
+  // the lean-tos the leader has put up to come down (W3d), each at its goal's hours like a build, while nobody has a
+  // place under it and nobody is asleep in it
+  for (const { x, g } of downable(sim)) {
+    const n = sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'unbuild' && o.task.site === x.id).length;
+    job('unbuild', (H[g] || J.floor) * Math.pow(J.crowd, n), { key: 'unbuild:' + x.id, opts: { site: x.id }, goal: g, label: 'Take down the ' + BUILDINGS[x.type].label.toLowerCase(), why: n ? n + ' already on it' : '' });
+  }
   const D = deliverable(sim, s);
   if (D) job('deliver', H[D.goal] || J.floor, { goal: D.goal, label: 'Bring materials' + forGoal(D.goal) });
   // what the builds lack
@@ -543,7 +562,7 @@ export const LABEL = {
   sleep: 'Sleep', collapse: 'Collapsed', persevere: 'Get back to camp', eat: 'Eat', pee: 'Pee', poo: 'Bathroom',
   bathe: 'Wash', stallBuckets: 'Take buckets to the showers', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
-  deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
+  deliver: 'Bring materials to a build', build: 'Build', unbuild: 'Take down a lean-to', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
   maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', scrum: 'Morning scrum at the fire', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
@@ -592,10 +611,9 @@ export function sleepSpot(sim, s) {
   // it is made for them, so its height is in BED.fit; which cabin it is in, for its windows
   const O = shoreBedOf(sim, s);
   if (O) return { at: O.b.stand, place: 'bed', slot: 'shorecabin', bed: O.i, h: (O.b.top - O.b.stand.y) / ((s.look && s.look.height) || 1), side: O.b.side, yaw: O.b.yaw, cabin: shoreBed(O.i).k };
-  let k = 0, n = i;
-  while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
-  const home = SLEEP_ORDER[k];
-  if (home && built(sim, home)) return { at: lay.beds[home][n], place: 'leanto', slot: home };
+  // under a lean-to: the settlers with no shore bed fill those standing, the big one first (W3d: sim.js leantoPlace)
+  const L = leantoPlace(sim, s);
+  if (L && built(sim, L.home)) return { at: lay.beds[L.home][L.n], place: 'leanto', slot: L.home };
   return { at: lay.ground[i % lay.ground.length], place: 'ground', slot: 'ground' };
 }
 // A place by the fire: on the log seats if they are built, on the ground if not
@@ -1164,6 +1182,27 @@ export function makeTask(sim, s, kind, opts = {}) {
       const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
       S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
         work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'buildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
+      break;
+    }
+    case 'unbuild': {
+      // a lean-to taken down (W3d; the CD, 2026-12-12: the build's own moves, its parts off from the last up): the
+      // next part to come off a lashing, untied at its joint (zmh-anim's lash, as it was tied); else at the site with
+      // the hammer, as it was built
+      const x = opts.site && site(sim, opts.site);
+      if (!x || !x.done || x.gone) return null;
+      T.site = x.id; T.label = 'Take down the ' + BUILDINGS[x.type].label.toLowerCase();
+      const n = shownOf(x), q = partsOf(x)[n - 1];
+      if (!q) return null;
+      if (q.lash) {
+        const L = sim.lay, J = { x: x.x + L.right.x * q.x + L.fwd.x * q.z, z: x.z + L.right.z * q.x + L.fwd.z * q.z };
+        const d = Math.hypot(fire.x - J.x, fire.z - J.z) || 1, k = LASH.ahead * ((s.look && s.look.height) || 1) / d, at = { x: J.x + (fire.x - J.x) * k, z: J.z + (fire.z - J.z) * k };
+        const h = heightAt(sim.isl, x.x, x.z) + q.y - heightAt(sim.isl, at.x, at.z);
+        T.label = 'Untie the ' + BUILDINGS[x.type].label.toLowerCase();
+        S.push(go(at, 'walk to the joint'), work('lash', 30, 'untie the joint', { attr: 'DEX', each: 'unbuildEach', until: 'unbuildStep', part: n - 1, h, site: x.id, face: J, role: 'architect', outdoor: true }));
+        break;
+      }
+      S.push(go(nearestPassable(sim.nav, { x: x.x + 1.5, z: x.z + 1.5 }), 'walk to the lean-to'),
+        work('build', 60, 'take it down', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'unbuildEach', until: 'unbuildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
       break;
     }
     case 'planks': {

@@ -31,8 +31,10 @@
 // week while there are fewer).
 //
 // Saved: sim.colony; checked by checkColony.
-import { TUNE, GOALS, GUIDE, GUIDE_WHY } from './data.js';
-import { dayOf, hourOf, built, goalDone, known, say, event, bucketsWant } from './sim.js';
+import { TUNE, GOALS, GUIDE, GUIDE_WHY, BUILDINGS } from './data.js';
+import { dayOf, hourOf, built, goalDone, known, say, event, bucketsWant, leantoSleepers } from './sim.js';
+import { STRUCTURES } from './structures.js';
+import { isLog } from './materials.js';
 import { patchesOf, POIS } from './patches.js';
 import { pathPlan, poiLabel, PATH } from './paths.js';
 import { pierPlan } from './pier.js';
@@ -215,6 +217,26 @@ const cabin = (k, type, goals, label) => ({
     return k ? 'The lean-tos still lose us sleep. Another cabin at the shore.' : (top ? GUIDE_WHY[top] : B.own) + ' A cabin at the shore goes on the list.';
   },
 });
+// A lean-to taken down (item 9a, W3d; the CD, 2026-12-12: "When the leader proposes it", ranked by what it wins
+// back): once phase 1 is done and nobody has a place under it (sim.js leantoSleepers: the settlers with no shore bed
+// fill the lean-tos, the big one first), worth the cutting and carrying of the logs it gives back and the rolling of
+// its rope (TUNE.c.logH and ropeH), won once and counted as a week's, like the leader's own reasons; nothing while
+// anyone sleeps under it
+const reclaimable = (type) => {
+  const P = STRUCTURES[type] || [];
+  return { logs: P.filter((p) => p.k && isLog(p.k)).length, rope: P.filter((p) => p.k === 'rope').length };
+};
+const leantoDown = (goal, type) => ({
+  goal, down: type,
+  can: (sim) => !!sim.phase1 && built(sim, type),   // (and nobody under it: its score is nothing until then)
+  score(sim) {
+    const n = leantoSleepers(sim, type);
+    if (n) return { h: 0, why: plural(n, 'settler') + ' sleeping under it' };
+    const R = reclaimable(type);
+    return { h: R.logs * TUNE.c.logH + R.rope * TUNE.c.ropeH, why: 'nobody sleeps under it now, and it gives back ' + R.logs + ' logs and ' + plural(R.rope, 'length') + ' of rope' };
+  },
+  say: () => 'Nobody sleeps under the ' + BUILDINGS[type].label.toLowerCase() + ' now. We take it down and put its logs on the stack.',
+});
 const path = (k) => ({
   goal: 'path-' + k, path: k,
   can: (sim) => !!sim.tools.tiller && known(sim, k),
@@ -294,6 +316,7 @@ const PROJECTS = [
   },
   ...[0, 1, 2].map((k) => cabin(k, 'pondcabin', ['pondcabin', 'pondcabin2', 'pondcabin3'])),
   ...[0, 1].map((k) => cabin(k, 'shorecabin', ['shorecabins', 'shorecabins2'])),
+  leantoDown('leantodown3', 'leanto3'), leantoDown('leantodown2', 'leanto2'), leantoDown('leantodown', 'leanto'),
   ...POIS.map(path),
 ];
 export const PROJECT_OF = Object.fromEntries(PROJECTS.map((P) => [P.goal, P]));

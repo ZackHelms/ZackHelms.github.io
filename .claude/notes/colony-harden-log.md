@@ -36,6 +36,16 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   - *Sleep outscores a meal for a hungry settler at bedtime.* Seed 2's Gus (a newcomer) went to bed at
     29% hunger and woke at 3%; E3a's 0 on seed 4 had the same shape. (interest: medium; cost: an hour)
   - *The lowest thirst on seed 3 fell to 7* (18-29 on E3a). Not traced. (interest: medium; cost: an hour)
+- **From W3d (the lean-tos taken down, 2026-12-12), soaked to day 70 on seeds 1-6 against 9e28dce (W3c), all
+  GREEN:** failed tasks 92 / 54 / 52 / 115 / 67 / 82 (W3c 92 / 54 / 52 / 115 / 70 / 79), still nearly all
+  `deliver/pick`; food after phase 1 21-198 meals, never under 10; lowest hunger 10-30 (W3c 10-26), lowest thirst
+  13-46. Seeds 2, 3 and 4 (no shore cabin finished) played exactly as W3c. On 1, 5 and 6 both small lean-tos came
+  down the day after the first cabin's beds; seed 5 then spent its building on the shower stalls (100%, W3c 14%)
+  and left the second cabin at 7% (W3c 73%), a reshuffle of the board, not a fault (616 h of building after phase 1, 574 before).
+  - *The big lean-to waits on the second shore cabin*, which stalls at 96-98% on planks on most seeds, so it is
+    seldom taken down by day 70. (interest: with the planks item; cost: none of its own)
+  - *A lesson from the negative tests*: two guards on one rule (a project's `can` and a zero score) hide each other
+    from a break of either; keep one, or break both. (interest: process; cost: none)
 - **From W3c (sleeping in the shore cabins, 2026-12-11), soaked to day 70 on seeds 1-6 against f1a360a (E3b),
   all GREEN:** failed tasks 92 / 54 / 52 / 115 / 70 / 79 (E3b 84 / 60 / 90 / 93 / 78 / 89), still nearly all
   `deliver/pick`; food after phase 1 21-198 meals, never under 10; lowest hunger 3-26 (E3b 1-25), lowest thirst

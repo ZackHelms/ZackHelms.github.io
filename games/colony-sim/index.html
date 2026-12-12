@@ -90,7 +90,7 @@ ul.chron li { margin: 2px 0; }
 ul.chron li.nudge { font-style: italic; }</style>
 </head>
 <body>
-<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-12 05:28 UTC</div>
+<div id="build-badge" style="position:fixed;top:2px;right:6px;z-index:2147483647;font-family:'Courier New',monospace;font-size:9px;color:#888;opacity:0.55;pointer-events:none;letter-spacing:0.5px;user-select:none;">build 2026-12-12 11:43 UTC</div>
 <canvas id="view"></canvas>
 <div id="bubbles"></div>
 
@@ -127,7 +127,7 @@ ul.chron li.nudge { font-style: italic; }</style>
 <script>
 (function(){
 "use strict";
-let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, structureOptions, shutterParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, shutterMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, VENT_OPTS, VENT, SHORE_BED0, VENT_WIN_BED, VENT_SHUTTER, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, windowRain, feltShore, bestWindows, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, windowsOf, shoreBed, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, placeAt, sideOf, noteLeg, noteNight, sleepLostBy, noteTask, noteShort, weekly, checkColony, oldColony, stepsSave, rankBoard, review, propose, colonyTick, projectLine, newColony, PROJECT_OF, isProject, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, metOf, jobOption, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, fitOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, goalHours, jobBoard, openJobs, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, buildable, JOB_ATTR, JOB_ROLES, seen, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, assignShoreBeds, shoreBedOf, windowSteps, setWindow, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SHORE_CABINS, cabinsBuilt, pondCabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, windowOf, shutterGrip, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, SHUTTER, shutterHinge, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
+let fnv1a, makeRng, keyedDraw, hashState, seededRng, genIsland, beachPoint, ledgeAt, standAt, ledgeCrossings, heightAt, coverAt, slopeAt, walkCost, ISLAND_VERSION, CELL, IW, IH, COVER, BEACH, LEDGE, seaDepthTexels, waterMesh, WATER_VERSION, SEA_DEPTH, WATER_VS, waterFS, FAR_SEA_VS, farSeaFS, makeNav, setLinks, setObstacles, setPathCells, nearestPassable, findPath, pathTime, NAV_CELL, WALK, scarpStairs, stairTreads, stairLinks, STAIR, patchesOf, patchPlant, PATCH, PATCH_KINDS, POIS, SEE_PATCH, classOf, kgOf, labelOf, describe, sortKeys, loadKg, countOf, roomFor, addTo, addAll, FT, MAX_FT, LOGS, LOG_CLASSES, STONES, isLog, isStone, logKey, logClass, logFt, logLen, logR, ROPE_KG, PLANK, capKg, DRAG_PACE, BUNDLE, dragged, rockBlocks, SMALL_ROCK, lashPath, showerInfo, postCabinPlan, structureParts, structureOptions, shutterParts, createMaterialsGL, rockMesh, logMesh, plankMesh, stumpMesh, partMesh, partKey, structureMesh, shutterMesh, groundMaps, groundTextures, groundAniso, bindGround, GROUND_GLSL, hewnMesh, lashMesh, coilMesh, caskMesh, potMesh, cupMesh, bucketMesh, stillMesh, tubMesh, VESSELS, BUCKET_MAKING, builder, leantoShape, costOf, SEAT_R, SEAT_TOP, SEAT_SPOTS, DECK_TOP, BENCH_TOP, SHOWER, SHOWER_GAP, SHOWER_STALLS, SHOWER_FACE_Z, SHOWER_LADDER_Z, CABIN, CABIN_BED, VENT_OPTS, VENT, SHORE_BED0, VENT_WIN_BED, VENT_SHUTTER, STRUCTURES, hullAt, hullSection, boatMesh, oarMesh, oarFrame, ROWBOAT_VERSION, BOAT_MATERIALS, BOAT_MATERIAL, ROWBOAT, toWorld, toBoat, boatPath, boatPose, wayOut, wayLength, along, deckAt, seatFrame, oarGrips, BOAT, SEATS, ROWER_SEAT, CRATE, rowing, swell, STATIONS, isLeap, daysFromCivil, civilFromDays, dateOf, declinationDeg, dayLength, climateAt, normalsOn, seasonOf, createWeather, prevailingWind, weatherDay, dewPoint, humidityAt, feelsLike, temperatureAt, rainAt, windFromAt, weatherAt, weatherLine, WEATHER_VERSION, KERNEL_DEG, LAT_RANGE, WET_DAY_MM, RAINDAY_TO_1MM, WET_PERSIST, RAIN_SHAPE, ANOM_RHO, ANOM_CORR, ANOM_SD, WET_COOL, WET_WARM, PEAK_H, NIGHT_K, WIND_MS, WIND_FROM, WIND_TURN_SD, WIND_TURN_RHO, WIND_EQ_DEG, feltUnder, dropSpeed, rainReach, rainInside, roomAir, feltIn, runningMean, adaptedTolerance, pastTolerance, complaintChance, COMFORT_VERSION, SHELTERS, RAIN_CHILL, RAIN_WETS, COMPLAIN_PER_DEG, NEAR_GROUND, ROOM, ADAPT, placeOf, weatherOf, weatherNow, weatherAtTime, seedDraw, latText, PLACE, oldPlace, hhmm, TUNE, WATER_AT, STILL_RIM, FOUNDERS, TOL_RANGE, NEWCOMERS, ARRIVAL_RATIONS, ARRIVAL_HOURS, ROWER, BATH_DEPTH, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, SLEEP_ORDER, GOALS, DEFAULT_GOALS, GUIDE, GUIDE_WHY, PHASE1_BUILDS, PHASE1_SLEEPS, LESSONS, REFUSALS, LEARNED, listen, emit, CHRONICLE, baseTolerance, landedDay, trmOf, toleranceOf, feltNow, leantoOpenings, rainOn, wetDeg, cabinSleepers, windowRain, feltShore, bestWindows, feltBed, sleepPast, restPast, nightOf, complaintOf, badNightMood, problemsOf, checkComfort, SHELTER_OF, COMFORT, WHERE, bearingOf, windowsOf, shoreBed, leadershipOf, ideaWeight, heardVote, ideaFor, ideaStatus, meetTrade, scrumFor, scrumSit, scrumOver, scrumTick, holdScrum, checkScrum, voteWeight, placeAt, sideOf, noteLeg, noteNight, sleepLostBy, noteTask, noteShort, weekly, checkColony, oldColony, stepsSave, rankBoard, review, propose, colonyTick, projectLine, newColony, PROJECT_OF, isProject, pathPlan, segDist, segFrame, pathProg, pathWaiting, pathWanted, pathDrop, clearItem, pathJobs, PATH, STAGES, ST, DONE, STAGE, poiLabel, PATH_POIS, pathTarget, segHours, pathHours, pathCost, blockAt, edgeLogs, urgency, criticalNeeds, advertise, scheduleOf, metOf, jobOption, scoreOptions, pickOrder, optionLabel, CURVE, NEEDS, lineOf, gainOf, travelOf, fitOf, lessonParam, learnChance, learnEvent, think, checkInterrupts, learnedNeed, downable, pathsOn, shortfall, leaderTick, tellLeader, nearCamp, nightCamp, goalHours, jobBoard, openJobs, nextWork, freeBed, sleepSpot, seatOf, pondSwim, bathroomSpot, pondEdge, waterFor, bucketsFor, fetchWanted, stallBucketsWanted, tubFor, showerPlan, stillWanted, makeTask, treeLeft, treeJob, treeToFell, applyPlayerInput, forecastNeeds, learned, isMealtime, waitsFed, activeSites, buildable, JOB_ATTR, JOB_ROLES, seen, LABEL, nearestBush, SWIM_LAP, caskAt, potAt, bucketsToMake, stillsUp, atStalls, potsOf, eff, clockOf, layoutOf, pondCampOf, showersOf, cabinOf, assignShoreBeds, shoreBedOf, leantoPlace, leantoSleepers, windowSteps, setWindow, straightPath, cabinRoute, createSim, rnd, event, say, goalDone, addFood, takeFood, toolEff, moodTarget, drain, setAcross, solidsNear, dropCarry, replaceTask, preempt, heldPile, shortHaulLeft, updatePaths, nextPart, readyParts, wanted, sourceOf, takeFromStock, updateObstacles, updatePiers, onPier, updateLinks, completeSite, discover, social, heardGripe, callMainland, pathOf, drinkFrom, step, runFor, nudge, assignTask, replay, snapshot, validateSnap, restore, simHash, TICK, DAY, hourOf, dayOf, isDark, PONDCAMP, SHOWERS, CABINS, SHORE_CABINS, cabinsBuilt, pondCabinsBuilt, cabinsLeft, cabinBed, roundCabins, inCabin, SAVE_V, keyed, site, built, goalOpen, foodCount, mealUnits, foodTarget, PASS_COST_UNIT, facing, bucketsWant, carriedBy, FX, partCount, partNeeds, limbDown, known, sleepPlaces, ik2, sagittalPole, buildPose, centerOfMass, springStep, trunkModel, yawModel, turnStep, UP, vec, JOINTS, BONES, SEGMENTS, PHYSICS, SEGMENT_RADII, TURN_LIMITS, turnGait, cap, cone, ell, inflate, primSDF, primGrad, primBounds, unionSDF, surfaceAlong, tessellatePrim, tessellate, smoothNormals, BODY_BONES, BONE, FINGER_BONES, makeLook, lookColors, bodyFrames, showcaseParams, showcasePose, restParams, restPose, MATERIALS, MAT, LOOK_DEFAULTS, LOOKS, atFrame, POSES, handFrameOf, handPoints, fingerAngles, shapesMesh, bodyShapes, FINGERS, SHAPES_VERSION, SHAPES_DEFAULTS, boneTransforms, buildSkin, boneDualQuats, poseSkin, SKIN_VERSION, SKIN_DEFAULTS, packSkinBones, skinVertexPacked, SKIN_VEC4_PER_BONE, SKIN_BONE_COUNT, SKIN_UNIFORM_FLOATS, SKIN_GLSL, track, solveHands, toolUse, TOOLUSE_VERSION, TOOL_GRIPS, ASSIST, handlePoint, strikePoint, ACTS, curve, rowAngles, rowHands, bucketHang, carryGrips, carryArms, stairFlight, flightOf, setDownGrips, setDownArms, tubOf, bedOf, windowOf, shutterGrip, passSpan, move, passPlace, passPose, passFor, passCost, bodyCapsules, CHAIR_H, LOG_H, SH_U, SH_R, ARM_U, ARM_F, MOVES_VERSION, START, ROPE_ROLL, LASH, ROW, WATER_Y, BATHE_FIT, SWIM, SHOULDER_LOAD, BUCKET_HANG, POLE_R, HEAD_POLE, CHEST_POLE, KNEE_POLE, SHIN_WALL, WAIST_WALL, SHIN_LEDGE, WAIST_LEDGE, LADDER, LADDER_FIT, rungsOf, STAIRS, FLIGHT, SET_DOWN, mouthOf, CUP, VESSEL, EDGE_FIT, EDGE_W, POUR, TUB_LADDER, TUB_FIT, LEVER, leverGrip, BED, SHUTTER, shutterHinge, MOVES, PASS_LIMITS, STEP_DOWN, PASS_EFFORT, CAPSULE_NAMES, createGait, advanceGait, teleportGait, plantFoot, stepGait, gaitPose, pierPlan, pierParts, pierCost, pierLocal, deckEnd, deckTop, ladderOf, PIER, partsOf, shownOf, pierAt, RAMP, patch, sePoint, loft, capRing, plate, stationRings, dome, pathRings, roundPath, packMesh, v3, newMesh, toolInfo, toolMesh, placeTool, HANDTOOLS_VERSION, TOOL_MATERIALS, TOOL_MATERIAL, TOOL_NAMES, toolPoint, toolDir, bodyLookOf, skinOf, buildNextSkin, makeRig, viewOf, anchorOf, updateRig, groundFrame, workBoxes, workTools, carryStyle, carryLayout, rigCapsules, SHOULDER_LEN, hand, headOf, ZMH_SKY, SKY_DATA, ZMH_SKY_GLSL, ZMH_SKY_WEBGL, campfireParticlesParams, campfireParticlesLoopRate, campfireParticlesHash32, campfireParticlesHash3, campfireParticlesRamp, campfireParticlesFalloff, campfireParticles, campfireParticlesInstances, campfireParticlesShaders, CAMPFIRE_PARTICLES_DEFAULTS, CAMPFIRE_PARTICLES_QUAD, CAMPFIRE_PARTICLES_SHADERS, campfireBoxesParams, campfireBoxesLoopRate, campfireBoxes, campfireBoxesInstances, campfireBoxesFadeUniform, campfireBoxesLight, campfireBoxesFireLight, campfireBoxesEmissive, campfireBoxesGlsl, campfireBoxesShaders, CAMPFIRE_BOXES_DEFAULTS, CAMPFIRE_BOXES_GLSL, CAMPFIRE_BOXES_SHADERS, CAMPFIRE_BOXES_CUBE, hash32, floraRng, streams, perp, rotate, add, sub, scale, madd, dot, cross, len, norm, lerp, clamp, smooth, dirFromAngles, DEG, FLORA_VERSION, TREES, SHRUBS, GRASSES, TREE_NAMES, SHRUB_NAMES, GRASS_NAMES, plantRand, gust, windTree, windGrass, makeWind, windMesh, CALM, WIND_GLSL, grassPatch, bladePoint, grassMesh, STRIDE, GRASS_GLSL, makeTarget, sample, shadeTarget, downsample, perspective, ortho, lookAt, mul, GAMMA, drawMesh, drawDepth, alongBranch, placeLeaves, measure, growTree, SHAPES, growPalm, growShrub, growBanana, crownOcclusion, sidesFor, addTube, addLeafCard, addSphere, treeMesh, MeshBuilder, makeFbm, heightToNormal, dilate, leafMaps, barkMaps, bakeView, packAtlas, impostorViews, impostorCell, bakeImpostor, lod1Mesh, clusterLeaves, leavesByBranch, lod2, lodFor, makeLods, FLORA_LIGHT_DEFAULT, PLANT_VS, plantFS, IMPOSTOR_VS, impostorFS, GRASS_VS, grassFS, barkMaterialFor, speciesMaps, shrubMaps, grassMaps, makeGrass, makeShrub, makeTree, limbsOf, pruneTree, pickLod, createFloraGL, floraBuild, floraTransfers, startFlora, FLORA_JOBS, treePieces, treeYield, fallenPieces, setFallen, setDeck, setPiers, pierDeckAt, surfaceAt, treeLimbs, limbPieces, STUMP_H, treeVariant, treeYaw, cutMins, workGround, REACH, freedByCut, makeRenderer, ambientRng, ambientChirp, ambientBake, ambientStep, createAmbient, AMBIENT_VERSION, AMBIENT_DEFAULTS, ambientParams, ambientState, makeAudio, makeUI, SPEEDS;
 /* ===== rng.js ===== */
 {
 // rng.js — seeded randomness. sfc32 core; named streams so one system's draws
@@ -5487,8 +5487,12 @@ TUNE = {
   // steps' (the land above the falls only the long way round), pondCampOwn the camp by the pond's (the best water
   // on the island half a day's walk away), each with the hours it is measured to win back on top; a wish for a
   // cabin by the pond wishH hours; a shower saves showerSave of the time a wash takes; a trip to the pond for
-  // water with no bucket shortH; the review at reviewAt when no scrum held it.
-  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11 },
+  // water with no bucket shortH; the review at reviewAt when no scrum held it. A lean-to nobody sleeps under (W3d)
+  // wins back the cutting and carrying its logs would cost, logH a log, and the rolling of its rope, ropeH a length.
+  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11, logH: 0.5, ropeH: 0.5 },
+  // taking a building down (W3d: the lean-tos) takes downFrac of the hours it took to build, at the same rates
+  // (assumed, not decided)
+  downFrac: 0.4,
   // the job board (E3b, brain.js jobBoard, utility.js jobOption). A job's score: `job` x need x fit x role x met,
   // the need h / (h + `half`) of its settler-hours a week h; the fit 1 + fitPer x (the attribute - fitMid), within
   // fitMin..fitMax; `role` for a role's own kind of work; met 1 - metK x the worst urgency of their own needs (at
@@ -5717,6 +5721,14 @@ GOALS = {
   // (sim.js shoreCabinsOf)
   shorecabins: { label: 'A cabin at the shore', builds: ['shorecabin'], shore: 0, prereq: [] },
   shorecabins2: { label: 'Another cabin at the shore', builds: ['shorecabin'], shore: 1, prereq: [] },
+  // the lean-tos taken down (item 9a, W3d; the CD, 2026-12-12: "When the leader proposes it"): each a project the
+  // leader proposes once nobody sleeps under it (sim.js leantoPlace: the settlers with no shore bed fill the
+  // lean-tos left, the big one first), ranked by the logs and rope it gives back (colony.js); taken down part by
+  // part from the job board, its logs and rope to a pile beside it that the tidying carries to the stack. Done when
+  // it is down (its site `gone`).
+  leantodown: { label: 'Take down the lean-to', down: 'leanto', prereq: [] },
+  leantodown2: { label: "Take down the newcomers' lean-to", down: 'leanto2', prereq: [] },
+  leantodown3: { label: "Take down the second newcomers' lean-to", down: 'leanto3', prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
@@ -6367,6 +6379,8 @@ checkScrum = function checkScrum(o, bad) {
 
 
 
+
+
 const HOUR = 3600;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const round1 = (v) => Math.round(v * 10) / 10;
@@ -6542,6 +6556,26 @@ const cabin = (k, type, goals, label) => ({
     return k ? 'The lean-tos still lose us sleep. Another cabin at the shore.' : (top ? GUIDE_WHY[top] : B.own) + ' A cabin at the shore goes on the list.';
   },
 });
+// A lean-to taken down (item 9a, W3d; the CD, 2026-12-12: "When the leader proposes it", ranked by what it wins
+// back): once phase 1 is done and nobody has a place under it (sim.js leantoSleepers: the settlers with no shore bed
+// fill the lean-tos, the big one first), worth the cutting and carrying of the logs it gives back and the rolling of
+// its rope (TUNE.c.logH and ropeH), won once and counted as a week's, like the leader's own reasons; nothing while
+// anyone sleeps under it
+const reclaimable = (type) => {
+  const P = STRUCTURES[type] || [];
+  return { logs: P.filter((p) => p.k && isLog(p.k)).length, rope: P.filter((p) => p.k === 'rope').length };
+};
+const leantoDown = (goal, type) => ({
+  goal, down: type,
+  can: (sim) => !!sim.phase1 && built(sim, type),   // (and nobody under it: its score is nothing until then)
+  score(sim) {
+    const n = leantoSleepers(sim, type);
+    if (n) return { h: 0, why: plural(n, 'settler') + ' sleeping under it' };
+    const R = reclaimable(type);
+    return { h: R.logs * TUNE.c.logH + R.rope * TUNE.c.ropeH, why: 'nobody sleeps under it now, and it gives back ' + R.logs + ' logs and ' + plural(R.rope, 'length') + ' of rope' };
+  },
+  say: () => 'Nobody sleeps under the ' + BUILDINGS[type].label.toLowerCase() + ' now. We take it down and put its logs on the stack.',
+});
 const path = (k) => ({
   goal: 'path-' + k, path: k,
   can: (sim) => !!sim.tools.tiller && known(sim, k),
@@ -6621,6 +6655,7 @@ const PROJECTS = [
   },
   ...[0, 1, 2].map((k) => cabin(k, 'pondcabin', ['pondcabin', 'pondcabin2', 'pondcabin3'])),
   ...[0, 1].map((k) => cabin(k, 'shorecabin', ['shorecabins', 'shorecabins2'])),
+  leantoDown('leantodown3', 'leanto3'), leantoDown('leantodown2', 'leanto2'), leantoDown('leantodown', 'leanto'),
   ...POIS.map(path),
 ];
 PROJECT_OF = Object.fromEntries(PROJECTS.map((P) => [P.goal, P]));
@@ -7380,6 +7415,19 @@ function ensureSites(sim) {
     }
   }
 }
+// The lean-tos to take down now (W3d): each one standing whose take-down goal is open on the board, nobody with a
+// place under it (sim.js leantoPlace) and nobody asleep in it: [{ x: the lean-to's site, g: the goal }]
+const DOWN_GOAL = Object.fromEntries(Object.entries(GOALS).filter(([, G]) => G.down).map(([g, G]) => [G.down, g]));
+downable = function downable(sim) {
+  const out = [];
+  for (const x of sim.sites) {
+    const g = DOWN_GOAL[x.type];
+    if (!g || !x.done || x.gone || !sim.goals.includes(g) || !goalOpen(sim, g)) continue;
+    if (leantoSleepers(sim, x.type) > 0 || sim.settlers.some((q) => q.sleep && q.sleep.slot === x.type)) continue;
+    out.push({ x, g });
+  }
+  return out;
+}
 // Work for a fed camp: the paths, and the builds marked `fed` (the shower stalls), held together (pathsOn)
 waitsFed = (x) => x.type === 'path' || !!(BUILDINGS[x.type] && BUILDINGS[x.type].fed);
 activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (!waitsFed(x) || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
@@ -7542,7 +7590,7 @@ const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 // the two-at-a-time sites. Assumed, not decided: every number in TUNE.j, and what each chore's need is.
 JOB_ATTR = {
   chop: 'STR', gather: 'STR', deliver: 'STR', tidy: 'STR', still: 'STR', fetch: 'STR', stallBuckets: 'STR',
-  build: 'INT', planks: 'INT', rope: 'DEX', cooper: 'DEX', maintain: 'DEX',
+  build: 'INT', unbuild: 'INT', planks: 'INT', rope: 'DEX', cooper: 'DEX', maintain: 'DEX',
   cook: 'WIS', dry: 'WIS', forage: 'WIS', fish: 'WIS', trap: 'WIS', checktraps: 'WIS', explore: 'WIS', scout: 'WIS', lookout: 'WIS',
   cheer: 'CHA',
 };
@@ -7550,7 +7598,7 @@ JOB_ATTR = {
 // ladder began with before E3b
 JOB_ROLES = {
   chop: ['gatherer'], gather: ['gatherer'], tidy: ['gatherer'],
-  build: ['architect'], planks: ['architect'], cooper: ['architect'], rope: ['architect', 'leader'], maintain: ['architect', 'leader'],
+  build: ['architect'], unbuild: ['architect'], planks: ['architect'], cooper: ['architect'], rope: ['architect', 'leader'], maintain: ['architect', 'leader'],
   cook: ['leader'], dry: ['leader'], cheer: ['leader'],
   forage: ['hunter'], fish: ['hunter'], trap: ['hunter'], checktraps: ['hunter'], explore: ['hunter'], scout: ['hunter'], lookout: ['hunter'],
 };
@@ -7633,6 +7681,12 @@ jobBoard = function jobBoard(sim, s) {
     const lab = x.type === 'path' ? 'Build the path to the ' + poiLabel(x.path.to) : 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
     job('build', (H[x.goal] || J.floor) * Math.pow(J.crowd, n), { key: 'build:' + x.id, opts: { site: x.id }, goal: x.goal, label: lab, why: n ? n + ' already on it' : '' });
   }
+  // the lean-tos the leader has put up to come down (W3d), each at its goal's hours like a build, while nobody has a
+  // place under it and nobody is asleep in it
+  for (const { x, g } of downable(sim)) {
+    const n = sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'unbuild' && o.task.site === x.id).length;
+    job('unbuild', (H[g] || J.floor) * Math.pow(J.crowd, n), { key: 'unbuild:' + x.id, opts: { site: x.id }, goal: g, label: 'Take down the ' + BUILDINGS[x.type].label.toLowerCase(), why: n ? n + ' already on it' : '' });
+  }
   const D = deliverable(sim, s);
   if (D) job('deliver', H[D.goal] || J.floor, { goal: D.goal, label: 'Bring materials' + forGoal(D.goal) });
   // what the builds lack
@@ -7692,7 +7746,7 @@ LABEL = {
   sleep: 'Sleep', collapse: 'Collapsed', persevere: 'Get back to camp', eat: 'Eat', pee: 'Pee', poo: 'Bathroom',
   bathe: 'Wash', stallBuckets: 'Take buckets to the showers', rest: 'Rest by the fire', chop: 'Cut wood', gather: 'Gather stone', forage: 'Forage berries',
   fish: 'Fish from the shore', trap: 'Set a snare', checktraps: 'Check the snares', cook: 'Cook', dry: 'Dry meat and fish',
-  deliver: 'Bring materials to a build', build: 'Build', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
+  deliver: 'Bring materials to a build', build: 'Build', unbuild: 'Take down a lean-to', tidy: 'Tidy up loose materials', cheer: 'Talk with someone',
   maintain: 'Sharpen the tools', drink: 'Drink', fetch: 'Fetch water from the pond', cooper: 'Make a bucket', still: 'Fill the still with sea water', rope: 'Make rope', planks: 'Make planks', scrum: 'Morning scrum at the fire', explore: 'Scout inland', scout: 'Explore the island', lookout: 'Look out from above the falls', home: 'Head back to camp', idle: 'Take a breather',
 };
 const go = (to, label, extra) => ({ do: 'go', to: { x: to.x, z: to.z }, label, ...extra });
@@ -7741,10 +7795,9 @@ sleepSpot = function sleepSpot(sim, s) {
   // it is made for them, so its height is in BED.fit; which cabin it is in, for its windows
   const O = shoreBedOf(sim, s);
   if (O) return { at: O.b.stand, place: 'bed', slot: 'shorecabin', bed: O.i, h: (O.b.top - O.b.stand.y) / ((s.look && s.look.height) || 1), side: O.b.side, yaw: O.b.yaw, cabin: shoreBed(O.i).k };
-  let k = 0, n = i;
-  while (k < SLEEP_ORDER.length && n >= BUILDINGS[SLEEP_ORDER[k]].sleeps) { n -= BUILDINGS[SLEEP_ORDER[k]].sleeps; k++; }
-  const home = SLEEP_ORDER[k];
-  if (home && built(sim, home)) return { at: lay.beds[home][n], place: 'leanto', slot: home };
+  // under a lean-to: the settlers with no shore bed fill those standing, the big one first (W3d: sim.js leantoPlace)
+  const L = leantoPlace(sim, s);
+  if (L && built(sim, L.home)) return { at: lay.beds[L.home][L.n], place: 'leanto', slot: L.home };
   return { at: lay.ground[i % lay.ground.length], place: 'ground', slot: 'ground' };
 }
 // A place by the fire: on the log seats if they are built, on the ground if not
@@ -8313,6 +8366,27 @@ makeTask = function makeTask(sim, s, kind, opts = {}) {
       const at = x.type === 'steps' ? { x: x.x - Math.cos(x.yaw) * 1.5, z: x.z - Math.sin(x.yaw) * 1.5 } : { x: x.x + 1.5, z: x.z + 1.5 };
       S.push(go(nearestPassable(sim.nav, at), 'walk to the site'),
         work('build', 90, 'build', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'buildEach', until: 'buildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
+      break;
+    }
+    case 'unbuild': {
+      // a lean-to taken down (W3d; the CD, 2026-12-12: the build's own moves, its parts off from the last up): the
+      // next part to come off a lashing, untied at its joint (zmh-anim's lash, as it was tied); else at the site with
+      // the hammer, as it was built
+      const x = opts.site && site(sim, opts.site);
+      if (!x || !x.done || x.gone) return null;
+      T.site = x.id; T.label = 'Take down the ' + BUILDINGS[x.type].label.toLowerCase();
+      const n = shownOf(x), q = partsOf(x)[n - 1];
+      if (!q) return null;
+      if (q.lash) {
+        const L = sim.lay, J = { x: x.x + L.right.x * q.x + L.fwd.x * q.z, z: x.z + L.right.z * q.x + L.fwd.z * q.z };
+        const d = Math.hypot(fire.x - J.x, fire.z - J.z) || 1, k = LASH.ahead * ((s.look && s.look.height) || 1) / d, at = { x: J.x + (fire.x - J.x) * k, z: J.z + (fire.z - J.z) * k };
+        const h = heightAt(sim.isl, x.x, x.z) + q.y - heightAt(sim.isl, at.x, at.z);
+        T.label = 'Untie the ' + BUILDINGS[x.type].label.toLowerCase();
+        S.push(go(at, 'walk to the joint'), work('lash', 30, 'untie the joint', { attr: 'DEX', each: 'unbuildEach', until: 'unbuildStep', part: n - 1, h, site: x.id, face: J, role: 'architect', outdoor: true }));
+        break;
+      }
+      S.push(go(nearestPassable(sim.nav, { x: x.x + 1.5, z: x.z + 1.5 }), 'walk to the lean-to'),
+        work('build', 60, 'take it down', { tool: toolFree(sim, 'hammer', s) ? 'hammer' : null, optTool: true, attr: 'DEX', each: 'unbuildEach', until: 'unbuildStep', site: x.id, face: x, heavy: true, role: 'architect' }));
       break;
     }
     case 'planks': {
@@ -9021,6 +9095,37 @@ shoreBedOf = function shoreBedOf(sim, s) {
   for (const k in sim.shoreBeds || {}) if (sim.shoreBeds[k] === s.id) { const i = +k, b = cabinBed(sim, i); if (b) return { i, b }; }
   return null;
 }
+// The lean-to place s has at the shore camp (item 9a, W3d), { home, n } (the lean-to's type in SLEEP_ORDER and the
+// place under it), or null: the settlers with no shore bed of their own fill the lean-tos in SLEEP_ORDER, in settler
+// order, the big one first, skipping any taken down or coming down (a lean-to not yet built keeps its places, as
+// before: they sleep on the ground until it is). Before any shore bed is given this is every settler's place as it
+// always was; once beds are given the lean-tos nobody needs sleep nobody, and the leader proposes taking them down.
+leantoPlace = function leantoPlace(sim, s) {
+  let n = 0;
+  for (const q of sim.settlers) { if (q === s) break; if (!shoreBedOf(sim, q)) n++; }
+  for (const home of SLEEP_ORDER) {
+    if (sim.sites.some((x) => x.type === home && (x.gone || x.down))) continue;
+    const m = BUILDINGS[home].sleeps;
+    if (n < m) return { home, n };
+    n -= m;
+  }
+  return null;
+}
+// How many have a place under lean-to `home` (W3d: none, and the leader may take it down): the settlers with no shore
+// bed, as leantoPlace fills the lean-tos, and the newcomers phase 1 built for who are not on the island's roster yet
+// (they join it as the boat sets out: arrivals), after them. Without the newcomers counted the leader proposed taking
+// down both small lean-tos the day phase 1 ended, with only the founders on the island, and two newcomers slept on
+// the ground for 35 days (seed 1).
+leantoSleepers = function leantoSleepers(sim, home) {
+  let n = sim.settlers.filter((q) => !shoreBedOf(sim, q)).length + Math.max(0, FOUNDERS.length + NEWCOMERS.length - sim.settlers.length);
+  for (const k of SLEEP_ORDER) {
+    if (sim.sites.some((x) => x.type === k && (x.gone || x.down))) continue;
+    const m = Math.min(n, BUILDINGS[k].sleeps);
+    if (k === home) return m;
+    n -= m;
+  }
+  return 0;
+}
 // Seeing to shore cabin k's windows (W3c; the CD, 2026-12-11: "the one awake sets the windows to whatever the
 // comfort model says sleeps better for those in the cabin"): those asleep in its beds and s, about to get into
 // their own (comfort.js bestWindows); for each window to change, nearest first, a walk to the aisle beside it
@@ -9237,12 +9342,14 @@ const OLD_STREAMS = ['life', 'work', 'learn', 'food', 'social'];
 event = function event(sim, s, type, text) { emit(sim, { type, sid: s ? s.id : null, text }); }
 say = function say(sim, s, text, kind = 'say') { emit(sim, { type: 'say', sid: s.id, text, kind }); }
 site = (sim, id) => sim.sites.find((x) => x.id === id);
-built = (sim, type) => sim.sites.some((x) => x.type === type && x.done);
+// a building standing: finished and not taken down (W3d: a lean-to's site stays, `gone`, so its goal stays done)
+built = (sim, type) => sim.sites.some((x) => x.type === type && x.done && !x.gone);
 goalDone = function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
   if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
+  if (G.down) return sim.sites.some((x) => x.type === G.down && x.gone);   // a lean-to taken down (W3d)
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -9914,6 +10021,13 @@ const UNTIL = {
     const x = site(sim, st.site);
     return !x || x.done || !x.path || !x.path.segs[st.seg] || x.path.segs[st.seg].st !== st.stage || st.done >= st.mins * 60;
   },
+  // taking down until the next part to come off is a lashing (untied at its joint), or untying until that one is off
+  unbuildStep(sim, s, st) {
+    const x = site(sim, st.site); if (!x || x.gone || st.done >= st.mins * 60) return true;
+    const n = shownOf(x);
+    if (st.part != null) return n <= st.part;
+    const q = partsOf(x)[n - 1]; return !!(q && q.lash);
+  },
   buildStep(sim, s, st) {
     const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
     if (st.part != null) return shownOf(x) > st.part;
@@ -10235,6 +10349,23 @@ FX = {
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
     else if (x.type === 'pier' && shownOf(x) !== was) updatePiers(sim);
   },
+  // a building taken down (W3d: a lean-to nobody sleeps under): the hours go into x.down (TUNE.downFrac of its
+  // build's, at a builder's rates), its parts coming off from the last up (pier.js shownOf), each log and length of
+  // rope onto the pile beside it (reclaim) and the thatch thrown away; down to its last part, it is gone
+  unbuildEach(sim, s, st, T, dt, rate) {
+    const x = site(sim, st.site); if (!x || x.gone || !x.done) { st.done = st.mins * 60; return; }
+    x.down ??= { prog: 0, hours: Math.round(x.hours * TUNE.downFrac * 10) / 10 };
+    const was = shownOf(x);
+    x.down.prog = Math.min(x.down.hours, x.down.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
+    const now = shownOf(x), P = partsOf(x);
+    for (let i = now; i < was; i++) reclaim(sim, x, P[i]);
+    if (x.down.prog >= x.down.hours - 1e-9) {
+      x.gone = true; x.down.prog = x.down.hours; x.goneT = sim.t;
+      const p = sim.piles.find((q) => q.id === x.pile), label = BUILDINGS[x.type].label;
+      event(sim, s, 'down', label + ' taken down' + (p ? ': ' + describe(p.load) + ' wait beside it for the stack.' : '.'));
+      say(sim, s, 'That is the ' + label.toLowerCase() + ' down.', 'say');
+    }
+  },
   // a path's stage at work (paths.js): the hours go into the stretch; a clearing cuts the next limb in
   // reach or grubs out the next bush as each one's time comes, and ends the step there, so the worker
   // walks to the next one
@@ -10424,6 +10555,21 @@ onPier = function onPier(sim, p) {
 updateLinks = function updateLinks(sim) {
   setLinks(sim.nav, sim.sites.filter((x) => x.type === 'steps' && x.done && x.stair).flatMap((x) => stairLinks(x.stair, x.id)));
 }
+// A part taken off a building (W3d) onto the pile beside it (one pile a site, made again if the tidying has taken it
+// all): a log as the log it is, a lashing as its length of rope; a roof's thatch is thrown away. The pile lies off the
+// building's outer side, away from the camp's middle, its middle 1.8 m out so its 8 ft rafters clear the posts (assumed,
+// not decided), where anyone may tidy it to the stack.
+function reclaim(sim, x, p) {
+  if (!p || !p.k) return;
+  let P = sim.piles.find((q) => q.id === x.pile);
+  if (!P) {
+    const B = BUILDINGS[x.type], side = (B.r || 0) < 0 ? -1 : 1, d = side * (B.size[0] / 2 + 1.8), L = sim.lay;
+    const want = { x: x.x + L.right.x * d, z: x.z + L.right.z * d }, at = nearestPassable(sim.nav, want) || want;
+    P = { id: sim.nextId++, x: at.x, z: at.z, load: {} };
+    sim.piles.push(P); x.pile = P.id;
+  }
+  addTo(P.load, p.k, 1);
+}
 completeSite = function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
   const label = x.type === 'path' && x.path ? 'The path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label;
@@ -10559,7 +10705,7 @@ function phase1Check(sim) {
     event(sim, null, 'phase1', 'Phase 1 complete: the camp can sleep eight. Time to call the mainland.');
   }
 }
-sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && BUILDINGS[x.type].sleeps || 0), 0);
+sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && !x.gone && BUILDINGS[x.type].sleeps || 0), 0);
 
 // The phone call (CD, 2026-12-05): after phase 1, a call to the mainland reports the camp's state
 // and brings a boat: four newcomers, rations, and a crate of tools for phase 2. Input {type:'call'}.
@@ -10804,6 +10950,10 @@ validateSnap = function validateSnap(o) {
   const isObj = (m) => m && typeof m === 'object' && !Array.isArray(m);
   if (o.windows != null && !(isObj(o.windows) && Object.keys(o.windows).every((k) => /^\d+$/.test(k) && +k < SHORE_CABINS) && Object.values(o.windows).every((a) => Array.isArray(a) && a.length === VENT.windows.length && a.every((v) => v === 0 || v === 1)))) bad('windows');
   if (o.shoreBeds != null && !(isObj(o.shoreBeds) && Object.entries(o.shoreBeds).every(([k, v]) => /^\d+$/.test(k) && +k >= SHORE_BED0 && +k < SHORE_BED0 + VENT.beds.length * SHORE_CABINS && o.settlers.some((q) => q && q.id === v)))) bad('shore beds');
+  // a lean-to being taken down or taken down (W3d; a save from before has none): x.down its hours, x.gone once down,
+  // x.pile the pile its parts go to
+  const fin0 = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  for (const x of o.sites) if ((x.down != null || x.gone != null || x.pile != null) && !(x.done && SLEEP_ORDER.includes(x.type) && (x.down == null || (fin0(x.down.prog) && fin0(x.down.hours) && x.down.hours > 0 && x.down.prog <= x.down.hours)) && (x.gone == null || (x.gone === true && x.down != null)) && (x.pile == null || Number.isInteger(x.pile)))) bad('site taken down');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');
@@ -16040,9 +16190,15 @@ pierParts = function pierParts(P) {
   return out;
 }
 // A site's parts in the order they go up (a building's from structures.js, a pier's made for its
-// beach; none for the steps, which are their own), and how many of them stand
+// beach; none for the steps, which are their own), and how many of them stand: a building being taken down (W3d:
+// x.down, its hours' progress) loses them from the last up, and one taken down (x.gone) shows none
 partsOf = (x) => (x.type === 'pier' ? (x.pier ? pierParts(x.pier) : []) : STRUCTURES[x.type] || []);
-shownOf = (x) => { const n = partsOf(x).length; return x.done ? n : Math.floor(n * Math.min(1, Math.max(0, x.prog / x.hours)) + 1e-9); };
+shownOf = (x) => {
+  const n = partsOf(x).length;
+  if (x.gone) return 0;
+  if (x.down) return n - Math.floor(n * Math.min(1, Math.max(0, x.down.prog / x.down.hours)) + 1e-9);
+  return x.done ? n : Math.floor(n * Math.min(1, Math.max(0, x.prog / x.hours)) + 1e-9);
+};
 // What a pier costs: its parts counted by key
 pierCost = function pierCost(P) { const m = {}; for (const p of pierParts(P)) if (p.k) m[p.k] = (m[p.k] || 0) + 1; return m; }
 
@@ -25386,6 +25542,11 @@ makeUI = function makeUI(api) {
         if (G.food) st = mealUnits(sim).toFixed(0) + ' / ' + foodTarget(sim) + ' meals stored';
         else if (G.explore) { const n = POIS.filter((k) => known(sim, k)).length; st = n + ' / ' + POIS.length + ' found' + (n ? ': ' + POIS.filter((k) => known(sim, k)).map((k) => (k === 'pond' ? 'fresh water' : PATCH[k].label)).join(', ') : ''); }
         else if (G.buckets) st = sim.buckets.length + ' / ' + bucketsWant(sim) + ' made' + (bucketsToMake(sim) && !((sim.stock.plank || 0) && (sim.stock.rope || 0)) ? ', wants a plank and rope' : '');
+        else if (G.down) {
+          // a lean-to coming down (W3d): how far, or who still sleeps under it
+          const x = sim.sites.find((q) => q.type === G.down && q.done), n = leantoSleepers(sim, G.down);
+          st = !x ? 'not built' : x.down ? 'taking down ' + Math.round(100 * x.down.prog / x.down.hours) + '%' : n ? 'waits: ' + n + ' sleep under it' : 'not started';
+        }
         else if (G.path) {
           // a path: its stretches finished, and whether it waits for the food store (brain.js pathsOn)
           const x = sim.sites.find((q) => q.goal === g && q.path);
@@ -25537,7 +25698,7 @@ makeUI = function makeUI(api) {
 <p>Four settlers, chosen by the people paying for their expedition, have landed on an island with one set of tools and a crate of rations. Watch them make a camp, learn from their mistakes and get ready for a fifth.</p>
 <h3>Camera</h3><p>Drag to orbit · right-drag or shift-drag to pan · wheel to zoom · WASD / arrows to move · Q / E to turn · click a settler to follow them · pick one from <em>follow</em> to fly to them.</p>
 <h3>Time</h3><p>A day is 30 minutes at 1×. Space pauses; 1–5 pick a speed. A speed runs everything on the clock: walking, work, building, the sun, the moon and the turning stars. Legs and arms play at most 4× as fast, so above 4× the settlers glide over the ground and their work finishes sooner than their swings. While everyone sleeps the night runs at 16× (⏩).</p>
-<h3>Goals (left)</h3><p>Each goal puts its jobs on a job board (building, carrying, chopping, planks, rope), worth the hours a week it would win back; a settler picks from it as from everything else, and each goal shows its open jobs and who is on it. Phase 1's camp is a fixed starting list. After it, the leader watches how the colony spends its time (hours walked on each route, sleep lost under the lean-tos and on the ground by the pond, hours fishing and washing) and each morning puts a project on the board once it would win back ${TUNE.c.propose} settler-hours a week, then ranks the projects by those hours: each shows them and the reason. A build begun can be passed by a higher one and is picked up again later. Reorder with ▲▼: a project you move is pinned there (📌, tap to let the leader rank it again). Remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
+<h3>Goals (left)</h3><p>Each goal puts its jobs on a job board (building, carrying, chopping, planks, rope), worth the hours a week it would win back; a settler picks from it as from everything else, and each goal shows its open jobs and who is on it. Phase 1's camp is a fixed starting list. After it, the leader watches how the colony spends its time (hours walked on each route, sleep lost under the lean-tos and on the ground by the pond, hours fishing and washing) and each morning puts a project on the board once it would win back ${TUNE.c.propose} settler-hours a week, then ranks the projects by those hours: each shows them and the reason. Once the shore cabins' beds leave a lean-to with nobody to sleep under it, the leader proposes taking it down, its logs and rope carried back to the stack. A build begun can be passed by a higher one and is picked up again later. Reorder with ▲▼: a project you move is pinned there (📌, tap to let the leader rank it again). Remove with ✕, add from the list. A goal waits until the ones it needs are done.</p>
 <h3>A settler (right)</h3><p>Needs: 50–80% is normal; below 50% they work worse; above 80% better, up to +20% at 100%. <b>Next</b> is their plan: ▲ moves a job earlier, <b>Do now</b> makes it their next order, <b>Later</b> puts off sleep or a meal. Until they have learned better they obey, even when it hurts them. Once a mistake has taught them a lesson, they refuse and say why. <b>Thinking</b> is how they chose what they are doing: when a job ends they score everything they could do next, each need's urgency (low until the meter nears the line a lesson sets, then steep) times what the action would give it, times the hour's fit (meals at mealtimes, sleep near bedtime, washing by day), less the walk; and every job on the board, its hours a week (squashed, so a big project is not ten times a small one) times their fit for it (the attribute it wants: STR to chop and carry, INT for planks and building, DEX for rope and crafts, WIS for food), ×${TUNE.j.role} if it is their role's kind of work, times how well their own needs are met; and take one of the best few. Only a need past its line stops them mid-job.</p>
 <h3>Chronicle (📜)</h3><p>The notable moments of the whole game, a day at a time: buildings finished, places found, lessons learned, hurts, the leader's changes to the board, and your own nudges in italics. Every control you use is recorded with the moment it came, so a game replays exactly from its seed and those nudges.</p>
 <h3>Phase 1</h3><p>Done when the camp has a fire, a lean-to, storage, a food store, a latrine, two huts, five beds and a tool bench, holds three days of food for five, and nobody has dropped below 50% on health, energy, food, water, mood or cleanliness for two days.</p>

@@ -164,6 +164,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   when a window is set and to what (`comfort.js bestWindows`), and which mesh angle to draw. Two lessons went
   into zmh-anim's skill: keep the head out of the hole and raise the arm before it goes through, and never
   `sed` over a whole moves file.
+  Taking the lean-tos down (item 9a W3d, 2026-12-12) changed no plugin: the CD chose the build's own moves
+  (zmh-anim's `build` and `lash`, the parts coming off from the last up), so it is Colony Sim's own glue (when a
+  lean-to is wanted, the project, the job, where the logs go; `sim.js`, `brain.js`, `colony.js`).
 
 ## Future considerations
 

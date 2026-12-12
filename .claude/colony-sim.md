@@ -525,7 +525,7 @@ listed under § Calls made while building.
 | `tools/vendor-synth.mjs` | copies zmh-synth's `lib/ambient.mjs` into `src/synth-ambient.js` |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 600 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports; an `export const a = 1, b = 2;` becomes one assignment per name, each declared (`splitExports`; zmh-anim's moves writes them so) |
-| `tools/test-sim.mjs` | 433 headless checks by section (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait, and one section per feature since, the last `shorecabins`); name sections as arguments to run only those |
+| `tools/test-sim.mjs` | 441 headless checks by section (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait, and one section per feature since, the last `leantos`); name sections as arguments to run only those |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
@@ -2502,7 +2502,7 @@ behaviour).
   - **W3b**: the leader's guidebook, consulting the architect, and the shore cabins designed from the
     complaints and built;
   - **W3c**: sleeping in them, with the windows opened and shut as needed;
-  - **W3d**: the lean-tos taken down and reclaimed.
+  - **W3d**: the lean-tos taken down and reclaimed (shipped 2026-12-12: § The lean-tos taken down).
 
 **What was built (zmhstudio 36f3d65, vendored unchanged):**
 - **zmh-materials** (`src/mat-structures.js`):
@@ -3243,9 +3243,71 @@ and a ridge vent from the start; (4) **a new move in zmh-anim, plugin first**: a
   edge and the bed's width behind it; the scrum's "windows and a ridge vent" in the design line still follows the
   hot-night votes, though every shore cabin now has them.
 
-**Known limits** (for W3d or a harden pass): the lean-tos still stand and are slept in by anyone without a shore
-bed; beds are given only when a cabin is finished, so a settler who starts sleeping at the shore later waits for
-the next cabin; nobody sees to the windows while the cabin is empty.
+**Known limits** (for a harden pass; W3d answered the first: § The lean-tos taken down): the lean-tos still stood
+and were slept in by anyone without a shore bed; beds are given only when a cabin is finished, so a settler who
+starts sleeping at the shore later waits for the next cabin; nobody sees to the windows while the cabin is empty.
+
+### The lean-tos taken down (2026-12-12; item 9a, step W3d)
+A lean-to nobody sleeps under any more is taken down and its logs and rope go back to the stack. Colony Sim's own
+(`sim.js`, `brain.js`, `colony.js`, `pier.js`, `data.js`, `ui.js`); no plugin changed. **The CD's four answers
+(2026-12-12)**: (1) **when: the leader proposes it** (as a project in the E3 way, ranked by what it wins back,
+and only once a lean-to sleeps nobody; this replaces 9a's first answer of 2026-12-10, "only once both cabins are
+up": the question showed that option and its measured cost, the second cabin finished on 1 seed in 6 by day 107);
+(2) **who: anyone, from the job board**, the architect's builder role the usual soft bonus; (3) **where: back to
+the log stack**, through a pile beside the lean-to that the tidying carries in, the thatch thrown away; (4) **how
+it looks: the build's own moves**, its parts off from the last up.
+- **Who sleeps where** (`sim.js leantoPlace`): the settlers with no shore bed fill the lean-tos in `SLEEP_ORDER`,
+  in settler order, the big one first, skipping one taken down or coming down (one not yet built keeps its places,
+  as before). Before any shore bed is given this is every settler's old place exactly (a test compares the two);
+  with the first cabin's four beds given the four without fill the big lean-to and the newcomers' two sleep nobody.
+- **Who needs a lean-to** (`sim.js leantoSleepers`): those places, and the newcomers phase 1 built for who are not
+  on the roster yet (they join it as the call's boat sets out). The first build counted only the roster, and the
+  leader proposed both small lean-tos the day phase 1 ended, with four founders ashore: seed 1 took one down on day
+  12 and two newcomers slept on the ground for 35 days.
+- **The projects** (`colony.js leantoDown`, goals `leantodown`, `leantodown2`, `leantodown3` with `down: type`):
+  after phase 1, a lean-to's score is nothing while anyone needs it, else its logs and rope at what they would cost
+  again, `TUNE.c.logH` 0.5 h a log cut and carried and `ropeH` 0.5 h a length (a small lean-to's 11 logs and 2
+  lengths 6.5 h, the big one's 20 and 3 11.5 h), won once and counted as a week's like the leader's own reasons;
+  past `TUNE.c.propose` (4 h) it goes on the board with "Nobody sleeps under the ... now. We take it down and put
+  its logs on the stack." `goalDone` for such a goal: its lean-to's site is `gone`.
+- **The job** (`brain.js downable`, `jobBoard` kind `unbuild`, INT, the architect's): each lean-to standing whose
+  take-down goal is open on the board, nobody with a place under it and nobody asleep in it, at its goal's hours,
+  less for each already on it (as a build). The task (`makeTask` 'unbuild'): the next part to come off a lashing,
+  walk to its joint and untie it (zmh-anim's `lash`, as it was tied, 30 min a step); else at the site with the
+  hammer, the build's own `build` move (60 min a step); `until: 'unbuildStep'` ends a step at the next lashing.
+- **The work** (`FX.unbuildEach`): the hours go into `x.down` ({ prog, hours }: `TUNE.downFrac` 0.4 of the build's,
+  at a builder's rates, the architect 1, others 0.6), and `pier.js shownOf` stands the parts less the share done,
+  from the last up: thatch, purlins, rafters, the lashings, beams, posts. Each part off goes onto the site's pile
+  (`reclaim`: a log as itself, a lashing as its length of rope, the thatch nothing; the pile 1.8 m out past the
+  building's outer side, made again if the tidying has taken it all). At the end the site is `gone` (kept, so the
+  lean-to's own build goal stays done and is never built again), with a chronicle line and a word from the worker.
+- **Gone** (`built`, `sleepPlaces` skip a gone site; `shownOf` is 0): not drawn, not slept in, its places off the
+  camp's count. The pile is any loose pile: the job board's `tidy` carries it to the stack.
+- **Saved**: `x.down`, `x.gone`, `x.goneT`, `x.pile` on the site; `validateSnap` refuses them on anything but a
+  finished lean-to, a gone one with no hours, hours past their end, or no hours to take it down.
+- **The board** (`ui.js`): a take-down goal reads "taking down N%", "waits: N sleep under it" or "not started".
+- **Measured** (soaks to day 70, against 9e28dce, all GREEN): the first shore cabin finished on seeds 1, 5 and 6, and
+  on each both small lean-tos were proposed the next morning's review and taken down within hours (seed 1 on day
+  41.6, 1.2 h each at an architect's rate), the big one left with the four still without a bed; seeds 2, 3 and 4
+  (no cabin finished) played exactly as before. Phase 1 30/30 on seeds 1-30 (medians 9.3-11 days a set of five).
+- **Tests**: `test-sim.mjs` section `leantos` (8 rows: places before and after beds and with one coming down, the
+  newcomers counted before they land; the proposal, its hours, and none before phase 1, with only the founders
+  ashore or under a lean-to anyone needs; the job and when it is not offered; taken down part by part with every
+  log and length of rope onto the pile and the lashings untied with `lash`; then gone and never rebuilt; the pile
+  tidied to the stack; saves and refusals; seed 1 played to day 44). Thirteen negative breaks, all caught (one by
+  the section throwing rather than by its row). Found by them: the proposal had two guards on one rule (`can` and a
+  zero score), so breaking either alone changed nothing; `can` no longer repeats it.
+- **The screenshot's lesson**: `G.frames` in `main.js` counts frames only while settler skins are still being
+  built, so a Playwright wait on it stalls for good; wait on `G.sim.t` (or the thing itself) instead.
+- **Assumed, not decided**: `logH` and `ropeH` 0.5 h; `downFrac` 0.4; the lashing untied in 30 minutes a step and
+  the rest in 60; the pile's place; the thatch thrown away; a lean-to anyone might need counted for everyone with
+  no shore bed, including those sleeping at the pond that night; a take-down goal the CD adds by hand still waits
+  until nobody needs the lean-to.
+
+**Known limits**: the big lean-to waits for the second shore cabin, which stalls at 96-98% on planks on most seeds
+(the E3b planks item), so it is seldom taken down by day 70; a newcomer arriving after the lean-tos are down would
+sleep on the ground at camp (no arrivals come after the call today); if the CD takes a take-down goal off the board
+part way, the lean-to stays part down and nobody sleeps under it.
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 **Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:

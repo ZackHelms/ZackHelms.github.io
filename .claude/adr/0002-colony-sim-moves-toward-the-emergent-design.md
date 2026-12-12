@@ -143,6 +143,14 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   bedtime and when a sleeper wakes past their tolerance. No hard-coded order was added: who sleeps where and
   which windows are open both come from what the nights cost. `.claude/colony-sim.md` § Sleeping in the shore
   cabins. Next: W3d (the lean-tos taken down).
+- **W3d, the lean-tos taken down (shipped 2026-12-12)**, item 9a's last step, and the first building the new brain
+  takes away: the CD answered "When the leader proposes it", so taking a lean-to down is one more project, scored
+  in the same currency (its logs and rope at what they would cost again) and proposed only once nobody sleeps
+  under it, then jobs on the job board like any build. This replaced 9a's hard-coded "only once both cabins are
+  up". Who sleeps under which lean-to is no longer fixed by settler number: those with no shore bed fill them,
+  the big one first. Measured against 9e28dce: soaks to day 70, seeds 1-6, all GREEN; on the three seeds whose
+  first shore cabin was finished both small lean-tos came down the next day, and the other three played exactly
+  as before; phase 1 30/30 on seeds 1-30. `.claude/colony-sim.md` § The lean-tos taken down. Next: E4 (knowledge).
 
 ## Consequences
 

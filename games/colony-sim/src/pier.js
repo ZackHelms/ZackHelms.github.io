@@ -102,9 +102,15 @@ export function pierParts(P) {
   return out;
 }
 // A site's parts in the order they go up (a building's from structures.js, a pier's made for its
-// beach; none for the steps, which are their own), and how many of them stand
+// beach; none for the steps, which are their own), and how many of them stand: a building being taken down (W3d:
+// x.down, its hours' progress) loses them from the last up, and one taken down (x.gone) shows none
 export const partsOf = (x) => (x.type === 'pier' ? (x.pier ? pierParts(x.pier) : []) : STRUCTURES[x.type] || []);
-export const shownOf = (x) => { const n = partsOf(x).length; return x.done ? n : Math.floor(n * Math.min(1, Math.max(0, x.prog / x.hours)) + 1e-9); };
+export const shownOf = (x) => {
+  const n = partsOf(x).length;
+  if (x.gone) return 0;
+  if (x.down) return n - Math.floor(n * Math.min(1, Math.max(0, x.down.prog / x.down.hours)) + 1e-9);
+  return x.done ? n : Math.floor(n * Math.min(1, Math.max(0, x.prog / x.hours)) + 1e-9);
+};
 // What a pier costs: its parts counted by key
 export function pierCost(P) { const m = {}; for (const p of pierParts(P)) if (p.k) m[p.k] = (m[p.k] || 0) + 1; return m; }
 

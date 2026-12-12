@@ -323,6 +323,37 @@ export function shoreBedOf(sim, s) {
   for (const k in sim.shoreBeds || {}) if (sim.shoreBeds[k] === s.id) { const i = +k, b = cabinBed(sim, i); if (b) return { i, b }; }
   return null;
 }
+// The lean-to place s has at the shore camp (item 9a, W3d), { home, n } (the lean-to's type in SLEEP_ORDER and the
+// place under it), or null: the settlers with no shore bed of their own fill the lean-tos in SLEEP_ORDER, in settler
+// order, the big one first, skipping any taken down or coming down (a lean-to not yet built keeps its places, as
+// before: they sleep on the ground until it is). Before any shore bed is given this is every settler's place as it
+// always was; once beds are given the lean-tos nobody needs sleep nobody, and the leader proposes taking them down.
+export function leantoPlace(sim, s) {
+  let n = 0;
+  for (const q of sim.settlers) { if (q === s) break; if (!shoreBedOf(sim, q)) n++; }
+  for (const home of SLEEP_ORDER) {
+    if (sim.sites.some((x) => x.type === home && (x.gone || x.down))) continue;
+    const m = BUILDINGS[home].sleeps;
+    if (n < m) return { home, n };
+    n -= m;
+  }
+  return null;
+}
+// How many have a place under lean-to `home` (W3d: none, and the leader may take it down): the settlers with no shore
+// bed, as leantoPlace fills the lean-tos, and the newcomers phase 1 built for who are not on the island's roster yet
+// (they join it as the boat sets out: arrivals), after them. Without the newcomers counted the leader proposed taking
+// down both small lean-tos the day phase 1 ended, with only the founders on the island, and two newcomers slept on
+// the ground for 35 days (seed 1).
+export function leantoSleepers(sim, home) {
+  let n = sim.settlers.filter((q) => !shoreBedOf(sim, q)).length + Math.max(0, FOUNDERS.length + NEWCOMERS.length - sim.settlers.length);
+  for (const k of SLEEP_ORDER) {
+    if (sim.sites.some((x) => x.type === k && (x.gone || x.down))) continue;
+    const m = Math.min(n, BUILDINGS[k].sleeps);
+    if (k === home) return m;
+    n -= m;
+  }
+  return 0;
+}
 // Seeing to shore cabin k's windows (W3c; the CD, 2026-12-11: "the one awake sets the windows to whatever the
 // comfort model says sleeps better for those in the cabin"): those asleep in its beds and s, about to get into
 // their own (comfort.js bestWindows); for each window to change, nearest first, a walk to the aisle beside it
@@ -539,12 +570,14 @@ const OLD_STREAMS = ['life', 'work', 'learn', 'food', 'social'];
 export function event(sim, s, type, text) { emit(sim, { type, sid: s ? s.id : null, text }); }
 export function say(sim, s, text, kind = 'say') { emit(sim, { type: 'say', sid: s.id, text, kind }); }
 export const site = (sim, id) => sim.sites.find((x) => x.id === id);
-export const built = (sim, type) => sim.sites.some((x) => x.type === type && x.done);
+// a building standing: finished and not taken down (W3d: a lean-to's site stays, `gone`, so its goal stays done)
+export const built = (sim, type) => sim.sites.some((x) => x.type === type && x.done && !x.gone);
 export function goalDone(sim, g) {
   const G = GOALS[g];
   if (G.food) return mealUnits(sim) >= foodTarget(sim);
   if (G.explore) return POIS.every((k) => known(sim, k));
   if (G.buckets) return (sim.buckets || []).length >= bucketsWant(sim);
+  if (G.down) return sim.sites.some((x) => x.type === G.down && x.gone);   // a lean-to taken down (W3d)
   const need = {}; for (const b of G.builds) need[b] = (need[b] || 0) + 1;
   for (const b in need) if (sim.sites.filter((x) => x.type === b && x.done && x.goal === g).length < need[b]) return false;
   return true;
@@ -1216,6 +1249,13 @@ const UNTIL = {
     const x = site(sim, st.site);
     return !x || x.done || !x.path || !x.path.segs[st.seg] || x.path.segs[st.seg].st !== st.stage || st.done >= st.mins * 60;
   },
+  // taking down until the next part to come off is a lashing (untied at its joint), or untying until that one is off
+  unbuildStep(sim, s, st) {
+    const x = site(sim, st.site); if (!x || x.gone || st.done >= st.mins * 60) return true;
+    const n = shownOf(x);
+    if (st.part != null) return n <= st.part;
+    const q = partsOf(x)[n - 1]; return !!(q && q.lash);
+  },
   buildStep(sim, s, st) {
     const x = site(sim, st.site); if (!x || x.done || st.done >= st.mins * 60) return true;
     if (st.part != null) return shownOf(x) > st.part;
@@ -1537,6 +1577,23 @@ export const FX = {
     if (x.prog >= x.hours - 1e-9) completeSite(sim, x, s);
     else if (x.type === 'pier' && shownOf(x) !== was) updatePiers(sim);
   },
+  // a building taken down (W3d: a lean-to nobody sleeps under): the hours go into x.down (TUNE.downFrac of its
+  // build's, at a builder's rates), its parts coming off from the last up (pier.js shownOf), each log and length of
+  // rope onto the pile beside it (reclaim) and the thatch thrown away; down to its last part, it is gone
+  unbuildEach(sim, s, st, T, dt, rate) {
+    const x = site(sim, st.site); if (!x || x.gone || !x.done) { st.done = st.mins * 60; return; }
+    x.down ??= { prog: 0, hours: Math.round(x.hours * TUNE.downFrac * 10) / 10 };
+    const was = shownOf(x);
+    x.down.prog = Math.min(x.down.hours, x.down.prog + dt * rate * (s.role === 'architect' ? 1 : 0.6) / HOUR);
+    const now = shownOf(x), P = partsOf(x);
+    for (let i = now; i < was; i++) reclaim(sim, x, P[i]);
+    if (x.down.prog >= x.down.hours - 1e-9) {
+      x.gone = true; x.down.prog = x.down.hours; x.goneT = sim.t;
+      const p = sim.piles.find((q) => q.id === x.pile), label = BUILDINGS[x.type].label;
+      event(sim, s, 'down', label + ' taken down' + (p ? ': ' + describe(p.load) + ' wait beside it for the stack.' : '.'));
+      say(sim, s, 'That is the ' + label.toLowerCase() + ' down.', 'say');
+    }
+  },
   // a path's stage at work (paths.js): the hours go into the stretch; a clearing cuts the next limb in
   // reach or grubs out the next bush as each one's time comes, and ends the step there, so the worker
   // walks to the next one
@@ -1726,6 +1783,21 @@ export function onPier(sim, p) {
 export function updateLinks(sim) {
   setLinks(sim.nav, sim.sites.filter((x) => x.type === 'steps' && x.done && x.stair).flatMap((x) => stairLinks(x.stair, x.id)));
 }
+// A part taken off a building (W3d) onto the pile beside it (one pile a site, made again if the tidying has taken it
+// all): a log as the log it is, a lashing as its length of rope; a roof's thatch is thrown away. The pile lies off the
+// building's outer side, away from the camp's middle, its middle 1.8 m out so its 8 ft rafters clear the posts (assumed,
+// not decided), where anyone may tidy it to the stack.
+function reclaim(sim, x, p) {
+  if (!p || !p.k) return;
+  let P = sim.piles.find((q) => q.id === x.pile);
+  if (!P) {
+    const B = BUILDINGS[x.type], side = (B.r || 0) < 0 ? -1 : 1, d = side * (B.size[0] / 2 + 1.8), L = sim.lay;
+    const want = { x: x.x + L.right.x * d, z: x.z + L.right.z * d }, at = nearestPassable(sim.nav, want) || want;
+    P = { id: sim.nextId++, x: at.x, z: at.z, load: {} };
+    sim.piles.push(P); x.pile = P.id;
+  }
+  addTo(P.load, p.k, 1);
+}
 export function completeSite(sim, x, s) {
   x.done = true; x.prog = x.hours; x.doneT = sim.t;
   const label = x.type === 'path' && x.path ? 'The path to the ' + poiLabel(x.path.to) : BUILDINGS[x.type].label;
@@ -1861,7 +1933,7 @@ function phase1Check(sim) {
     event(sim, null, 'phase1', 'Phase 1 complete: the camp can sleep eight. Time to call the mainland.');
   }
 }
-export const sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && BUILDINGS[x.type].sleeps || 0), 0);
+export const sleepPlaces = (sim) => sim.sites.reduce((a, x) => a + (x.done && !x.gone && BUILDINGS[x.type].sleeps || 0), 0);
 
 // The phone call (CD, 2026-12-05): after phase 1, a call to the mainland reports the camp's state
 // and brings a boat: four newcomers, rations, and a crate of tools for phase 2. Input {type:'call'}.
@@ -2106,6 +2178,10 @@ export function validateSnap(o) {
   const isObj = (m) => m && typeof m === 'object' && !Array.isArray(m);
   if (o.windows != null && !(isObj(o.windows) && Object.keys(o.windows).every((k) => /^\d+$/.test(k) && +k < SHORE_CABINS) && Object.values(o.windows).every((a) => Array.isArray(a) && a.length === VENT.windows.length && a.every((v) => v === 0 || v === 1)))) bad('windows');
   if (o.shoreBeds != null && !(isObj(o.shoreBeds) && Object.entries(o.shoreBeds).every(([k, v]) => /^\d+$/.test(k) && +k >= SHORE_BED0 && +k < SHORE_BED0 + VENT.beds.length * SHORE_CABINS && o.settlers.some((q) => q && q.id === v)))) bad('shore beds');
+  // a lean-to being taken down or taken down (W3d; a save from before has none): x.down its hours, x.gone once down,
+  // x.pile the pile its parts go to
+  const fin0 = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  for (const x of o.sites) if ((x.down != null || x.gone != null || x.pile != null) && !(x.done && SLEEP_ORDER.includes(x.type) && (x.down == null || (fin0(x.down.prog) && fin0(x.down.hours) && x.down.hours > 0 && x.down.prog <= x.down.hours)) && (x.gone == null || (x.gone === true && x.down != null)) && (x.pile == null || Number.isInteger(x.pile)))) bad('site taken down');
   for (const x of o.sites) if (x.type === 'steps' && !(x.stair && Array.isArray(x.stair.rises) && x.stair.rises.every(Number.isFinite) && [x.stair.x, x.stair.y, x.stair.z, x.stair.yaw, x.stair.tread].every(Number.isFinite))) bad('steps site');
   for (const p of o.piles) if (!p || !isMap(p.load) || (p.by != null && !(Number.isInteger(p.by) && Number.isInteger(p.task)))) bad('pile');
   if (!o.world || !o.world.felled || !o.world.fallen || !o.world.rocks || !o.world.bushes || !o.world.reserved) bad('world');

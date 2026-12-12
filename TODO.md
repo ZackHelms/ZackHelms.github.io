@@ -11,14 +11,17 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **W3d: the lean-tos taken down** (`/colony-testbed`). Item 9a of § Colony Sim: the shore
-  cabins are built (W3b-3, in E3a) and slept in (W3c, 2026-12-11: each bed its sleeper's own by sleep lost, the
-  windows set by the comfort model, `.claude/colony-sim.md` § Sleeping in the shore cabins); W3d takes the
-  lean-tos down and reclaims their logs and stone. Ask the CD before code if the design is unclear: when a
-  lean-to comes down (all shore sleepers in beds? both cabins built?), who takes it down, and where the
-  reclaimed logs go. W3c's known limits are there too (beds given only when a cabin is finished; nobody sees
-  to the windows of an empty cabin). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6
-  against the W3c build.
+- [colony-sim] **E4: knowledge** (`/colony-testbed`; § Colony Sim, the course correction, ADR 0002). Item 9a is
+  done (W3d shipped 2026-12-12: the lean-tos nobody sleeps under taken down for their logs and rope,
+  `.claude/colony-sim.md` § The lean-tos taken down), so the course correction resumes: lessons become beliefs
+  with a confidence (expected vs actual outcome, INT-scaled; delayed lessons realized by chance; refusals when
+  confident); unsafe berries and sickness; where water is; beliefs shared in talk, wrong ones too; a chronicle
+  (`.claude/colony-sim-2-design.md`). Ask the CD before code: how a belief is stored and shown, how confidence
+  moves, which lessons become beliefs first, and whether the belief store is a zmhstudio plugin (ADR 0002's open
+  question) or Colony Sim's own. Large: split it, one shippable step a run. Phase 1 must still finish on 30 of 30
+  (`run.mjs`); soak seeds 1-6 against the W3d build. Also open, for a harden pass or later: the big lean-to waits
+  on the second shore cabin, which stalls at 96-98% on planks (the E3b planks item); item 9's salt and the
+  village have open questions for phase 3.
 
 ## Needs Zack
 
@@ -647,7 +650,8 @@ and every call made for them: `.claude/colony-sim.md`.
      food and preserved meat; more later); and a small village by the shore that welcomes newcomers and
      teaches them the island's ways (their lessons).
      - 9a. **The shore's two cabins, and the weather they answer.** The CD's answers (2026-12-10): the
-       lean-tos come down only once both cabins are up (the brief of 2026-12-07: "build 2 cabins first and
+       lean-tos come down only once both cabins are up (*superseded 2026-12-12 at W3d: the leader proposes taking
+       down each lean-to nobody sleeps under*; the brief of 2026-12-07: "build 2 cabins first and
        then deconstruct/ reclaim materials from the lean-tos"), and the cabins are wanted from settlers'
        wishes after lean-to nights, with no pond cabin needed. Asked what would make them wish, the CD,
        verbatim:
@@ -739,7 +743,14 @@ and every call made for them: `.claude/colony-sim.md`.
            the lean-tos, re-sorted when a second cabin is finished; the windows set to whatever sleeps better for
            those in the cabin, at bedtime and when a sleeper wakes past their tolerance; every shore cabin the
            ventcabin; a new move plugin first. `.claude/colony-sim.md` § Sleeping in the shore cabins.
-         - W3d. **The lean-tos taken down** and their logs and stone reclaimed.
+         - [x] W3d. **The lean-tos taken down** and their logs and rope reclaimed (shipped 2026-12-12; Colony Sim
+           only, no plugin change; the lean-tos have no stone). The CD's answers: **the leader proposes it** (a
+           project ranked by the logs and rope it gives back, once nobody sleeps under it; this replaces 9a's
+           "only once both cabins are up" above), anyone takes it down from the job board, the logs and rope go
+           to a pile the tidying carries to the stack, and the build's own moves with its parts off from the last
+           up. Who sleeps where: those with no shore bed fill the lean-tos, the big one first, so the first
+           cabin's beds leave the two small ones empty and they come down the next day.
+           `.claude/colony-sim.md` § The lean-tos taken down.
        - Later: straw hats against the sun (the CD's example), rain on the island, days shaped by daylight
          at the island's latitude (the sim's hours are fixed today), phenology (flora and fauna by season;
          the island's palms and bananas do not follow its climate yet).

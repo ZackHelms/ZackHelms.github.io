@@ -123,8 +123,12 @@ export const TUNE = {
   // steps' (the land above the falls only the long way round), pondCampOwn the camp by the pond's (the best water
   // on the island half a day's walk away), each with the hours it is measured to win back on top; a wish for a
   // cabin by the pond wishH hours; a shower saves showerSave of the time a wash takes; a trip to the pond for
-  // water with no bucket shortH; the review at reviewAt when no scrum held it.
-  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11 },
+  // water with no bucket shortH; the review at reviewAt when no scrum held it. A lean-to nobody sleeps under (W3d)
+  // wins back the cutting and carrying its logs would cost, logH a log, and the rolling of its rope, ropeH a length.
+  c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11, logH: 0.5, ropeH: 0.5 },
+  // taking a building down (W3d: the lean-tos) takes downFrac of the hours it took to build, at the same rates
+  // (assumed, not decided)
+  downFrac: 0.4,
   // the job board (E3b, brain.js jobBoard, utility.js jobOption). A job's score: `job` x need x fit x role x met,
   // the need h / (h + `half`) of its settler-hours a week h; the fit 1 + fitPer x (the attribute - fitMid), within
   // fitMin..fitMax; `role` for a role's own kind of work; met 1 - metK x the worst urgency of their own needs (at
@@ -353,6 +357,14 @@ export const GOALS = {
   // (sim.js shoreCabinsOf)
   shorecabins: { label: 'A cabin at the shore', builds: ['shorecabin'], shore: 0, prereq: [] },
   shorecabins2: { label: 'Another cabin at the shore', builds: ['shorecabin'], shore: 1, prereq: [] },
+  // the lean-tos taken down (item 9a, W3d; the CD, 2026-12-12: "When the leader proposes it"): each a project the
+  // leader proposes once nobody sleeps under it (sim.js leantoPlace: the settlers with no shore bed fill the
+  // lean-tos left, the big one first), ranked by the logs and rope it gives back (colony.js); taken down part by
+  // part from the job board, its logs and rope to a pile beside it that the tidying carries to the stack. Done when
+  // it is down (its site `gone`).
+  leantodown: { label: 'Take down the lean-to', down: 'leanto', prereq: [] },
+  leantodown2: { label: "Take down the newcomers' lean-to", down: 'leanto2', prereq: [] },
+  leantodown3: { label: "Take down the second newcomers' lean-to", down: 'leanto3', prereq: [] },
   'path-pond': { label: 'A path to the pond', builds: ['path'], path: 'pond', prereq: [] },
   'path-raspberry': { label: 'A path to the raspberries', builds: ['path'], path: 'raspberry', prereq: [] },
   'path-blueberry': { label: 'A path to the blueberries', builds: ['path'], path: 'blueberry', prereq: [] },
