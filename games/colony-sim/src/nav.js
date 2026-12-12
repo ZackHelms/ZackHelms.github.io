@@ -30,7 +30,7 @@ export function makeNav(isl) {
   }
   const size = new Int32Array(nc); for (let i = 0; i < N; i++) if (comp[i] >= 0) size[comp[i]]++;
   let main = 0; for (let k = 1; k < nc; k++) if (size[k] > size[main]) main = k;
-  const nav = { isl, NW, NH, cost, comp, main, g: new Float32Array(N), from: new Int32Array(N), seen: new Uint32Array(N), shut: new Uint32Array(N), gen: 0, heap: new Int32Array(N * 8), hf: new Float32Array(N * 8) };
+  const nav = { isl, NW, NH, cost, comp, size, main, g: new Float32Array(N), from: new Int32Array(N), seen: new Uint32Array(N), shut: new Uint32Array(N), gen: 0, heap: new Int32Array(N * 8), hf: new Float32Array(N * 8) };
   nav.cellOf = (x, z) => {
     const cx = Math.floor(x / NAV_CELL), cz = Math.floor(z / NAV_CELL);
     return cx < 0 || cz < 0 || cx >= NW || cz >= NH ? -1 : cz * NW + cx;
@@ -113,8 +113,15 @@ function lineCost(nav, a, b) {
   return m;
 }
 
+// A walk keeps to the region it starts in, unless that is a scrap of a few cells (under SCRAP_CELLS: every region
+// but the main one on seeds 1-60 is 1-18 cells, a sliver of bank or ledge cut off on the 4 m map), when it goes
+// by the main region, from its nearest cell as a walk out of the sea does. Without this a settler who waded out
+// of the pond onto a two-cell scrap of its bank (Ada, a weak swimmer, washing on the first trip inland: seed 37,
+// step E3b) found every walk ended inside the scrap and lived there for 28 days, collapsing.
+const SCRAP_CELLS = 64;
 export function findPath(nav, from, to) {
-  const fc = nav.cellOf(from.x, from.z), home = fc >= 0 && nav.comp[fc] >= 0 ? nav.comp[fc] : nav.main;
+  const fc = nav.cellOf(from.x, from.z), own = fc >= 0 ? nav.comp[fc] : -1;
+  const home = own >= 0 && (own === nav.main || !nav.size || nav.size[own] >= SCRAP_CELLS) ? own : nav.main;
   const s0 = nearestPassable(nav, from, home), t0 = nearestPassable(nav, to, home);
   if (!s0 || !t0) return null;
   const S = nav.cellOf(s0.x, s0.z), T = nav.cellOf(t0.x, t0.z), NW = nav.NW, cost = nav.cost;

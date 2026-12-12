@@ -11,7 +11,7 @@ import { SHOWER, SHOWER_LADDER_Z } from './structures.js';
 import { pierPlan, pierCost, pierAt, partsOf, shownOf, ladderOf } from './pier.js';
 import { scarpStairs } from './steps.js';
 import { scrumFor } from './scrum.js';
-import { colonyTick, noteShort, isProject } from './colony.js';
+import { colonyTick, noteShort, isProject, PROJECT_OF } from './colony.js';
 import { criticalNeeds, scoreOptions, pickOrder, optionLabel } from './utility.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
@@ -61,11 +61,10 @@ export function learnEvent(sim, s, key) {
 export const isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
 const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
 
-// The job, as think() used to take it after the needs: the morning scrum (before a job of their own a need cut
-// short, which resumes after; the CD's orders first), a paused task resumed, an order of the CD's, or the
-// leader's next work (a job whose task cannot be made, no tree in reach or nothing to carry, is skipped for
-// the next best). Null when there is nothing to do.
-function jobTask(sim, s) {
+// What is at the head of the settler's plan, taken before any job on the board (as E2 took it): the morning
+// scrum (before a job of their own a need cut short, which resumes after; the CD's orders first), a paused task
+// resumed, or an order of the CD's. Null when the plan has none of these (a job from the board is then chosen).
+function planTask(sim, s) {
   if (scrumFor(sim, s) && !(s.plan[0] && (s.plan[0].owner === 'player' || s.plan[0].pinned))) { const T = makeTask(sim, s, 'scrum'); if (T) return T; }
   while (s.plan.length) {
     const it = s.plan[0];
@@ -81,25 +80,34 @@ function jobTask(sim, s) {
     if (it.owner === 'player' || it.pinned) { s.plan.shift(); const T = makeTask(sim, s, it.kind, it.opts || {}); if (T) { T.pinned = !!it.pinned; T.owner = 'player'; return T; } continue; }
     break;
   }
-  const o = {};
-  for (let i = 0; i < 3; i++) { const k = nextWork(sim, s, o); if (!k) break; const T = makeTask(sim, s, k.kind, k.opts || {}); if (T) return T; if (i === 0) o.skip = k.kind; else o.skip2 = k.kind; }
   return null;
 }
-const jobLabel = (sim, s) => { const it = s.plan[0]; return it ? it.label || LABEL[it.kind] || it.kind : scrumFor(sim, s) ? LABEL.scrum : 'Their job'; };
-// The task for a scored option, or null when it cannot be made now
+// The label of what the plan's head would have them do, or null if it holds nothing that comes before the board
+const planLabel = (sim, s) => {
+  const it = s.plan[0], own = it && (it.owner === 'player' || it.pinned);
+  if (scrumFor(sim, s) && !own) return LABEL.scrum;
+  return it && (it.steps || own) ? it.label || LABEL[it.kind] || it.kind : null;
+};
+// The task for a scored option, or null when it cannot be made now. A job from the board remembers the goal it
+// serves (the board's "who is on it": ui.js).
 function optionTask(sim, s, x, crit) {
-  if (x.kind === 'job') return jobTask(sim, s);
+  if (x.kind === 'job') return planTask(sim, s);
+  if (x.kind === 'work') { const T = makeTask(sim, s, x.job.kind, x.job.opts || {}); if (T && x.job.goal) T.goal = x.job.goal; return T; }
   if (x.kind === 'idle') return makeTask(sim, s, 'idle');
   const c = crit.find((q) => q.kind === x.kind);
   return makeTask(sim, s, x.kind, { need: { kind: x.kind, why: c ? c.why : null, lesson: c ? c.lesson : null } });
 }
-// What the settler panel shows of the last decision: the top five options and their scores
+// What the settler panel shows of the last decision: the top five options and their scores; a job with what
+// made its score (the need, the fit, the role and how well their own needs are met)
 function remember(sim, s, opts, chose) {
-  s.mind = { t: sim.t, chose: chose ? chose.kind : null, top: opts.slice(0, 5).map((x) => ({ kind: x.kind, label: optionLabel(x), score: Math.round(x.score * 1000) / 1000, why: x.why.map(([k, u, g]) => [k, Math.round(u * 100) / 100, Math.round(g * 100) / 100]), sched: Math.round(x.parts.sched * 100) / 100, travel: Math.round(x.parts.travel * 1000) / 1000 })) };
+  const r2 = (v) => Math.round(v * 100) / 100;
+  s.mind = { t: sim.t, chose: chose ? chose.key : null, top: opts.slice(0, 5).map((x) => ({ kind: x.kind, key: x.key, label: optionLabel(x), score: Math.round(x.score * 1000) / 1000, why: x.why.map(([k, u, g]) => [k, r2(u), r2(g)]), sched: r2(x.parts.sched), travel: Math.round(x.parts.travel * 1000) / 1000, ...(x.parts.need != null ? { job: { h: x.job.h, need: r2(x.parts.need), fit: r2(x.parts.fit), role: r2(x.parts.role), met: r2(x.parts.met) } } : {}) })) };
 }
 
 export function think(sim, s) {
-  const crit = criticalNeeds(sim, s), opts = scoreOptions(sim, s, { crit, job: jobLabel(sim, s) });
+  const crit = criticalNeeds(sim, s), jobs = jobBoard(sim, s);
+  seen(sim).set(s.id, jobs);
+  const opts = scoreOptions(sim, s, { crit, jobs, plan: planLabel(sim, s) });
   let T = null, chose = null;
   for (const x of pickOrder(sim, s, opts)) { T = optionTask(sim, s, x, crit); if (T) { chose = x; break; } }
   if (!T) T = makeTask(sim, s, 'idle');
@@ -108,13 +116,14 @@ export function think(sim, s) {
   forecast(sim, s);
 }
 
-// Keep a short "what I plan to do next" list: the player's own items stay put, the leader's are refreshed.
+// Keep a short "what I plan to do next" list: the player's own items stay put, the next two jobs on the board
+// (by their score now, without the noise) are refreshed.
 function forecast(sim, s) {
   s.plan = s.plan.filter((it) => it.steps || it.owner === 'player' || it.pinned);
-  const k1 = nextWork(sim, s, { dry: true, skip: s.task && s.task.kind });
-  if (k1) s.plan.push({ id: sim.nextId++, kind: k1.kind, label: LABEL[k1.kind] || k1.kind, owner: 'leader', opts: k1.opts });
-  const k2 = nextWork(sim, s, { dry: true, skip: k1 && k1.kind, skip2: s.task && s.task.kind });
-  if (k2 && (!k1 || k2.kind !== k1.kind)) s.plan.push({ id: sim.nextId++, kind: k2.kind, label: LABEL[k2.kind] || k2.kind, owner: 'leader', opts: k2.opts });
+  const k1 = nextWork(sim, s, { skip: s.task && s.task.kind });
+  if (k1) s.plan.push({ id: sim.nextId++, kind: k1.kind, label: k1.label, owner: 'leader', opts: k1.opts });
+  const k2 = nextWork(sim, s, { skip: k1 && k1.kind, skip2: s.task && s.task.kind });
+  if (k2 && (!k1 || k2.kind !== k1.kind)) s.plan.push({ id: sim.nextId++, kind: k2.kind, label: k2.label, owner: 'leader', opts: k2.opts });
   if (s.plan.length > 8) s.plan.length = 8;
 }
 
@@ -169,9 +178,9 @@ function refuse(sim, s, key) {
 }
 
 /* ------------------------------ the leader ------------------------------ */
-// Sites for the first open build goals, in the order of the goals board.
+// Sites for every open build goal on the goals board (step E3b: no longer the first two; which is worked is the
+// job board's, by each goal's hours, so a passed build is worked when someone scores it highest).
 function ensureSites(sim) {
-  let opened = 0;
   for (const g of sim.goals) {
     const G = GOALS[g]; if (!G || !G.builds || goalDone(sim, g)) continue;
     if (!goalOpen(sim, g)) continue;
@@ -219,13 +228,10 @@ function ensureSites(sim) {
         n++;
       }
     }
-    if (++opened >= 2) break;
   }
 }
 // Work for a fed camp: the paths, and the builds marked `fed` (the shower stalls), held together (pathsOn)
 export const waitsFed = (x) => x.type === 'path' || !!(BUILDINGS[x.type] && BUILDINGS[x.type].fed);
-// a fed build that is not a path: out by the pond (the shower stalls), where the leader does not go to work
-const awayFed = (x) => waitsFed(x) && x.type !== 'path';
 export const activeSites = (sim, all) => sim.sites.filter((x) => !x.done && sim.goals.includes(x.goal) && (!waitsFed(x) || all || pathsOn(sim))).sort((a, b) => sim.goals.indexOf(a.goal) - sim.goals.indexOf(b.goal));
 // Paths are work for a fed camp (assumed, not decided). Four of them would take every spare hour, so
 // while the food store is under 80% of its target (until it is back at 95%) the paths are held:
@@ -257,9 +263,9 @@ export function pathsOn(sim) {
 export function shortfall(sim) {
   const lacks = (q) => q.wood || q.stone || q.rope || q.plank;
   const first = shortOf(sim, 0), fed = activeSites(sim).filter(waitsFed);
-  if (lacks(first) || !fed.length) return first;
-  if (fed.some((x) => x.type !== 'path')) { const second = shortOf(sim, 1); if (lacks(second)) return second; }
-  return { ...shortOf(sim, 2), paths: true };
+  if (lacks(first) || !fed.length) return { ...first, tier: 0 };
+  if (fed.some((x) => x.type !== 'path')) { const second = shortOf(sim, 1); if (lacks(second)) return { ...second, tier: 1 }; }
+  return { ...shortOf(sim, 2), paths: true, tier: 2 };
 }
 // tier: 0 the builds that do not wait for a fed camp, 1 those and the fed builds that are not paths, 2 all
 function shortOf(sim, tier) {
@@ -370,117 +376,165 @@ const anyPile = (sim) => sim.piles.some((p) => freePile(sim, p));
 const trapsReady = (sim) => sim.traps.some((t) => t.catch || sim.t - (t.checked || t.set) > 20 * HOUR);
 const rawFood = (sim) => foodCount(sim, 'meat') + foodCount(sim, 'fish');
 
+/* ------------------------------ the job board ------------------------------ */
+// The job board (step E3b of the course correction, ADR 0002; the design's § 7.3). The leader's projects and the
+// camp's builds become JOBS: a site to build, materials to carry to one, the logs, stone, planks and rope the
+// builds lack, buckets to cooper, and the camp's recurring chores (water for the cask, food, cooking, tidying,
+// sharpening, a word with someone low, looking over the island). Each job has a NEED in the leader's currency,
+// settler-hours a week (TUNE.j: a project's hours from colony.js, phase 1's builds by their place on the board, a
+// chore by how short the camp is of what it gives), and every settler scores every job open to them in their own
+// utility (utility.js jobOption): need x fit x role x how well their own needs are met. The CD's four answers
+// (2026-12-11): the design's product, the need squashed (h / (h + TUNE.j.half)) so a 40 h project is not ten times
+// a 4 h one, fit 0.7-1.3 from the attribute the job wants (STR chop and carry, INT planks and building, DEX rope and
+// crafts, WIS food); roles a soft bonus (x TUNE.j.role for a role's own kind of work, anyone may take any job);
+// the board lists each project's open jobs and who is on them (ui.js), the settler panel's Thinking the jobs among
+// its top five; planks a job whose need is the waiting project's hours. Replaces nextWork's four role ladders and
+// the two-at-a-time sites. Assumed, not decided: every number in TUNE.j, and what each chore's need is.
+export const JOB_ATTR = {
+  chop: 'STR', gather: 'STR', deliver: 'STR', tidy: 'STR', still: 'STR', fetch: 'STR', stallBuckets: 'STR',
+  build: 'INT', planks: 'INT', rope: 'DEX', cooper: 'DEX', maintain: 'DEX',
+  cook: 'WIS', dry: 'WIS', forage: 'WIS', fish: 'WIS', trap: 'WIS', checktraps: 'WIS', explore: 'WIS', scout: 'WIS', lookout: 'WIS',
+  cheer: 'CHA',
+};
+// whose own kind of work each job is (a role's work scores x TUNE.j.role for them): the kinds of work each role's
+// ladder began with before E3b
+export const JOB_ROLES = {
+  chop: ['gatherer'], gather: ['gatherer'], tidy: ['gatherer'],
+  build: ['architect'], planks: ['architect'], cooper: ['architect'], rope: ['architect', 'leader'], maintain: ['architect', 'leader'],
+  cook: ['leader'], dry: ['leader'], cheer: ['leader'],
+  forage: ['hunter'], fish: ['hunter'], trap: ['hunter'], checktraps: ['hunter'], explore: ['hunter'], scout: ['hunter'], lookout: ['hunter'],
+};
+// Each goal's need, in settler-hours a week: a project's from the leader's review (colony.js), the camp's builds
+// (phase 1's, and any the leader or the CD put up that is not a project) TUNE.j.camp for the first unfinished,
+// each next one TUNE.j.campStep of the one before (the CD, 2026-12-11: phase 1's builds keep their fixed order); a
+// goal the CD pinned is wanted at least as much as the camp's first build, and comes before everything under it on
+// the board (TUNE.j.pin over the most needed of them): the CD's drag says "this, now" (assumed, not decided).
+export function goalHours(sim) {
+  const C = sim.colony, J = TUNE.j, base = {};
+  let rank = 0;
+  for (const g of sim.goals) {
+    const G = GOALS[g]; if (G && (G.food || goalDone(sim, g))) continue;   // a goal with no rule of its own (a test's) counts as a camp build
+    if (isProject(g)) { const S = C.scores[g] || PROJECT_OF[g].score(sim); base[g] = Math.max(J.floor, S.h || 0); }
+    else base[g] = J.camp * Math.pow(J.campStep, rank++);
+  }
+  const H = { ...base };
+  let below = 0;
+  for (let i = sim.goals.length - 1; i >= 0; i--) {
+    const g = sim.goals[i]; if (base[g] == null) continue;
+    if (C.pins[g] != null) H[g] = Math.max(base[g], J.camp, below * J.pin);
+    below = Math.max(below, H[g]);
+  }
+  return H;
+}
+// The need of each material: the hours of the most needed site, in the shortfall's tier (shortfall: the paths
+// last), that the stack, the loose piles and the loads being carried will not cover (largest need first); planks
+// and rope for the buckets still to make at the buckets' hours; and logs for planks at the planks' need.
+function materialHours(sim, H, sh) {
+  const tier = sh.tier || 0, takes = (x) => !waitsFed(x) || (tier >= 1 && x.type !== 'path') || tier >= 2;
+  const avail = { ...sim.stock };
+  for (const p of sim.piles) addAll(avail, p.load);
+  for (const q of sim.settlers) if (q.carry && q.carry.load) addAll(avail, q.carry.load);
+  // stone only splits down (a block into two slabs, a slab into four small stones), never the other way
+  const st = { sL: avail.sL || 0, sM: avail.sM || 0, sS: avail.sS || 0 };
+  const takeStone = (k) => {
+    if (st[k] > 0) { st[k]--; return true; }
+    if (k === 'sM' && st.sL > 0) { st.sL--; st.sM += 1; return true; }
+    if (k === 'sS' && st.sM > 0) { st.sM--; st.sS += 3; return true; }
+    if (k === 'sS' && st.sL > 0) { st.sL--; st.sM += 1; st.sS += 3; return true; }
+    return false;
+  };
+  const out = { wood: 0, stone: 0, plank: 0, rope: 0 };
+  const xs = activeSites(sim).filter(takes).sort((a, b) => (H[b.goal] || 0) - (H[a.goal] || 0));
+  for (const x of xs) {
+    const h = H[x.goal] || 0;
+    for (const k of wanted(x)) {
+      if (isStone(k)) { if (!takeStone(k)) out.stone = Math.max(out.stone, h); }
+      else if (isLog(k)) { if (!takeFromStock(avail, k)) out.wood = Math.max(out.wood, h); }
+      else if (k === 'plank' || k === 'rope') { if ((avail[k] || 0) > 0) avail[k]--; else out[k] = Math.max(out[k], h); }
+    }
+  }
+  if (bucketsToMake(sim)) { const hb = H.buckets || 0; out.plank = Math.max(out.plank, hb); out.rope = Math.max(out.rope, hb); }
+  if (sh.logs.L > 0) out.wood = Math.max(out.wood, out.plank);
+  return out;
+}
+// The food store's need: TUNE.j.food x (foodMax - store / target), within [foodMin, foodMax] of it: 2 h a week
+// at its target or over it, 10 at three quarters, 20 at half, 40 empty (with more at three quarters the builders
+// left their builds to forage and fish, slowly and off their role, and seed 42 ran out of food for good)
+const foodHours = (sim) => TUNE.j.food * clamp(TUNE.j.foodMax - mealUnits(sim) / Math.max(1, foodTarget(sim)), TUNE.j.foodMin, TUNE.j.foodMax);
+// someone else on this kind of task now
+const othersOn = (sim, s, kind) => sim.settlers.some((o) => o !== s && o.task && o.task.kind === kind);
+
+// The jobs open to settler s now: [{ key, kind, opts, h, goal, label, why }], each a task makeTask can make (a job
+// whose task turns out not to be makeable, no tree in reach or nothing to carry, is passed over for the next).
+export function jobBoard(sim, s) {
+  const J = TUNE.j, out = [], H = goalHours(sim), h0 = hourOf(sim), N = sim.settlers.length, food = mealUnits(sim);
+  const job = (kind, h, extra = {}) => { if (h > 0) out.push({ key: extra.key || kind, kind, h: Math.round(h * 10) / 10, label: extra.label || LABEL[kind] || kind, ...extra }); };
+  const forGoal = (g) => (g && GOALS[g] ? ' (' + GOALS[g].label.toLowerCase() + ')' : '');
+  const topGoal = (pred) => { let g = null; for (const k in H) if (pred(k) && (g == null || H[k] > H[g])) g = k; return g; };
+  // water for the cask (the still's pots, or the pond in buckets when the stills cannot keep it), and the
+  // stalls' own pair of buckets
+  { const pots = stillWanted(sim, s); if (pots.length) job('still', J.water, { opts: { pots }, why: 'the cask wants water' }); }
+  if (fetchWanted(sim, s)) job('fetch', J.water, { why: 'the stills cannot keep the cask' });
+  if (stallBucketsWanted(sim, s)) job('stallBuckets', J.stall, { why: 'the showers have no buckets of their own' });
+  // the builds: each site that can be worked now at its goal's hours, less for each settler already building it
+  const B = buildable(sim, s);
+  for (const x of B) {
+    const n = sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'build' && o.task.site === x.id).length;
+    const lab = x.type === 'path' ? 'Build the path to the ' + poiLabel(x.path.to) : 'Build the ' + BUILDINGS[x.type].label.toLowerCase();
+    job('build', (H[x.goal] || J.floor) * Math.pow(J.crowd, n), { key: 'build:' + x.id, opts: { site: x.id }, goal: x.goal, label: lab, why: n ? n + ' already on it' : '' });
+  }
+  const D = deliverable(sim, s);
+  if (D) job('deliver', H[D.goal] || J.floor, { goal: D.goal, label: 'Bring materials' + forGoal(D.goal) });
+  // what the builds lack
+  const sh = shortfall(sim), M = materialHours(sim, H, sh), W = woodWanted(sim, sh);
+  const matGoal = (m) => topGoal((g) => H[g] === M[m]);
+  if (anyWanted(W) && toolFree(sim, 'axe', s)) { const h = sh.wood > 0 ? M.wood || J.buffer : J.buffer; job('chop', h, { goal: sh.wood > 0 && M.wood ? matGoal('wood') : null, why: sh.wood > 0 ? sh.wood + ' logs short' : 'the stack low' }); }
+  if (sh.stone > 0) job('gather', M.stone || J.floor, { goal: matGoal('stone'), why: sh.stone + ' blocks short' });
+  if (canPlank(sim, s, sh)) job('planks', M.plank || J.floor, { goal: matGoal('plank'), why: sh.plank + ' planks short' });
+  if (sh.rope > 0) job('rope', M.rope || J.floor, { goal: matGoal('rope'), why: sh.rope + ' lengths short' });
+  if (canCooper(sim, s)) job('cooper', H.buckets || J.floor, { goal: 'buckets', why: bucketsToMake(sim) + ' to make' });
+  // food: the snares, fishing and foraging, at the store's need (the snares one round at a time)
+  const hf = foodHours(sim), fwhy = Math.round(food) + ' meals in store of ' + foodTarget(sim);
+  if (trapsReady(sim) && !othersOn(sim, s, 'checktraps')) job('checktraps', hf, { why: fwhy });
+  if (sim.traps.length < 4) job('trap', hf * 0.97, { why: fwhy });
+  if (toolFree(sim, 'spear', s) && h0 < 17.5) job('fish', hf * 0.94, { why: fwhy });
+  job('forage', hf * 0.91, { why: fwhy });
+  // the camp's chores
+  const raw = rawFood(sim);
+  if (((h0 >= 6 && h0 < 7.5) || (h0 >= 17.6 && h0 < 19.2) || (h0 >= 11.5 && h0 < 12.3)) && (raw > 0 || (foodCount(sim, 'meal') < N && foodCount(sim, 'berries') >= 3)) && !othersOn(sim, s, 'cook')) job('cook', J.cook, { why: 'a mealtime' });
+  if (built(sim, 'dryrack') && raw > 2 && foodCount(sim, 'meal') >= N * 2 && !othersOn(sim, s, 'dry')) job('dry', J.dry, { why: raw + ' raw to keep' });
+  const sad = sim.settlers.find((o) => o !== s && o.m.mood < 50 && o.act !== 'sleep' && !sim.settlers.some((q) => q !== s && q.task && q.task.kind === 'cheer'));
+  if (sad && s.m.mood > 55) job('cheer', J.cheer, { why: sad.name + ' low' });
+  const lowTool = TOOLS.some((k) => sim.tools[k].cond < Math.max(55, lessonParam(s, 'dullTools')));
+  if (built(sim, 'toolbench') && lowTool && !othersOn(sim, s, 'maintain')) job('maintain', J.maintain, { why: 'the tools dull' });
+  if (anyPile(sim)) job('tidy', J.tidy, { why: 'materials left lying' });
+  // looking over the island: the first trip inland toward the sound of water (before phase 1's end, with food in
+  // hand), phase 2's exploring goal at its hours (two at most out at a time, mornings), and once the steps are up a
+  // look from above the falls every LOOKOUT_DAYS
+  if (!sim.discovered.pond && food >= N * 4 && h0 >= 6 && h0 < 8.5 && dayOf(sim) >= 2 && !othersOn(sim, s, 'explore')) job('explore', J.explore, { why: 'fresh water to find' });
+  if (sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h0 >= 6 && h0 < 10
+    && sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').length < 2) job('scout', H.explore || J.floor, { goal: 'explore', why: 'ground nobody has seen' });
+  const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
+  if (steps && food >= N * 4 && h0 >= 6 && h0 < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS) job('lookout', J.lookout, { why: 'a look from above' });
+  return out;
+}
+// The jobs settlers last saw on their boards (think), by settler id: what the goals board shows as open (ui.js).
+// Not saved: a loaded game shows each settler's after their next decision.
+const SEEN = new WeakMap();
+export const seen = (sim) => { let m = SEEN.get(sim); if (!m) SEEN.set(sim, (m = new Map())); return m; };
+// The open jobs serving each goal, as the settlers last saw them: { goal: Set of labels }
+export function openJobs(sim) {
+  const out = {};
+  for (const jobs of seen(sim).values()) for (const j of jobs) if (j.goal) (out[j.goal] || (out[j.goal] = new Set())).add(j.kind);
+  return out;
+}
+// The best job for s now (by score, without the noise), skipping the kinds in o.skip / o.skip2; the morning scrum
+// before any (as it comes before the board). { kind, opts, label, goal, score } or null.
 export function nextWork(sim, s, o = {}) {
   const skip = (k) => o.skip === k || o.skip2 === k;
-  const sh = shortfall(sim), food = mealUnits(sim), target = foodTarget(sim), h = hourOf(sim), N = sim.settlers.length;
-  const B = buildable(sim, s), D = deliverable(sim, s);
-  const pick = (...opts) => { for (const [cond, kind] of opts) if (cond && !skip(kind)) return { kind }; return null; };
-  // the morning scrum before the day's work, once their needs are seen to (W3b-2, scrum.js: think() puts needs
-  // first, so the wake, the meal and the bathroom come before it)
-  if (!skip('scrum') && scrumFor(sim, s)) return { kind: 'scrum' };
-  const foodJob = () => {
-    // one round of the snares at a time: a second checker walks the same snares for nothing (seen on
-    // seed 2 in phase 2, three or four at once while the store was empty)
-    if (trapsReady(sim) && !sim.settlers.some((o) => o !== s && o.task && o.task.kind === 'checktraps')) return 'checktraps';
-    if (sim.traps.length < 4) return 'trap';
-    if (toolFree(sim, 'spear', s) && h < 17.5) return 'fish';
-    return 'forage';
-  };
-  const W = woodWanted(sim, sh), wood = anyWanted(W);
-  const allBuilt = !sim.goals.some((g) => GOALS[g] && !GOALS[g].food && !GOALS[g].buckets && !goalDone(sim, g));
-  if (allBuilt && s.role !== 'leader' && s.role !== 'hunter' && food < target + 10 && !skip('forage')) {
-    if (s.role === 'gatherer' && toolFree(sim, 'spear', s) && h < 17.5 && !skip('fish')) return { kind: 'fish' };
-    return { kind: 'forage' };
-  }
-  const lowTool = TOOLS.some((k) => sim.tools[k].cond < Math.max(55, lessonParam(s, 'dullTools')));
-  // water for the cask before anything else on the list (assumed, not decided): the still's pot filled
-  // by whoever is free first but the hunter, who is out after food
-  if (s.role !== 'hunter' && !skip('still') && stillWanted(sim, s).length) return { kind: 'still', opts: { pots: stillWanted(sim, s) } };
-  // and pond water in the buckets when the stills cannot keep the cask (fetchWanted: rare by design)
-  if (!skip('fetch') && fetchWanted(sim, s)) return { kind: 'fetch' };
-  // and a pair of buckets out to the shower stalls, once the camp has made them (colony.js colonyTick asks for them)
-  if (s.role !== 'leader' && s.role !== 'hunter' && !skip('stallBuckets') && stallBucketsWanted(sim, s)) return { kind: 'stallBuckets' };
-  if (s.role === 'leader') {
-    const sad = sim.settlers.find((o2) => o2 !== s && o2.m.mood < 50 && o2.act !== 'sleep');
-    return pick(
-      [((h >= 6 && h < 7.5) || (h >= 17.6 && h < 19.2) || (h >= 11.5 && h < 12.3)) && (rawFood(sim) > 0 || (foodCount(sim, 'meal') < N && foodCount(sim, 'berries') >= 3)), 'cook'],
-      [built(sim, 'dryrack') && rawFood(sim) > 2 && foodCount(sim, 'meal') >= N * 2, 'dry'],
-      [sad && s.m.mood > 55, 'cheer'],
-      [s.m.mood < 70 && h > 14, 'rest'],
-      [built(sim, 'toolbench') && lowTool, 'maintain'],
-      [anyPile(sim), 'tidy'],
-      // not out to the shower stalls, to carry or to build: the leader cooks, and out at the pond the
-      // mealtimes went by and the catch spoiled (seed 3: 54 meals to nothing in a day, soak 2026-12-09)
-      [D && !awayFed(D), 'deliver'],
-      [B.length && !awayFed(B[0]) && !sim.settlers.some((o2) => o2.role === 'architect' && o2.task && o2.task.kind === 'build' && o2.task.site === B[0].id) , 'build'],
-      [food < target * (allBuilt ? 1.2 : 0.6), 'forage'],
-      [sh.rope > 0, 'rope'],
-      [sh.stone > 0, 'gather'],
-      [true, 'rest'],
-    );
-  }
-  if (s.role === 'hunter') {
-    const explore = !sim.discovered.pond && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= 2;
-    // once the steps are built, a morning up them every few days to look out over the island (assumed,
-    // not decided: the hunter, every LOOKOUT_DAYS, with food in hand)
-    const steps = sim.sites.find((x) => x.type === 'steps' && x.done);
-    const lookout = steps && food >= N * 4 && h >= 6 && h < 8.5 && dayOf(sim) >= (sim.lookoutDay || 0) + LOOKOUT_DAYS;
-    // phase 2's exploring goal (the CD's brief): the hunters set out in the morning to look over ground
-    // nobody has seen, two at most at a time (assumed, not decided); until 10:00, after the morning scrum (W3b-2)
-    const scout = sim.goals.includes('explore') && goalOpen(sim, 'explore') && food >= N * 2 && h >= 6 && h < 10
-      && sim.settlers.filter((o) => o !== s && o.task && o.task.kind === 'scout').length < 2;
-    return pick(
-      [explore, 'explore'],
-      [scout, 'scout'],
-      [lookout, 'lookout'],
-      [food < target + 4, foodJob()],
-      [sh.stone > 0, 'gather'],
-      [D, 'deliver'],
-      [sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
-      [B.length, 'build'],
-      [true, foodJob()],
-    );
-  }
-  if (s.role === 'gatherer') {
-    return pick(
-      [sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
-      [sh.stone > 0, 'gather'],
-      // then food while the paths wait for it (pathsOn; held, their needs are out of the shortfall): a
-      // path's logs leave the stack, and the stack's buffer would otherwise be cut again ahead of food
-      // (seed 2 went without for two weeks)
-      [sim.pathsHeld && food < target, foodJob()],
-      [anyPile(sim), 'tidy'],
-      [D, 'deliver'],
-      [B.length, 'build'],
-      [wood && toolFree(sim, 'axe', s), 'chop'],
-      [food < target, foodJob()],
-      [true, 'gather'],
-    );
-  }
-  // architect
-  return pick(
-    // the other builds, and the planks and rope they want, before a path (a path can take every spare
-    // hour: the pier's planks waited on one for a week)
-    [B.some((x) => !waitsFed(x)), 'build'],
-    [D && !waitsFed(D), 'deliver'],
-    [canPlank(sim, s, sh), 'planks'],
-    [sh.rope > 0, 'rope'],
-    [canCooper(sim, s), 'cooper'],
-    // and the stone and wood they lack (the pier's large logs are felled by the architects as much as the
-    // gatherers: with the architects on a path the pier waited weeks for them)
-    [!sh.paths && sh.stone > 0, 'gather'],
-    [!sh.paths && sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
-    // then foraging, ahead of the paths, while they wait for food and the store is low (pathsOn)
-    [sim.pathsHeld && food < target * 0.7, 'forage'],
-    [B.length, 'build'],
-    [D, 'deliver'],
-    [built(sim, 'toolbench') && lowTool, 'maintain'],
-    [sh.stone > 0, 'gather'],
-    [anyPile(sim), 'tidy'],
-    [sh.wood > 0 && toolFree(sim, 'axe', s), 'chop'],
-    [food < target * 0.7, 'forage'],
-    [true, 'rest'],
-  );
+  if (!skip('scrum') && scrumFor(sim, s)) return { kind: 'scrum', label: LABEL.scrum };
+  const x = scoreOptions(sim, s, { crit: [], jobs: jobBoard(sim, s), noise: false, only: 'work' }).find((q) => !skip(q.job.kind));
+  return x ? { kind: x.job.kind, opts: x.job.opts, label: x.job.label, goal: x.job.goal, score: x.score } : null;
 }
 
 /* ------------------------------ tasks ------------------------------ */

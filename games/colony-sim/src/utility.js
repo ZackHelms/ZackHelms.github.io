@@ -8,18 +8,20 @@
 //   score = sum over needs of urgency(need) x gain(action, need)
 //           x confidence x traits x schedule  -  travel  -  risk  +  seeded noise
 //
-// and picks among the top few, weighted by score. The settler's job (the leader's assignment, or what is
-// on their plan) is one more action with a flat duty score. Only a CRITICAL need (past the line its
+// and picks among the top few, weighted by score. Every open job on the board (brain.js jobBoard, step E3b) is
+// an action of its own, scored need x fit x role x needs met (jobOption); what the plan holds ahead of the board
+// (the scrum, a paused task, an order of the CD's) is one action at the best job's score. Only a CRITICAL need (past the line its
 // lesson sets) interrupts what a settler is doing (brain.js checkInterrupts); any other need waits for the
 // next decision. The CD's four answers (2026-12-11): the design's curve with the lesson moving its knee;
 // critical below the lesson's line; work a scored option; mealtimes and bedtime schedule modifiers.
 import { TUNE } from './data.js';
 import { rnd, hourOf, foodCount } from './sim.js';
-import { lessonParam, waterFor, caskAt, pondEdge, seatOf, nearCamp, sleepSpot, bathroomSpot, showerPlan, isMealtime, nearestBush } from './brain.js';
+import { lessonParam, waterFor, caskAt, pondEdge, seatOf, nearCamp, sleepSpot, bathroomSpot, showerPlan, isMealtime, nearestBush, JOB_ATTR, JOB_ROLES } from './brain.js';
 import { WALK } from './nav.js';
 
 const HOUR = 3600;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // The design's default urgency curve (§ 5.4), on a meter where 100 is fully met: near 0 from 100 to 70,
 // rising gradually from 70 to 30, steeply from 30 to 10, and overriding (past 1) below 10.
@@ -131,15 +133,42 @@ const traitOf = () => 1, confidenceOf = () => 1, riskOf = () => 0;
 // The cost of the walk: U.travel a game hour of walking (WALK metres a game second).
 export const travelOf = (s, at) => (at ? TUNE.u.travel * dist(s, at) / WALK / HOUR : 0);
 
+// How well a settler's own needs are met, for the job board (the design's § 7.3: "hungry or exhausted settlers
+// take care of themselves first"): 1 - TUNE.j.metK x the worst urgency among their needs (at most 1)
+export function metOf(s) {
+  let w = 0;
+  for (const k in NEEDS) if (s.m[k] != null) w = Math.max(w, urgency(s.m[k], lineOf(s, k)));
+  return 1 - TUNE.j.metK * Math.min(1, w);
+}
+// A job's fit for s: the attribute it wants (brain.js JOB_ATTR), 1 + fitPer a point over fitMid, within the CD's
+// 0.7-1.3 (2026-12-11; skills come with E5)
+export const fitOf = (s, kind) => { const J = TUNE.j, a = JOB_ATTR[kind]; return a ? clamp(1 + J.fitPer * (s.attrs[a] - J.fitMid), J.fitMin, J.fitMax) : 1; };
+// A job from the board as an option for s: job x need x fit x role x met (the CD's answers, 2026-12-11), the need
+// h / (h + half) so a 40 h project is not ten times a 4 h one
+export function jobOption(sim, s, j, met, n = 0) {
+  const J = TUNE.j, need = j.h / (j.h + J.half), fit = fitOf(s, j.kind), role = (JOB_ROLES[j.kind] || []).includes(s.role) ? J.role : 1;
+  return { kind: 'work', key: 'work:' + j.key, job: j, score: J.job * need * fit * role * met + n, why: [], parts: { sched: 1, travel: 0, noise: n, need, fit, role, met } };
+}
+
 // Score every option for settler s now. `crit`: the critical needs (criticalNeeds), whose urgency is held
 // at 1 at least (a bedtime past makes sleep overriding whatever the energy meter reads). Options: the
-// advertised actions, the job (when `job` is given: its label), and idling. Returns them highest first,
-// each { kind, score, label, why: [[need, urgency, gain]], parts: { sched, travel, noise } }.
+// advertised actions, the jobs on the board (`jobs`: brain.js jobBoard, each one option), and idling. When the
+// plan's head holds something that comes before the board (`plan`: its label; the scrum, a paused task, an order
+// of the CD's), it is one option in the jobs' place, at the best job's score or the old flat duty, whichever is
+// more (as E2 took it before any job).
+// `only: 'work'` scores the jobs alone. Returns them highest first, each { kind, key, score, label, why:
+// [[need, urgency, gain]], parts: { sched, travel, noise, and for a job need, fit, role, met } }.
 export function scoreOptions(sim, s, o = {}) {
   const crit = o.crit || criticalNeeds(sim, s, o), U = TUNE.u, delayed = (k) => o.later !== false && s.delay && s.delay[k] > sim.t;
   const critKinds = new Set(crit.map((c) => c.kind)), critNeed = new Set(crit.map((c) => c.need));
   const R = o.noise === false ? null : rnd(sim, 'decide/' + s.id), noise = () => (R ? (R.next() - 0.5) * 2 * U.noise : 0);
   const res = [];
+  if (o.jobs) {
+    const met = metOf(s), J = o.jobs.map((j) => jobOption(sim, s, j, met, o.plan ? 0 : noise())).sort((a, b) => b.score - a.score);
+    if (o.only === 'work') return J;
+    if (o.plan) { const n = noise(); res.push({ kind: 'job', key: 'plan', score: Math.max(U.duty, J.length ? J[0].score : 0) + n, label: o.plan, why: [], parts: { sched: 1, travel: 0, noise: n } }); }
+    else res.push(...J);
+  }
   for (const a of advertise(sim, s)) {
     if (delayed(a.kind) && !critKinds.has(a.kind)) continue;
     let sum = 0; const why = [];
@@ -154,10 +183,9 @@ export function scoreOptions(sim, s, o = {}) {
     const sched = critKinds.has(a.kind) ? Math.max(scheduleOf(sim, s, a), U.critFloor) : scheduleOf(sim, s, a);
     const travel = travelOf(s, a.at), n = noise();
     const score = sum * confidenceOf(sim, s, a) * traitOf(sim, s, a) * sched - travel - riskOf(sim, s, a) + n;
-    res.push({ kind: a.kind, score, why, parts: { sched, travel, noise: n }, nap: a.nap, src: a.src });
+    res.push({ kind: a.kind, key: a.kind, score, why, parts: { sched, travel, noise: n }, nap: a.nap, src: a.src });
   }
-  if (o.job) { const n = noise(); res.push({ kind: 'job', score: U.duty + n, label: o.job, why: [], parts: { sched: 1, travel: 0, noise: n } }); }
-  res.push({ kind: 'idle', score: U.idle, why: [], parts: { sched: 1, travel: 0, noise: 0 } });
+  res.push({ kind: 'idle', key: 'idle', score: U.idle, why: [], parts: { sched: 1, travel: 0, noise: 0 } });
   return res.sort((a, b) => b.score - a.score);
 }
 
@@ -178,5 +206,5 @@ export function pickOrder(sim, s, opts) {
 // The words for an option, for the settler panel's "Thinking" list.
 export function optionLabel(x) {
   const L = { pee: 'Find a private spot', poo: 'Go to the latrine', sleep: x.nap ? 'Nap' : 'Sleep', eat: x.src === 'bush' ? 'Eat berries off a bush' : x.src === 'packed' ? 'Eat the packed lunch' : x.src === 'carry' ? 'Eat what they gathered' : 'Eat at the fire', drink: 'Drink', bathe: 'Wash', rest: 'Rest by the fire', idle: 'Idle' };
-  return x.kind === 'job' ? x.label : L[x.kind] || x.kind;
+  return x.kind === 'job' ? x.label : x.kind === 'work' ? x.job.label : L[x.kind] || x.kind;
 }

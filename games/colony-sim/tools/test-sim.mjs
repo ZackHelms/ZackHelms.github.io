@@ -297,14 +297,16 @@ section('utility', async () => {
   check('…and the bedtime the "Bed at a sane hour" lesson sets is sleep\'s line: past it (23:54 against 23:36) work stops for bed, before it (22:30) it does not',
     kbed === 'sleep' && k225 === 'gather', [kbed, k225].join());
 
-  // work is an option like any other (the CD's answer): the job wins until a need outscores its duty
+  // work is an option like any other (the CD's answer): with the job board (E3b) each open job is an option of its
+  // own, scored need x fit x role x needs-met, and the best of them wins until a need outscores it
   const b = S.createSim(6); S.runFor(b, 4 * 3600); clock(b, 10);
   const w = b.settlers[2]; b.settlers.forEach(full); w.task = null; B.think(b, w); const fed = w.mind;
   full(w); w.m.thirst = 30; const c = B.caskAt(b); w.x = c.x + 3; w.z = c.z; w.task = null; B.think(b, w); const dry = w.mind;
   const top = (M) => M.top.map((x) => x.kind + ' ' + x.score).join(', ');
-  check('with every need met the job wins the decision (its duty against small needs)', fed.chose === 'job' && fed.top[0].kind === 'job', top(fed));
-  check('…and thirsty (30%) beside the cask, a drink outscores it, with the job next at its duty; the panel keeps at most five options with what made each',
-    dry.chose === 'drink' && dry.top.length <= 5 && dry.top.some((x) => x.kind === 'job' && near(x.score, TUNE.u.duty, TUNE.u.noise + 1e-9)) && dry.top[0].why.some(([k]) => k === 'thirst') && w.task.kind === 'drink', top(dry));
+  const parts = (x) => x.job && [x.job.h, x.job.need, x.job.fit, x.job.role, x.job.met].every(Number.isFinite) && x.job.fit >= TUNE.j.fitMin && x.job.fit <= TUNE.j.fitMax && x.job.met > 0 && x.job.met <= 1;
+  check('with every need met a job off the board wins the decision (the best, or one near it), and the panel shows what made it (hours, need, fit, role, needs met)', fed.top[0].kind === 'work' && fed.top.some((x) => x.kind === 'work' && x.key === fed.chose) && fed.top.filter((x) => x.kind === 'work').every(parts), top(fed));
+  check('…and thirsty (30%) beside the cask, a drink outscores the jobs, which stay on the panel; the panel keeps at most five options with what made each',
+    dry.chose === 'drink' && dry.top.length <= 5 && dry.top.some((x) => x.kind === 'work' && parts(x)) && dry.top[0].why.some(([k]) => k === 'thirst') && w.task.kind === 'drink', top(dry));
 
   // the schedule (the CD's answer): mealtimes, the hour before bed, washing by day
   full(w); w.m.hunger = 60; w.m.energy = 60; const f = b.lay.fire; w.x = f.x + 4; w.z = f.z;
@@ -1635,7 +1637,7 @@ section('rope', async () => {
   for (const x of snap.sites) { delete x.need.rope; delete x.have.rope; }
   delete snap.stock.rope;
   const r = S.restore(snap), open = r.sites.filter((x) => !x.done && D.BUILDINGS[x.type].cost.rope);
-  S.runFor(r, 6 * 86400);
+  S.runFor(r, 9 * 86400);   // (E3b: every build of phase 1 opens its site at once and is worked in the board's order, so the drying rack, last, is done by about day 8)
   check('a save from before rope: its unfinished sites want their rope, and are finished', open.length > 0 && open.every((x) => x.need.rope === D.BUILDINGS[x.type].cost.rope) && open.every((x) => !S.site(r, x.id) || S.site(r, x.id).done || !r.goals.includes(x.goal)), open.map((x) => x.type + ':' + x.need.rope + ':' + (S.site(r, x.id) || {}).done).join(' '));
 });
 
@@ -1856,26 +1858,26 @@ section('explore', async () => {
     return o;
   };
   {
-    const o = phase2(1), trips = new Set(), clash = [], told = new Set();
+    const o = phase2(1), trips = new Set(), clash = [], told = new Set(), byRole = {};
     let day = null, seen0 = Object.keys(o.seen).length;
     const spots = [];   // where scouts were, now and then: the cells 32 m round each must end up seen
     for (let i = 0; i < 30 * 86400 / S.TICK && day == null; i++) {
       S.step(o);
       if (o.t % 3600 === 0) for (const k of o.food) k.exp = Math.max(k.exp, o.t + 5 * 86400);   // food is not what is under test
       const sc = o.settlers.filter((q) => q.task && q.task.kind === 'scout');
-      for (const q of sc) trips.add(q.id + ':' + q.task.started);
+      for (const q of sc) { trips.add(q.id + ':' + q.task.started); byRole[q.role] = (byRole[q.role] || 0) + 1; }
       if (i % 97 === 0) for (const q of sc) spots.push([Math.floor(q.x / 16), Math.floor(q.z / 16)]);
       if (sc.length > 1) for (const a of sc[0].task.steps) for (const b of sc[1].task.steps) if (a.do === 'go' && b.do === 'go' && Math.hypot(a.to.x - o.lay.fire.x, a.to.z - o.lay.fire.z) > 1 && Math.hypot(a.to.x - b.to.x, a.to.z - b.to.z) < 150) clash.push(1);
       for (const e of o.events) if (e.type === 'report') told.add(e.t + e.text);   // the log is bounded: count them as they come
       if (S.goalDone(o, 'explore')) day = o.t / 86400;
     }
-    const lead = o.settlers.find((q) => q.role === 'leader');
-    const reports = told.size + PA.PATCH_KINDS.filter((k) => o.foundBy[k] === lead.id).length;   // the leader knows at once
+    const reports = told.size;   // one a patch: told at the fire, or marked on the map by the leader who found it
+    const hunterMost = Object.keys(byRole).every((r) => (byRole[r] || 0) <= (byRole.hunter || 0));   // a soft role (E3b): anyone may scout, the hunter most
     let round = 0, roundSeen = 0;
     for (const [cx, cz] of spots) for (let oz = -2; oz <= 2; oz++) for (let ox = -2; ox <= 2; ox++) { round++; if (o.seen[(cx + ox) + ',' + (cz + oz)]) roundSeen++; }
     const look = round ? roundSeen / round : 0;
-    check('phase 2: the hunters scout ground nobody had seen (looking over the cells 32 m round them as they go) and the camp learns of all four points of interest within 30 days, each patch reported at the fire (or found by the leader)', day != null && trips.size >= 2 && reports === 3 && Object.keys(o.seen).length > seen0 + 200 && clash.length === 0 && spots.length > 20 && look > 0.97,
-      JSON.stringify({ day: day && +day.toFixed(1), trips: trips.size, reports, seen: Object.keys(o.seen).length - seen0, clash: clash.length, spots: spots.length, look: +look.toFixed(3) }));
+    check('phase 2: scouts (the hunter most) go over ground nobody had seen (looking over the cells 32 m round them as they go) and the camp learns of all four points of interest within 30 days, each patch reported once, at the fire or on the leader\'s map', day != null && trips.size >= 2 && reports === 3 && hunterMost && Object.keys(o.seen).length > seen0 + 200 && clash.length === 0 && spots.length > 20 && look > 0.97,
+      JSON.stringify({ day: day && +day.toFixed(1), trips: trips.size, reports, byRole, seen: Object.keys(o.seen).length - seen0, clash: clash.length, spots: spots.length, look: +look.toFixed(3) }));
   }
   // foraging: with the bushes near camp bare, a known patch is picked, three plants a trip, and regrows
   {
@@ -1891,6 +1893,7 @@ section('explore', async () => {
     check('with the bushes near camp bare, a forager walks to a known patch, picks three of its plants and stores the fruit as berries', plants.length === 3 && picked.every((n) => n === PA.PATCH[P.kind].portions - 4) && S.foodCount(o, 'berries') >= berries0 + 12 - 4,
       JSON.stringify({ plants, picked, berries: [berries0, S.foodCount(o, 'berries')] }));
     const q = P.plants[0]; o.world.patch[q.id] = 0; o.world.patch['~' + q.id] = o.t + 10;
+    delete o.known[P.kind];   // nobody goes back to pick it again in the day (E3b's board sends foragers to known patches all day)
     S.runFor(o, 86400);
     check('…and a picked-bare plant regrows', o.world.patch[q.id] === undefined && !('~' + q.id in o.world.patch));
   }
@@ -1964,6 +1967,7 @@ section('paths', async () => {
   {
     const o = phase2(1); o.known.raspberry = 1;
     CO.propose(o, 'path-raspberry'); BR.leaderTick(o);
+    o.colony.pins['path-raspberry'] = o.t;   // pinned (the CD's drag): nobody has walked to the raspberries yet, so its own hours are the floor
     const x = o.sites.find((q) => q.type === 'path'), P = x && x.path;
     const ok0 = !!P;
     if (P) {
@@ -2030,6 +2034,7 @@ section('paths', async () => {
   // goes on with what is there while the store is at 70% or more, and forages first under it
   {
     const o = phase2(1); o.known.raspberry = 1; CO.propose(o, 'path-raspberry'); BR.leaderTick(o);   // the path alone on the board
+    o.colony.pins['path-raspberry'] = o.t;   // pinned: in a camp with no walking counted yet, its own hours are the 1 h floor
     o.water = D.TUNE.caskL;   // the cask full: water is not what these rows are about (the still comes first)
     const x = o.sites.find((q) => q.type === 'path'); x.have = { ...x.need };
     const arch = o.settlers.find((q) => q.role === 'architect'), gat = o.settlers.find((q) => q.role === 'gatherer');
@@ -2043,18 +2048,18 @@ section('paths', async () => {
     const archW50 = BR.nextWork(o, arch), archB50 = BR.buildable(o, arch).includes(x);
     setFood(0.9); const still = !BR.pathsOn(o);
     setFood(0.96); const back = BR.pathsOn(o);
-    check('paths wait while the food store is under 80% of its target, and go on at 95%; held, the gatherer puts food first and the architect works (at 70% or more) or forages ahead of the paths (under it)',
-      on && held && archB && !gatB && gw && ['checktraps', 'trap', 'fish', 'forage', 'cook', 'dry', 'hunt'].includes(gw.kind) && archW75 && ['build', 'deliver', 'planks', 'rope'].includes(archW75.kind) && archW50 && archW50.kind === 'forage' && !archB50 && still && back,
+    check('paths wait while the food store is under 80% of its target, and go on at 95%; held, the gatherer puts food first and the architect works (at 70% or more) or goes for food ahead of the paths (under it)',
+      on && held && archB && !gatB && gw && ['checktraps', 'trap', 'fish', 'forage', 'cook', 'dry', 'hunt'].includes(gw.kind) && archW75 && ['build', 'deliver', 'planks', 'rope'].includes(archW75.kind) && archW50 && ['checktraps', 'trap', 'fish', 'forage'].includes(archW50.kind) && !archB50 && still && back,
       JSON.stringify({ on, held, archB, gatB, gw, archW75, archW50, archB50, still, back }));
     // other builds before a path: with a set of seats waiting on its logs, the architect carries them
     // and does not go to the path
     {
-      setFood(1); BR.pathsOn(o);
+      setFood(1); BR.pathsOn(o); const pin = o.colony.pins['path-raspberry']; delete o.colony.pins['path-raspberry'];
       const B = D.BUILDINGS.seats, q = o.lay.fire, y = { id: o.nextId++, type: 'seats', goal: 'seats-x', x: q.x + 6, z: q.z + 6, yaw: 0, need: { ...B.cost }, have: {}, prog: 0, hours: B.hours, done: false };
       o.sites.push(y); o.goals.push('seats-x'); for (const k in B.cost) M2.addTo(o.stock, k, B.cost[k]);
       const w = BR.nextWork(o, arch);
       check('…and with another build waiting on things in the stack, the architect carries them to it before working on a path', BR.buildable(o, arch).includes(x) && w && w.kind === 'deliver', JSON.stringify(w));
-      o.sites.pop(); o.goals.pop(); for (const k in B.cost) M2.addTo(o.stock, k, -B.cost[k]);
+      o.sites.pop(); o.goals.pop(); for (const k in B.cost) M2.addTo(o.stock, k, -B.cost[k]); o.colony.pins['path-raspberry'] = pin;
     }
     // one round of the snares at a time
     const hun = o.settlers.find((q) => q.role === 'hunter');
@@ -2135,7 +2140,7 @@ section('water', async () => {
     o.t = Math.floor(o.t / 86400) * 86400 + 8 * 3600;
     const gat = o.settlers.find((q) => q.role === 'gatherer'), hun = o.settlers.find((q) => q.role === 'hunter');
     const w = BR.nextWork(o, gat), wh = BR.nextWork(o, hun);
-    check("by day with room in the cask for the pot's water and the pot dry, the still is the next work (for anyone but the hunter)", w && w.kind === 'still' && !(wh && wh.kind === 'still'), JSON.stringify({ w, wh }));
+    check("by day with room in the cask for the pot's water and the pot dry, the still is the next work (for anyone: roles are a soft bonus since E3b, the hunter included)", w && w.kind === 'still' && wh && wh.kind === 'still', JSON.stringify({ w, wh }));
     o.water = T.caskL - T.potL / T.stillSea + 0.1; const full = BR.nextWork(o, gat); o.water = 10;
     o.t += 14 * 3600; const night = BR.nextWork(o, gat); o.t -= 14 * 3600;
     o.still.sea = [1, 0]; const boiling = BR.nextWork(o, gat); o.still.sea = [0, 0];
@@ -2482,8 +2487,9 @@ section('pondcamp', async () => {
 section('showers', async () => {
   const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), I = await import('../src/island-terrain.js'), ST = await import('../src/structures.js'), MV = await import('../src/mat-vessels.js'), MS = await import('../src/mat-structures.js'), M = await import('../src/materials.js'), T = D.TUNE;
   const SH = ST.SHOWER, P = S.SHOWERS, PC = S.PONDCAMP, CO = await import('../src/colony.js');
-  // proposed by the leader and ranked first on the board (the review ranks it by its hours; here it is the next build)
-  const ahead = (o, g) => { CO.propose(o, g); o.goals = [g, ...o.goals.filter((q) => q !== g)]; };
+  // proposed by the leader and ranked first on the board (the review ranks it by its hours; here it is the next build,
+  // pinned, since a test camp has counted none of the washing that would give it hours of its own)
+  const ahead = (o, g) => { CO.propose(o, g); o.goals = [g, ...o.goals.filter((q) => q !== g)]; o.colony.pins[g] = o.t; };
   // where they stand: every island has room by the pond fire, every stall and the ground behind its
   // ladder dry, clear of trunks and rocks, outside the sleeping ring, near level
   {
@@ -2612,8 +2618,9 @@ section('showers', async () => {
     const sh = BR.shortfall(o);
     check('the stalls\' wants come ahead of the paths\': with the other builds lacking nothing the shortfall is the tubs\' planks and the large log they are ripped from, not the paths\'', !!sh && !sh.paths && sh.plank === 6 && sh.logs.L === 2, JSON.stringify(sh));
   }
-  // the leader stays at camp to cook: not out to the stalls to carry or build (out there the mealtimes went
-  // by and the catch spoiled); the others carry to them
+  // the leader stays at camp to cook at a mealtime: not out to the stalls to carry or build (out there the mealtimes
+  // went by and the catch spoiled); the others carry to them. Since E3b roles are a soft bonus, so between meals
+  // the leader may carry like anyone, and cooking at a mealtime is the leader's own recurring job (the CD, 2026-12-11)
   {
     const o = camp(4); fireAt(o); ahead(o, 'showers'); BR.leaderTick(o);
     const x = o.sites.find((q) => q.type === 'showers');
@@ -2621,8 +2628,10 @@ section('showers', async () => {
     for (const k of ['S8', 'K6', 'K4', 'K2', 'S4']) o.stock[k] = 40; o.stock.sM = 20;
     x.have = { S8: 12 };   // the first posts there: the leader could put them up as well as carry
     const lead = o.settlers.find((q) => q.role === 'leader'), hunter = o.settlers.find((q) => q.role === 'hunter');
-    const L = BR.nextWork(o, lead), H = BR.nextWork(o, hunter), G = BR.nextWork(o, o.settlers.find((q) => q.role === 'gatherer'));
-    check('the leader stays at camp to cook while the stalls go up, neither carrying to them nor building them; the others carry', L && L.kind !== 'deliver' && L.kind !== 'build' && [H, G].some((q) => q && q.kind === 'deliver'), JSON.stringify({ L, H, G }));
+    const H = BR.nextWork(o, hunter), G = BR.nextWork(o, o.settlers.find((q) => q.role === 'gatherer'));
+    o.food.push({ kind: 'fish', n: 6, exp: o.t + 86400 }); o.t = Math.floor(o.t / 86400) * 86400 + 11.75 * 3600;
+    const L = BR.nextWork(o, lead);
+    check('at a mealtime with a catch in, the leader cooks at camp while the stalls go up, neither carrying to them nor building them; between meals the others work for them (carry, chop or roll their rope)', L && L.kind === 'cook' && [H, G].every((q) => q && q.goal === 'showers'), JSON.stringify({ L, H, G }));
   }
   // a large log is wanted (the tubs' planks): with a half-worked tree whose trunk has none, a tree that has
   // one is felled, rather than going on from limb to limb
@@ -4047,7 +4056,10 @@ section('colony', async () => {
     ];
     const old = snap(); delete old.colony; old.goals = old.goals.concat(['pier']); old.pierOffered = 5; old.showersOffered = 7;
     const q = S.restore(old);
-    const oldOk = q.colony.proposed.pier === 0 && q.colony.proposed.showers === 0 && q.colony.proposed.steps == null && q.colony.days.length === 0;
+    // what was on the board or offered counts as proposed, and nothing else does (which projects the leader had put up
+    // in the day before the save moves with how the day went: E3b's board put up the steps and the shore cabins)
+    const P = q.colony.proposed, offered = ['pier', 'showers'];
+    const oldOk = P.pier === 0 && P.showers === 0 && Object.keys(P).every((g) => P[g] === 0 && (old.goals.includes(g) || offered.includes(g) || S.goalDone(q, g))) && Object.keys(CO.PROJECT_OF).some((g) => !(g in P)) && q.colony.days.length === 0;
     check('saves: the leader\'s statistics, proposals, pins and scores go with a save and it plays on the same; bad ones refused (' + bad.filter(Boolean).length + ' of ' + bad.length + '); a save from before E3a counts what was on its board or offered as proposed', same && bad.every(Boolean) && oldOk, JSON.stringify({ same, bad, oldOk, proposed: q.colony.proposed }));
   }
 });
@@ -4124,6 +4136,107 @@ section('foundations', async () => {
     const refuse = (f) => { const x = JSON.parse(JSON.stringify(S.snapshot(o))); f(x); try { S.validateSnap(x); return false; } catch (e) { return true; } };
     const bad = [refuse((x) => { x.nudges = 'no'; }), refuse((x) => { x.nudges = [{ type: 'goalMove' }]; }), refuse((x) => { x.chronicle = [{ t: 'x' }]; }), refuse((x) => { x.R['life/0'] = [1, 2]; }), refuse((x) => { x.R = []; })];
     check('saves from before E1: inputs become nudges, the five shared streams are dropped, a chronicle starts, and it plays on; bad nudges, chronicle and streams refused (' + bad.filter(Boolean).length + ' of ' + bad.length + ')', loaded && bad.every(Boolean), JSON.stringify({ loaded, bad }));
+  }
+});
+
+/* ---------------- jobs (E3b: the job board, ADR 0002) ---------------- */
+section('jobs', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), BR = await import('../src/brain.js'), U = await import('../src/utility.js');
+  const CO = await import('../src/colony.js'), J = D.TUNE.j, T = D.TUNE;
+  const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
+  // a camp with its fire and tool bench up, every tool, food in store, the cask full, everyone's needs met
+  const camp = (seed) => {
+    const o = S.createSim(seed);
+    for (const b of ['campfire', 'toolbench']) { const B = D.BUILDINGS[b], q = o.lay.slots[b]; o.sites.push({ id: o.nextId++, type: b, goal: b, x: q.x, z: q.z, yaw: q.yaw, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 }); }
+    for (const k of D.CRATE_TOOLS) o.tools[k] = { cond: 100, by: null };
+    for (let i = 0; i < 3; i++) o.food.push({ kind: 'meal', n: 20, exp: 30 * 86400 });
+    o.t = Math.floor(o.t / 86400) * 86400 + 9 * 3600; o.water = T.caskL;
+    for (const q of o.settlers) for (const k in q.m) q.m[k] = 100;
+    return o;
+  };
+  const optOf = (o, s, key) => U.scoreOptions(o, s, { crit: [], jobs: BR.jobBoard(o, s), noise: false, only: 'work' }).find((x) => x.job.key === key);
+  // fit: the attribute each job wants, 1 + fitPer a point over fitMid, inside the CD's 0.7-1.3
+  {
+    const o = camp(1), s = o.settlers[0], a0 = { ...s.attrs }, got = {};
+    for (const v of [3, 13, 17, 30]) { s.attrs.STR = v; got[v] = U.fitOf(s, 'chop'); }
+    s.attrs = a0; s.attrs.INT = 19; const plank = U.fitOf(s, 'planks'); s.attrs.DEX = 7; const rope = U.fitOf(s, 'rope'); s.attrs = a0;
+    const every = Object.keys(BR.JOB_ATTR).every((k) => { const f = U.fitOf(s, k); return f >= J.fitMin && f <= J.fitMax; });
+    check('fit: chopping follows STR (' + Object.entries(got).map(([v, f]) => v + ' -> ' + f.toFixed(2)).join(', ') + '), planks INT, rope DEX, all within ' + J.fitMin + '-' + J.fitMax,
+      near(got[13], 1, 1e-9) && near(got[17], 1 + 4 * J.fitPer, 1e-9) && got[3] === J.fitMin && got[30] === J.fitMax && near(plank, 1 + 6 * J.fitPer, 1e-9) && near(rope, 1 - 6 * J.fitPer, 1e-9) && every, JSON.stringify({ got, plank, rope }));
+  }
+  // roles are a soft bonus: anyone may take any job, and a role's own kind of work scores TUNE.j.role more
+  {
+    const o = camp(2), gat = o.settlers.find((q) => q.role === 'gatherer'), arch = o.settlers.find((q) => q.role === 'architect');
+    arch.attrs = { ...gat.attrs }; arch.x = gat.x; arch.z = gat.z;
+    const kinds = (q) => BR.jobBoard(o, q).map((j) => j.key).sort().join();
+    const cg = optOf(o, gat, 'chop'), ca = optOf(o, arch, 'chop');
+    check('roles are a soft bonus (the CD, 2026-12-11): with the same attributes, the gatherer and the architect see the same jobs, and the gatherer\'s chopping scores x' + J.role + ' the architect\'s',
+      kinds(gat) === kinds(arch) && cg && ca && near(cg.score / ca.score, J.role, 1e-9) && cg.parts.role === J.role && ca.parts.role === 1, JSON.stringify({ g: kinds(gat), a: kinds(arch), cg: cg && cg.score, ca: ca && ca.score }));
+  }
+  // need x fit x role x met: a hungry settler's jobs score less (looks after themselves first), by TUNE.j.metK at most;
+  // and the need is squashed, so a 40 h job is not ten times a 4 h one
+  {
+    const o = camp(3), s = o.settlers[1], full = optOf(o, s, 'forage');
+    s.m.hunger = 20; const hungry = optOf(o, s, 'forage'), met = U.metOf(s); s.m.hunger = 0; const starving = U.metOf(s); s.m.hunger = 100;
+    const j40 = U.jobOption(o, s, { key: 'x', kind: 'tidy', h: 40 }, 1), j4 = U.jobOption(o, s, { key: 'x', kind: 'tidy', h: 4 }, 1);
+    const r = j40.score / j4.score, want = (40 / (40 + J.half)) / (4 / (4 + J.half));
+    check('a job scores need x fit x role x needs met: hungry (20%) the same job scores x' + met.toFixed(2) + ', never under x' + (1 - J.metK) + '; a 40 h job is x' + r.toFixed(2) + ' a 4 h one, not x10',
+      full && hungry && near(hungry.score / full.score, met, 1e-9) && met < 1 && starving >= 1 - J.metK - 1e-9 && near(r, want, 1e-9) && near(full.score, J.job * full.parts.need * full.parts.fit * full.parts.role, 1e-9),
+      JSON.stringify({ full: full && full.score, hungry: hungry && hungry.score, met, starving, r }));
+  }
+  // the goals' hours: a project at its own (the review's), phase 1's builds in their order, a pin over what is under it
+  {
+    const o = camp(4);
+    o.goals = ['leanto', 'storage', 'pier', 'latrine'];
+    o.colony.scores.pier = { h: 7.5, why: 'test' };
+    const H0 = BR.goalHours(o);
+    o.colony.pins.latrine = o.t; const H1 = BR.goalHours(o);
+    check('a goal\'s hours: a project at its own (' + H0.pier + '), the camp\'s builds ' + J.camp + ' then x' + J.campStep + ' each (' + [H0.leanto, H0.storage, H0.latrine].map((v) => +v.toFixed(2)).join(', ') + '); pinned, a build is wanted at least x' + J.pin + ' the most needed under it, and at least the camp\'s first',
+      H0.pier === 7.5 && near(H0.leanto, J.camp, 1e-9) && near(H0.storage, J.camp * J.campStep, 1e-9) && near(H0.latrine, J.camp * J.campStep ** 2, 1e-9) && H1.latrine >= J.camp && H1.pier === 7.5 && H1.leanto === H0.leanto,
+      JSON.stringify({ H0, H1 }));
+    o.colony.pins.pier = o.t; o.goals = ['pier', 'storage']; delete o.colony.pins.latrine; const H2 = BR.goalHours(o);
+    check('…and a pinned project comes before everything under it on the board (x' + J.pin + ' the most needed)', near(H2.pier, Math.max(J.camp, H2.storage * J.pin), 1e-9) && H2.pier > H2.storage, JSON.stringify(H2));
+  }
+  // crowding: a build already worked by someone is worth less to the next (TUNE.j.crowd each)
+  {
+    const o = camp(5); o.goals = ['leanto']; BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'leanto'); x.have = { ...x.need };
+    const [a, b] = o.settlers.filter((q) => q.role !== 'leader');
+    const solo = BR.jobBoard(o, b).find((j) => j.key === 'build:' + x.id);
+    a.task = BR.makeTask(o, a, 'build', { site: x.id });
+    const two = BR.jobBoard(o, b).find((j) => j.key === 'build:' + x.id);
+    check('crowding: with one already building the lean-to, it is on the next settler\'s board at x' + J.crowd + ' its hours (' + (solo && solo.h) + ' -> ' + (two && two.h) + ')',
+      solo && two && a.task && a.task.site === x.id && near(two.h, Math.round(solo.h * J.crowd * 10) / 10, 0.051), JSON.stringify({ solo, two, a: a.task && a.task.kind }));
+  }
+  // planks are a job at the waiting project's hours (the CD's answer 4)
+  {
+    const o = camp(3); o.goals = ['showers']; CO.propose(o, 'showers'); o.colony.scores.showers = { h: 13.5, why: 'test' };
+    o.sites = o.sites.filter((q) => q.type !== 'showers'); BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'showers');
+    let pk = null;
+    if (x) { x.have = { ...x.need }; delete x.have.plank; o.stock.L4 = 3; pk = BR.jobBoard(o, o.settlers.find((q) => q.role === 'architect')).find((j) => j.kind === 'planks'); }
+    check('planks: a project waiting on planks puts the planks job on the board at its own hours (13.5)', !!x && pk && pk.h === 13.5 && pk.goal === 'showers', JSON.stringify({ site: !!x, pk }));
+  }
+  // the stalls' own pair of buckets: once the stalls are built and want them, the buckets project is worth the
+  // washing they would save, not the leader's flat few hours (two of six soaks never made the pair at those)
+  {
+    const o = camp(2), B = D.BUILDINGS.showers, q = o.lay.showers;
+    o.sites.push({ id: o.nextId++, type: 'showers', goal: 'showers', x: q.x, z: q.z, yaw: 0, need: { ...B.cost }, have: { ...B.cost }, prog: B.hours, hours: B.hours, done: true, doneT: 0 });
+    o.colony.days = [{ d: S.dayOf(o) - 1, walk: {}, home: 0, climb: 0, sleep: { shore: 0, pond: 0 }, wet: 0, fish: 0, wash: 4, short: 0 }];
+    const before = CO.PROJECT_OF.buckets.score(o).h;
+    o.stallBucketsOffered = o.t; o.bucketsWanted = 4;
+    const want = CO.PROJECT_OF.buckets.score(o).h;
+    o.buckets = [1, 2, 3, 4].map(() => ({ id: o.nextId++, water: 0, x: null, z: null })); const made = CO.PROJECT_OF.buckets.score(o).h;
+    check('the stalls\' own buckets: once wanted, the buckets project is worth the washing they save (' + want + ' h a week, against the leader\'s own ' + before + '), and back to ' + made + ' once they are made',
+      before === T.c.bucketsOwn && near(want, 4 * T.c.days * T.c.showerSave, 1e-9) && made === T.c.bucketsOwn, JSON.stringify({ before, want, made }));
+  }
+  // what the goals board shows: each goal's open jobs as the settlers last saw them
+  {
+    const o = camp(6); o.goals = ['leanto']; BR.leaderTick(o);
+    const x = o.sites.find((q) => q.type === 'leanto'); x.have = { ...x.need };
+    for (const q of o.settlers) { q.task = null; BR.think(o, q); }
+    const open = BR.openJobs(o);
+    check('the goals board\'s open jobs: after everyone has thought, the lean-to lists its build job', open.leanto && open.leanto.has('build'), JSON.stringify(Object.fromEntries(Object.entries(open).map(([k, v]) => [k, [...v]]))));
   }
 });
 

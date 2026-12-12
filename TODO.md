@@ -11,20 +11,15 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **Step E3b of the course correction: the job board** (`/colony-testbed`). ADR
-  `.claude/adr/0002-colony-sim-moves-toward-the-emergent-design.md`; design `.claude/colony-sim-2-design.md` § 7;
-  `.claude/colony-sim.md` § The leader's projects (E3a, shipped 2026-12-11, which this builds on). The CD's
-  answers of 2026-12-11 split E3 in two; this is the second half: the architect breaks a project into a plan
-  from recipes, the plans become **jobs on a job board**, each scored in every settler's utility (E2's single
-  job option becomes many: the project's hours a week x skill fit x traits x how well their own needs are
-  met), in place of `nextWork`'s role ladders and `ensureSites`' two sites at a time (so a passed build is
-  worked when someone scores it highest, not only once the higher one is done). Ask the CD before code: how a
-  job's score weighs the project's hours against the settler's fit, whether roles still limit who takes what,
-  and what the board shows of the jobs. What E3a left for it (its § Known limits): sites two at a time; the
-  delivery rule is the old ladder's; planks are slow enough that a cabin's beds wait weeks (about half a
-  plank a day, a cabin takes 32: worth a look while the jobs are scored, or a harden item); `deliver/pick`
-  failures (two carriers planned from the same last pieces, 26-90 a game). Then W3c (sleeping in the shore
-  cabins). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E3a build.
+- [colony-sim] **W3c: sleeping in the shore cabins** (`/colony-testbed`). Item 9a of § Colony Sim: the
+  shore cabins are built (W3b-3, in E3a) but nobody sleeps in them, walkers pass through them and a path may
+  be laid across one; W3c moves the shore's sleepers in, with the windows opened and shut as needed (the
+  comfort glue `src/comfort.js` judges a bed as its cabin's room). Then W3d (the lean-tos taken down and their
+  logs and stone reclaimed). Ask the CD before code if the design is unclear: who moves in first, what opens
+  a window (heat, rain on the wind), and whether a cabin's door and walls block walkers. Builds on E3b (the job
+  board, shipped 2026-12-11: `.claude/colony-sim.md` § The job board); its measured limits (planks slow, idle
+  chopping, sleep over a meal at bedtime) are in `.claude/notes/colony-harden-log.md` § Carried over, for
+  `/colony-harden`. Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E3b build.
 
 ## Needs Zack
 
@@ -847,7 +842,12 @@ and every call made for them: `.claude/colony-sim.md`.
     statistics, `PROJECTS` in place of the nine `offerX` functions, the daily review, the board ranked after
     phase 1), the shore cabins built (W3b-3), delivery to the site whose next part it is.
     `.claude/colony-sim.md` § The leader's projects.
-  - E3b. **The job board** (in Now above). The rest of E3 as first written: the leader watches statistics (hours walked to water, routes walked, sleep
+  - [x] E3b. **The job board** (*done 2026-12-11*; the CD's four answers: a job scored need x fit x needs
+    met with the need squashed, roles a soft x1.3 bonus, the board and Thinking showing the jobs, planks a job
+    at the waiting project's hours): `brain.js jobBoard` in place of `nextWork`'s role ladders, every build
+    goal's site open at once, `utility.js jobOption`; the walking map's stranded scraps fixed (`nav.js`).
+    Phase 1 30/30 on every set, medians 9.9-10.9 days. `.claude/colony-sim.md` § The job board. Next: W3c.
+    The rest of E3 as first written: the leader watches statistics (hours walked to water, routes walked, sleep
     lost, nights rained on, hunger crises, soreness) and the scrum's complaints and votes, and proposes
     projects; the architect plans them from recipes; jobs on a job board scored in each settler's utility.
     Need-based priority (a path only for a route walked a lot, the pond-to-beach one first; a begun build

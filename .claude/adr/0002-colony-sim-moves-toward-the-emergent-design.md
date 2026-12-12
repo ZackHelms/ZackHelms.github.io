@@ -123,6 +123,20 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   31-60 (medians 10.3 and 11.0 days); soaks to day 70, seeds 1-6, all GREEN, failed tasks 36-110 (24-85),
   the store under 10 meals 0-2 hours; the first shore cabin 98-99% built on four seeds, waiting on planks for
   its beds. `.claude/colony-sim.md` § The leader's projects. Next: E3b.
+- **E3b, the job board: done 2026-12-11.** `nextWork`'s role ladders are replaced by a job board: every open
+  job (each build site, carrying, the materials the builds lack, food, water, the chores) is an option of its
+  own in each settler's utility decision, scored on the CD's answers (2026-12-11): need x fit x needs met, the
+  need the job's hours a week squashed, fit 0.7-1.3 from one attribute; roles a soft x1.3 bonus, so anyone
+  may take any job; planks a job at the waiting project's hours. A project's hours are the review's; phase 1's
+  builds keep their order (24 h, x0.85 down the board); a pin is at least the first build's. Sites open for
+  every build goal at once. The goals board lists each goal's open jobs and who is on it; Thinking shows each
+  job's parts. Fixed on the way: the stone count let slabs make up blocks, and a settler on a scrap of the
+  walking map cut off from the island was routed inside it (an older bug, `nav.js`). Measured against 978d7de:
+  phase 1 30/30 on all four `run.mjs` sets (medians 9.9, 10.0, and the bad player 10.4 and 10.9; 10.3, 11.0,
+  11.9 and 12.3 before); soaks to day 70, seeds 1-6, all GREEN, failed tasks 60-93 (36-110), the store never
+  under 10 meals. Planks are still slow (seed 3's stall buckets waited 30 days for a large log), left for a
+  harden pass as the CD asked. `.claude/colony-sim.md` § The job board. Next: W3c (sleeping in the shore
+  cabins).
 
 ## Consequences
 

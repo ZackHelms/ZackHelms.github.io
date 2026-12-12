@@ -25,6 +25,17 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   on a live page where settlers walk through them and the camera's yaw is left by earlier rows.
   Pin the camera's yaw and clear the ring of settlers, or measure the same pixels with the light on
   and off. (interest: medium, a red gate every other ship; cost: an hour)
+- **From E3b (the job board, 2026-12-11), measured and left for a harden pass as the CD asked:**
+  - *Planks are still slow, and the board cannot say why.* Seed 3's shower-stall buckets waited days 20-50
+    for two planks: the stack held large 3 ft logs and no 4 ft one to rip, while eight settlers chopped about
+    250 hours in ten days. Chopping for planks should fell (or buck) for a 4 ft large log, and the board
+    could show "planks wait for a large log". (interest: high, every project's beds; cost: an hour or two)
+  - *Idle hours go to chopping and foraging.* The small-log stack reaches 600-800 of each length by day 70
+    (it did on E3a too) and food runs to 73-165 meals against a target of 30-40. A job with nothing to serve
+    should score under idling, or the buffer should cap by length. (interest: medium; cost: an hour)
+  - *Sleep outscores a meal for a hungry settler at bedtime.* Seed 2's Gus (a newcomer) went to bed at
+    29% hunger and woke at 3%; E3a's 0 on seed 4 had the same shape. (interest: medium; cost: an hour)
+  - *The lowest thirst on seed 3 fell to 7* (18-29 on E3a). Not traced. (interest: medium; cost: an hour)
 - **Bugs: the hunger low also moves with timing.** The pond swim (one trip an hour longer) put the
   lowest hunger meter at 3-29 on seeds 1-10, and a control with only a longer pond wash at 4-15:
   any trace of the hunger low has to follow one seed's game, not compare runs.

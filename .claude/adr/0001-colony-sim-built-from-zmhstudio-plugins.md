@@ -151,7 +151,9 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   the comfort glue and nothing from a kit.
   The foundations of the course correction (E1 of ADR 0002, 2026-12-10: random streams per system and
   actor, the event bus and its chronicle, nudges) are the simulation's own and changed no plugin
-  (`src/bus.js`, `sim.js rnd` and `nudge`).
+  (`src/bus.js`, `sim.js rnd` and `nudge`). So did the utility AI (E2), the leader's projects (E3a) and the
+  job board (E3b, 2026-12-11: `brain.js jobBoard`, `utility.js jobOption`); E3b's fix to the walking map's
+  stranded scraps is in `src/nav.js`, Colony Sim's own pathfinder, not a vendored kit.
 
 ## Future considerations
 

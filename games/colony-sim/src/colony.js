@@ -248,7 +248,15 @@ const PROJECTS = [
     // a reason from the leader's guidebook rather than a statistic; more pairs: buckets (below)
     goal: 'buckets',
     can: (sim) => known(sim, 'pond') && built(sim, 'toolbench') && !!sim.tools.planer,
-    score: () => ({ h: TUNE.c.bucketsOwn, why: 'fresh water at the pond and nothing to carry it in' }),
+    // once the shower stalls are built and want their own pair, the washing they would save waits on it (step E3b:
+    // at the leader's own 5 h the stalls' pair was never made on two of six soaks, and the stalls stood unused)
+    score(sim) {
+      if (sim.stallBucketsOffered && built(sim, 'showers') && (sim.buckets || []).length < bucketsWant(sim)) {
+        const w = weekly(sim, (R) => R.wash) * TUNE.c.showerSave;
+        if (w > TUNE.c.bucketsOwn) return { h: w, why: 'the shower stalls waiting on their own pair: ' + round1(w / TUNE.c.showerSave) + ' h washing in the sea and the pond' };
+      }
+      return { h: TUNE.c.bucketsOwn, why: 'fresh water at the pond and nothing to carry it in' };
+    },
     say: () => 'The pond water is good. Let us cooper a pair of buckets, in case we ever need to carry it home.',
   },
   {

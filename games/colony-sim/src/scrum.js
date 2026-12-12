@@ -28,7 +28,7 @@
 //    TUNE.voteStep of weight; the guidebook's own reason, "better beds", is now the lean-to's own lost sleep.)
 //  - **The scrum** (scrumTick, every game minute): called once a day from TUNE.scrumFrom, once the leader is at
 //    the shore fire and has eaten (or from TUNE.scrumLatest), for the leadership (leadershipOf) awake within
-//    TUNE.scrumR of it; each comes when their own needs are seen to (brain.js nextWork's first job), sits at the
+//    TUNE.scrumR of it; each comes when their own needs are seen to (brain.js planTask, ahead of the job board), sits at the
 //    fire, and it begins once all have come or TUNE.scrumWait hours after the call; TUNE.scrumMins later it is
 //    held (holdScrum): each says the complaint they have kept, the leader reviews the colony (colony.js review:
 //    the projects proposed and the board ranked) and asks the trade about the idea, and it is over.
@@ -124,7 +124,7 @@ export function meetTrade(sim, lead) {
 }
 
 /* ------------------------------ the scrum ------------------------------ */
-// Whether s is called to today's scrum and has not sat in it yet (brain.js nextWork: their first job). Not with
+// Whether s is called to today's scrum and has not sat in it yet (brain.js planTask: ahead of the job board). Not with
 // anything in hand: a job that keeps its load through a need (the buckets to the showers) is finished first,
 // or the scrum, cut short by a need of its own, would drop the load the job comes back for (soak, seed 1)
 export function scrumFor(sim, s) {

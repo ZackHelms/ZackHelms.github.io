@@ -488,7 +488,7 @@ listed under § Calls made while building.
 | `src/island-water.js` | **vendored, do not edit**: the island kit's `water.mjs`: `waterMesh` (the sea plane, pond and river cells, the falls), `seaDepthTexels` (the sea-floor depth map), and the water and far-sea shaders, which render.js builds with its own lighting (`waterFS(LIGHT)`, `farSeaFS(LIGHT)`); moved out of render.js unchanged (the page compiles the same shader sources) |
 | `src/island-rng.js` | **vendored, do not edit**: the island kit's `rng.mjs`, `seededRng` (the same sfc32 generator as `src/rng.js`, which the sim keeps for its own streams) |
 | `tools/vendor-island.mjs` | copies the island kit's three modules into `src/island-*.js` |
-| `src/nav.js` | 4 m A* grid (cost = slowest ground in the cell), connected regions (`comp`/`main`), string-pulling, `pathTime`; `WALK` = 1/30 m per game second |
+| `src/nav.js` | 4 m A* grid (cost = slowest ground in the cell), connected regions (`comp`/`main`; a walk from a scrap under `SCRAP_CELLS` routes as from the main one, E3b), string-pulling, `pathTime`; `WALK` = 1/30 m per game second |
 | `src/boat.js` | the rowboat in the island's world (§ The rowboat): where trips go and beach (`boatPath`), the boat's pose on each leg (`boatPose`), the seats, the passengers' way out, the boat's deck for a walker (`deckAt`), the frames the rower, passengers and oars are drawn in, the swell |
 | `src/boat-rowboat.js` | **vendored, do not edit**: zmh-3d's boats kit `boats/lib/rowboat.mjs` (skill `zmh-3d:boats`, library `library/3d/rowboat.md`): the 14 ft rowboat and its oars as meshes, `ROWBOAT` (seats, oarlocks, oar), `hullAt`, `oarFrame`. Its one import is the hand tools' mesh builder (`handtools-mesh.js`) |
 | `tools/vendor-boats.mjs` | copies the boats kit into `src/boat-rowboat.js` |
@@ -496,9 +496,9 @@ listed under § Calls made while building.
 | `src/pier.js` | the pier off the landing beach: where it goes on this island (`pierPlan`), its parts in the order they go up (`pierParts`, `partsOf` and `shownOf` for every site), its deck as far as the planks are laid (`deckEnd`, `deckTop`) and its ladder as zmh-anim's passes see it (`ladderOf`) (§ The pier) |
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
-| `src/utility.js` | (E2) the utility AI: the urgency curve (`CURVE`, `urgency`, a need's line `lineOf`), the needs it weighs (`NEEDS`), what makes one critical (`criticalNeeds`), what each personal action gives (`advertise`), the schedule (`scheduleOf`), the walk (`travelOf`), the score (`scoreOptions`) and the pick (`pickOrder`); § Deciding |
+| `src/utility.js` | (E2) the utility AI: the urgency curve (`CURVE`, `urgency`, a need's line `lineOf`), the needs it weighs (`NEEDS`), what makes one critical (`criticalNeeds`), what each personal action gives (`advertise`), the schedule (`scheduleOf`), the walk (`travelOf`), the score (`scoreOptions`) and the pick (`pickOrder`); since E3b a job's score (`jobOption`, `fitOf`, `metOf`); § Deciding, § The job board |
 | `src/colony.js` | (E3a) the leader's projects: the statistics a day (`noteLeg`, `noteNight`, `noteTask`, `noteShort`, read a week at a time by `weekly`), the island's measures kept in the save (`stepsSave`, `pondWalk`), the projects table (`PROJECTS`, `PROJECT_OF`: when each is possible and its hours a week), the daily review (`review`, `propose`, `rankBoard`, `moreBuckets`), the board's line (`projectLine`), the save (`checkColony`, `oldColony`). § The leader's projects |
-| `src/brain.js` | decisions: `think` (the scored pick, `jobTask` for the job option), `checkInterrupts` (critical needs only), `learnedNeed` (refusals), the leader (`ensureSites`, `nextWork` by role), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
+| `src/brain.js` | decisions: `think` (the scored pick; `planTask` for what the plan holds ahead of the board), `checkInterrupts` (critical needs only), `learnedNeed` (refusals), the leader (`ensureSites`), the job board (E3b: `jobBoard`, `goalHours`, `JOB_ATTR`, `JOB_ROLES`, `openJobs`; § The job board), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
 | `src/rig.js` | the glue around the vendored zmh-anim kit: the pose builder (`anim-rig.js`) and the locomotion (`anim-gait.js`; the rig is the kit's gait object with Colony Sim's fields beside it, and the act picks its mode; see § Motion); `viewOf`, the one view of a settler the page and the harness share; work with hand tools through zmh-anim's tool use (`toolPose`, `anchorOf`, the hand blend; see § Tools in hand) and `workTools` / `workBoxes` for the renderer; the stationary acts (sleep, collapsed, squat, talk, look, bathe, eat and sit on the ground or a log, cross-legged by habit) through zmh-anim's moves (`moveOf`, `movePose`, `groundFrame`; see § Motion); swimming and treading water in the pond (`swimRig`, § Motion, A swim in the pond); the carry's arms and setting an armful down are zmh-anim's `carryArms` / `setDownArms` worn on the gait (§ Limbing and carrying); Colony Sim's own poses are left only for work while carrying; `rigCapsules` (body, hair styles, beard, hat) |
 | `src/anim-rig.js` | **vendored, do not edit**: the zmh-anim kit's `rig.mjs` (IK, pose, segment masses, spring, turn inertia). Every `src/anim-*.js` and `tools/anim-snaps.mjs` is copied by `node games/colony-sim/tools/vendor-anim.mjs <zmhstudio checkout>` (since 2026-12-06; at 386cc26, moves version 2), which writes the header (the commit and the `./x.mjs` -> `./anim-x.js` import rename) and refuses a checkout with uncommitted `lib` changes. To update: run it, rebuild, run the suites |
@@ -2878,7 +2878,8 @@ scrum, the plan, the leader's work) are gone. Nothing of zmhstudio changed.
 3. **Work is a scored option.** "Their job" is one more option at a flat duty (`TUNE.u.duty`, 0.15); when
    it is picked, `jobTask` does what `think()` used to after the needs: the morning scrum, a paused task
    resumed, an order of the CD's, or the leader's `nextWork` (three tries). Idling scores 0.02. The CD's Do
-   now and pinned orders stay overrides (nudges).
+   now and pinned orders stay overrides (nudges). **Since E3b** every job on the board is an option of its
+   own (§ The job board); the flat duty is left only as the floor of what the plan holds ahead of the board.
 4. **The schedule modifies, it does not force.** Eating at the fire scores x3 at a mealtime and x1.3 while
    another settler eats there; sleep x4 past bedtime, rising from x1 over the hour before it, and x0.25 by
    day (a nap only when worn out: a critical need's schedule is never under `critFloor`, 0.25); washing
@@ -3070,8 +3071,109 @@ old `*Offered` flags), count as proposed, so none is proposed again; the statist
 
 **Known limits** (until E3b or W3c): nobody sleeps in the shore cabins; walkers pass through them, and a path
 may be laid across one; the scrum's votes no longer move the board (the shore's sleep lost does); sites still
-open two at a time, so a passed build waits; one completed day is scaled to a week, so the first week's
+open two at a time, so a passed build waits (E3b opens them all); one completed day is scaled to a week, so the first week's
 scores are noisy; planks are slow enough that a cabin's beds wait weeks.
+
+### The job board (2026-12-11; step E3b of the course correction)
+`nextWork`'s role ladders are gone. Every open job is an option of its own in the settler's utility decision
+(`utility.js`), beside eating, sleeping and the rest, and a settler takes one of the best few. The board is
+`brain.js` § the job board: `jobBoard(sim, s)` lists the jobs open to s now as `{ key, kind, h, label, goal,
+opts, why }`, each a task `makeTask` can make; `think` scores them with `scoreOptions(..., { jobs })`.
+
+**The CD's four answers (2026-12-11), all the recommended option:**
+1. **A job's score is the design's product**: need x fit x how well their own needs are met (`jobOption`).
+   The need is the job's hours a week squashed, `h / (h + TUNE.j.half)`, so a 40 h project is x2.8 a 4 h one,
+   not x10. Fit runs 0.7-1.3 from one attribute a kind of job (`JOB_ATTR`: STR to chop, gather, carry, tidy and
+   fill the still; INT for planks and building; DEX for rope, buckets and tool upkeep; WIS for food and
+   looking over the island; CHA to cheer someone up), `1 + 0.05 a point over 13`.
+2. **Roles are a soft bonus**: anyone may take any job, and a role's own kind of work scores x1.3
+   (`JOB_ROLES`). The leader keeps cooking and the scrum, and the hunter keeps scouting, as recurring jobs.
+3. **What the CD sees**: the goals board lists each goal's open jobs (`openJobs`, as the settlers last saw
+   them) and who is on it (a task whose goal or site is the goal's). The settler panel's Thinking shows the
+   jobs among its top five, each with its hours, need, fit, role and needs met (`s.mind.top[i].job`).
+4. **Planks are a job** at the waiting project's hours (`materialHours`). Rates stay unchanged: measured
+   below, to be tuned in a harden pass if still slow.
+
+**How a job gets its hours** (`goalHours`, `materialHours`, `foodHours`):
+- A project: its own hours a week from the leader's review (§ The leader's projects), at least 1 h.
+- Phase 1's builds, and any other goal that is not a project, in the board's order: 24 h for the first
+  unfinished, x0.85 for each after it (so phase 1 keeps its order).
+- A pinned goal (the CD's drag): at least the camp's first build (24 h), and x1.1 the most needed goal under
+  it, so a pin means "this, now" (assumed, not decided).
+- A build job is its goal's hours, x0.6 for each settler already building that site. Carrying is the goal's
+  hours of the site `deliverable` picks.
+- Materials (chop, gather, planks, rope): the hours of the most needed site, in the shortfall's tier, that the
+  stack, the piles and the loads being carried will not cover. Stone splits down only (a block into slabs,
+  never slabs into a block: seed 52's food store sat at 2% for want of that). Logs for planks take the planks'
+  hours. With no build short of wood, chopping keeps the stack at its buffer at 3 h.
+- Food (checktraps, trap x0.97, fish x0.94, forage x0.91): `40 x (1 - store / target)` within 2-40 h. The
+  first curve (1.2 at the top, 4 h over target) sent the builders out foraging off their role at three
+  quarters and seed 42 never got its food back (day 20, 1 meal in store, three builds unstarted). With 2 h
+  at the target it finished.
+- Chores at flat hours: water 40, cooking 30 at a mealtime (one cook at a time), maintaining tools 10,
+  exploring for water 30, cheering 8, the stalls' buckets 8, drying 6, tidying 5, the lookout 3.
+
+**What else changed with it:**
+- `ensureSites` opens a site for every open build goal (no longer two at a time), so a passed build keeps its
+  site and the board decides what is worked.
+- `planTask` keeps what comes ahead of the board: the scrum, a paused task resumed (with the give-way rule),
+  and the CD's orders. While the plan holds one, it is one option at the best job's score.
+- The stalls' own pair of buckets: once the stalls are built and want them, the buckets project scores the
+  washing they would save (`colony.js`), not the leader's flat 5 h. At 5 h two of six soaks never made the pair.
+- **The walking map** (`nav.js`, a bug older than E3b): a settler standing on a scrap of ground cut off
+  from the island's main region (1-18 cells on the seeds checked, against about 23,000) was routed inside the
+  scrap, so every walk ended where it began. On seed 37 Ada waded out of the pond onto a 2-cell scrap and
+  collapsed 17 times in 28 days. `findPath` now routes from any region under `SCRAP_CELLS` (64) as if from
+  the main one.
+
+**Measured** against 978d7de (E3a), both on 2026-12-11:
+| Set | E3b: finished, median day (range), collapses | 978d7de |
+|---|---|---|
+| seeds 1-30 | 30/30, 9.9 (8.3-12.5), 0 | 30/30, 10.3 (7.6-18.7), 0 |
+| seeds 31-60 (held out) | 30/30, 10.0 (7.8-15.0), 0 | 30/30, 11.0 (7.3-16.5), 0 |
+| seeds 1-30, bad player | 30/30, 10.4 (8.5-19.4), 2 | 30/30, 11.9 (7.0-17.9), 6 |
+| seeds 31-60, bad player | 30/30, 10.9 (8.0-22.5), 2 | 30/30, 12.3 (7.8-24.5), 4 |
+
+Soaks to day 70 (`soak.mjs`, seeds 1-6, all GREEN on both): phase 1 on days 8.4-12.5 (10.0-18.7); failed
+tasks 60-93 a game (36-110), nearly all `deliver/pick` as before; the store never under 10 meals (0-2 hours
+before); the lowest hunger 1-25 (0-26), the lowest thirst 7-34 (18-29). Seed 2's 1 is Gus, a newcomer, who
+went to bed at 29% hunger and woke at 3% (sleep scores far over a meal at that hour; the same shape gave E3a's
+0 on seed 4). The projects got further on some seeds and less far on others: the shower stalls' buckets made on
+all six, but seed 3's took days 20-50, waiting for a 4 ft large log to rip the planks from while eight
+settlers chopped about 250 hours in ten days and filled the stack with small logs.
+
+**Tests** (`test-sim.mjs` § jobs, 9 rows; 14 breaks through `negtest.sh`, every one red on its own row): fit
+from the attribute within 0.7-1.3; the same jobs for every role and x1.3 for a role's own; need x fit x role x
+needs met, and the squashed need; the goals' hours (projects, phase 1's order, pins over what is under them);
+crowding; planks at the project's hours; the stalls' buckets worth the washing they save; the goals board's open jobs. Rows rewritten: § utility (a job off
+the board wins, its parts shown), § rope (the save from before rope gets 9 days, since the drying rack, last,
+is done about day 8), § explore (a scout may be anyone, the hunter most; each patch reported once, the
+leader's own find included), § paths (the path pinned, nobody having walked to the raspberries yet; under
+70% the architect goes for food, not only foraging), § water (the still is work for the hunter too),
+§ showers (`ahead()` pins; at a mealtime the leader cooks while the others work for the stalls; between meals
+the leader may carry like anyone) and § colony (an old save counts what was on its board as proposed, which
+the day before it moves). `nextWork` stays as a helper the suites call: the best job by score, no noise.
+
+**Assumed, not decided** (all in `TUNE.j`):
+| What | Value |
+|---|---|
+| A job's weight in the decision | 0.2 x need x fit x role x met |
+| The need's half point | 10 h a week |
+| Fit | 1 + 0.05 a point over 13, within 0.7-1.3 |
+| A role's own work | x1.3 |
+| Needs met | 1 - 0.5 x the worst urgency |
+| Phase 1's builds | 24 h, x0.85 each down the board |
+| A pin | at least 24 h, and x1.1 the most needed under it |
+| A project's floor | 1 h |
+| Each settler already on a build | x0.6 |
+| Food | 40 x (1 - store / target), 2-40 h |
+| Chores | water 40, cooking 30, exploring for water 30, tools 10, cheer 8, the stalls' buckets 8, drying 6, tidying 5, the lookout 3, chopping for the buffer 3 |
+| A scrap of the walking map | under 64 cells |
+
+**Known limits** (for a harden pass, or W3c): planks are still slow, and nothing on the board says that a
+large log is what the planks wait for; idle hours go to chopping and foraging, so the small-log stack grows to
+600-800 of each length by day 70 (as on E3a) and food runs over its target (73-165 meals); sleep can outscore a
+meal for a hungry settler at bedtime; nobody sleeps in the shore cabins (W3c, next).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 **Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:
@@ -3130,7 +3232,8 @@ above 50 for two days (washing and bedtime are the usual last lessons).
 ## How to add
 - **A job**: a `case` in `makeTask` (`brain.js`) made of `go`/`work` steps; any effect as an
   `FX` entry in `sim.js`; a label in `LABEL`; a pose in `workPose` (`rig.js`) if it needs one;
-  then let a role pick it in `nextWork`.
+  then put it on the board in `jobBoard` (`brain.js` § the job board) with its hours a week and goal, its
+  attribute in `JOB_ATTR` and the roles it suits in `JOB_ROLES` (since E3b; any flat number in `TUNE.j`).
 - **A need or a personal action** (since E2): a row in `utility.js NEEDS` (its lesson or fixed line, and
   whether it is critical) and the meter in the settler's `m`; an action as an entry in `advertise` (the meter
   points it gives and where it is done, mirroring the choice its `makeTask` case makes), a word in

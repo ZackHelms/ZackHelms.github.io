@@ -121,6 +121,16 @@ export const TUNE = {
   // cabin by the pond wishH hours; a shower saves showerSave of the time a wash takes; a trip to the pond for
   // water with no bucket shortH; the review at reviewAt when no scrum held it.
   c: { campR: 30, poiR: 30, outR: 120, days: 7, propose: 4, explore: 6, bucketsOwn: 5, stepsOwn: 4, pondCampOwn: 4, wishH: 2, showerSave: 0.5, shortH: 1.5, reviewAt: 11 },
+  // the job board (E3b, brain.js jobBoard, utility.js jobOption). A job's score: `job` x need x fit x role x met,
+  // the need h / (h + `half`) of its settler-hours a week h; the fit 1 + fitPer x (the attribute - fitMid), within
+  // fitMin..fitMax; `role` for a role's own kind of work; met 1 - metK x the worst urgency of their own needs (at
+  // most 1). Needs: the camp's builds `camp` h for the first unfinished, x `campStep` each after; a pinned goal
+  // `pin` x the most needed under it; anything on the board at least `floor`; a build `crowd` less for each settler
+  // already on it; water for the cask `water`; the stalls' buckets `stall`; cooking at a mealtime `cook`; drying
+  // `dry`; a word with someone low `cheer`; sharpening `maintain`; tidying `tidy`; the first trip inland `explore`;
+  // a look from above the falls `lookout`; logs for the stack's buffer alone `buffer`; food `food` x (foodMax - the
+  // store / its target) within foodMin..foodMax. Assumed, not decided: every number.
+  j: { job: 0.2, half: 10, fitPer: 0.05, fitMid: 13, fitMin: 0.7, fitMax: 1.3, role: 1.3, metK: 0.5, camp: 24, campStep: 0.85, pin: 1.1, floor: 1, crowd: 0.6, water: 40, stall: 8, cook: 30, dry: 6, cheer: 8, maintain: 10, tidy: 5, explore: 30, lookout: 3, buffer: 3, food: 40, foodMin: 0.05, foodMax: 1 },
 };
 // Where the water is kept and boiled, in the camp's frame (metres toward the interior, to the right of
 // the fire; assumed, not decided): the cask in the gap between the log seats to the fire's left; the
