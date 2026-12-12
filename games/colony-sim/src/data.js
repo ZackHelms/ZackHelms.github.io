@@ -113,6 +113,11 @@ export const TUNE = {
   // multipliers (a mealtime, another settler eating at the fire, the night and the day for sleep) and the
   // least a critical need's schedule can be; the noise (+/-) and the pick among the top pickTop within
   // pickNear of the best; the lines where mood and health want a rest. Assumed, not decided: every number
+  // beliefs (step E4a; beliefs.js). Assumed, not decided: all of it. rate: how far one test moves a belief at
+  // INT 12 (rateInt more a point of INT, between rateMin and rateMax; at 0.5 a single harm, realized, takes a
+  // settler of INT 12 or more from nothing to the line, as one lesson learned did); calm: a risk that cost nothing
+  // moves it that share of a harm's step, the other way; refuse: the confidence past which a settler refuses
+  b: { rate: 0.5, rateInt: 0.04, rateMin: 0.25, rateMax: 0.7, calm: 0.15, refuse: 0.5 },
   u: { duty: 0.15, idle: 0.02, travel: 0.03, gainUnit: 25, mealtime: 3, company: 1.3, night: 4, day: 0.25, critFloor: 0.25, noise: 0.02, pickTop: 3, pickNear: 0.8, restMood: 32, restHealth: 35 },
   // the colony brain's first tier (E3a, colony.js): the leader's statistics and projects. Places: the camp within
   // campR of the fire, the pond or a fruit patch within poiR of it (the pond's edge); a walk home counts toward a
@@ -397,20 +402,21 @@ export const PHASE1_BUILDS = ['campfire', 'leanto', 'storage', 'foodstore', 'lat
 export const PHASE1_SLEEPS = 8;
 
 // Lessons (CD: learned by trial and error, at a rate set by INT and WIS). The list of
-// what can be learned is written here; the number inside each lesson is learned.
+// what can be learned is written here; since step E4a (beliefs.js) each is a belief (`belief`, its words)
+// held with a confidence, and the number a settler acts on is `start` moved toward `target` by it.
 export const LESSONS = {
-  overwork: { label: 'Stop before exhaustion', param: 'stopEnergy', start: 10, target: 32, fmt: (v) => 'stops work at ' + v.toFixed(0) + '% energy' },
-  lateNight: { label: 'Bed at a sane hour', param: 'bedHour', start: 23.6, target: 21.4, fmt: (v) => 'in bed by ' + hhmm(v) },
-  skipMeal: { label: "Don't skip meals", param: 'eatHunger', start: 12, target: 52, fmt: (v) => 'eats below ' + v.toFixed(0) + '% hunger' },
-  hygiene: { label: 'Wash regularly', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
-  farAtDusk: { label: 'Head home before dark', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
-  dullTools: { label: 'Keep tools sharp', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
-  thirst: { label: 'Drink before going out', param: 'drinkAt', start: 12, target: 45, fmt: (v) => 'drinks below ' + v.toFixed(0) + '% water' },
-  groundSit: { label: "Don't sit on the bare ground", param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
+  overwork: { label: 'Stop before exhaustion', belief: 'working on empty gets me hurt', param: 'stopEnergy', start: 10, target: 32, fmt: (v) => 'stops work at ' + v.toFixed(0) + '% energy' },
+  lateNight: { label: 'Bed at a sane hour', belief: 'late nights spoil the next day', param: 'bedHour', start: 23.6, target: 21.4, fmt: (v) => 'in bed by ' + hhmm(v) },
+  skipMeal: { label: "Don't skip meals", belief: 'going hungry wears me down', param: 'eatHunger', start: 12, target: 52, fmt: (v) => 'eats below ' + v.toFixed(0) + '% hunger' },
+  hygiene: { label: 'Wash regularly', belief: 'staying dirty gets to me', param: 'washAt', start: 42, target: 62, fmt: (v) => 'bathes below ' + v.toFixed(0) + '% clean' },
+  farAtDusk: { label: 'Head home before dark', belief: 'working after dark gets me hurt', param: 'homeHour', start: 19.8, target: 17.6, fmt: (v) => 'heads home by ' + hhmm(v) },
+  dullTools: { label: 'Keep tools sharp', belief: 'dull tools hurt people', param: 'fixAt', start: 0, target: 70, fmt: (v) => 'sharpens tools below ' + v.toFixed(0) + '%' },
+  thirst: { label: 'Drink before going out', belief: 'going thirsty wears me down', param: 'drinkAt', start: 12, target: 45, fmt: (v) => 'drinks below ' + v.toFixed(0) + '% water' },
+  groundSit: { label: "Don't sit on the bare ground", belief: 'the bare ground leaves me sore', param: 'groundMins', start: 60, target: 12, fmt: (v) => 'sits on the ground ' + v.toFixed(0) + ' min at most' },
   // how far a settler due a wash will walk to the shower stalls (the CD, 2026-12-08: "walks there from
   // anywhere if they think it worth the walk"), learned from the showers they take. Assumed, not decided:
   // the metres (from about the camp by the pond to a good part of the island)
-  showerWalk: { label: 'A shower is worth the walk', param: 'showerWalk', start: 120, target: 450, fmt: (v) => 'walks ' + v.toFixed(0) + ' m for a shower' },
+  showerWalk: { label: 'A shower is worth the walk', belief: 'a shower is worth the walk', param: 'showerWalk', start: 120, target: 450, fmt: (v) => 'walks ' + v.toFixed(0) + ' m for a shower' },
 };
 export function hhmm(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H % 24).padStart(2, '0') + ':' + String(M % 60).padStart(2, '0'); }
 
@@ -436,4 +442,16 @@ export const LEARNED = {
   groundSit: 'Lesson learned: the bare ground leaves me sore and filthy. We need seats.',
   thirst: 'Lesson learned: drink before I go out.',
   showerWalk: 'Lesson learned: a shower is worth the walk.',
+};
+// What a settler says when a belief slips back under the line where they would refuse (step E4a)
+export const DOUBTED = {
+  overwork: "Maybe I don't need to stop so early. I've been fine.",
+  lateNight: 'A late night never hurt me lately.',
+  skipMeal: "I can go a bit longer before eating. I've managed.",
+  hygiene: 'A bit of dirt never hurt anyone.',
+  farAtDusk: "The dark isn't so bad. Nothing's happened.",
+  dullTools: 'Those tools are sharp enough for now.',
+  groundSit: 'The ground is fine for a bit.',
+  thirst: "I can wait for a drink. I've been fine.",
+  showerWalk: "A shower's a long way to go.",
 };

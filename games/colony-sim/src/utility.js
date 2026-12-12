@@ -16,7 +16,8 @@
 // critical below the lesson's line; work a scored option; mealtimes and bedtime schedule modifiers.
 import { TUNE } from './data.js';
 import { rnd, hourOf, foodCount } from './sim.js';
-import { lessonParam, waterFor, caskAt, pondEdge, seatOf, nearCamp, sleepSpot, bathroomSpot, showerPlan, isMealtime, nearestBush, JOB_ATTR, JOB_ROLES } from './brain.js';
+import { waterFor, caskAt, pondEdge, seatOf, nearCamp, sleepSpot, bathroomSpot, showerPlan, isMealtime, nearestBush, JOB_ATTR, JOB_ROLES } from './brain.js';
+import { lessonParam } from './beliefs.js';
 import { WALK } from './nav.js';
 
 const HOUR = 3600;

@@ -1112,9 +1112,10 @@ tools that wears from 100% to 50%. They keep Sims-like needs above water, chop, 
 fish, trap, cook and build a camp (fire, log seats, three lean-tos sleeping eight, storage, food
 store, latrine, tool bench, drying rack) out of logs in four diameters cut to whole feet and stone in
 four sizes, cutting the limbs in reach off real trees (each falls with a puff of dust), then felling and bucking them, carrying logs on the shoulder or in the arms, from a goals board the leader delegates from. They learn from
-their mistakes: each lesson is a written type whose number (when to stop work, when to go to
-bed, when to wash) moves with experience, and a settler who has learned one refuses an order
-that repeats the mistake, in a speech bubble. A settler's plan can be reordered or ordered
+their mistakes: each lesson is a written belief held with a confidence (since 2026-12-12) that a
+mistake's harm raises and a risk that costs nothing lowers, and that sets its number (when to stop
+work, when to go to bed, when to wash); a settler sure enough of one refuses an order that repeats
+the mistake, in a speech bubble. A settler's plan can be reordered or ordered
 "Do now". Phase 1 ends when the camp could take four more; a blinking phone then calls the mainland,
 and the rowboat lands four newcomers, rations and a crate of tools. Every trip comes by one rowboat
 (zmh-3d's boats kit, zmh-anim's `row`): a new game opens with the founders seated in it at sea, and

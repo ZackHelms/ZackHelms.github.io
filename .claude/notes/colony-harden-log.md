@@ -19,6 +19,9 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
     ledge no one can climb. Each corner of the ledge sent the walker to the other for 12 game hours,
     with hunger and then thirst run down to 0 (`sim.js ledgeAhead`, `onTop`; `test-sim.mjs` ledges).
     There may be others: trace the next one the soak shows.
+  - Two more found 2026-12-12 (testbed E4a's soaks): a wash under way never gave way to a critical need (fixed:
+    `brain.js YIELDS`), and the utility AI prices a walk as the crow flies, so a bush across the scarp looks near
+    and is four hours away (open: `utility.js travelOf`; the E4a entry below).
 - **Tests: the firelight row is flaky inside `gates.sh`** (found 2026-12-08, two testbed runs in a
   row). `drive-colony-sim.cjs` asks the lit ground in front of the fire for 2x the unlit ground + 20;
   inside the full gate it read 155.3 and 148.8 (need 157-160), alone 185.7. It samples nine points
@@ -36,6 +39,19 @@ From run 1 (2026-12-08). Interest is who pays and how often; cost is a rough gue
   - *Sleep outscores a meal for a hungry settler at bedtime.* Seed 2's Gus (a newcomer) went to bed at
     29% hunger and woke at 3%; E3a's 0 on seed 4 had the same shape. (interest: medium; cost: an hour)
   - *The lowest thirst on seed 3 fell to 7* (18-29 on E3a). Not traced. (interest: medium; cost: an hour)
+- **From E4a (the lessons become beliefs, 2026-12-12), soaked to day 70 on seeds 1-6 against e22b8b9 (W3d), all
+  GREEN:** failed tasks 41 / 61 / 75 / 112 / 95 / 80 (W3d 92 / 54 / 52 / 115 / 67 / 82), still nearly all
+  `deliver/pick`; the store never under 10 meals; the first shore cabin finished on five seeds (W3d three) and the
+  second on seed 5 (W3d none); lowest hunger 0 / 17 / 20 / 10 / 6 / 25 (W3d 12 / 10 / 10 / 17 / 16 / 30). Seed 1's 0:
+  at 21:50 on day 59 a gatherer at camp chose a berry bush near as the crow flies and four game hours round the scarp
+  (`utility.js travelOf` prices a walk by straight-line distance, since E2), found it all but bare, went to bed with
+  hunger at 8 and collapsed on the two-hour walk to the pond fire, 41 meals in the store. Not fixed: pricing options
+  by their real route touches every decision (a cached route length per option, or the nav's own path time). Found
+  and fixed on the way: a wash under way ignored a critical need (`NEED_KINDS`), and the first build's seed 5 walked a
+  hunter nine hours to the pier end to wash, hunger to 0 with 105 meals in the store; a wash or a rest now gives way to
+  a meter past its line (`brain.js YIELDS`). Both answer the carried-over "someone gets very hungry once a game".
+  Lesson: a step that changes no route or meal can still find these, because it reshuffles every seed's game; trace
+  each 0 the soak shows to its cause before calling it chaos.
 - **From W3d (the lean-tos taken down, 2026-12-12), soaked to day 70 on seeds 1-6 against 9e28dce (W3c), all
   GREEN:** failed tasks 92 / 54 / 52 / 115 / 67 / 82 (W3c 92 / 54 / 52 / 115 / 70 / 79), still nearly all
   `deliver/pick`; food after phase 1 21-198 meals, never under 10; lowest hunger 10-30 (W3c 10-26), lowest thirst

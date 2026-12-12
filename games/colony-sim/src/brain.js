@@ -1,6 +1,6 @@
 // brain.js — what each settler decides to do: their needs, the leader's assignments,
-// lessons learned by trial and error, refusals, and the player's orders (controls A and B).
-import { TUNE, BUILDINGS, GOALS, LESSONS, REFUSALS, LEARNED, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
+// beliefs learned by trial and error, refusals, and the player's orders (controls A and B).
+import { TUNE, BUILDINGS, GOALS, REFUSALS, TOOLS, SLEEP_ORDER, BATH_DEPTH, FOUNDERS, NEWCOMERS, WATER_AT, hhmm } from './data.js';
 import { nearestPassable, WALK } from './nav.js';
 import { COVER, coverAt, heightAt } from './island-terrain.js';
 import { rnd, hourOf, dayOf, event, say, site, built, cabinsBuilt, pondCabinsBuilt, shoreBedOf, leantoPlace, leantoSleepers, cabinsLeft, cabinBed, inCabin, goalDone, goalOpen, mealUnits, foodTarget, foodCount, preempt, dropCarry, wanted, readyParts, partCount, nextPart, sourceOf, takeFromStock, callMainland, known, carriedBy, bucketsWant, heldPile, shortHaulLeft } from './sim.js';
@@ -14,6 +14,7 @@ import { scrumFor } from './scrum.js';
 import { shoreBed } from './comfort.js';
 import { colonyTick, noteShort, isProject, PROJECT_OF } from './colony.js';
 import { criticalNeeds, scoreOptions, pickOrder, optionLabel } from './utility.js';
+import { lessonParam, learned } from './beliefs.js';
 import { LOG_CLASSES, STONES, isLog, isStone, logClass, addTo, addAll, countOf, roomFor, describe, labelOf, rockBlocks, SMALL_ROCK } from './materials.js';
 import { treePieces, fallenPieces, treeLimbs, limbPieces, freedByCut } from './trees.js';
 
@@ -22,37 +23,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /* ------------------------------ lessons ------------------------------ */
-export function lessonParam(s, key) { return s.lessons[key] ? s.lessons[key].v : LESSONS[key].start; }
-export const learned = (s, key) => !!s.lessons[key];
-export function learnChance(s) { return clamp(0.15 + 0.04 * ((s.attrs.INT + s.attrs.WIS) / 2 - 10), 0.1, 0.6); }
-export function learnEvent(sim, s, key) {
-  const L = LESSONS[key]; if (!L) return false;
-  s.exp[key] = (s.exp[key] || 0) + 1;
-  // the same mistake again makes the lesson likelier to stick
-  if (rnd(sim, 'learn/' + s.id).next() >= Math.min(0.9, learnChance(s) * (1 + 0.3 * (s.exp[key] - 1)))) return false;
-  const cur = lessonParam(s, key), v = cur + 0.6 * (L.target - cur);
-  const first = !s.lessons[key];
-  s.lessons[key] = { v, times: (s.lessons[key] ? s.lessons[key].times : 0) + 1, day: dayOf(sim) };
-  s.stats.learned++;
-  event(sim, s, 'learn', s.name + (first ? ' learned: ' : ' refined: ') + L.label + ' (' + L.fmt(v) + ').');
-  if (first) say(sim, s, LEARNED[key], 'learn');
-  if (key === 'groundSit' && first && !goalDone(sim, 'seats') && sim.goals.indexOf('seats') !== 1) {
-    // CD, 2026-12-05: sore and dirty from the bare ground, they learn; the leader puts the log seats
-    // near the top of the goals (second, after whatever is first)
-    const lead = sim.settlers.find((o) => o.role === 'leader') || s, i = sim.goals.indexOf('seats');
-    if (i >= 0) sim.goals.splice(i, 1);
-    sim.goals.splice(Math.min(1, sim.goals.length), 0, 'seats');
-    say(sim, lead, 'Enough sitting in the dirt. Some log seats round the fire, next.', 'say');
-    event(sim, lead, 'goal', lead.name + ' put log seats near the top of the goals.');
-  }
-  if (key === 'dullTools' && s.role === 'leader' && !goalDone(sim, 'toolbench')) {
-    const i = sim.goals.indexOf('toolbench'); if (i > 0) { sim.goals.splice(i, 1); sim.goals.unshift('toolbench'); }
-    else if (i < 0) sim.goals.unshift('toolbench');
-    say(sim, s, 'These tools are getting dangerous. The tool bench comes first now.', 'say');
-    event(sim, s, 'goal', s.name + ' moved the tool bench to the top of the goals.');
-  }
-  return true;
-}
+// Since step E4a each lesson is a belief held with a confidence: beliefs.js (lessonParam, learned).
 
 /* ------------------------------ deciding ------------------------------ */
 // A settler decides what to do next when what they were doing ends (think), and is interrupted only by a
@@ -61,6 +32,7 @@ export function learnEvent(sim, s, key) {
 // settler has learned to look after is refused to be put off (learnedNeed).
 export const isMealtime = (h) => (h >= 6.8 && h < 8.2) || (h >= 12 && h < 13.6) || (h >= 18.6 && h < 20.2);
 const NEED_KINDS = new Set(['pee', 'poo', 'sleep', 'eat', 'drink', 'bathe', 'rest', 'collapse', 'persevere', 'home']);
+const YIELDS = new Set(['bathe', 'rest']);   // need tasks a critical need interrupts (checkInterrupts)
 
 // What is at the head of the settler's plan, taken before any job on the board (as E2 took it): the morning
 // scrum (before a job of their own a need cut short, which resumes after; the CD's orders first), a paused task
@@ -132,14 +104,19 @@ function forecast(sim, s) {
 // it answers first is scored among the critical ones (a meal and a drink both due: the nearer, the more
 // urgent). A bedtime does not cut an exploring trip short (it has its own way home).
 export function checkInterrupts(sim, s) {
-  const T = s.task; if (!T || NEED_KINDS.has(T.kind)) return;
+  // a wash or a rest is never critical (§ Deciding), so it gives way to a meter past its line, not to a bedtime (E4a's soaks, seed 5: a
+  // nine-hour walk to wash at the pier end took a hunter's hunger to 0 with 105 meals in the store); every
+  // other need's own task runs on
+  const T = s.task; if (!T) return;
+  const yields = YIELDS.has(T.kind);
+  if (NEED_KINDS.has(T.kind) && !yields) return;
   if (T.steps && T.steps[T.i] && T.steps[T.i].wet) return;   // in the pond: out of it first (pondSwim)
   if (shortHaulLeft(sim, s, T)) return;                       // nearly there with a load: set it down at the end (8c-i½)
   // out late, far from camp
-  if (dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
+  if (!yields && dist(s, (nightCamp(sim, s) || sim.lay).fire) > 110 && hourOf(sim) >= lessonParam(s, 'farAtDusk') && hourOf(sim) < 23 && !T.pinned && (T.kind !== 'explore' || learned(s, 'farAtDusk'))) {
     preempt(sim, s, makeTask(sim, s, 'home')); return;
   }
-  const crit = criticalNeeds(sim, s).filter((c) => !(c.why === 'bedtime' && (T.pinned || T.kind === 'explore')));
+  const crit = criticalNeeds(sim, s).filter((c) => !(c.why === 'bedtime' && (T.pinned || T.kind === 'explore' || yields)));
   if (!crit.length) return;
   if (T.pinned) {
     const L = learnedNeed(sim, s, true);

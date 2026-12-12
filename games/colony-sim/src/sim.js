@@ -7,8 +7,9 @@ import { genIsland, heightAt, coverAt, COVER, ISLAND_VERSION, ledgeCrossings } f
 import { makeNav, findPath, nearestPassable, setObstacles, setLinks, setPathCells, WALK, NAV_CELL } from './nav.js';
 import { PATH, ST, DONE, STAGES, STAGE, pathWanted, pathProg, clearItem, poiLabel } from './paths.js';
 import { stairLinks } from './steps.js';
-import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, LEARNED, BATH_DEPTH } from './data.js';
-import { think, checkInterrupts, leaderTick, makeTask, lessonParam, learnEvent, applyPlayerInput, tellLeader } from './brain.js';
+import { TUNE, FOUNDERS, NEWCOMERS, TOOLS, CRATE_TOOLS, CRATE_LIST, BUILDINGS, GOALS, DEFAULT_GOALS, PHASE1_BUILDS, PHASE1_SLEEPS, SLEEP_ORDER, ARRIVAL_RATIONS, ARRIVAL_HOURS, LESSONS, BATH_DEPTH } from './data.js';
+import { think, checkInterrupts, leaderTick, makeTask, applyPlayerInput, tellLeader } from './brain.js';
+import { lessonParam, evidence, risked, calmDay, beliefsFromLessons } from './beliefs.js';
 import { STRUCTURES, SEAT_SPOTS, SHOWER, SHOWER_STALLS, SHOWER_LADDER_Z, SHOWER_FACE_Z, CABIN, VENT, VENT_OPTS, VENT_WIN_BED, SHORE_BED0 } from './structures.js';
 import { isLog, isStone, logClass, logFt, logKey, addTo, addAll, countOf, roomFor, dragged, rockBlocks, describe, DRAG_PACE } from './materials.js';
 import { partsOf, shownOf, pierLocal, deckEnd, ladderOf, PIER } from './pier.js';
@@ -534,7 +535,7 @@ function newSettler(sim, f, i, founder) {
     id: f.id, name: f.name, role: f.role, title: f.title, attrs: { ...f.attrs }, look: f.look, founder,
     x: p.x, z: p.z, yaw: Math.atan2(lay.fwd.z, lay.fwd.x), speed: 0, act: 'idle', face: null,
     m: { health: 100, energy: 88, hunger: 82, thirst: 85, mood: 78, bladder: 92, bowel: 86, clean: 92 },
-    carry: null, task: null, plan: [], lessons: {}, exp: {}, rel: {}, log: [],
+    carry: null, task: null, plan: [], beliefs: {}, dayRisk: {}, dayHarm: {}, rel: {}, log: [],
     sleep: null, ateHot: -1e9, bathT: 0, persevere: false, sore: 0, groundMins: 0,
     stats: { pee: 0, poo: 0, baths: 0, injuries: 0, collapses: 0, refusals: 0, meals: 0, accidents: 0, learned: 0, lowest: 100, lowWhat: '' },
   };
@@ -670,15 +671,15 @@ export function drain(sim, s, dt) {   // exported for test-sim (a night's rest u
   }
   if (!asleep && m.energy <= 0) {
     s.stats.collapses++; event(sim, s, 'collapse', s.name + ' collapsed from exhaustion and slept where they fell.');
-    learnEvent(sim, s, 'overwork');
-    if (s.sleep && s.sleep.lateStart) learnEvent(sim, s, 'lateNight');
+    evidence(sim, s, 'overwork', true, 'collapsed from exhaustion');
+    if (s.sleep && s.sleep.lateStart) evidence(sim, s, 'lateNight', true, 'collapsed after a late night', { delayed: true });
     replaceTask(sim, s, makeTask(sim, s, 'collapse'));
   } else if (!s.persevere && !(s.persevereUntil > sim.t) && (m.hunger <= 0 || m.thirst <= 0 || m.health <= 0)) {
     const why = m.hunger <= 0 ? 'hunger' : m.thirst <= 0 ? 'thirst' : 'injury';
     s.stats.collapses++; s.persevere = true; s.persevereUntil = sim.t + 6 * HOUR;
     event(sim, s, 'collapse', s.name + ' collapsed (' + why + ') and is dragging themselves back to camp.');
     say(sim, s, why === 'hunger' ? "Can't... think. Need food. Back to camp." : why === 'thirst' ? 'So dry... Water. Back to camp.' : 'I need to get back to camp.', 'refuse');
-    learnEvent(sim, s, why === 'hunger' ? 'skipMeal' : why === 'thirst' ? 'thirst' : 'overwork');
+    evidence(sim, s, why === 'hunger' ? 'skipMeal' : why === 'thirst' ? 'thirst' : 'overwork', true, 'collapsed (' + why + ')');
     replaceTask(sim, s, makeTask(sim, s, 'persevere'));
   }
 }
@@ -1125,6 +1126,11 @@ function bedOut(sim, s) {
 }
 
 function maybeInjure(sim, s, st, dt) {
+  // the risks the beliefs warn of, taken at heavy work today (beliefs.js: unhurt by evening, they count against)
+  const lead = sim.settlers.find((x) => x.role === 'leader') || s, dull = st.tool && sim.tools[st.tool].cond < 65;
+  if (s.m.energy < 30) risked(s, 'overwork', 'worked on empty and came to no harm');
+  if (isDark(sim)) risked(s, 'farAtDusk', 'worked after dark and came to no harm');
+  if (dull) risked(lead, 'dullTools', 'dull tools in use and nobody hurt');
   const p = TUNE.injuryPerHour * dt / HOUR * (1 + 3 * (1 - Math.min(1, eff(s.m.energy))) + (isDark(sim) ? 2 : 0) + (s.attrs.DEX < 12 ? 0.3 : 0));
   const R = rnd(sim, 'life/' + s.id);
   if (R.next() < p) {
@@ -1132,9 +1138,9 @@ function maybeInjure(sim, s, st, dt) {
     s.m.health = Math.max(0, s.m.health - dmg); s.stats.injuries++;
     event(sim, s, 'injury', s.name + ' was hurt while working (' + st.act + ', -' + dmg.toFixed(0) + ' health).');
     say(sim, s, s.m.energy < 30 ? 'Argh! My hands are shaking, I should have stopped.' : 'Ouch! That one hurt.', 'refuse');
-    if (s.m.energy < 30) learnEvent(sim, s, 'overwork');
-    if (isDark(sim)) learnEvent(sim, s, 'farAtDusk');
-    if (st.tool && sim.tools[st.tool].cond < 65) learnEvent(sim, sim.settlers.find((x) => x.role === 'leader') || s, 'dullTools');
+    if (s.m.energy < 30) evidence(sim, s, 'overwork', true, 'hurt working on empty');
+    if (isDark(sim)) evidence(sim, s, 'farAtDusk', true, 'hurt working after dark');
+    if (dull) evidence(sim, lead, 'dullTools', true, (lead === s ? 'hurt' : s.name + ' hurt') + ' with a dull ' + st.tool);
   }
 }
 
@@ -1270,7 +1276,7 @@ export const FX = {
   sleepStart(sim, s, st) {
     const h = hourOf(sim);
     s.sleep = { place: st.place, slot: st.slot, start: sim.t, lateStart: h >= 23.25 || h < 4, startEnergy: s.m.energy, lost: 0 };
-    if (s.sleep.lateStart) s.exp.lateStarts = (s.exp.lateStarts || 0) + 1;
+    if (s.sleep.lateStart) s.stats.lateStarts = (s.stats.lateStarts || 0) + 1;
   },
   wake(sim, s, st) {
     const sl = s.sleep;
@@ -1291,7 +1297,8 @@ export const FX = {
       const g = complaintOf(sim, s, n);
       if (g) { if (s.role === 'leader') heardGripe(sim, s, s, g); else s.gripe = g; }
     }
-    if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); learnEvent(sim, s, 'lateNight'); }
+    if (sl && sl.lateStart && s.m.energy < 72) { event(sim, s, 'badnight', s.name + ' slept badly after a late night.'); say(sim, s, 'Ugh. Too late to bed again.', 'say'); evidence(sim, s, 'lateNight', true, 'slept badly after a late night', { delayed: true }); }
+    else if (sl && sl.lateStart) evidence(sim, s, 'lateNight', false, 'a late night, and slept well');
   },
   // a shutter set (windowSteps), at the end of its move
   setWindow(sim, s, st) { setWindow(sim, st.cabin, st.w, st.open); },
@@ -1383,7 +1390,7 @@ export const FX = {
   showered(sim, s, st) {
     const tub = sim.tubs[st.tub]; if (tub) tub.water = 0;
     s.m.clean = 100; s.m.mood = Math.min(100, s.m.mood + TUNE.showerMood); s.stats.baths++; s.stats.showers = (s.stats.showers || 0) + 1; s.bathT = sim.t;
-    learnEvent(sim, s, 'showerWalk');
+    evidence(sim, s, 'showerWalk', true, 'a shower after a walk');
   },
   pee(sim, s) { s.m.bladder = 100; s.stats.pee++; if (!built(sim, 'latrine')) s.m.mood = Math.max(0, s.m.mood - 1); },
   poo(sim, s) { s.m.bowel = 100; s.stats.poo++; if (!built(sim, 'latrine')) { s.m.mood = Math.max(0, s.m.mood - 2); s.m.clean = Math.max(0, s.m.clean - 3); } },
@@ -1811,14 +1818,19 @@ export function completeSite(sim, x, s) {
 }
 
 /* ------------------------------ the world ticking ------------------------------ */
-// Each evening a settler looks back on the day: a meter that fell out of the normal
-// range (below 50) is a chance to learn the habit that would have kept it there.
+// Each evening a settler looks back on the day (beliefs.js): a meter that fell out of the normal range
+// (below 50) bears out the belief that would have kept it there, if they tie it to its cause (a delayed
+// harm, realized by chance). Then the day's risks that cost nothing (calmDay): only an act the belief warns
+// of (heavy work on empty or after dark, a dull tool), never a meter within the CD's normal range.
 const REVIEW = { energy: 'lateNight', hunger: 'skipMeal', thirst: 'thirst', clean: 'hygiene', health: 'overwork' };
+const REVIEW_WHY = { energy: 'a day short of sleep', hunger: 'a hungry day', thirst: 'a thirsty day', clean: 'a filthy day', health: 'a day hurting' };
 function nightlyReview(sim) {
   for (const s of sim.settlers) {
-    for (const k in REVIEW) if (s.dayMin && s.dayMin[k] < 50) learnEvent(sim, s, REVIEW[k]);
+    const D = s.dayMin || {};
+    for (const k in REVIEW) if (D[k] < 50) evidence(sim, s, REVIEW[k], true, REVIEW_WHY[k], { delayed: true });
     // an hour a day sat on the bare ground, and a sore back to show for it
-    if ((s.groundMins || 0) >= TUNE.groundLesson && !built(sim, 'seats')) learnEvent(sim, s, 'groundSit');
+    if ((s.groundMins || 0) >= TUNE.groundLesson && !built(sim, 'seats')) evidence(sim, s, 'groundSit', true, 'an hour on the bare ground, and a sore back', { delayed: true });
+    calmDay(sim, s);
     s.dayMin = {}; s.groundMins = 0;
   }
 }
@@ -2161,7 +2173,9 @@ export function validateSnap(o) {
     if (!s.m || METER_KEYS.some((k) => !Number.isFinite(s.m[k])) || (s.m.thirst != null && !Number.isFinite(s.m.thirst))) bad('settler meters');
     if (s.pass && (typeof s.pass.name !== 'string' || ![s.pass.t, s.pass.period, s.pass.yaw, s.pass.start?.x, s.pass.end?.z, s.pass.at?.y].every(Number.isFinite) || (s.pass.h != null && !Number.isFinite(s.pass.h) && !(Array.isArray(s.pass.h.rises) && s.pass.h.rises.every(Number.isFinite) && Number.isFinite(s.pass.h.tread)) && !['h', 'fill', 'rim', 'ahead', 'off'].every((k) => Number.isFinite(s.pass.h[k])) && !(Number.isFinite(s.pass.h.h) && (s.pass.h.side === 1 || s.pass.h.side === -1))))) bad('settler pass');
     if (s.bed != null && !(Number.isInteger(s.bed.i) && s.bed.i >= 0 && (s.bed.i < CABIN.beds.length * CABINS.max || (s.bed.i >= SHORE_BED0 && s.bed.i < SHORE_BED0 + VENT.beds.length * SHORE_CABINS)) && [s.bed.at?.x, s.bed.at?.y, s.bed.at?.z, s.bed.yaw, s.bed.h?.h].every(Number.isFinite) && (s.bed.h.side === 1 || s.bed.h.side === -1))) bad('settler bed');
-    if (!Array.isArray(s.plan) || !s.stats || !s.lessons || !s.rel || !s.exp || !Array.isArray(s.log)) bad('settler fields');
+    if (!Array.isArray(s.plan) || !s.stats || !(s.beliefs || (s.lessons && s.exp)) || !s.rel || !Array.isArray(s.log)) bad('settler fields');
+    // the beliefs (step E4a): a confidence from 0 to 1 for a written lesson each (a save from before has lessons)
+    if (s.beliefs && (typeof s.beliefs !== 'object' || Object.entries(s.beliefs).some(([k, b]) => !LESSONS[k] || !b || !(b.c >= 0 && b.c <= 1) || !Number.isInteger(b.n) || !Number.isFinite(b.day)))) bad('settler beliefs');
     if (s.wish != null && !(s.wish.k === 'cabin' && Number.isFinite(s.wish.t))) bad('settler wish');
     if (s.wished != null && !Number.isFinite(s.wished)) bad('settler wished');
     for (const T of [s.task, ...s.plan.filter((it) => it && it.steps !== undefined)]) if (T && (!Array.isArray(T.steps) || !Number.isInteger(T.i))) bad('task steps');
@@ -2227,6 +2241,11 @@ export function restore(snap) {
     if (sim.sites.some((x) => x.type === 'shorecabin' && x.done)) assignShoreBeds(sim);
   }
   sim.shoreBeds ??= {};
+  // a save from before the beliefs (E4a): each lesson learned a belief as sure as its number was far along
+  for (const s of sim.settlers) {
+    if (!s.beliefs) s.beliefs = beliefsFromLessons(s);
+    delete s.lessons; delete s.exp; s.dayRisk ??= {}; s.dayHarm ??= {};
+  }
   setDeck(sim.boat ? boatPose(sim.boat, pathOf(sim)) : null);
   updatePaths(sim);
   updateLinks(sim);

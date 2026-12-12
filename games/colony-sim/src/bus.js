@@ -18,7 +18,7 @@
 
 // what the chronicle keeps: arrivals, the buildings finished, discoveries, lessons and refusals, hurts
 // and collapses, the leader's board changes and designs, complaints, and every nudge (call, not the CD's)
-export const CHRONICLE = new Set(['landed', 'arrive', 'call', 'boat', 'phase1', 'built', 'discover', 'lookout', 'learn', 'refuse',
+export const CHRONICLE = new Set(['landed', 'arrive', 'call', 'boat', 'phase1', 'built', 'discover', 'lookout', 'learn', 'doubt', 'refuse',
   'collapse', 'injury', 'accident', 'badnight', 'goal', 'consult', 'gripe', 'nudge']);
 const CHRONICLE_MAX = 3000;
 

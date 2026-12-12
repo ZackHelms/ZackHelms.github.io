@@ -167,6 +167,8 @@ type of element that comes from the ZMHSTUDIO plug-ins."
   Taking the lean-tos down (item 9a W3d, 2026-12-12) changed no plugin: the CD chose the build's own moves
   (zmh-anim's `build` and `lash`, the parts coming off from the last up), so it is Colony Sim's own glue (when a
   lean-to is wanted, the project, the job, where the logs go; `sim.js`, `brain.js`, `colony.js`).
+  The beliefs (ADR 0002 step E4a, 2026-12-12) changed no plugin either: the CD answered that the belief store is
+  Colony Sim's own (`src/beliefs.js`, beside `utility.js`), to become a plugin only if another game wants it.
 
 ## Future considerations
 

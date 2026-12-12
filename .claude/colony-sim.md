@@ -175,9 +175,10 @@ Another: the hunter ranges too far as food near camp thins, comes back injured,
 learns from it, and next time forms a **hunting party** with several settlers and
 the gear they now know they need.
 
-- **Superseded 2026-12-10 (ADR 0002, step E4):** lessons become beliefs with a confidence, updated by
-  expected against actual outcome; refusals stay, when a belief is confident enough. Until E4 lands the
-  game works as described here.
+- **Superseded 2026-12-12 (ADR 0002, step E4a, § Beliefs below):** each lesson is now a belief held with a
+  confidence, updated by expected against actual outcome both ways; its number is the start moved toward the
+  target by the confidence, and refusals come past 50%. The catalogue below (the nine types, their numbers, the
+  refusals) stays as the beliefs' data; "learned" now means confident enough to refuse.
 - **Since step E2 (2026-12-11)** a lesson's number is the **line** of the need it covers in the utility AI's
   urgency curve (§ Deciding): learning moves the whole curve, so the settler acts earlier, and the line is
   where the need turns critical and interrupts work.
@@ -497,6 +498,7 @@ listed under § Calls made while building.
 | `src/steps.js` | the steps up the scarp: where the flight goes on this island (`scarpStairs`), its treads, and its two links in the walking map (§ Steps up the scarp) |
 | `src/data.js` | every number (`TUNE`), the founders, buildings (cost, hours, slot), goals, lessons, refusal and learned lines |
 | `src/utility.js` | (E2) the utility AI: the urgency curve (`CURVE`, `urgency`, a need's line `lineOf`), the needs it weighs (`NEEDS`), what makes one critical (`criticalNeeds`), what each personal action gives (`advertise`), the schedule (`scheduleOf`), the walk (`travelOf`), the score (`scoreOptions`) and the pick (`pickOrder`); since E3b a job's score (`jobOption`, `fitOf`, `metOf`); § Deciding, § The job board |
+| `src/beliefs.js` | (E4a) the beliefs: a written lesson held with a confidence (`confidence`, `lessonParam`, `learned`), moved by what tests it (`evidence`, both ways, INT's rate, a delayed harm realized at WIS and INT's chance), the day's risks weighed each evening (`risked`, `calmDay`), and an old save's lessons as beliefs (`beliefsFromLessons`) |
 | `src/colony.js` | (E3a) the leader's projects: the statistics a day (`noteLeg`, `noteNight`, `noteTask`, `noteShort`, read a week at a time by `weekly`), the island's measures kept in the save (`stepsSave`, `pondWalk`), the projects table (`PROJECTS`, `PROJECT_OF`: when each is possible and its hours a week), the daily review (`review`, `propose`, `rankBoard`, `moreBuckets`), the board's line (`projectLine`), the save (`checkColony`, `oldColony`). § The leader's projects |
 | `src/brain.js` | decisions: `think` (the scored pick; `planTask` for what the plan holds ahead of the board), `checkInterrupts` (critical needs only), `learnedNeed` (refusals), the leader (`ensureSites`), the job board (E3b: `jobBoard`, `goalHours`, `JOB_ATTR`, `JOB_ROLES`, `openJobs`; § The job board), `makeTask` (every job as steps), lessons (`learnEvent`, `learnChance`), the player's inputs (`applyPlayerInput`) |
 | `src/sim.js` | the engine: clock, `drain` (needs, accidents, collapse, perseverance), movement, step execution and effects (`FX`), food batches and spoilage, buildings, tools, nightly review, discovery, the phase 1 check, `step`/`runFor`/`replay`, `snapshot`/`restore` |
@@ -525,7 +527,7 @@ listed under § Calls made while building.
 | `tools/vendor-synth.mjs` | copies zmh-synth's `lib/ambient.mjs` into `src/synth-ambient.js` |
 | `src/main.js` | boot, fixed-step accumulator (48 game seconds per real second at 1x, at most 600 ticks a frame), interpolation, input, follow, autosave every game hour |
 | `build.mjs` | each module becomes its own `{ }` block (`export class` too); exported names are declared once outside (the build fails if two modules export one name); imports are dropped; a line `export { a, b };` is dropped and its names stay local to the block; the build fails if a module imports a name no module exports; an `export const a = 1, b = 2;` becomes one assignment per name, each declared (`splitExports`; zmh-anim's moves writes them so) |
-| `tools/test-sim.mjs` | 441 headless checks by section (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait, and one section per feature since, the last `leantos`); name sections as arguments to run only those |
+| `tools/test-sim.mjs` | 451 headless checks by section (rng, island, nav, sim, minds, review fixes, economy, rig, tools, gait, and one section per feature since, the last `beliefs`); name sections as arguments to run only those |
 | `tools/anim-snaps.mjs` | **vendored, do not edit**: the zmh-anim kit's `snaps.mjs` (f45b2a8), the snap counter; test-only, same update rule as `anim-rig.js` |
 | `tools/gait.mjs` | `measureGait({ seed, mult, secs })` on the real sim at 60 Hz, mirroring `main.js`'s loop, and `--trace <settler> <from> <to>`; the harness behind test-sim's `gait` rows. `node games/colony-sim/tools/gait.mjs --seed 1 --mult 1 --secs 180` |
 | `tools/vendor-flora.mjs` | copies zmh-flora's `lib` into `src/flora-*.js` (above) |
@@ -2873,7 +2875,8 @@ scrum, the plan, the leader's work) are gone. Nothing of zmhstudio changed.
    with water to be had, energy, bladder, bowel) and **the bedtime past the "Bed at a sane hour" lesson's
    hour** (or before 04:30), that lesson's line. Only these interrupt work (`checkInterrupts`, every 5 game
    minutes), and which of them goes first is scored among them. Cleanliness, mood and health are never
-   critical (they never end in a collapse). A bedtime does not cut an exploring trip short, nor a task the
+   critical (they never end in a collapse); **since E4a** a wash or a rest under way gives way to a need that is
+   (`YIELDS`; the other needs' own tasks still run on). A bedtime does not cut an exploring trip short, nor a task the
    CD pinned (as before); a Later holds a need back unless a meter is past its line.
 3. **Work is a scored option.** "Their job" is one more option at a flat duty (`TUNE.u.duty`, 0.15); when
    it is picked, `jobTask` does what `think()` used to after the needs: the morning scrum, a paused task
@@ -3308,6 +3311,84 @@ it looks: the build's own moves**, its parts off from the last up.
 (the E3b planks item), so it is seldom taken down by day 70; a newcomer arriving after the lean-tos are down would
 sleep on the ground at camp (no arrivals come after the call today); if the CD takes a take-down goal off the board
 part way, the lean-to stays part down and nobody sleeps under it.
+
+### Beliefs (2026-12-12; step E4a of the course correction)
+The first step of E4 (ADR 0002, decision 3): each of the nine written lessons is now a **belief** a settler holds
+with a **confidence** from 0 to 1, in place of a number that only ever moved toward its target. Colony Sim's own
+`src/beliefs.js`; no plugin changed. **The CD's four answers (2026-12-12)**, each the recommended option: (1)
+**E4a first: the lessons become beliefs**, then E4b (unsafe berries and sickness) and E4c (where water is, beliefs
+shared in talk); (2) **confidence moves both ways**, the design's rule; (3) **shown as words, a bar with the
+percent, what it makes them do and the last thing that moved it**, with a chronicle line when it crosses into or
+out of refusing; (4) **the belief store is Colony Sim's own**, a plugin later only if another game wants it.
+- **The belief** (`data.js LESSONS[k].belief`, its words: "late nights spoil the next day", "working on empty gets
+  me hurt", ...). `s.beliefs[k] = { c, n, day, why, since }`: the confidence, the tests lived through, the day and
+  words of the last, the day it last crossed the line. `lessonParam` (now in `beliefs.js`) is the lesson's `start`
+  moved toward its `target` by `c`, so the utility AI's lines (§ Deciding) move with it; `learned` is `c` at least
+  `TUNE.b.refuse` (0.5), which is where refusals (`learnedNeed`, Do now, Later) begin.
+- **The update** (`evidence`, the design's § 8.1): a test whose outcome bears the belief out moves it by
+  `rate x sev x (1 - c)`; a risk taken that cost nothing by `-rate x calm x c` (`calm` 0.15). The rate is INT's
+  (`learnRate`: 0.5 at INT 12, 0.04 a point, 0.25-0.7), so one realized harm takes a settler of INT 12 or more from
+  nothing to the line, as one lesson learned did. A **delayed** harm (a poor day after a late night, a day a meter
+  fell under 50, a sore back from the bare ground, the collapse after a late night) is tied to its cause only on a
+  WIS and INT roll (`realizeChance`, the old learning chance, stream `learn/<sid>`), or never; an immediate one (a
+  collapse, a hurt at work, a shower taken) always. A calm test teaches nothing to one who never believed it.
+- **What tests each** (sim.js): overwork, a collapse from exhaustion or injury and a hurt working under 30% energy
+  (against: heavy work under 30% with no hurt that day); lateNight, a bad night or a collapse after a late start
+  (delayed; against: a late night slept well) and a day short of sleep; skipMeal, thirst and hygiene, a collapse
+  and a day under 50 (delayed; nothing against: a day within the CD's normal range is not a risk taken); farAtDusk,
+  a hurt at heavy work after dark (against: such work with no hurt); dullTools, the leader's, a hurt with a tool
+  under 65% (against: dull tools in use and nobody hurt); groundSit, an hour on the bare ground before the seats
+  (delayed); showerWalk, each shower taken. The risks of a day are noted as they are taken (`risked`) and weighed
+  each evening at 21:00 (`calmDay`), unless the same belief was borne out that day (`dayHarm`).
+- **What it says**: crossing the line up, the chronicle's "X learned: ..." (or "believes again") with the
+  percent and the number, and the first time the lesson's old bubble; crossing it down, "X doubts: ..." in the
+  chronicle (a new type, `doubt`) and a line of `DOUBTED`; a move that crosses nothing, a `belief` event in the
+  settler's log. The goal moves the lessons made stay: the log seats second the first time anyone learns the bare
+  ground; the tool bench first whenever the leader is borne out on dull tools.
+- **The panel** (`ui.js`): **Beliefs** in place of Lessons learned, most sure first: the words, "refuses" past the
+  line, a bar with the percent and a tick at the line, then what it makes them do and "day N: why". The ⓘ panel's
+  settler section says how a belief moves. The colony summary counts the lessons believed.
+- **Saved**: `s.beliefs`, `s.dayRisk`, `s.dayHarm`; `validateSnap` refuses a settler with neither beliefs nor the
+  old lessons, a confidence outside 0-1 or a belief no lesson has. A save from before has `lessons` and `exp`:
+  `restore` makes each lesson a belief as sure as its number was far from start to target (`beliefsFromLessons`)
+  and drops both fields.
+- **Measured against e22b8b9** (the W3d build): phase 1 30/30 on seeds 1-30 (median 10.0 days, 9.9 before; range
+  7.7-17.4, 8.3-12.5 before: seed 1's first lean-to went up two days later, 5.5 against 3.7, a reshuffle, its window
+  unbroken), 30/30 on 31-60 (median 10, 10 before; 8.5-16.4, 7.8-15) and 30/30 for the bad player (11 against
+  10.4; 8.7-12.3, 8.5-19.4). Lessons believed at phase 1 on seeds 1-30: 251 in all (289 learned before): lateNight
+  90 (116), groundSit 88 (107), skipMeal 38 (46), farAtDusk 15 (14), overwork 8 (1), dullTools 7 (3), thirst 3
+  (2), hygiene 2 (0); injuries 85 (71). Soaks to day 70, seeds 1-6, all GREEN, no FAIL line: failed tasks 41-112
+  (52-115), nearly all deliveries given up as before; the store never under 10 meals; the first shore cabin
+  finished on five seeds (three before) and the second on seed 5 (none). The lowest hunger meter 6-25 on five
+  seeds (10-30 before) and **0 on seed 1**: at 21:50 on day 59 a gatherer chose a berry bush near as the crow
+  flies and four hours' walk round the scarp, found it all but bare, went to bed hungry and collapsed on the
+  walk to the pond fire with 41 meals in the store. The utility AI prices every walk as the crow flies (`utility.js
+  travelOf`, since E2); left for a harden pass (TODO.md).
+- **Found by the soaks and fixed**: a wash (or a rest) under way was never interrupted, even by a critical need
+  (`NEED_KINDS`, since E2): on the first build's seed 5 a hunter walked nine hours to wash at the pier end and
+  their hunger reached 0 with 105 meals in the store. A wash or a rest now gives way to a meter past its line
+  (`YIELDS`), not to a bedtime, and the walk home at dusk does not cut it short (§ Deciding). The first build also
+  counted a day within the normal range (a meter's low between 50 and 65) as a meal, a drink or a wash skipped at
+  no cost, which wore skipMeal down to 3 lessons on 30 seeds; it was dropped (the CD's scale calls 50-80 normal).
+- **Tests**: `test-sim.mjs` section `beliefs` (10 rows: both ways, a doubt said aloud and kept in the chronicle,
+  nothing to doubt for one who never believed; the step is the rate times the surprise and a second learning says
+  "believes again"; a delayed harm realized about as often as WIS and INT say; the evening weighs the day's risks
+  and skips a belief borne out that day; a late night slept well counts against, one slept badly does not; heavy
+  work on empty is a risk; an old save's lessons load as beliefs; a wash gives way to a critical hunger and not to a
+  bedtime, a sleep to neither; seed 1 to day 40 learns and doubts); the `minds`, `utility` and `review` rows that
+  set a lesson now set a confidence, the water and showers rows count a belief's tests where they counted mistakes,
+  the bad-save row refuses three broken beliefs, the pier's wash row holds thirst and the bowel too (it wrote
+  `bowels`, and a wash now gives way to them), and the seed 1 lean-to row plays until both small lean-tos are down
+  (the shower stalls, 55 h a week, came first this time). Sixteen negative breaks through `negtest.sh`, all caught;
+  the late night slept well only once its own row was added (the whole-game row did not see it).
+- **Assumed, not decided** (all in `TUNE.b`): the rate 0.5 at INT 12 and 0.04 a point; calm 0.15 of a harm's step;
+  the line at 0.5; every harm's severity 1; which outcomes count against which belief (above), and that a meter
+  within the normal range counts against none; a delayed harm realized at the old lessons' WIS and INT chance;
+  everyone starting with no beliefs (the design's starting beliefs by background, some wrong, wait for E4b).
+
+**Known limits**: skipMeal, thirst, hygiene, groundSit and showerWalk have nothing that counts against them, so
+they only rise; a settler who sees another hurt learns nothing from it (sharing waits for E4c); the confidence is
+shown, not the evidence behind it (only the last test's words).
 
 ## Measured (2026-12-06, `node games/colony-sim/tools/run.mjs`)
 **Step E2, the utility AI (2026-12-11)**, against 845584c (E1), both measured the same day:

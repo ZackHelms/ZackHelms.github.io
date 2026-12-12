@@ -141,7 +141,7 @@ available there — verify the Pages run instead, per `.claude/zmh/producer.md`
   `.claude/interlock.md`
 - `games/colony-sim/` — **Colony Sim** (CD commission 2026-11-26; phase 1 built, phase 2 under way).
   Four founders on a seeded island, watched more than played: needs on the CD's 0/50/80/100
-  scale, lessons learned by trial and error, a goals board the leader delegates from and
+  scale, lessons learned by trial and error and held as beliefs with a confidence that moves both ways, a goals board the leader delegates from and
   reorderable plans. `src/` is the source (ES modules; the simulation is DOM-free and runs in
   Node); `index.html` is **generated, do NOT edit by hand** — `node games/colony-sim/build.mjs`.
   Hand-written WebGL2 on zmh-3d's island kit (the seeded terrain and its water; vendored `src/island-*.js`): the ground, rocks, lumber and buildings zmh-materials (textured splat ground, buildings going up part by part; vendored `src/mat-*.js`), the settlers zmh-anim skinned

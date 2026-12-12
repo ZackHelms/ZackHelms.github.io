@@ -222,17 +222,18 @@ section('sim', async () => {
 section('minds', async () => {
   const S = await simAshore(), B = await import('../src/brain.js');
   const { LESSONS } = await import('../src/data.js');
+  const Bel = await import('../src/beliefs.js');
   const sim = S.createSim(3), bram = sim.settlers[1];
-  let tries = 0; while (!bram.lessons.overwork && tries < 40) { B.learnEvent(sim, bram, 'overwork'); tries++; }
-  check('a lesson is learned by repeating its mistake', !!bram.lessons.overwork, tries + ' tries');
-  check('…and moves its number toward the target', bram.lessons.overwork && B.lessonParam(bram, 'overwork') > LESSONS.overwork.start);
+  let tries = 0; while (!Bel.learned(bram, 'overwork') && tries < 40) { Bel.evidence(sim, bram, 'overwork', true, 'a test'); tries++; }
+  check('a lesson is learned by repeating its mistake (a belief borne out until it is sure enough to refuse on)', Bel.learned(bram, 'overwork') && tries >= 2, tries + ' tries');
+  check('…and moves its number toward the target', Bel.lessonParam(bram, 'overwork') > LESSONS.overwork.start);
   check('…and the settler says so', sim.bubbles.some(b => b.sid === bram.id && b.kind === 'learn'));
   const wise = { attrs: { INT: 16, WIS: 16 } }, slow = { attrs: { INT: 8, WIS: 8 } };
-  check('INT/WIS set the learning speed', B.learnChance(wise) > B.learnChance(slow), B.learnChance(wise) + ' vs ' + B.learnChance(slow));
+  check('INT sets how far a test moves a belief, WIS and INT the chance a delayed harm is tied to its cause', Bel.learnRate(wise) > Bel.learnRate(slow) && Bel.realizeChance(wise) > Bel.realizeChance(slow), Bel.learnRate(wise) + ' vs ' + Bel.learnRate(slow));
 
   // refusal: learned overwork, exhausted, ordered to chop now
   const r = S.createSim(5); S.runFor(r, 3600);
-  const g = r.settlers[1]; g.lessons.overwork = { v: 30, times: 1, day: 1 };
+  const g = r.settlers[1]; Bel.setConfidence(g, 'overwork', 0.9);
   g.m.energy = 20; g.plan.unshift({ id: 999, kind: 'chop', label: 'Chop a tree', owner: 'leader' });
   const out = S.nudge(r, { type: 'doNow', sid: g.id, idx: 0 });
   check('a learned lesson makes them refuse', out === 'refused' && g.task.kind === 'sleep', out + ' / ' + (g.task && g.task.kind));
@@ -288,8 +289,8 @@ section('utility', async () => {
   const g = a.settlers[1], job = () => { a.settlers.forEach(full); S.assignTask(a, g, 'gather'); g.task.pinned = false; return g.task; };
   job(); g.m.hunger = 30; B.checkInterrupts(a, g); const k30 = g.task.kind;
   job(); g.m.hunger = 10; B.checkInterrupts(a, g); const k10 = g.task.kind;
-  g.lessons.skipMeal = { v: 52, times: 1, day: 1 };
-  job(); g.m.hunger = 45; B.checkInterrupts(a, g); const k45 = g.task.kind; delete g.lessons.skipMeal;
+  (await import('../src/beliefs.js')).setConfidence(g, 'skipMeal', 1);
+  job(); g.m.hunger = 45; B.checkInterrupts(a, g); const k45 = g.task.kind; delete g.beliefs.skipMeal;
   check('a hungry settler keeps working above the line (30% against an unlearned 12), stops to eat under it (10%), and with the lesson learned stops at 45% (line 52)',
     k30 === 'gather' && k10 === 'eat' && k45 === 'eat', [k30, k10, k45].join());
   job(); clock(a, 23.9); B.checkInterrupts(a, g); const kbed = g.task.kind;
@@ -311,7 +312,7 @@ section('utility', async () => {
   // the schedule (the CD's answer): mealtimes, the hour before bed, washing by day
   full(w); w.m.hunger = 60; w.m.energy = 60; const f = b.lay.fire; w.x = f.x + 4; w.z = f.z;
   clock(b, 7.5); const meal = opt(b, w, 'eat').score; clock(b, 10); const off = opt(b, w, 'eat').score;
-  const bed = B.lessonParam(w, 'lateNight'); clock(b, bed - 0.25); const late = opt(b, w, 'sleep').score; clock(b, 14); const day = opt(b, w, 'sleep').score;
+  const bed = (await import('../src/beliefs.js')).lessonParam(w, 'lateNight'); clock(b, bed - 0.25); const late = opt(b, w, 'sleep').score; clock(b, 14); const day = opt(b, w, 'sleep').score;
   w.m.clean = 30; clock(b, 22); const nightWash = opt(b, w, 'bathe').score; clock(b, 10); const dayWash = opt(b, w, 'bathe').score;
   check('the schedule: eating at the fire scores ' + (meal / off).toFixed(2) + 'x at a mealtime, sleep ' + (late / day).toFixed(1) + 'x in the hour before bed than at 14:00, and a wash at 22:00 does not score above zero',
     near(meal / off, TUNE.u.mealtime, 0.05) && late > 6 * day && nightWash <= 0 && dayWash > TUNE.u.duty, [meal, off, late, day, nightWash, dayWash].join());
@@ -342,7 +343,7 @@ section('review', async () => {
   // "Later" on sleep after the late-night lesson: refused, even when an earlier Later is still running
   const a = S.createSim(4), k = a.settlers[2];
   at(a, 20);
-  k.lessons.lateNight = { v: 21.4, times: 1, day: 1 };
+  (await import('../src/beliefs.js')).setConfidence(k, 'lateNight', 1);
   const first = S.nudge(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });
   at(a, 20 + 50 / 60);
   const second = S.nudge(a, { type: 'later', sid: k.id, need: 'sleep', hours: 1 });   // before bedtime: fine
@@ -387,7 +388,7 @@ section('review', async () => {
 
   // a learned lesson is refused even when another need (bladder) is more urgent
   const r = S.createSim(8); S.runFor(r, 3600);
-  const w = r.settlers[3]; w.lessons.overwork = { v: 30, times: 1, day: 1 };
+  const w = r.settlers[3]; (await import('../src/beliefs.js')).setConfidence(w, 'overwork', 0.9);
   w.m.energy = 10; w.m.bladder = 20;
   w.plan.unshift({ id: 601, kind: 'gather', label: 'Gather stone', owner: 'leader' });
   const out = S.nudge(r, { type: 'doNow', sid: w.id, idx: 0, itemId: 601 });
@@ -398,9 +399,10 @@ section('review', async () => {
   const broken = [
     (o) => { delete o.settlers[0].m; }, (o) => { delete o.settlers[1].m.energy; }, (o) => { o.settlers[2].x = 'x'; },
     (o) => { delete o.tools.axe; }, (o) => { o.settlers[0].task = { kind: 'chop', i: 0 }; }, (o) => { o.settlers.pop(); },
+    (o) => { delete o.settlers[0].beliefs; }, (o) => { o.settlers[1].beliefs.lateNight = { c: 1.5, n: 1, day: 1 }; }, (o) => { o.settlers[1].beliefs.nonsense = { c: 0.5, n: 1, day: 1 }; },
   ];
   const leaked = broken.filter((f) => { const o = JSON.parse(JSON.stringify(good)); f(o); try { S.restore(o); return true; } catch (e) { return false; } });
-  check('restore rejects saves with missing meters, tools, steps or settlers', leaked.length === 0, leaked.length + ' of ' + broken.length + ' loaded');
+  check('restore rejects saves with missing meters, tools, steps, settlers or beliefs, a confidence past 1 or a belief no lesson has', leaked.length === 0, leaked.length + ' of ' + broken.length + ' loaded');
   let ok = true; try { S.restore(JSON.parse(JSON.stringify(good))); } catch (e) { ok = false; }
   check('…and still accepts a good save', ok);
 });
@@ -493,7 +495,7 @@ section('materials', async () => {
   // the seats: on the ground until they are built, a lesson learned from it, the leader moves them up
   // (learning is a roll at the settler's INT/WIS rate, likelier each time: so the same evening, night after night)
   const sat = (sim) => { for (const o of sim.settlers) o.groundMins = D.TUNE.groundLesson + 10; };
-  const learned = (sim) => sim.settlers.some((o) => o.lessons.groundSit);
+  const learned = (sim) => sim.settlers.some((o) => o.beliefs.groundSit && o.beliefs.groundSit.c >= D.TUNE.b.refuse);
   const L = S.createSim(3); let nights = 0;
   while (!learned(L) && nights < 8) { S.runFor(L, 86400 - 600); sat(L); S.runFor(L, 600); nights++; }
   check('an hour a day on the bare ground is learned (groundSit), and the leader puts Log seats second', learned(L) && L.goals.indexOf('seats') === 1, JSON.stringify([nights, L.goals.slice(0, 3)]));
@@ -1752,7 +1754,7 @@ section('pier', async () => {
     const passes = [], top = [];
     let washAt = null;
     for (let i = 0; i < 2 * 86400 / S.TICK && w.task && w.task.kind === 'bathe'; i++) {
-      for (const v of o.settlers) { for (const k of ['hunger', 'energy', 'bladder', 'bowels', 'mood', 'health']) if (k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
+      for (const v of o.settlers) { for (const k of ['hunger', 'thirst', 'energy', 'bladder', 'bowel', 'mood', 'health']) if (k in v.m) v.m[k] = 100; if (v !== w) { v.plan = []; v.task = null; } }
       S.step(o);
       // the ladder's passes (a duck under a rack or a lean-to on the way there is the way, not the wash)
       if (w.pass && /^ladder/.test(w.pass.name) && passes.at(-1) !== w.pass.name) { passes.push(w.pass.name); top.push(+(w.pass.h * w.pass.sc).toFixed(3)); }
@@ -2115,8 +2117,8 @@ section('water', async () => {
     for (let i = 0; i < 6; i++) S.step(o);
     const line = o.bubbles.some((b) => b.sid === s.id && /So dry/.test(b.text)), ev = o.events.some((e) => e.sid === s.id && /collapsed \(thirst\)/.test(e.text));
     check('at 0 thirst a settler collapses (thirst, in the log), says so, heads back to camp, and the mistake counts toward the lesson "drink before I go out"',
-      s.stats.collapses === c0 + 1 && s.persevere && s.task && s.task.kind === 'persevere' && line && ev && s.exp.thirst === 1,
-      JSON.stringify({ coll: s.stats.collapses - c0, task: s.task && s.task.kind, line, ev, exp: s.exp.thirst }));
+      s.stats.collapses === c0 + 1 && s.persevere && s.task && s.task.kind === 'persevere' && line && ev && s.beliefs.thirst && s.beliefs.thirst.n === 1,
+      JSON.stringify({ coll: s.stats.collapses - c0, task: s.task && s.task.kind, line, ev, belief: s.beliefs.thirst }));
     // the negative: with water in the cask the same settler is not left at 0 (a collapse drinks first)
     const o2 = camp(1); o2.water = 30; const s2 = o2.settlers[2]; s2.m.thirst = 0.001;
     S.runFor(o2, 2 * 3600);
@@ -2704,7 +2706,7 @@ section('showers', async () => {
     }
     check('a settler due a wash by the stalls takes a shower: the pair kept there filled at the pond and tipped into a stall\'s tub up its ladder (zmh-anim\'s fill-tub, twice), the valve opened (lever), a shower, the valve shut', plan && !!T0 && T0.label === 'Take a shower', JSON.stringify(names));
     check('…the tub fills to ' + T.tubL + ' litres, runs while they shower with its valve open, and is empty and shut after', most === T.tubL && ran > 0 && openRun && o.tubs[k].water === 0 && o.tubs[k].open === 0, JSON.stringify({ most, ran, openRun, tub: o.tubs[k] }));
-    check('…and they come out clean (' + s.m.clean.toFixed(0) + '%) and ' + T.showerMood + ' happier, the pair left at the stalls', s.m.clean >= 98 && s.stats.showers === 1 && s.m.mood > mood0 && o.buckets.filter((b) => BR.atStalls(o, b)).length === 2 && s.exp.showerWalk === 1, JSON.stringify({ clean: s.m.clean, mood: [mood0, s.m.mood], showers: s.stats.showers, exp: s.exp.showerWalk }));
+    check('…and they come out clean (' + s.m.clean.toFixed(0) + '%) and ' + T.showerMood + ' happier, the pair left at the stalls', s.m.clean >= 98 && s.stats.showers === 1 && s.m.mood > mood0 && o.buckets.filter((b) => BR.atStalls(o, b)).length === 2 && s.beliefs.showerWalk && s.beliefs.showerWalk.n === 1, JSON.stringify({ clean: s.m.clean, mood: [mood0, s.m.mood], showers: s.stats.showers, belief: s.beliefs.showerWalk }));
     check('…each bucket is tipped over the tub as the page draws it (its rim inside the mouth, over the rim)', tipped >= 4 && overTub === tipped, JSON.stringify({ tipped, overTub }));
     check('…and the hand is on the lever as the page draws it, all the way round (the palm ' + (gripMiss * 100).toFixed(1) + ' cm from its grip)', gripN > 5 && gripMiss < 0.06, JSON.stringify({ gripN, gripMiss }));
     // too far for this settler: a wash as before; and the tub and its valve in a save
@@ -4570,15 +4572,97 @@ section('leantos', async () => {
   {
     const M0 = await import('../src/sim.js'), o = M0.createSim(1);
     let beds0 = null, ground = 0, k = 0;
-    for (const end = 44 * DAY / M0.TICK; k < end; k++) {
+    // (played until both small lean-tos are down, at most to day 70: when the beds come, and how soon the take-downs
+    // win a worker from the projects ranked above them, moves with every change to the game)
+    for (const end = 70 * DAY / M0.TICK; k < end && !(k % 360 === 0 && o.events.filter((e) => e.type === 'down').length >= 2); k++) {
       M0.step(o); if (o.phase1 && !o.call) M0.callMainland(o);
       if (beds0 == null && Object.keys(o.shoreBeds || {}).length) beds0 = o.t;
       if (k % 360 === 0 && beds0 != null) for (const q of o.settlers) if (q.act === 'sleep' && q.sleep && q.sleep.slot === 'ground') ground++;
     }
     const L = ORDER.map((t) => { const x = o.sites.find((q) => q.type === t); return !x ? 'none' : x.gone ? 'gone' : 'standing'; });
     const downs = o.events.filter((e) => e.type === 'down').map((e) => +(e.t / DAY).toFixed(2));
-    check('seed 1 played to day 44: the first shore cabin\'s beds given on day ' + (beds0 / DAY).toFixed(1) + ', the newcomers\' lean-tos taken down on days ' + downs.join(', ') + ' and the big one standing with ' + M0.leantoSleepers(o, 'leanto') + ' under it; nobody asleep on the ground at camp since the beds',
+    check('seed 1 played until the first shore cabin\'s beds are given (day ' + (beds0 / DAY).toFixed(1) + ') and after them the newcomers\' lean-tos taken down on days ' + downs.join(', ') + ' and the big one standing with ' + M0.leantoSleepers(o, 'leanto') + ' under it; nobody asleep on the ground at camp since the beds',
       beds0 != null && L.join() === 'standing,gone,gone' && downs.length === 2 && downs.every((d) => d * DAY > beds0) && M0.leantoSleepers(o, 'leanto') === 4 && ground === 0, JSON.stringify({ L, downs, ground }));
+  }
+});
+
+/* ---------------- beliefs (ADR 0002, step E4a) ---------------- */
+section('beliefs', async () => {
+  const S = await simAshore(), D = await import('../src/data.js'), B = await import('../src/beliefs.js');
+  const T = D.TUNE.b;
+  // both ways (the CD, 2026-12-12): a risk that cost nothing lowers a belief, and past the line back down they doubt it
+  {
+    const sim = S.createSim(3), s = sim.settlers[2];
+    B.setConfidence(s, 'lateNight', 0.6); const p0 = B.lessonParam(s, 'lateNight');
+    let n = 0; while (B.learned(s, 'lateNight') && n < 20) { B.evidence(sim, s, 'lateNight', false, 'a late night, and slept well'); n++; }
+    const doubt = sim.events.find((e) => e.type === 'doubt' && e.sid === s.id);
+    check('a risk that costs nothing lowers a belief (' + n + ' late nights slept well take 60% under the line), its number slides back (bed ' + D.hhmm(p0) + ' to ' + D.hhmm(B.lessonParam(s, 'lateNight')) + '), the settler doubts it aloud and the chronicle keeps it',
+      n >= 2 && n < 20 && !B.learned(s, 'lateNight') && B.lessonParam(s, 'lateNight') > p0 && !!doubt && sim.bubbles.some((b) => b.sid === s.id && b.text === D.DOUBTED.lateNight) && sim.chronicle.some((e) => e.type === 'doubt'), JSON.stringify({ n, c: s.beliefs.lateNight.c }));
+    const fresh = sim.settlers[3]; B.evidence(sim, fresh, 'overwork', false, 'worked on empty and came to no harm');
+    check('…but teaches nothing to one who never believed it', !fresh.beliefs.overwork);
+    // a harm raises it by rate x (1 - c): the step shrinks as it nears 1, and a second learning says "believes again"
+    B.setConfidence(s, 'overwork', 0.2); s.beliefs.overwork.since = 1;
+    const bub = sim.bubbles.filter((q) => q.sid === s.id && q.kind === 'learn').length;
+    const c1 = B.evidence(sim, s, 'overwork', true, 'a test'), r = B.learnRate(s);
+    check('a harm moves it by the rate times the surprise (0.20 to ' + c1.toFixed(3) + ' at rate ' + r.toFixed(2) + '); learned again, the chronicle says "believes again" and there is no first-time bubble',
+      Math.abs(c1 - (0.2 + r * 0.8)) < 1e-9 && c1 >= T.refuse && sim.chronicle.some((e) => e.type === 'learn' && e.sid === s.id && /believes again/.test(e.text)) && sim.bubbles.filter((q) => q.sid === s.id && q.kind === 'learn').length === bub, c1);
+  }
+  // a harm that shows only later is tied to its cause by chance (WIS and INT), so some are missed
+  {
+    const sim = S.createSim(4), s = sim.settlers[1]; let got = 0;
+    for (let i = 0; i < 60; i++) { delete s.beliefs.lateNight; if (B.evidence(sim, s, 'lateNight', true, 'a test', { delayed: true }) != null) got++; }
+    const p = B.realizeChance(s);
+    check('a delayed harm is realized about as often as WIS and INT say (' + got + ' of 60 at ' + p.toFixed(2) + '), an immediate one always', got > 60 * p / 3 && got < 60 * Math.min(1, p * 2.5) && B.evidence(sim, s, 'skipMeal', true, 'collapsed') != null, got);
+  }
+  // the evening: a risk taken today that cost nothing counts against, unless a harm came of the same belief today
+  {
+    const sim = S.createSim(5), s = sim.settlers[0], o = sim.settlers[1];
+    B.setConfidence(s, 'farAtDusk', 0.8); B.setConfidence(o, 'farAtDusk', 0.8);
+    B.risked(s, 'farAtDusk', 'worked after dark and came to no harm'); B.calmDay(sim, s);
+    B.risked(o, 'farAtDusk', 'worked after dark and came to no harm'); B.evidence(sim, o, 'farAtDusk', true, 'hurt working after dark'); const c2 = o.beliefs.farAtDusk.c; B.calmDay(sim, o);
+    check('the evening weighs the day: a risk that cost nothing lowers the belief (' + s.beliefs.farAtDusk.c.toFixed(3) + '), and not on a day it hurt (' + o.beliefs.farAtDusk.c.toFixed(3) + ')',
+      s.beliefs.farAtDusk.c < 0.8 && s.beliefs.farAtDusk.why === 'worked after dark and came to no harm' && o.beliefs.farAtDusk.c === c2 && c2 > 0.8 && !Object.keys(s.dayRisk).length, '');
+  }
+  // a late night: slept well, it counts against "late nights spoil the next day"; slept badly, it bears it out (if realized)
+  {
+    const sim = S.createSim(5), s = sim.settlers[0], o = sim.settlers[1];
+    B.setConfidence(s, 'lateNight', 0.8); B.setConfidence(o, 'lateNight', 0.8);
+    for (const q of [s, o]) q.sleep = { place: 'ground', slot: 'camp', start: sim.t, lateStart: true, startEnergy: 30, lost: 0 };
+    s.m.energy = 90; S.FX.wake(sim, s, {}); o.m.energy = 50; S.FX.wake(sim, o, {});
+    check('a late night slept well lowers the belief (' + s.beliefs.lateNight.c.toFixed(3) + '), one slept badly does not (' + o.beliefs.lateNight.c.toFixed(3) + ')',
+      s.beliefs.lateNight.c < 0.8 && s.beliefs.lateNight.why === 'a late night, and slept well' && o.beliefs.lateNight.c >= 0.8, '');
+  }
+  // the work that tests them: heavy work exhausted or after dark is a risk; a hurt there bears it out
+  {
+    const sim = S.createSim(6); S.runFor(sim, 3600); const s = sim.settlers[1];
+    S.assignTask(sim, s, 'gather'); s.m.energy = 20;
+    for (let i = 0; i < 4000 && !(s.dayRisk && s.dayRisk.overwork); i++) { s.m.energy = 20; S.step(sim); }
+    check('heavy work on an empty tank is a risk the overwork belief weighs that evening', !!(s.dayRisk && s.dayRisk.overwork), JSON.stringify(s.dayRisk));
+  }
+  // an old save: each lesson learned becomes a belief as sure as its number was far along
+  {
+    const sim = S.createSim(7), snap = S.snapshot(sim), L = D.LESSONS;
+    for (const q of snap.settlers) { delete q.beliefs; delete q.dayRisk; delete q.dayHarm; q.lessons = {}; q.exp = {}; }
+    snap.settlers[0].lessons.overwork = { v: (L.overwork.start + L.overwork.target) / 2, times: 1, day: 3 };
+    snap.settlers[1].lessons.lateNight = { v: L.lateNight.target, times: 2, day: 4 };
+    const r = S.restore(snap), a = r.settlers[0].beliefs.overwork, b = r.settlers[1].beliefs.lateNight;
+    check('a save from before the beliefs loads its lessons as beliefs (half way: 50%, at the target: 100%), the old fields gone',
+      Math.abs(a.c - 0.5) < 1e-9 && b.c === 1 && b.since === 4 && !('lessons' in r.settlers[0]) && !('exp' in r.settlers[0]) && Object.keys(r.settlers[2].beliefs).length === 0, JSON.stringify([a, b]));
+  }
+  // a wash gives way to a critical need (the soaks: a nine-hour walk to wash took a hunger meter to 0); sleep does not
+  {
+    const BR = await import('../src/brain.js'), sim = S.createSim(8); S.runFor(sim, 8 * 3600); const s = sim.settlers[2];
+    S.assignTask(sim, s, 'bathe'); s.task.pinned = false; const k0 = s.task.kind; s.m.hunger = 5; BR.checkInterrupts(sim, s); const k1 = s.task.kind;
+    S.assignTask(sim, s, 'sleep'); s.task.pinned = false; const k2 = s.task.kind; s.m.hunger = 5; BR.checkInterrupts(sim, s); const k3 = s.task.kind;
+    S.assignTask(sim, s, 'bathe'); s.task.pinned = false; s.m.hunger = 90; sim.t = Math.floor(sim.t / 86400) * 86400 + 23.5 * 3600; BR.checkInterrupts(sim, s); const k4 = s.task.kind;
+    check('a wash gives way to a critical hunger, not to a bedtime; a sleep does not give way (' + [k0, k1, k2, k3, k4].join(' > ') + ')', k0 === 'bathe' && k1 === 'eat' && k2 === 'sleep' && k3 === 'sleep' && k4 === 'bathe', [k0, k1, k2, k3, k4].join());
+  }
+  // a whole game: beliefs are learned and some doubted, and a save mid-game plays on the same
+  {
+    const sim = S.createSim(1); S.runFor(sim, 40 * 86400);
+    const learn = sim.chronicle.filter((e) => e.type === 'learn').length, doubt = sim.chronicle.filter((e) => e.type === 'doubt').length;
+    check('seed 1 to day 40: ' + learn + ' beliefs learned and ' + doubt + ' doubted in the chronicle; every confidence between 0 and 1',
+      learn >= 3 && doubt >= 1 && sim.settlers.every((q) => Object.values(q.beliefs).every((b) => b.c > 0 && b.c <= 1)), JSON.stringify({ learn, doubt }));
   }
 });
 

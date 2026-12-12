@@ -3,6 +3,7 @@
 //   node games/colony-sim/tools/run.mjs [--seeds 30] [--from 1] [--days 30] [--bad] [--quiet]
 // One line per seed, then the aggregate. Exit 1 if any seed fails to finish phase 1 in time.
 import { createSim, step, nudge, mealUnits, foodTarget, TICK, DAY, hourOf, dayOf } from '../src/sim.js';
+import { TUNE } from '../src/data.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? +process.argv[i + 1] : true); };
 const N = arg('seeds', 30), FROM = arg('from', 1), DAYS = arg('days', 30), BAD = !!arg('bad', false), QUIET = !!arg('quiet', false);
@@ -33,7 +34,7 @@ for (let seed = FROM; seed < FROM + N; seed++) {
   }
   const S = sim.settlers;
   const low = S.map((s) => ({ n: s.name, v: s.stats.lowest, w: s.stats.lowWhat })).sort((a, b) => a.v - b.v)[0];
-  const lessons = S.flatMap((s) => Object.entries(s.lessons).map(([k, l]) => s.name[0] + ':' + k + '@d' + l.day));
+  const lessons = S.flatMap((s) => Object.entries(s.beliefs).filter(([, b]) => b.c >= TUNE.b.refuse).map(([k, b]) => s.name[0] + ':' + k + '@d' + b.since + ':' + Math.round(b.c * 100)));
   const r = {
     seed, done: !!sim.phase1, day: sim.phase1 ? (sim.phase1.t / DAY).toFixed(1) : '-',
     low: low.n + ' ' + low.w + ' ' + low.v.toFixed(0), struggle,

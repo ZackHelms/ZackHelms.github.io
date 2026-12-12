@@ -11,17 +11,21 @@ in `.claude/<game>.md`. **Exception:** Colony Sim keeps its whole roadmap in its
 
 ## Now
 
-- [colony-sim] **E4: knowledge** (`/colony-testbed`; § Colony Sim, the course correction, ADR 0002). Item 9a is
-  done (W3d shipped 2026-12-12: the lean-tos nobody sleeps under taken down for their logs and rope,
-  `.claude/colony-sim.md` § The lean-tos taken down), so the course correction resumes: lessons become beliefs
-  with a confidence (expected vs actual outcome, INT-scaled; delayed lessons realized by chance; refusals when
-  confident); unsafe berries and sickness; where water is; beliefs shared in talk, wrong ones too; a chronicle
-  (`.claude/colony-sim-2-design.md`). Ask the CD before code: how a belief is stored and shown, how confidence
-  moves, which lessons become beliefs first, and whether the belief store is a zmhstudio plugin (ADR 0002's open
-  question) or Colony Sim's own. Large: split it, one shippable step a run. Phase 1 must still finish on 30 of 30
-  (`run.mjs`); soak seeds 1-6 against the W3d build. Also open, for a harden pass or later: the big lean-to waits
-  on the second shore cabin, which stalls at 96-98% on planks (the E3b planks item); item 9's salt and the
-  village have open questions for phase 3.
+- [colony-sim] **E4b: unsafe berries and sickness** (`/colony-testbed`; § Colony Sim, the course correction, ADR
+  0002). E4a shipped 2026-12-12 (the nine lessons are beliefs with a confidence that moves both ways,
+  `.claude/colony-sim.md` § Beliefs). Next, the design's § 5.6 and § 6.3: berries of more than one kind, some unsafe;
+  eating them can make a settler sick; a belief per kind ("red berries are safe", a confidence) that the risk and
+  confidence terms of the utility score read (both 1 and 0 today), so desperation tries an unknown berry and a
+  sickness lowers it sharply; starting beliefs by background, some wrong. Ask the CD before code: which berry kinds
+  and how many unsafe (the island has generic bushes and raspberry, blueberry and banana patches), what sickness does
+  (which meters, how long, can it collapse a settler), whether the founders start knowing some kinds, and how the
+  panel shows a belief about a thing rather than a habit. Then E4c: where water is, beliefs shared in talk (wrong
+  ones too). Phase 1 must still finish on 30 of 30 (`run.mjs`); soak seeds 1-6 against the E4a build. Also open,
+  for a harden pass or later: **the utility AI prices every walk as the crow flies** (`utility.js travelOf`, since
+  E2): E4a's soak of seed 1 saw a gatherer take a berry bush four hours round the scarp at night and collapse from
+  hunger with 41 meals in the store (`.claude/notes/colony-harden-log.md`); the big lean-to waits on the second shore
+  cabin, which stalls at 96-98% on planks (the E3b planks item); item 9's salt and the village have open questions
+  for phase 3.
 
 ## Needs Zack
 
@@ -870,12 +874,18 @@ and every call made for them: `.claude/colony-sim.md`.
     the fixed board order after phase 1. The shore cabins built here (item 9a W3b-3), then W3c and W3d.
   - E4. **Knowledge**: lessons become beliefs with confidence (expected vs actual outcome, INT-scaled;
     delayed lessons realized by chance; refusals when confident); unsafe berries and sickness; where water
-    is; beliefs shared in talk, wrong ones too; a chronicle.
+    is; beliefs shared in talk, wrong ones too; a chronicle. Split by the CD's answer (2026-12-12):
+    - [x] E4a, the lessons become beliefs (2026-12-12): each held with a confidence that moves both ways at INT's
+      rate, a delayed harm realized at WIS and INT's chance, refusals past 50%, shown as words, a bar, what it
+      makes them do and the last cause; Colony Sim's own `src/beliefs.js`. `.claude/colony-sim.md` § Beliefs.
+    - E4b, unsafe berries and sickness (the Now entry).
+    - E4c, where water is; beliefs shared in talk, wrong ones too.
   - E5. **Needs and traits**: soreness (comfort) separate from energy, social with trait rates, mood derived
     from the needs (supersedes Mood as social + comfort + fun); a night past a tolerance costs comfort;
     traits as data (afraid of water, loves staying active, nocturnal, social or loner); skills by practice.
   - E6. **Nudge tools**, then a storyteller.
-  - Open, not blocking E1: whether the utility scorer or the belief store becomes a zmhstudio plugin; Safety
+  - Open, not blocking E1: whether the utility scorer becomes a zmhstudio plugin (the belief store is Colony Sim's
+    own: the CD, 2026-12-12); Safety
     as a need (assumed in the design, waits); phase 1's builds keep their fixed order (the CD,
     2026-12-11, answered for E3a).
 

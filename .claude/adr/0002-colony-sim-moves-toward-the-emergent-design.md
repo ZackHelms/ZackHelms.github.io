@@ -151,6 +151,21 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   the big one first. Measured against 9e28dce: soaks to day 70, seeds 1-6, all GREEN; on the three seeds whose
   first shore cabin was finished both small lean-tos came down the next day, and the other three played exactly
   as before; phase 1 30/30 on seeds 1-30. `.claude/colony-sim.md` § The lean-tos taken down. Next: E4 (knowledge).
+- **E4a, the lessons become beliefs: done 2026-12-12.** E4 split by the CD's answers (2026-12-12): the nine written
+  lessons first (E4a), then unsafe berries and sickness (E4b), then where water is and beliefs shared in talk (E4c).
+  Each lesson is a belief a settler holds with a confidence from 0 to 1, moved **both ways** by the design's rule
+  (rate x (outcome - expected), the rate INT's): a harm raises it, a delayed one (a poor day after a late night) only
+  on a WIS and INT roll, and a risk taken that cost nothing (heavy work on empty or after dark, dull tools in use, a
+  late night slept well) lowers it a little, so a settler can slide back into a mistake and learn it again. Its
+  number is the lesson's start moved toward its target by the confidence, and refusals come past 50%. The panel
+  shows each belief's words, a bar with the percent, what it makes them do and the last thing that moved it; the
+  chronicle keeps each learned and each doubted. **The belief store is Colony Sim's own** (`src/beliefs.js`; the
+  CD's answer to this ADR's open question). The soaks found that a wash under way blocked even a critical need (a
+  hunter walked nine hours to wash with hunger at 0); a wash or a rest now gives way to a meter past its line.
+  Measured against e22b8b9: phase 1 30/30 on all three `run.mjs` sets (medians 10.0, 10 and 11 for the bad player;
+  9.9, 10 and 10.4 before); soaks to day 70, seeds 1-6, all GREEN, failed tasks 41-112 (52-115), the store never
+  under 10 meals; one hunger collapse (seed 1) from the utility AI pricing walks as the crow flies, an E2 weakness
+  left for a harden pass. `.claude/colony-sim.md` § Beliefs. Next: E4b (unsafe berries and sickness).
 
 ## Consequences
 
@@ -164,5 +179,5 @@ finish on every island** (`run.mjs` 30/30), whatever the decision rules become.
   the build before each step.
 - Readable minds is a requirement of every step: whatever decides is shown (the inspector's top options,
   the leader's statistics and projects, a belief's confidence).
-- The simulation stays Colony Sim's own (ADR 0001 already says so). Whether a part of it (the utility
-  scorer, the belief store) later becomes a zmhstudio plugin is not decided.
+- The simulation stays Colony Sim's own (ADR 0001 already says so). Whether the utility scorer later becomes a
+  zmhstudio plugin is not decided; the belief store stays Colony Sim's own (the CD, 2026-12-12).
